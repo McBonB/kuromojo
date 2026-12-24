@@ -1,0 +1,13 @@
+{
+  "formatVersion": 2,
+  "minAppVersion": "1.10.0",
+  "name": "红得发紫樱桃姐妹",
+  "author": "KuroMojo Fan Project (Non-Commercial)",
+  "renderStyle": "mojo",
+  "mojoId": "cherry-twins",
+  "mojoLightstickColor": "#E11D48",
+  "palette": {
+    "body": "#D62C5E",
+    "outline": "#26201D"
+  }
+}

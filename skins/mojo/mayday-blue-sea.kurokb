@@ -1,0 +1,15 @@
+{
+  "formatVersion": 1,
+  "name": "五月天蓝海应援键盘",
+  "author": "KuroMojo Fan Project (Non-Commercial)",
+  "colors": {
+    "base": "#0B162C",
+    "deck": "#13294B",
+    "key": "#EBF4FF",
+    "keyBorder": "#7BB8FFBF",
+    "accent": "#1E90FF",
+    "mouseBody": "#EBF4FF",
+    "mouseBorder": "#13294B",
+    "wheel": "#38BDF8"
+  }
+}

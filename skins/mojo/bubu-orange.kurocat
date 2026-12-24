@@ -1,0 +1,13 @@
+{
+  "formatVersion": 2,
+  "minAppVersion": "1.10.0",
+  "name": "橙色卜卜",
+  "author": "KuroMojo Fan Project (Non-Commercial)",
+  "renderStyle": "mojo",
+  "mojoId": "bubu-orange",
+  "mojoLightstickColor": "#1E90FF",
+  "palette": {
+    "body": "#FF8A2A",
+    "outline": "#26201D"
+  }
+}

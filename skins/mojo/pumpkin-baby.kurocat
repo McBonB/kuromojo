@@ -1,0 +1,13 @@
+{
+  "formatVersion": 2,
+  "minAppVersion": "1.10.0",
+  "name": "人见人爱南瓜贝贝",
+  "author": "KuroMojo Fan Project (Non-Commercial)",
+  "renderStyle": "mojo",
+  "mojoId": "pumpkin-baby",
+  "mojoLightstickColor": "#FB923C",
+  "palette": {
+    "body": "#FA9632",
+    "outline": "#26201D"
+  }
+}

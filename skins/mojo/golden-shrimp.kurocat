@@ -1,0 +1,13 @@
+{
+  "formatVersion": 2,
+  "minAppVersion": "1.10.0",
+  "name": "窝心暖暖金多虾",
+  "author": "KuroMojo Fan Project (Non-Commercial)",
+  "renderStyle": "mojo",
+  "mojoId": "golden-shrimp",
+  "mojoLightstickColor": "#FF7A45",
+  "palette": {
+    "body": "#FF963C",
+    "outline": "#26201D"
+  }
+}

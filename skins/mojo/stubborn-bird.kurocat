@@ -1,0 +1,13 @@
+{
+  "formatVersion": 2,
+  "minAppVersion": "1.10.0",
+  "name": "逆风飞翔倔鸟仔",
+  "author": "KuroMojo Fan Project (Non-Commercial)",
+  "renderStyle": "mojo",
+  "mojoId": "stubborn-bird",
+  "mojoLightstickColor": "#60A5FA",
+  "palette": {
+    "body": "#60A5FA",
+    "outline": "#26201D"
+  }
+}

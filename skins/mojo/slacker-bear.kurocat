@@ -1,0 +1,13 @@
+{
+  "formatVersion": 2,
+  "minAppVersion": "1.10.0",
+  "name": "人生海海摸鱼熊",
+  "author": "KuroMojo Fan Project (Non-Commercial)",
+  "renderStyle": "mojo",
+  "mojoId": "slacker-bear",
+  "mojoLightstickColor": "#A78BFA",
+  "palette": {
+    "body": "#C69868",
+    "outline": "#26201D"
+  }
+}

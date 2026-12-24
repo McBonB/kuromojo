@@ -1,0 +1,13 @@
+{
+  "formatVersion": 2,
+  "minAppVersion": "1.10.0",
+  "name": "野蛮甜青苹果",
+  "author": "KuroMojo Fan Project (Non-Commercial)",
+  "renderStyle": "mojo",
+  "mojoId": "green-apple",
+  "mojoLightstickColor": "#4ADE80",
+  "palette": {
+    "body": "#84E26E",
+    "outline": "#26201D"
+  }
+}

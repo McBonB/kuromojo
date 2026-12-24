@@ -1,0 +1,13 @@
+{
+  "formatVersion": 2,
+  "minAppVersion": "1.10.0",
+  "name": "鸭梨大小姐",
+  "author": "KuroMojo Fan Project (Non-Commercial)",
+  "renderStyle": "mojo",
+  "mojoId": "miss-pear",
+  "mojoLightstickColor": "#FACC15",
+  "palette": {
+    "body": "#CEDC68",
+    "outline": "#26201D"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "formatVersion": 2,
+  "minAppVersion": "1.10.0",
+  "name": "蓝色倔强卜",
+  "author": "KuroMojo Fan Project (Non-Commercial)",
+  "renderStyle": "mojo",
+  "mojoId": "bubu-blue",
+  "mojoLightstickColor": "#38BDF8",
+  "palette": {
+    "body": "#56B0FA",
+    "outline": "#26201D"
+  }
+}

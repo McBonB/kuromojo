@@ -1,0 +1,13 @@
+{
+  "formatVersion": 2,
+  "minAppVersion": "1.10.0",
+  "name": "纯真兔",
+  "author": "KuroMojo Fan Project (Non-Commercial)",
+  "renderStyle": "mojo",
+  "mojoId": "pure-bunny",
+  "mojoLightstickColor": "#FF85B3",
+  "palette": {
+    "body": "#FFF8F0",
+    "outline": "#26201D"
+  }
+}
