@@ -16,6 +16,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <limits.h>
+#include <map>
 #include <memory>
 #include <string>
 #include <thread>
