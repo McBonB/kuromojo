@@ -555,14 +555,20 @@ extension CatRenderer {
 // `SkinSpec.isLiveMojo` routes these two dolls through the original 3D mechanical keyboard, jointed arms, 3D head
 // turning and the full 12+ expression set (see the thin `skin.isLiveMojo` forwards in CatRenderer.swift). Everything
 // below is pure vector art drawn in the 360x320 standard canvas in head / body local space — no atlas, no CatSettings.
+//
+// Proportions follow the official plush photos: a squat, wide velvet ball (≈116 × 95) sitting right behind the keyboard,
+// an oversized fluffy three-leaf crown (≈76 × 50) fanned out from a tiny stem, two tall white embroidered eyes set very
+// close together with big solid sky-blue irises (no ink frame), thick black `~` / `ω` mouth, and short chubby plush arms.
+// No comic contour lines anywhere on the doll: volume comes from gradients + soft inner shadow + warm floor bounce,
+// and the sticker rim is the stock `whiteOutline` pass.
 
 extension CatRenderer {
 
-    /// Vector palette of one Bubu doll (matches assets/mojo-sources/bubu-*-sheet.jpg).
     private struct LiveMojoPalette {
         let top: CGColor, mid: CGColor, bottom: CGColor
         let leaf: [CGColor]
         let blush: CGColor
+        let iris: [CGColor]
         let stubbornBrows: Bool
     }
 
@@ -578,99 +584,122 @@ extension CatRenderer {
 
     private static func livePalette(_ skin: SkinSpec) -> LiveMojoPalette {
         if skin.mojoId == "bubu-blue" {
-            return LiveMojoPalette(top: liveColor(0x4371EA), mid: liveColor(0x254BB8), bottom: liveColor(0x16338A),
-                                   leaf: [liveColor(0x2C4373), liveColor(0x1B2B4F), liveColor(0x101B36)],
-                                   blush: liveColor(0x6C86F0, 0.55), stubbornBrows: true)
+            // Soft bright periwinkle royal blue of mojo_16.jpg, deep navy crown leaves.
+            return LiveMojoPalette(top: liveColor(0x6584EE), mid: liveColor(0x4160D6), bottom: liveColor(0x263FA6),
+                                   leaf: [liveColor(0x2A3D78), liveColor(0x1A2A5A), liveColor(0x0F1A3A)],
+                                   blush: liveColor(0x8FA6FF, 0.45),
+                                   iris: [liveColor(0x3BB6FF), liveColor(0x1278DC)], stubbornBrows: true)
         }
         return LiveMojoPalette(top: liveColor(0xFFA040), mid: liveColor(0xF97B1F), bottom: liveColor(0xDC5C0E),
                                leaf: [liveColor(0xA9E355), liveColor(0x6FBE2E), liveColor(0x4E941D)],
-                               blush: liveColor(0xFF7F8A, 0.62), stubbornBrows: false)
+                               blush: liveColor(0xFF7F8A, 0.62),
+                               iris: [liveColor(0x2496F7), liveColor(0x0A62C8)], stubbornBrows: false)
     }
 
     private static func liveGrad(_ colors: [CGColor], _ locs: [CGFloat]) -> CGGradient? {
         CGGradient(colorsSpace: rgbColorSpace, colors: colors as CFArray, locations: locs)
     }
 
+    // MARK: Velvet shading (shared by ball, pillow, lifted radish and arms)
+
+    /// Velvet plush fill inside `path`: body gradient + top-left warm highlight + lower-right volume shade +
+    /// faint warm floor bounce + a soft inner edge darkening. No ink contour.
+    private static func liveVelvet(in ctx: CGContext, path: CGPath, pal: LiveMojoPalette, shadow: Bool = true) {
+        let bb = path.boundingBox
+        if bb.width < 1 || bb.height < 1 { return }
+        if shadow {
+            ctx.saveGState()
+            ctx.setShadow(offset: CGSize(width: 0, height: 3.0), blur: 6.0, color: NSColor.black.withAlphaComponent(0.22).cgColor)
+            ctx.setFillColor(pal.mid)
+            ctx.addPath(path)
+            ctx.fillPath()
+            ctx.restoreGState()
+        }
+        ctx.saveGState()
+        ctx.addPath(path)
+        ctx.clip()
+        // base volume: lit from the upper left, deepening to the lower right
+        if let g = liveGrad([pal.top, pal.mid, pal.bottom], [0.0, 0.50, 1.0]) {
+            ctx.drawLinearGradient(g, start: CGPoint(x: bb.minX + bb.width * 0.18, y: bb.minY), end: CGPoint(x: bb.maxX, y: bb.maxY), options: [])
+        }
+        // warm fuzzy highlight (top-left)
+        let hl = CGPoint(x: bb.minX + bb.width * 0.33, y: bb.minY + bb.height * 0.26)
+        if let g = CGGradient(colorsSpace: rgbColorSpace,
+                              colors: [NSColor.white.withAlphaComponent(0.50).cgColor, NSColor.white.withAlphaComponent(0.0).cgColor] as CFArray,
+                              locations: [0.0, 1.0]) {
+            ctx.saveGState()
+            ctx.translateBy(x: hl.x, y: hl.y)
+            ctx.scaleBy(x: 1.0, y: 0.72)
+            ctx.translateBy(x: -hl.x, y: -hl.y)
+            ctx.drawRadialGradient(g, startCenter: hl, startRadius: 0, endCenter: hl, endRadius: bb.width * 0.42, options: [])
+            ctx.restoreGState()
+        }
+        // soft volume shadow (lower right)
+        let sh = CGPoint(x: bb.maxX - bb.width * 0.08, y: bb.minY + bb.height * 0.90)
+        if let g = CGGradient(colorsSpace: rgbColorSpace,
+                              colors: [liveAlpha(pal.bottom, 0.55), liveAlpha(pal.bottom, 0.0)] as CFArray,
+                              locations: [0.0, 1.0]) {
+            ctx.saveGState()
+            ctx.translateBy(x: sh.x, y: sh.y)
+            ctx.scaleBy(x: 1.0, y: 0.72)
+            ctx.drawRadialGradient(g, startCenter: .zero, startRadius: 0, endCenter: .zero, endRadius: bb.width * 0.62, options: [])
+            ctx.restoreGState()
+        }
+        // warm floor bounce along the bottom hem
+        if let g = liveGrad([NSColor.white.withAlphaComponent(0.0).cgColor, NSColor(calibratedRed: 1.0, green: 0.86, blue: 0.70, alpha: 0.22).cgColor], [0.0, 1.0]) {
+            ctx.drawLinearGradient(g, start: CGPoint(x: bb.midX, y: bb.maxY - bb.height * 0.30), end: CGPoint(x: bb.midX, y: bb.maxY), options: [])
+        }
+        // inner edge darkening (reads as rounded fabric instead of a flat cut-out)
+        if let g = CGGradient(colorsSpace: rgbColorSpace,
+                              colors: [liveAlpha(pal.bottom, 0.0), liveAlpha(pal.bottom, 0.45)] as CFArray,
+                              locations: [0.0, 1.0]) {
+            let c = CGPoint(x: bb.midX, y: bb.midY)
+            ctx.saveGState()
+            ctx.translateBy(x: c.x, y: c.y)
+            ctx.scaleBy(x: 1.0, y: bb.height / bb.width)
+            ctx.translateBy(x: -c.x, y: -c.y)
+            ctx.drawRadialGradient(g, startCenter: c, startRadius: bb.width * 0.22,
+                                   endCenter: c, endRadius: bb.width * 0.56, options: [.drawsAfterEndLocation])
+            ctx.restoreGState()
+        }
+        ctx.restoreGState()
+    }
+
     // MARK: Body
 
-    /// Round carrot plush body in seat-local space (ctx already translated to the seat, body tilt + squash applied).
-    /// Local y: negative is up. `topY` is the crown, `12` the bottom hem.
-    private static func liveBlobPath(topY: CGFloat, wTop: CGFloat, wBot: CGFloat, lieS: CGFloat) -> CGPath {
+    /// Squat round ball (wide > tall) in seat-local space: crown at `topY`, bottom at `bottomY`, half-width `w`.
+    /// Lower cheeks bulge slightly; `lieS` flattens it into a soft pillow.
+    private static func liveBallPath(topY: CGFloat, bottomY: CGFloat, w: CGFloat, lieS: CGFloat) -> CGPath {
+        let h = bottomY - topY
+        let k: CGFloat = 0.5523
+        let cy = topY + h * (0.46 + lieS * 0.06) // widest point sits a little below the middle: chubby lower cheeks
+        let hUp = cy - topY, hLo = bottomY - cy
+        let wUp = w * (0.97 - lieS * 0.05), wLo = w
         let p = CGMutablePath()
-        let bottom: CGFloat = 12.0
-        let shoulderY = topY + wTop * 0.95
-        let hemY = bottom - wBot * (0.55 + lieS * 0.25)
         p.move(to: CGPoint(x: 0, y: topY))
-        p.addCurve(to: CGPoint(x: wTop, y: shoulderY), control1: CGPoint(x: wTop * 0.62, y: topY), control2: CGPoint(x: wTop, y: topY + wTop * 0.42))
-        p.addCurve(to: CGPoint(x: wBot, y: hemY), control1: CGPoint(x: wTop * 1.02, y: shoulderY + (hemY - shoulderY) * 0.45), control2: CGPoint(x: wBot, y: shoulderY + (hemY - shoulderY) * 0.80))
-        p.addCurve(to: CGPoint(x: 0, y: bottom), control1: CGPoint(x: wBot * 0.98, y: hemY + (bottom - hemY) * 0.75), control2: CGPoint(x: wBot * 0.55, y: bottom))
-        p.addCurve(to: CGPoint(x: -wBot, y: hemY), control1: CGPoint(x: -wBot * 0.55, y: bottom), control2: CGPoint(x: -wBot * 0.98, y: hemY + (bottom - hemY) * 0.75))
-        p.addCurve(to: CGPoint(x: -wTop, y: shoulderY), control1: CGPoint(x: -wBot, y: shoulderY + (hemY - shoulderY) * 0.80), control2: CGPoint(x: -wTop * 1.02, y: shoulderY + (hemY - shoulderY) * 0.45))
-        p.addCurve(to: CGPoint(x: 0, y: topY), control1: CGPoint(x: -wTop, y: topY + wTop * 0.42), control2: CGPoint(x: -wTop * 0.62, y: topY))
+        p.addCurve(to: CGPoint(x: wUp, y: cy), control1: CGPoint(x: wUp * k, y: topY), control2: CGPoint(x: wUp, y: cy - hUp * k))
+        p.addCurve(to: CGPoint(x: 0, y: bottomY), control1: CGPoint(x: wLo, y: cy + hLo * k), control2: CGPoint(x: wLo * k, y: bottomY))
+        p.addCurve(to: CGPoint(x: -wUp, y: cy), control1: CGPoint(x: -wLo * k, y: bottomY), control2: CGPoint(x: -wLo, y: cy + hLo * k))
+        p.addCurve(to: CGPoint(x: 0, y: topY), control1: CGPoint(x: -wUp, y: cy - hUp * k), control2: CGPoint(x: -wUp * k, y: topY))
         p.closeSubpath()
         return p
     }
 
-    /// Shared plush shading: fill gradient, top-left highlight, bottom stripes, ink contour. Used by seated + scruff bodies.
-    private static func liveShadeBody(in ctx: CGContext, path: CGPath, pal: LiveMojoPalette, top: CGFloat, bottom: CGFloat, halfW: CGFloat, outlineWidth: CGFloat, stripes: Bool = true) {
-        ctx.saveGState()
-        ctx.addPath(path)
-        ctx.clip()
-        if let g = liveGrad([pal.top, pal.mid, pal.bottom], [0.0, 0.52, 1.0]) {
-            ctx.drawLinearGradient(g, start: CGPoint(x: -halfW * 0.35, y: top), end: CGPoint(x: halfW * 0.25, y: bottom), options: [])
-        }
-        // bottom-side soft shade so the doll reads as a 3D plush ball
-        if let g = liveGrad([liveAlpha(pal.bottom, 0.0), liveAlpha(pal.bottom, 0.55)], [0.55, 1.0]) {
-            ctx.drawLinearGradient(g, start: CGPoint(x: halfW * 0.1, y: top), end: CGPoint(x: halfW * 1.2, y: bottom), options: [])
-        }
-        // top-left warm highlight
-        ctx.saveGState()
-        ctx.translateBy(x: -halfW * 0.48, y: top + halfW * 0.52)
-        ctx.rotate(by: -0.55)
-        ctx.setFillColor(NSColor.white.withAlphaComponent(0.42).cgColor)
-        ctx.fillEllipse(in: CGRect(x: -halfW * 0.17, y: -halfW * 0.10, width: halfW * 0.34, height: halfW * 0.20))
-        ctx.fillEllipse(in: CGRect(x: -halfW * 0.30, y: halfW * 0.06, width: halfW * 0.10, height: halfW * 0.08))
-        ctx.restoreGState()
-        if stripes {
-            // light carrot rings near the lower hem
-            ctx.setStrokeColor(liveAlpha(pal.bottom, 0.38))
-            ctx.setLineWidth(1.6)
-            ctx.setLineCap(.round)
-            for (i, dy) in [0.30, 0.46, 0.62].enumerated() {
-                let y = bottom - (bottom - top) * CGFloat(dy)
-                let inset = halfW * (0.42 + CGFloat(i) * 0.06)
-                ctx.move(to: CGPoint(x: halfW * 0.18, y: y))
-                ctx.addQuadCurve(to: CGPoint(x: halfW - inset * 0.55, y: y + 2.0), control: CGPoint(x: halfW * 0.62, y: y + 3.0))
-                ctx.strokePath()
-                ctx.move(to: CGPoint(x: -halfW * 0.22, y: y - 1.0))
-                ctx.addQuadCurve(to: CGPoint(x: -halfW + inset * 0.60, y: y + 1.5), control: CGPoint(x: -halfW * 0.60, y: y + 2.5))
-                ctx.strokePath()
-            }
-        }
-        ctx.restoreGState()
-        ctx.saveGState()
-        ctx.setStrokeColor(liveMojoInkCG)
-        ctx.setLineWidth(outlineWidth)
-        ctx.setLineJoin(.round)
-        ctx.addPath(path)
-        ctx.strokePath()
-        ctx.restoreGState()
-    }
-
-    /// Seated 2.5D carrot body: one round plush (no thin cat neck) bridging the crown to the seat hem; squashes with
-    /// `lieIntensity` into the napping loaf on the keyboard. `outlineOnly` paints the sticker white rim.
+    /// Seated Bubu: one squat velvet ball bridging the crown to just behind the keyboard (≈116 × 95 awake,
+    /// ≈128 × 72 pillow when napping). `outlineOnly` paints the sticker white rim.
     static func drawLiveMojoSilhouette(in ctx: CGContext, seatX: CGFloat, seatY: CGFloat, head: CGPoint,
                                        physics: CatPhysics, skin: SkinSpec, outlineOnly: Bool) {
         let lieS = smoothstep(0.0, 1.0, max(0, min(1, physics.lieIntensity.value)))
         let squash = physics.bodySquash.value
         let sy = squash * (1.0 - lieS * KuroRig.lieSquash)
-        let sx = (1.0 + (1.0 - squash) * KuroRig.squashWiden) * (1.0 + lieS * 0.16)
+        let sx = (1.0 + (1.0 - squash) * KuroRig.squashWiden) * (1.0 + lieS * 0.08)
         let breath = physics.breathingOffset * (1.0 - lieS)
         let hs = skin.shape.headScale
-        let wTop = 50.0 * hs, wBot = (36.0 + lieS * 14.0) * hs
+        let w = 58.0 * hs * (1.0 + lieS * 0.10) / sx
+        let ballH = (95.0 - lieS * 23.0) * hs
         // pre-compensate the squash so the crown stays glued to the head (and its leaf crown) while lying down
-        let topY = ((head.y - seatY) - 42.0 * hs * (1.0 - lieS * 0.32) + breath * 0.5) / max(0.3, sy)
-        let path = liveBlobPath(topY: topY, wTop: wTop / sx, wBot: wBot / sx, lieS: lieS)
+        let topY = ((head.y - seatY) - (47.0 - lieS * 11.0) * hs + breath * 0.5) / max(0.3, sy)
+        let path = liveBallPath(topY: topY, bottomY: topY + ballH / max(0.3, sy), w: w, lieS: lieS)
 
         ctx.saveGState()
         ctx.translateBy(x: seatX, y: seatY)
@@ -684,7 +713,7 @@ extension CatRenderer {
             ctx.addPath(path)
             ctx.strokePath()
         } else {
-            liveShadeBody(in: ctx, path: path, pal: livePalette(skin), top: topY, bottom: 12.0 / max(0.3, sy), halfW: wTop / sx, outlineWidth: 3.0 / max(0.6, sqrt(min(sx, sy))))
+            liveVelvet(in: ctx, path: path, pal: livePalette(skin), shadow: false)
         }
         ctx.restoreGState()
     }
@@ -692,39 +721,42 @@ extension CatRenderer {
     /// Sticker white-outline toggle (read in CatRenderer so this file never touches the settings singleton).
     private static func whiteOutlineEnabled() -> Bool { stickerWhiteOutline }
 
-    // MARK: Top accessory (three-leaf springy crown)
+    // MARK: Top accessory (oversized three-leaf crown)
 
-    /// One wavy leaf in a leaf-local frame (base at origin, tip at (0, -len)).
+    /// One wavy fluffy leaf in a leaf-local frame (base at origin, tip at (0, -len)).
     private static func liveLeafPath(len: CGFloat, hw: CGFloat) -> CGPath {
         let p = CGMutablePath()
-        p.move(to: CGPoint(x: -hw * 0.30, y: 1.5))
-        p.addCurve(to: CGPoint(x: hw, y: -len * 0.38), control1: CGPoint(x: -hw * 0.1 + hw * 0.9, y: -len * 0.08), control2: CGPoint(x: hw * 1.25, y: -len * 0.22))
-        p.addCurve(to: CGPoint(x: hw * 0.80, y: -len * 0.64), control1: CGPoint(x: hw * 0.92, y: -len * 0.50), control2: CGPoint(x: hw * 1.05, y: -len * 0.56))
-        p.addCurve(to: CGPoint(x: 0, y: -len), control1: CGPoint(x: hw * 0.72, y: -len * 0.82), control2: CGPoint(x: hw * 0.40, y: -len * 1.0))
-        p.addCurve(to: CGPoint(x: -hw * 0.80, y: -len * 0.64), control1: CGPoint(x: -hw * 0.40, y: -len * 1.0), control2: CGPoint(x: -hw * 0.72, y: -len * 0.82))
-        p.addCurve(to: CGPoint(x: -hw, y: -len * 0.38), control1: CGPoint(x: -hw * 1.05, y: -len * 0.56), control2: CGPoint(x: -hw * 1.25, y: -len * 0.22))
-        p.addCurve(to: CGPoint(x: -hw * 0.30, y: 1.5), control1: CGPoint(x: -hw * 0.9, y: -len * 0.08), control2: CGPoint(x: -hw * 0.4, y: -len * 0.02))
+        p.move(to: CGPoint(x: -hw * 0.22, y: 1.5))
+        p.addCurve(to: CGPoint(x: hw, y: -len * 0.36), control1: CGPoint(x: -hw * 0.05 + hw * 0.9, y: -len * 0.06), control2: CGPoint(x: hw * 1.30, y: -len * 0.18))
+        p.addCurve(to: CGPoint(x: hw * 0.78, y: -len * 0.62), control1: CGPoint(x: hw * 0.98, y: -len * 0.48), control2: CGPoint(x: hw * 1.10, y: -len * 0.54))
+        p.addCurve(to: CGPoint(x: 0, y: -len), control1: CGPoint(x: hw * 0.70, y: -len * 0.80), control2: CGPoint(x: hw * 0.40, y: -len * 1.0))
+        p.addCurve(to: CGPoint(x: -hw * 0.78, y: -len * 0.62), control1: CGPoint(x: -hw * 0.40, y: -len * 1.0), control2: CGPoint(x: -hw * 0.70, y: -len * 0.80))
+        p.addCurve(to: CGPoint(x: -hw, y: -len * 0.36), control1: CGPoint(x: -hw * 1.10, y: -len * 0.54), control2: CGPoint(x: -hw * 1.30, y: -len * 0.18))
+        p.addCurve(to: CGPoint(x: -hw * 0.22, y: 1.5), control1: CGPoint(x: -hw * 0.9, y: -len * 0.06), control2: CGPoint(x: -hw * 0.4, y: -len * 0.02))
         p.closeSubpath()
         return p
     }
 
-    /// Elastic three-leaf crown anchored on the head top (3D parallax via `projectHead3D`), swaying with earFold / earTwitch.
+    /// Big springy three-leaf crown anchored at the very top of the ball (3D parallax via `projectHead3D`),
+    /// fanned out from a tiny stem, swaying with earFold / earTwitch.
     static func drawLiveMojoTopAccessory(in ctx: CGContext, center: CGPoint, physics: CatPhysics, skin: SkinSpec, outlineOnly: Bool,
                                          yawRad: CGFloat, pitchRad: CGFloat, fold: CGFloat, twitch: CGFloat) {
         let pal = livePalette(skin)
         let lieS = smoothstep(0.0, 1.0, max(0, min(1, physics.lieIntensity.value)))
-        let base = projectHead3D(x: 0.0, y: -33.5 + lieS * 13.0, z: -2.0, yawRad: yawRad, pitchRad: pitchRad).pt
+        let base = projectHead3D(x: 0.0, y: -44.0 + lieS * 12.0, z: -2.0, yawRad: yawRad, pitchRad: pitchRad).pt
         let foldK = 1.0 - fold * 0.28
-        ctx.saveGState()
-        ctx.translateBy(x: center.x + base.x, y: center.y + base.y)
-        // a short stem + three leaves: centre tall, sides splayed
+        let flutter = sin(physics.time * 3.1) * 0.03
+        // left / right / centre: (angle, length, half-width, sway sign)
         let leaves: [(angle: CGFloat, len: CGFloat, hw: CGFloat, sway: CGFloat)] = [
-            (-0.78 * foldK, 27.0 * foldK, 9.5, -1.0),
-            (0.78 * foldK, 27.0 * foldK, 9.5, 1.0),
-            (0.0, 33.0 * foldK, 10.5, 0.0),
+            (-0.60 * foldK, 45.0 * foldK, 15.0, -1.0),
+            (0.60 * foldK, 45.0 * foldK, 15.0, 1.0),
+            (0.0, 50.0 * foldK, 16.5, 0.0),
         ]
         let stem = CGMutablePath()
-        stem.addRect(CGRect(x: -2.6, y: -5.0, width: 5.2, height: 8.0))
+        stem.addRect(CGRect(x: -3.2, y: -7.0, width: 6.4, height: 10.0))
+        ctx.saveGState()
+        ctx.translateBy(x: center.x + base.x, y: center.y + base.y)
+        ctx.scaleBy(x: max(0.45, cos(yawRad)), y: 1.0)
         if outlineOnly {
             guard whiteOutlineEnabled() else { ctx.restoreGState(); return }
             ctx.setStrokeColor(blackOutlineColor.cgColor)
@@ -732,7 +764,7 @@ extension CatRenderer {
             ctx.setLineJoin(.round)
             for l in leaves {
                 ctx.saveGState()
-                ctx.rotate(by: l.angle + twitch * l.sway * 1.6 + sin(physics.time * 3.1) * 0.03)
+                ctx.rotate(by: l.angle + twitch * l.sway * 1.6 + flutter)
                 ctx.addPath(liveLeafPath(len: l.len, hw: l.hw))
                 ctx.strokePath()
                 ctx.restoreGState()
@@ -741,52 +773,78 @@ extension CatRenderer {
             ctx.restoreGState()
             return
         }
+        // stem first so the leaves sit over it
+        ctx.setFillColor(pal.leaf[1])
+        ctx.addPath(stem)
+        ctx.fillPath()
         for l in leaves {
+            let rot = l.angle + twitch * l.sway * 1.6 + flutter
             let path = liveLeafPath(len: l.len, hw: l.hw)
             ctx.saveGState()
-            ctx.rotate(by: l.angle + twitch * l.sway * 1.6 + sin(physics.time * 3.1) * 0.03)
+            ctx.rotate(by: rot)
             ctx.addPath(path)
             ctx.clip()
-            if let g = liveGrad([pal.leaf[0], pal.leaf[1], pal.leaf[2]], [0.0, 0.55, 1.0]) {
+            if let g = liveGrad([pal.leaf[0], pal.leaf[1], pal.leaf[2]], [0.0, 0.52, 1.0]) {
                 ctx.drawLinearGradient(g, start: CGPoint(x: -l.hw, y: -l.len), end: CGPoint(x: l.hw * 0.6, y: 0), options: [])
             }
+            // fluffy highlight on the lit side
+            if let g = CGGradient(colorsSpace: rgbColorSpace,
+                                  colors: [NSColor.white.withAlphaComponent(0.30).cgColor, NSColor.white.withAlphaComponent(0.0).cgColor] as CFArray,
+                                  locations: [0.0, 1.0]) {
+                ctx.drawRadialGradient(g, startCenter: CGPoint(x: -l.hw * 0.35, y: -l.len * 0.62), startRadius: 0,
+                                       endCenter: CGPoint(x: -l.hw * 0.35, y: -l.len * 0.62), endRadius: l.hw * 1.1, options: [])
+            }
+            // soft fold shadow along the lower edge
+            if let g = liveGrad([liveAlpha(pal.leaf[2], 0.0), liveAlpha(pal.leaf[2], 0.55)], [0.55, 1.0]) {
+                ctx.drawLinearGradient(g, start: CGPoint(x: -l.hw, y: -l.len * 0.3), end: CGPoint(x: l.hw, y: -l.len * 0.3), options: [])
+            }
             ctx.restoreGState()
-            // centre vein
+            // centre vein crease (very thin, slightly darker)
             ctx.saveGState()
-            ctx.rotate(by: l.angle + twitch * l.sway * 1.6 + sin(physics.time * 3.1) * 0.03)
-            ctx.setStrokeColor(liveAlpha(pal.leaf[2], 0.55))
-            ctx.setLineWidth(1.1)
+            ctx.rotate(by: rot)
+            ctx.setStrokeColor(liveAlpha(pal.leaf[2], 0.42))
+            ctx.setLineWidth(0.9)
             ctx.setLineCap(.round)
-            ctx.move(to: CGPoint(x: 0, y: -2.0))
-            ctx.addQuadCurve(to: CGPoint(x: 0, y: -l.len * 0.86), control: CGPoint(x: 1.0, y: -l.len * 0.45))
+            ctx.move(to: CGPoint(x: 0, y: -3.0))
+            ctx.addQuadCurve(to: CGPoint(x: 0, y: -l.len * 0.82), control: CGPoint(x: 1.2, y: -l.len * 0.45))
             ctx.strokePath()
-            ctx.restoreGState()
-            ctx.saveGState()
-            ctx.rotate(by: l.angle + twitch * l.sway * 1.6 + sin(physics.time * 3.1) * 0.03)
-            ctx.setStrokeColor(liveMojoInkCG)
-            ctx.setLineWidth(2.3)
-            ctx.setLineJoin(.round)
+            // faint edge only
+            ctx.setStrokeColor(liveAlpha(pal.leaf[2], 0.55))
+            ctx.setLineWidth(0.7)
             ctx.addPath(path)
             ctx.strokePath()
             ctx.restoreGState()
         }
-        ctx.setFillColor(pal.leaf[1])
-        ctx.addPath(stem)
-        ctx.fillPath()
-        ctx.setStrokeColor(liveMojoInkCG)
-        ctx.setLineWidth(2.3)
-        ctx.addPath(stem)
-        ctx.strokePath()
         ctx.restoreGState()
     }
 
     // MARK: Face
 
-    /// Full 3D expression face: tall white eyes + sky-blue iris + `w` mouth, driven by every physics expression channel.
+    /// Velvet eyelid: same body colour descending from the top of the white, with a soft dark lid edge.
+    private static func liveEyelid(in ctx: CGContext, eye: CGRect, open: CGFloat, pal: LiveMojoPalette) {
+        let lidY = eye.minY + eye.height * (1.0 - open)
+        ctx.saveGState()
+        ctx.addPath(CGPath(ellipseIn: eye, transform: nil))
+        ctx.clip()
+        ctx.clip(to: CGRect(x: eye.minX - 1, y: eye.minY - 1, width: eye.width + 2, height: max(0, lidY - eye.minY) + 1.2))
+        if let g = liveGrad([pal.top, pal.mid], [0.0, 1.0]) {
+            ctx.drawLinearGradient(g, start: CGPoint(x: eye.minX, y: eye.minY), end: CGPoint(x: eye.maxX, y: lidY), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+        }
+        ctx.setStrokeColor(liveAlpha(pal.bottom, 0.70))
+        ctx.setLineWidth(1.3)
+        ctx.setLineCap(.round)
+        ctx.move(to: CGPoint(x: eye.minX - 1, y: lidY + 0.4))
+        ctx.addQuadCurve(to: CGPoint(x: eye.maxX + 1, y: lidY + 0.4), control: CGPoint(x: eye.midX, y: lidY + 2.6))
+        ctx.strokePath()
+        ctx.restoreGState()
+    }
+
+    /// Full 3D expression face: two tall white embroidered eyes set close together + solid sky-blue irises +
+    /// thick `~` / `ω` mouth, driven by every physics expression channel.
     static func drawLiveMojoFace(in ctx: CGContext, physics: CatPhysics, eyeTheme: EyeColorTheme, skin: SkinSpec,
                                  yawRad: CGFloat, pitchRad: CGFloat, scruffStartle: CGFloat, scruffWide: CGFloat, overrideSkinIris: Bool) {
         let pal = livePalette(skin)
-        let face = projectHead3D(x: 0.0, y: 13.0, z: 22.0, yawRad: yawRad * 0.72, pitchRad: pitchRad * 0.78).pt
+        let face = projectHead3D(x: 0.0, y: 2.0, z: 24.0, yawRad: yawRad * 0.72, pitchRad: pitchRad * 0.78).pt
         let dizzy = max(0, min(1, max(physics.dizzyIntensity.value, physics.scruffDizzyIntensity.value)))
         let happy = physics.isHappyClosedEyes
         let squint = physics.isBlissfulSquint
@@ -794,18 +852,8 @@ extension CatRenderer {
         let anger = max(0, min(1, physics.angerIntensity.value))
         let startle = max(scruffStartle, scruffWide)
         let yawn = max(0, min(1, physics.yawnAmount))
-        let beat = physics.musicIntensity
         let password = physics.passwordFieldFocused
-
-        // Yawn uses the stock 3D mouth (it projects itself in head space) — call it before entering the face frame.
-        if yawn > 0.03 && !password && dizzy < 0.28 {
-            ctx.saveGState()
-            ctx.translateBy(x: 0, y: 9.5)
-            ctx.scaleBy(x: 1.35, y: 1.35)
-            ctx.translateBy(x: 0, y: -7.0)
-            drawYawnMouth(in: ctx, yawRad: yawRad, pitchRad: pitchRad, yawn: yawn, skin: skin)
-            ctx.restoreGState()
-        }
+        let sleeping = physics.sleepiness >= 0.85
 
         ctx.saveGState()
         ctx.translateBy(x: face.x, y: face.y)
@@ -813,68 +861,91 @@ extension CatRenderer {
 
         // blush (brightens when happy)
         ctx.setFillColor(pal.blush)
-        ctx.fillEllipse(in: CGRect(x: -27.0, y: 8.0, width: 10.0, height: 5.5))
-        ctx.fillEllipse(in: CGRect(x: 17.0, y: 8.0, width: 10.0, height: 5.5))
+        ctx.fillEllipse(in: CGRect(x: -30.0, y: 7.0, width: 11.0, height: 6.0))
+        ctx.fillEllipse(in: CGRect(x: 19.0, y: 7.0, width: 11.0, height: 6.0))
         if happy || squint {
             ctx.setFillColor(NSColor.white.withAlphaComponent(0.35).cgColor)
-            ctx.fillEllipse(in: CGRect(x: -26.0, y: 8.5, width: 8.0, height: 4.5))
-            ctx.fillEllipse(in: CGRect(x: 18.0, y: 8.5, width: 8.0, height: 4.5))
+            ctx.fillEllipse(in: CGRect(x: -29.0, y: 7.5, width: 9.0, height: 5.0))
+            ctx.fillEllipse(in: CGRect(x: 20.0, y: 7.5, width: 9.0, height: 5.0))
         }
 
         ctx.setLineCap(.round)
         ctx.setLineJoin(.round)
+        let inkW: CGFloat = 4.2
 
-        // Mouth
-        let inkW: CGFloat = 2.0
+        // ---- Mouth (y = +16.5, right under the eyes) ----
+        let mouthY: CGFloat = 16.5
         if startle > 0.25 || (hunt > 0.45 && !happy) {
             // startled little `o`
-            let r: CGFloat = 2.6 + startle * 1.4
+            let r: CGFloat = 3.4 + startle * 1.6
             ctx.setFillColor(liveMojoInkCG)
-            ctx.fillEllipse(in: CGRect(x: -r, y: 12.5 - r * 1.25, width: r * 2, height: r * 2.5))
+            ctx.fillEllipse(in: CGRect(x: -r, y: mouthY - r * 1.15, width: r * 2, height: r * 2.3))
             ctx.setFillColor(liveColor(0xD9463F))
-            ctx.fillEllipse(in: CGRect(x: -r * 0.45, y: 12.5 + r * 0.1, width: r * 0.9, height: r * 0.9))
+            ctx.fillEllipse(in: CGRect(x: -r * 0.5, y: mouthY + r * 0.15, width: r, height: r * 0.9))
         } else if yawn > 0.03 && !password && dizzy < 0.28 {
-            // drawn above by the stock 3D yawn mouth
+            // big round yawn (y = +17.0): ink ring, deep mouth, small tongue — never touches the eyes
+            let rr = 4.0 + yawn * 6.0
+            let y = mouthY + 0.5 + yawn * 1.0
+            ctx.setFillColor(liveMojoInkCG)
+            ctx.fillEllipse(in: CGRect(x: -rr, y: y - rr * 0.95, width: rr * 2, height: rr * 1.9))
+            ctx.setFillColor(liveColor(0x7A1E2B))
+            ctx.fillEllipse(in: CGRect(x: -rr * 0.74, y: y - rr * 0.70, width: rr * 1.48, height: rr * 1.40))
+            ctx.setFillColor(liveColor(0xE8606B))
+            ctx.fillEllipse(in: CGRect(x: -rr * 0.45, y: y + rr * 0.10, width: rr * 0.9, height: rr * 0.62))
         } else if dizzy > 0.28 && !password {
             ctx.setStrokeColor(liveMojoInkCG)
-            ctx.setLineWidth(inkW)
-            ctx.move(to: CGPoint(x: -6.5, y: 13.0))
-            ctx.addCurve(to: CGPoint(x: 6.5, y: 13.0), control1: CGPoint(x: -3.5, y: 9.5), control2: CGPoint(x: 3.5, y: 16.5))
+            ctx.setLineWidth(3.0)
+            ctx.move(to: CGPoint(x: -7.5, y: mouthY))
+            ctx.addCurve(to: CGPoint(x: 7.5, y: mouthY), control1: CGPoint(x: -4.0, y: mouthY - 3.0), control2: CGPoint(x: 4.0, y: mouthY + 3.5))
             ctx.strokePath()
         } else {
-            // signature soft `w`
-            let lift: CGFloat = (happy ? 1.8 : 0.0) + (squint ? 1.0 : 0.0)
+            // signature thick round `ω` (±13.5)
+            let lift: CGFloat = (happy ? 1.5 : 0.0) + (squint ? 1.0 : 0.0) + (sleeping ? 0.5 : 0)
+            let spread = anger > 0.15 ? 0.80 : 1.0
             ctx.setStrokeColor(liveMojoInkCG)
-            ctx.setLineWidth(inkW + (happy ? 0.3 : 0.0))
-            ctx.move(to: CGPoint(x: -7.0, y: 11.0 - lift))
-            ctx.addCurve(to: CGPoint(x: 0, y: 12.6 - lift), control1: CGPoint(x: -6.2, y: 17.0 - lift), control2: CGPoint(x: -1.9, y: 17.6 - lift))
-            ctx.addCurve(to: CGPoint(x: 7.0, y: 11.0 - lift), control1: CGPoint(x: 1.9, y: 17.6 - lift), control2: CGPoint(x: 6.2, y: 17.0 - lift))
+            ctx.setLineWidth(inkW)
+            ctx.move(to: CGPoint(x: -13.5 * spread, y: mouthY - 2.5 - lift))
+            ctx.addCurve(to: CGPoint(x: 0, y: mouthY + 2.6 - lift),
+                         control1: CGPoint(x: -12.0 * spread, y: mouthY + 6.0 - lift), control2: CGPoint(x: -4.0 * spread, y: mouthY + 6.6 - lift))
+            ctx.addCurve(to: CGPoint(x: 13.5 * spread, y: mouthY - 2.5 - lift),
+                         control1: CGPoint(x: 4.0 * spread, y: mouthY + 6.6 - lift), control2: CGPoint(x: 12.0 * spread, y: mouthY + 6.0 - lift))
             ctx.strokePath()
         }
 
-        // Eyes
-        let open = 1.0 - max(0.0, min(1.0, max(physics.effectiveEyeClosure, startle * 0.0)))
+        // ---- Eyes (centres x = ±11.2, y = -3; white rx 8.8 ry 13.8; iris rx 5.2 ry 8.8) ----
+        let open = 1.0 - max(0.0, min(1.0, physics.effectiveEyeClosure))
         let gaze = physics.eyeGaze.point
-        let gazeX = max(-1.0, min(1.0, gaze.x)) * (2.2 - hunt * 0.9)
-        let gazeY = max(-1.0, min(1.0, gaze.y)) * (2.8 - hunt * 1.2)
-        let eyeRX = 7.2 + hunt * 1.0 + startle * 0.5
-        let eyeRY = 9.4 + hunt * 1.0 + startle * 0.5
-        for x in [-13.0, 13.0] as [CGFloat] {
+        let gazeX = max(-1.0, min(1.0, gaze.x)) * 2.4
+        let gazeY = max(-1.0, min(1.0, gaze.y)) * 3.2
+        let grow = (hunt * 0.20 + startle * 0.12) // hunt / lifted: iris grows 1.2×
+        let whiteRX = 8.8 + grow * 2.0, whiteRY = 13.8 + grow * 2.0
+        let closedArc: (CGFloat) -> Void = { x in
+            ctx.saveGState()
+            ctx.translateBy(x: x, y: -1.0)
+            ctx.setStrokeColor(liveMojoInkCG)
+            ctx.setLineWidth(3.0)
+            ctx.move(to: CGPoint(x: -7.0, y: -3.0))
+            ctx.addQuadCurve(to: CGPoint(x: 7.0, y: -3.0), control: CGPoint(x: 0, y: 4.5))
+            ctx.strokePath()
+            ctx.restoreGState()
+        }
+        for x in [-11.2, 11.2] as [CGFloat] {
             if dizzy > 0.28 && !password {
                 ctx.saveGState()
-                ctx.translateBy(x: x, y: 0)
+                ctx.translateBy(x: x, y: -3.0)
                 ctx.setFillColor(NSColor.white.cgColor)
-                ctx.fillEllipse(in: CGRect(x: -8.6, y: -8.6, width: 17.2, height: 17.2))
+                ctx.fillEllipse(in: CGRect(x: -9.4, y: -9.4, width: 18.8, height: 18.8))
+                ctx.setStrokeColor(liveAlpha(liveMojoInkCG, 0.35))
+                ctx.setLineWidth(0.7)
+                ctx.strokeEllipse(in: CGRect(x: -9.4, y: -9.4, width: 18.8, height: 18.8))
                 ctx.setStrokeColor(liveMojoInkCG)
-                ctx.setLineWidth(inkW)
-                ctx.strokeEllipse(in: CGRect(x: -8.6, y: -8.6, width: 17.2, height: 17.2))
-                ctx.setLineWidth(1.7)
+                ctx.setLineWidth(2.0)
                 let spiral = CGMutablePath()
                 let dir: CGFloat = x < 0 ? 1.0 : -1.0
                 for step in 0...30 {
                     let t = CGFloat(step) / 30.0
                     let ang = t * .pi * 4.0 + physics.dizzyPhase * dir
-                    let rad = 1.0 + t * 6.2
+                    let rad = 1.0 + t * 6.6
                     let pt = CGPoint(x: cos(ang) * rad, y: sin(ang) * rad)
                     if step == 0 { spiral.move(to: pt) } else { spiral.addLine(to: pt) }
                 }
@@ -884,173 +955,208 @@ extension CatRenderer {
                 continue
             }
             if happy || squint {
+                // happy `^ ^`
                 ctx.saveGState()
-                ctx.translateBy(x: x, y: 0)
+                ctx.translateBy(x: x, y: -3.0)
                 ctx.setStrokeColor(liveMojoInkCG)
-                ctx.setLineWidth(inkW + 0.2)
-                ctx.move(to: CGPoint(x: -7.0, y: 2.5))
-                ctx.addQuadCurve(to: CGPoint(x: 7.0, y: 2.5), control: CGPoint(x: 0, y: happy ? -6.0 : -3.0))
+                ctx.setLineWidth(3.4)
+                ctx.move(to: CGPoint(x: -7.5, y: 3.0))
+                ctx.addQuadCurve(to: CGPoint(x: 7.5, y: 3.0), control: CGPoint(x: 0, y: happy ? -6.5 : -4.0))
                 ctx.strokePath()
                 ctx.restoreGState()
                 continue
             }
-            if open <= 0.025 || password {
-                // `︶` sleeping / privacy-shut eye
-                ctx.saveGState()
-                ctx.translateBy(x: x, y: 1.0)
-                ctx.setStrokeColor(liveMojoInkCG)
-                ctx.setLineWidth(inkW + 0.2)
-                ctx.move(to: CGPoint(x: -6.5, y: -1.5))
-                ctx.addQuadCurve(to: CGPoint(x: 6.5, y: -1.5), control: CGPoint(x: 0, y: 5.0))
-                ctx.strokePath()
-                ctx.restoreGState()
+            if open <= 0.25 || password || sleeping {
+                closedArc(x)
                 continue
             }
+            let eye = CGRect(x: x - whiteRX, y: -3.0 - whiteRY, width: whiteRX * 2, height: whiteRY * 2)
+            // white embroidered oval, no ink frame — only a faint soft edge
             ctx.saveGState()
-            ctx.translateBy(x: x, y: 0)
-            ctx.scaleBy(x: 1.0, y: open)
-            let eyeRect = CGRect(x: -eyeRX, y: -eyeRY, width: eyeRX * 2, height: eyeRY * 2)
+            ctx.setShadow(offset: CGSize(width: 0, height: 0.8), blur: 1.4, color: NSColor.black.withAlphaComponent(0.22).cgColor)
             ctx.setFillColor(NSColor.white.cgColor)
-            ctx.fillEllipse(in: eyeRect)
-            // iris + pupil + highlights clipped inside the white
+            ctx.fillEllipse(in: eye)
+            ctx.restoreGState()
             ctx.saveGState()
-            ctx.addPath(CGPath(ellipseIn: eyeRect, transform: nil))
+            ctx.addPath(CGPath(ellipseIn: eye, transform: nil))
             ctx.clip()
-            let irisRX = 3.5 * (1.0 + hunt * 0.22), irisRY = 6.1 * (1.0 + hunt * 0.18)
+            // solid sky-blue iris, no needle pupil
+            let irisRX = (5.2 + grow * 2.4), irisRY = (8.8 + grow * 3.0)
             let iris = CGRect(x: gazeX - irisRX, y: gazeY - irisRY, width: irisRX * 2, height: irisRY * 2)
-            if let g = liveGrad([liveColor(0x5CC4FF), liveColor(0x1E7BE0)], [0.0, 1.0]) {
+            if let g = liveGrad([pal.iris[0], pal.iris[1]], [0.0, 1.0]) {
                 ctx.saveGState()
                 ctx.addPath(CGPath(ellipseIn: iris, transform: nil))
                 ctx.clip()
                 ctx.drawLinearGradient(g, start: CGPoint(x: 0, y: iris.minY), end: CGPoint(x: 0, y: iris.maxY), options: [])
                 ctx.restoreGState()
             }
-            ctx.setStrokeColor(liveColor(0x143C7A, 0.6))
-            ctx.setLineWidth(0.8)
+            ctx.setStrokeColor(liveAlpha(pal.iris[1], 0.55))
+            ctx.setLineWidth(0.6)
             ctx.strokeEllipse(in: iris)
-            let pRX = 1.5 * (1.0 + hunt * 0.35), pRY = 3.8 * (1.0 + hunt * 0.30)
-            ctx.setFillColor(liveColor(0x14243F))
-            ctx.fillEllipse(in: CGRect(x: gazeX - pRX, y: gazeY - pRY, width: pRX * 2, height: pRY * 2))
-            // twin highlights (bigger on hunt / startle)
-            let hs: CGFloat = 1.25 + hunt * 0.5 + startle * 0.4
-            ctx.setFillColor(NSColor.white.cgColor)
-            ctx.fillEllipse(in: CGRect(x: gazeX - 2.2 - hs * 0.5, y: gazeY - 3.0 - hs * 0.5, width: hs, height: hs))
-            ctx.fillEllipse(in: CGRect(x: gazeX + 0.9, y: gazeY + 1.2, width: hs * 0.55, height: hs * 0.55))
+            // one soft white highlight (upper left)
+            let hs: CGFloat = 3.0 + grow * 1.2
+            if let g = CGGradient(colorsSpace: rgbColorSpace,
+                                  colors: [NSColor.white.cgColor, NSColor.white.withAlphaComponent(0.0).cgColor] as CFArray, locations: [0.0, 1.0]) {
+                let hc = CGPoint(x: gazeX - irisRX * 0.38, y: gazeY - irisRY * 0.42)
+                ctx.drawRadialGradient(g, startCenter: hc, startRadius: 0, endCenter: hc, endRadius: hs, options: [])
+            }
+            // half-blink: same-colour plush eyelid pulled down inside the white (never squash the eyeball)
+            if open < 0.98 {
+                liveEyelid(in: ctx, eye: eye, open: open, pal: pal)
+            }
             ctx.restoreGState()
-            ctx.setStrokeColor(liveMojoInkCG)
-            ctx.setLineWidth(inkW)
-            ctx.strokeEllipse(in: eyeRect)
-            ctx.restoreGState()
+            // embroidery edge
+            ctx.setStrokeColor(NSColor.black.withAlphaComponent(0.16).cgColor)
+            ctx.setLineWidth(0.7)
+            ctx.strokeEllipse(in: eye)
         }
 
-        // Stubborn inverted-`八` brows (blue Bubu): relaxed when petted / happy / sleepy, fierce when typing fast.
-        if pal.stubbornBrows && dizzy < 0.28 && !password {
-            let sleep = max(0, min(1, physics.sleepiness)) * 0.8
-            let relax = max(happy ? 1.0 : 0.0, squint ? 1.0 : 0.0, sleep)
-            let fierce = anger
-            for x in [-13.5, 13.5] as [CGFloat] {
+        // ---- Brows ----
+        // Blue Bubu: signature thick straight inverted-`八` pressed on the eye tops (relaxed when petted / sleepy).
+        // Orange Bubu: angry brows appear when fast typing (anger > 0.15).
+        let relax = max(happy ? 1.0 : 0.0, squint ? 1.0 : 0.0, physics.sleepiness * 0.8)
+        let angryBrows = anger > 0.15 ? min(1, (anger - 0.15) / 0.5) : 0.0
+        if dizzy < 0.28 && !password && (pal.stubbornBrows || angryBrows > 0.01) {
+            let fierce = max(pal.stubbornBrows ? anger : angryBrows, angryBrows)
+            let alpha: CGFloat = pal.stubbornBrows ? 1.0 : angryBrows
+            let raise: CGFloat = (1.0 - alpha) * 3.0 + relax * 2.5
+            for x in [-11.2, 11.2] as [CGFloat] {
                 let sign: CGFloat = x < 0 ? -1.0 : 1.0
-                let outer = CGPoint(x: x + sign * 8.5, y: -12.5 - fierce * 1.0 + relax * 2.5)
-                let inner = CGPoint(x: x - sign * 6.0, y: -9.0 + fierce * 3.0 + relax * 1.5)
-                let ctrl = CGPoint(x: x + sign * 1.0, y: (outer.y + inner.y) * 0.5 - 0.8 + relax * 1.5)
+                let outer = CGPoint(x: x + sign * 9.0, y: -19.5 - fierce * 1.5 + raise)
+                let inner = CGPoint(x: x - sign * 6.5, y: -16.0 + fierce * 3.5 + raise * 1.2)
+                let ctrl = CGPoint(x: x + sign * 1.5, y: (outer.y + inner.y) * 0.5 - 0.6 + relax * 1.5)
+                ctx.saveGState()
+                if alpha < 1 { ctx.setAlpha(alpha) }
                 ctx.setStrokeColor(liveMojoInkCG)
-                ctx.setLineWidth(2.6 + fierce * 0.8)
+                ctx.setLineWidth(3.6 + fierce * 0.8)
                 ctx.move(to: outer)
                 ctx.addQuadCurve(to: inner, control: ctrl)
                 ctx.strokePath()
+                ctx.restoreGState()
             }
         }
 
-        // Pulsing red 💢 anger mark at the upper-right of the head
-        let angerShow = max(anger - 0.28, 0.0) / 0.72
+        // ---- 💢 anger mark (upper right): white sticker backing + bright red cross ----
+        let angerShow = max(anger - 0.15, 0.0) / 0.85
         if angerShow > 0.01 {
-            let pulse = 0.70 + 0.30 * sin(physics.time * 11.0)
+            let pulse = 0.75 + 0.25 * sin(physics.time * 11.0)
             ctx.saveGState()
-            ctx.translateBy(x: 30.0, y: -27.0)
+            ctx.translateBy(x: 34.0, y: -30.0)
             ctx.scaleBy(x: angerShow, y: angerShow)
-            ctx.setStrokeColor(liveColor(0xFF3B30, pulse))
-            ctx.setLineWidth(2.6)
             ctx.setLineCap(.round)
+            let mark = CGMutablePath()
             for k in 0..<4 {
                 let a = CGFloat(k) * (.pi / 2.0) + .pi / 4.0
                 let dir = CGPoint(x: cos(a), y: sin(a))
                 let nrm = CGPoint(x: -dir.y, y: dir.x)
-                ctx.move(to: CGPoint(x: dir.x * 3.0, y: dir.y * 3.0))
-                ctx.addQuadCurve(to: CGPoint(x: dir.x * 10.0, y: dir.y * 10.0), control: CGPoint(x: dir.x * 6.5 + nrm.x * 2.2, y: dir.y * 6.5 + nrm.y * 2.2))
-                ctx.strokePath()
+                mark.move(to: CGPoint(x: dir.x * 3.0, y: dir.y * 3.0))
+                mark.addQuadCurve(to: CGPoint(x: dir.x * 11.0, y: dir.y * 11.0), control: CGPoint(x: dir.x * 7.0 + nrm.x * 2.4, y: dir.y * 7.0 + nrm.y * 2.4))
             }
+            ctx.setStrokeColor(NSColor.white.cgColor)
+            ctx.setLineWidth(5.4)
+            ctx.addPath(mark)
+            ctx.strokePath()
+            ctx.setStrokeColor(liveColor(0xE81C2E, 0.55 + 0.45 * pulse))
+            ctx.setLineWidth(2.6)
+            ctx.addPath(mark)
+            ctx.strokePath()
             ctx.restoreGState()
         }
-        // music: tiny closed-mouth hum bounce (eyes already `^ ^` via happy) — nothing extra.
-        let _ = beat; let _ = eyeTheme; let _ = overrideSkinIris
+        let _ = eyeTheme; let _ = overrideSkinIris
         ctx.restoreGState()
     }
 
     // MARK: Arms
 
-    /// Plush jointed arm: same fill / paw / contour in every pose (seated, typing, mouse, pen, gamepad, cover, scruff).
+    /// Short chubby plush arm: same velvet material in every pose (seated, typing, mouse, pen, gamepad, cover,
+    /// scruff) so lifted forearms are 100% identical to seated ones. No ink contour — a soft inner crease only.
     static func drawLiveMojoArm(in ctx: CGContext, arm: CGPath, left: [CGPoint], right: [CGPoint], paw: CGRect, skin: SkinSpec, frontPaw: Bool) {
         let pal = livePalette(skin)
+        let bb = arm.boundingBox
+        ctx.saveGState()
+        ctx.setShadow(offset: CGSize(width: 0, height: 2.0), blur: 4.0, color: NSColor.black.withAlphaComponent(0.18).cgColor)
+        ctx.setFillColor(pal.mid)
+        ctx.addPath(arm)
+        ctx.fillPath()
+        ctx.restoreGState()
         ctx.saveGState()
         ctx.addPath(arm)
         ctx.clip()
         if let g = liveGrad([pal.top, pal.mid, pal.bottom], [0.0, 0.55, 1.0]) {
-            ctx.drawLinearGradient(g, start: left[0], end: right[0], options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+            ctx.drawLinearGradient(g, start: CGPoint(x: bb.minX, y: bb.minY), end: CGPoint(x: bb.maxX, y: bb.maxY), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+        }
+        // shoulder end melts into the body (transparent fade toward left[0] / right[0])
+        let shY = (left[0].y + right[0].y) * 0.5
+        if let g = liveGrad([NSColor.white.withAlphaComponent(0.0).cgColor, NSColor.white.withAlphaComponent(0.30).cgColor], [0.0, 1.0]) {
+            ctx.drawLinearGradient(g, start: CGPoint(x: bb.midX, y: shY), end: CGPoint(x: bb.midX, y: shY + (bb.maxY - shY) * 0.9), options: [])
+        }
+        // soft inner crease along the inner edge (lower ~60% of the arm)
+        let inner = frontPaw ? right : left
+        if inner.count > 3 {
+            let crease = CGMutablePath()
+            let i0 = Int(CGFloat(inner.count - 1) * 0.40)
+            crease.move(to: inner[i0])
+            for i in (i0 + 1)..<inner.count { crease.addLine(to: inner[i]) }
+            ctx.setStrokeColor(liveAlpha(pal.bottom, 0.38))
+            ctx.setLineWidth(1.6)
+            ctx.setLineCap(.round)
+            ctx.setLineJoin(.round)
+            ctx.addPath(crease)
+            ctx.strokePath()
         }
         ctx.restoreGState()
 
-        //饱满圆爪 (same material, slightly lighter dome)
+        // round paw (same material, slightly lighter dome)
+        let pawIn = paw.insetBy(dx: paw.width * 0.06, dy: paw.height * 0.06)
         ctx.saveGState()
         ctx.addPath(CGPath(ellipseIn: paw, transform: nil))
         ctx.clip()
         if let g = liveGrad([pal.top, pal.mid], [0.0, 1.0]) {
             ctx.drawLinearGradient(g, start: CGPoint(x: paw.midX, y: paw.minY), end: CGPoint(x: paw.midX, y: paw.maxY), options: [])
         }
-        ctx.setFillColor(NSColor.white.withAlphaComponent(0.30).cgColor)
-        ctx.fillEllipse(in: CGRect(x: paw.minX + paw.width * 0.18, y: paw.minY + paw.height * 0.12, width: paw.width * 0.34, height: paw.height * 0.26))
+        ctx.setFillColor(NSColor.white.withAlphaComponent(0.26).cgColor)
+        ctx.fillEllipse(in: CGRect(x: paw.minX + paw.width * 0.18, y: paw.minY + paw.height * 0.10, width: paw.width * 0.36, height: paw.height * 0.28))
         ctx.restoreGState()
-
-        // outer contour from ~30% down the arm (shoulder end melts into the body)
-        let ink = CGMutablePath()
-        let i0 = max(1, Int(CGFloat(left.count - 1) * 0.30))
-        ink.move(to: left[i0])
-        for i in (i0 + 1)..<left.count { ink.addLine(to: left[i]) }
-        for i in stride(from: right.count - 1, through: i0, by: -1) { ink.addLine(to: right[i]) }
+        // paw edge: a soft darker rim only (no ink)
         ctx.saveGState()
-        ctx.setStrokeColor(liveMojoInkCG)
-        ctx.setLineWidth(2.3)
-        ctx.setLineJoin(.round)
-        ctx.setLineCap(.round)
-        ctx.addPath(ink)
-        ctx.strokePath()
-        // paw contour (closed ellipse, drawn over the arm contour so no seam shows)
-        ctx.setLineWidth(frontPaw ? 2.3 : 2.3)
-        ctx.strokeEllipse(in: paw)
-        // two tiny toe ticks
+        ctx.setStrokeColor(liveAlpha(pal.bottom, 0.42))
         ctx.setLineWidth(1.0)
-        ctx.setStrokeColor(liveAlpha(liveMojoInkCG, 0.55))
+        ctx.strokeEllipse(in: pawIn)
+        // two tiny toe creases
+        ctx.setLineWidth(0.9)
+        ctx.setStrokeColor(liveAlpha(pal.bottom, 0.55))
         for side in [-1.0, 1.0] as [CGFloat] {
             ctx.move(to: CGPoint(x: paw.midX + side * paw.width * 0.16, y: paw.maxY - paw.height * 0.30))
             ctx.addLine(to: CGPoint(x: paw.midX + side * paw.width * 0.16, y: paw.maxY - paw.height * 0.12))
             ctx.strokePath()
         }
         ctx.restoreGState()
+        let _ = pawIn
     }
 
     // MARK: Scruff lift
 
-    /// Tall round carrot hanging from the scruff: round crown around the head, gentle taper, rounded tip.
+    /// Chubby round radish (half-width 48, ≈112 tall) hanging from the scruff: wide rounded crown around the head,
+    /// plump body, rounded tip — never a thin carrot.
     static func liveMojoScruffPath(head: CGPoint, rumpX: CGFloat, bottomY: CGFloat, hipLagX: CGFloat, startle: CGFloat) -> CGPath {
-        let top = head.y - 40.0
-        let w = 40.0 - startle * 2.0
+        let top = head.y - 46.0
+        let w = 50.0 - startle * 2.0
+        let h = bottomY - top
         let p = CGMutablePath()
+        let cheekY = top + h * 0.46
         p.move(to: CGPoint(x: head.x, y: top))
-        p.addCurve(to: CGPoint(x: head.x + w, y: head.y + 10.0), control1: CGPoint(x: head.x + w * 0.62, y: top), control2: CGPoint(x: head.x + w, y: head.y - 24.0))
-        p.addCurve(to: CGPoint(x: rumpX + 15.0, y: bottomY - 14.0), control1: CGPoint(x: head.x + w * 0.98 + hipLagX * 0.5, y: head.y + 50.0), control2: CGPoint(x: rumpX + 16.0, y: bottomY - 40.0))
-        p.addCurve(to: CGPoint(x: rumpX, y: bottomY), control1: CGPoint(x: rumpX + 15.0, y: bottomY - 5.0), control2: CGPoint(x: rumpX + 8.0, y: bottomY))
-        p.addCurve(to: CGPoint(x: rumpX - 15.0, y: bottomY - 14.0), control1: CGPoint(x: rumpX - 8.0, y: bottomY), control2: CGPoint(x: rumpX - 15.0, y: bottomY - 5.0))
-        p.addCurve(to: CGPoint(x: head.x - w, y: head.y + 10.0), control1: CGPoint(x: rumpX - 16.0, y: bottomY - 40.0), control2: CGPoint(x: head.x - w * 0.98 + hipLagX * 0.5, y: head.y + 50.0))
-        p.addCurve(to: CGPoint(x: head.x, y: top), control1: CGPoint(x: head.x - w, y: head.y - 24.0), control2: CGPoint(x: head.x - w * 0.62, y: top))
+        p.addCurve(to: CGPoint(x: head.x + w, y: cheekY),
+                   control1: CGPoint(x: head.x + w * 0.62, y: top), control2: CGPoint(x: head.x + w, y: cheekY - h * 0.30))
+        p.addCurve(to: CGPoint(x: rumpX + w * 0.72, y: bottomY - h * 0.14),
+                   control1: CGPoint(x: head.x + w * 0.98 + hipLagX * 0.5, y: cheekY + h * 0.20), control2: CGPoint(x: rumpX + w * 0.74, y: bottomY - h * 0.30))
+        p.addCurve(to: CGPoint(x: rumpX, y: bottomY),
+                   control1: CGPoint(x: rumpX + w * 0.72, y: bottomY - h * 0.04), control2: CGPoint(x: rumpX + w * 0.38, y: bottomY))
+        p.addCurve(to: CGPoint(x: rumpX - w * 0.72, y: bottomY - h * 0.14),
+                   control1: CGPoint(x: rumpX - w * 0.38, y: bottomY), control2: CGPoint(x: rumpX - w * 0.74, y: bottomY - h * 0.30))
+        p.addCurve(to: CGPoint(x: head.x - w, y: cheekY),
+                   control1: CGPoint(x: rumpX - w * 0.74, y: bottomY - h * 0.30), control2: CGPoint(x: head.x - w * 0.98 + hipLagX * 0.5, y: cheekY + h * 0.20))
+        p.addCurve(to: CGPoint(x: head.x, y: top),
+                   control1: CGPoint(x: head.x - w, y: cheekY - h * 0.30), control2: CGPoint(x: head.x - w * 0.62, y: top))
         p.closeSubpath()
         return p
     }
@@ -1060,12 +1166,23 @@ extension CatRenderer {
         ctx.translateBy(x: head.x, y: head.y)
         ctx.rotate(by: physics.headTilt.value * 0.35)
         ctx.translateBy(x: -head.x, y: -head.y)
-        let bb = path.boundingBox
-        liveShadeBody(in: ctx, path: path, pal: livePalette(skin), top: bb.minY, bottom: bb.maxY, halfW: bb.width * 0.5, outlineWidth: 3.0)
+        liveVelvet(in: ctx, path: path, pal: livePalette(skin), shadow: false)
         ctx.restoreGState()
     }
 
     // MARK: Music: straight Mayday lightstick
+
+    /// Pure Mayday blue-sea sky colour; strong beats only breathe inside the blue-sea hue band (0.53 … 0.65).
+    private static func liveLightstickColor(skin: SkinSpec, physics: CatPhysics) -> NSColor {
+        let t = max(0, min(1, physics.musicIntensity))
+        let base = skin.mojoLightstickColor?.srgbNS ?? NSColor(srgbRed: 0.118, green: 0.722, blue: 1.0, alpha: 1) // #1EB8FF
+        let strong = max(0, min(1, (t - 0.55) / 0.45))
+        guard strong > 0.01 else { return base }
+        let wave = (sin(physics.musicPhase * 0.5) + 1) * 0.5
+        let hue = 0.53 + wave * 0.12 // cyan-blue → sky blue → pale violet-blue, never yellow-green
+        let shimmer = NSColor(hue: hue, saturation: 0.82 - wave * 0.18, brightness: 1.0, alpha: 1)
+        return blendColor(base, shimmer, t: strong * 0.55)
+    }
 
     /// Cheering with a strictly straight, equal-width Mayday lightstick (white grip → silver ring → frosted dome tube
     /// with the glowing blue crown `M`). Drawn at the doll's right side, swinging with `musicPhase`; kept while dragged.
@@ -1075,13 +1192,7 @@ extension CatRenderer {
         if pop < 0.01 { return }
         let phase = physics.musicPhase
         let beat = 0.5 + 0.5 * sin(phase * 2.0)
-        let info = MojoAtlas.characters.first { $0.id == skin.mojoId }
-        let base = skin.mojoLightstickColor?.srgbNS
-            ?? NSColor(srgbRed: 0.30, green: 0.66, blue: 1.0, alpha: 1.0)
-        let rainbow = min(1, max(0, (t - 0.55) / 0.45))
-        let hue = (phase * 0.11).truncatingRemainder(dividingBy: 1.0)
-        let rainbowColor = NSColor(hue: hue < 0 ? hue + 1 : hue, saturation: 0.85, brightness: 1.0, alpha: 1.0)
-        let glowColor = blendColor(base, rainbowColor, t: rainbow * 0.7)
+        let glowColor = liveLightstickColor(skin: skin, physics: physics)
 
         // pivot = the doll's right hand on the keyboard edge
         let hand = CGPoint(x: center.x + 62.0, y: center.y + 74.0)
@@ -1099,7 +1210,8 @@ extension CatRenderer {
         let tubeH: CGFloat = 30.0
         let tubeW: CGFloat = 9.6
         let tubeMidY = -(handleH + ringH + tubeH * 0.5)
-        // soft blue-sea → rainbow halo around the frosted tube
+        let propEdge = NSColor(calibratedRed: 0.30, green: 0.36, blue: 0.48, alpha: 1.0).cgColor
+        // soft blue-sea halo around the frosted tube
         ctx.saveGState()
         ctx.setAlpha(pop * (0.55 + 0.35 * beat))
         drawMojoSoftGlow(in: ctx, center: CGPoint(x: 0, y: tubeMidY), radius: 30.0 + beat * 8.0, color: glowColor)
@@ -1113,11 +1225,17 @@ extension CatRenderer {
         ctx.clip()
         ctx.setFillColor(NSColor.white.withAlphaComponent(0.92).cgColor)
         ctx.fill(CGRect(x: -tubeW, y: -(handleH + ringH + tubeH) - 1, width: tubeW * 2, height: tubeH + 2))
-        ctx.setFillColor(glowColor.withAlphaComponent(0.80 + 0.20 * beat).cgColor)
-        ctx.fill(CGRect(x: -tubeW, y: -(handleH + ringH + tubeH) - 1, width: tubeW * 2, height: tubeH + 2))
+        if let g = liveGrad([NSColor(srgbRed: 0.28, green: 0.82, blue: 1.0, alpha: 1).cgColor, // #47D1FF
+                             glowColor.cgColor,
+                             liveColor(0x1EB8FF)], [0.0, 0.5, 1.0]) {
+            ctx.saveGState()
+            ctx.setAlpha(0.80 + 0.20 * beat)
+            ctx.drawLinearGradient(g, start: CGPoint(x: -tubeW * 0.5, y: 0), end: CGPoint(x: tubeW * 0.5, y: 0), options: [])
+            ctx.restoreGState()
+        }
         ctx.restoreGState()
-        ctx.setStrokeColor(liveMojoInkCG)
-        ctx.setLineWidth(2.0)
+        ctx.setStrokeColor(propEdge)
+        ctx.setLineWidth(1.2)
         ctx.addPath(tube)
         ctx.strokePath()
         // silver metal ring
@@ -1142,16 +1260,16 @@ extension CatRenderer {
             ctx.drawLinearGradient(g, start: CGPoint(x: -handleW * 0.5, y: 0), end: CGPoint(x: handleW * 0.5, y: 0), options: [])
         }
         ctx.restoreGState()
-        ctx.setStrokeColor(liveMojoInkCG)
-        ctx.setLineWidth(2.0)
+        ctx.setStrokeColor(propEdge)
+        ctx.setLineWidth(1.2)
         ctx.addPath(grip)
         ctx.strokePath()
         // glowing blue crown "M" button on the grip
         let btn = CGRect(x: -3.2, y: -14.0, width: 6.4, height: 6.4)
         ctx.setFillColor(glowColor.cgColor)
         ctx.fillEllipse(in: btn)
-        ctx.setStrokeColor(liveMojoInkCG)
-        ctx.setLineWidth(1.2)
+        ctx.setStrokeColor(propEdge)
+        ctx.setLineWidth(1.0)
         ctx.strokeEllipse(in: btn)
         ctx.setStrokeColor(NSColor.white.cgColor)
         ctx.setLineWidth(1.1)
@@ -1161,7 +1279,7 @@ extension CatRenderer {
         ctx.addLine(to: CGPoint(x: 1.8, y: -12.4))
         ctx.addLine(to: CGPoint(x: 1.8, y: -8.9))
         ctx.strokePath()
-        // four floating notes / sparkles
+        // four floating notes / sparkles (blue-sea + white)
         for i in 0..<4 {
             let a = phase * 0.9 + CGFloat(i) * (.pi * 0.5)
             let nx = sin(a) * 22.0 + 4.0
@@ -1174,6 +1292,5 @@ extension CatRenderer {
             }
         }
         ctx.restoreGState()
-        let _ = info
     }
 }
