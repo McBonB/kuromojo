@@ -74,7 +74,7 @@ inline void computeBounds(Gdiplus::Bitmap* atlas, std::array<Bounds, mojo_atlas:
     // The cached atlases are already 32bppARGB (see decodePng); fall back to the slot rect if LockBits fails.
     BitmapData bd;
     Rect lock(0, 0, w, h);
-    if (argb.LockBits(&lock, ImageLockModeRead, PixelFormat32bppARGB, &bd) != Ok) return;
+    if (atlas->LockBits(&lock, ImageLockModeRead, PixelFormat32bppARGB, &bd) != Ok) return;
     const uint8_t* base = static_cast<const uint8_t*>(bd.Scan0);
     for (int s = 0; s < mojo_atlas::kSpriteCount; ++s) {
         const mojo_atlas::Rect& r = mojo_atlas::kRects[s];
@@ -93,7 +93,7 @@ inline void computeBounds(Gdiplus::Bitmap* atlas, std::array<Bounds, mojo_atlas:
         }
         out[s] = b;
     }
-    argb.UnlockBits(&bd);
+    atlas->UnlockBits(&bd);
 }
 
 inline Gdiplus::Bitmap* bitmapFor(const SkinSpec& skin) {
@@ -171,14 +171,14 @@ inline void CatRenderer::drawMojoSpriteCentered(Gdiplus::Graphics& g, Gdiplus::B
     drawMojoSprite(g, atlas, id, cx, cy, 0.5f, 0.5f, sc, rot, flipX, alpha);
 }
 
-/// Opaque bounding box of a slot (atlas px, y-down). Falls back to the slot rect when unknown.
+/// Opaque bounding box of a slot (slot-local px, y-down). Falls back to (0, 0, r.w, r.h) when unknown.
 inline Gdiplus::Rect CatRenderer::mojoOpaqueBounds(Gdiplus::Bitmap* atlas, mojo_atlas::SpriteId id) {
     const mojo_atlas::Rect& r = mojo_atlas::kRects[id];
     const auto* all = mojo_render::boundsFor(atlas);
-    if (!all) return Gdiplus::Rect(r.x, r.y, r.w, r.h);
+    if (!all) return Gdiplus::Rect(0, 0, r.w, r.h);
     const mojo_render::Bounds& b = (*all)[id];
-    if (b.maxX < 0) return Gdiplus::Rect(r.x, r.y, r.w, r.h);
-    return Gdiplus::Rect(r.x + b.minX, r.y + b.minY, b.maxX - b.minX + 1, b.maxY - b.minY + 1);
+    if (b.maxX < 0) return Gdiplus::Rect(0, 0, r.w, r.h);
+    return Gdiplus::Rect(b.minX, b.minY, b.maxX - b.minX + 1, b.maxY - b.minY + 1);
 }
 
 /// 4-point star (cheer particle). `size` is the outer radius.
@@ -362,7 +362,8 @@ inline void CatRenderer::drawMojoScene(Gdiplus::Graphics& g, const CatPhysics& p
     // Opaque art metrics of a body sprite: (centre x offset from the sprite centre, crown offset, width, height) × sc.
     auto bodyMetrics = [&](mojo_atlas::SpriteId bodyId, float sc, float& cxOff, float& topOff, float& w, float& h) {
         Rect bb = mojoOpaqueBounds(atlas, bodyId);
-        cxOff = ((float)bb.X + bb.Width * 0.5f - bodySpriteW * 0.5f) * sc;
+        float spriteW = (float)mojo_atlas::kRects[bodyId].w;
+        cxOff = ((float)bb.X + bb.Width * 0.5f - spriteW * 0.5f) * sc;
         topOff = (float)bb.Y * sc;
         w = (float)bb.Width * sc;
         h = (float)bb.Height * sc;
@@ -391,11 +392,11 @@ inline void CatRenderer::drawMojoScene(Gdiplus::Graphics& g, const CatPhysics& p
         g.FillEllipse(&glint, RectF(r.X + barW * 0.60f, r.Y + barH * 0.22f, barW * 0.14f, barH * 0.30f));
     };
     // Napping: comic sleep bubble drifting up from the crown of `sleepBody`.
-    auto drawSleepBubble = [&](float cx, float bodyTopY, float sc, mojo_atlas::SpriteId bodyId) {
+    auto drawSleepBubble = [&](Graphics& dg, float cx, float bodyTopY, float sc, mojo_atlas::SpriteId bodyId) {
         float m0, m1, m2, m3;
         bodyMetrics(bodyId, sc, m0, m1, m2, m3);
         float bubSc = sc * (0.95f + 0.12f * std::sin(t * 2.2f));
-        drawMojoSpriteCentered(g, atlas, mojo_atlas::bubble,
+        drawMojoSpriteCentered(dg, atlas, mojo_atlas::bubble,
             cx + m0 + m2 * 0.60f, bodyTopY + m1 + m3 * 0.06f + breath * 1.5f - std::fabs(std::sin(t * 1.3f)) * 3.0f, bubSc);
     };
     // Fast-typing anger mark bouncing beside the crown.
@@ -526,7 +527,7 @@ inline void CatRenderer::drawMojoScene(Gdiplus::Graphics& g, const CatPhysics& p
         drawWithRectLayerAlpha(g, 0.0f, 0.0f, 360.0f, 320.0f, slAlpha, [&](Graphics& lg) {
             drawTopAcc(lg, hx, hy - lh * 0.5f, SS, 0.0f, mojo_atlas::sleepBody, 6.0f);
             drawMojoSpriteCentered(lg, atlas, mojo_atlas::sleepBody, hx, hy, SS);
-            drawSleepBubble(hx, hy - lh * 0.5f, SS, mojo_atlas::sleepBody);
+            drawSleepBubble(lg, hx, hy - lh * 0.5f, SS, mojo_atlas::sleepBody);
         });
         return;
     }
