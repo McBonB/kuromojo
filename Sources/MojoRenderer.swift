@@ -1140,21 +1140,22 @@ extension CatRenderer {
     /// plump body, rounded tip — never a thin carrot.
     static func liveMojoScruffPath(head: CGPoint, rumpX: CGFloat, bottomY: CGFloat, hipLagX: CGFloat, startle: CGFloat) -> CGPath {
         let top = head.y - 46.0
-        let w = 50.0 - startle * 2.0
-        let h = bottomY - top
+        let w = 53.0 - startle * 2.0
+        let bot = min(bottomY, head.y + 72.0)
+        let h = bot - top
         let p = CGMutablePath()
-        let cheekY = top + h * 0.46
+        let cheekY = top + h * 0.48
         p.move(to: CGPoint(x: head.x, y: top))
         p.addCurve(to: CGPoint(x: head.x + w, y: cheekY),
                    control1: CGPoint(x: head.x + w * 0.62, y: top), control2: CGPoint(x: head.x + w, y: cheekY - h * 0.30))
-        p.addCurve(to: CGPoint(x: rumpX + w * 0.72, y: bottomY - h * 0.14),
-                   control1: CGPoint(x: head.x + w * 0.98 + hipLagX * 0.5, y: cheekY + h * 0.20), control2: CGPoint(x: rumpX + w * 0.74, y: bottomY - h * 0.30))
-        p.addCurve(to: CGPoint(x: rumpX, y: bottomY),
-                   control1: CGPoint(x: rumpX + w * 0.72, y: bottomY - h * 0.04), control2: CGPoint(x: rumpX + w * 0.38, y: bottomY))
-        p.addCurve(to: CGPoint(x: rumpX - w * 0.72, y: bottomY - h * 0.14),
-                   control1: CGPoint(x: rumpX - w * 0.38, y: bottomY), control2: CGPoint(x: rumpX - w * 0.74, y: bottomY - h * 0.30))
+        p.addCurve(to: CGPoint(x: rumpX + w * 0.76, y: bot - h * 0.14),
+                   control1: CGPoint(x: head.x + w * 0.98 + hipLagX * 0.5, y: cheekY + h * 0.20), control2: CGPoint(x: rumpX + w * 0.78, y: bot - h * 0.30))
+        p.addCurve(to: CGPoint(x: rumpX, y: bot),
+                   control1: CGPoint(x: rumpX + w * 0.76, y: bot - h * 0.04), control2: CGPoint(x: rumpX + w * 0.40, y: bot))
+        p.addCurve(to: CGPoint(x: rumpX - w * 0.76, y: bot - h * 0.14),
+                   control1: CGPoint(x: rumpX - w * 0.40, y: bot), control2: CGPoint(x: rumpX - w * 0.76, y: bot - h * 0.04))
         p.addCurve(to: CGPoint(x: head.x - w, y: cheekY),
-                   control1: CGPoint(x: rumpX - w * 0.74, y: bottomY - h * 0.30), control2: CGPoint(x: head.x - w * 0.98 + hipLagX * 0.5, y: cheekY + h * 0.20))
+                   control1: CGPoint(x: rumpX - w * 0.78, y: bot - h * 0.30), control2: CGPoint(x: head.x - w * 0.98 + hipLagX * 0.5, y: cheekY + h * 0.20))
         p.addCurve(to: CGPoint(x: head.x, y: top),
                    control1: CGPoint(x: head.x - w, y: cheekY - h * 0.30), control2: CGPoint(x: head.x - w * 0.62, y: top))
         p.closeSubpath()
@@ -1195,7 +1196,7 @@ extension CatRenderer {
         let glowColor = liveLightstickColor(skin: skin, physics: physics)
 
         // pivot = the doll's right hand on the keyboard edge
-        let hand = CGPoint(x: center.x + 62.0, y: center.y + 74.0)
+        let hand = CGPoint(x: center.x + 62.0, y: center.y + 56.0)
         let sway = sin(phase * 1.0) * 0.42 * pop
         ctx.saveGState()
         ctx.setAlpha(pop)

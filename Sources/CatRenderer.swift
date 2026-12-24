@@ -243,7 +243,7 @@ enum CatRenderer {
         let breath = physics.breathingOffset
         let headLift: CGFloat = build(skin).headLift
         // Live Bubu: the head hit ellipse follows the dropped ball centre (58 × 48) so petting lands on the doll.
-        let liveDrop: CGFloat = skin.isLiveMojo ? 40.0 : 0.0
+        let liveDrop: CGFloat = skin.isLiveMojo ? 54.0 : 0.0
         let headCenter = CGPoint(x: cx + physics.bodyTilt.value * 42, y: 124 + headLift + physics.headOffsetY.value + breath + liveDrop)
 
         // Head hit ellipse (strictly on the cat's head — never overlaps keyboard); follows head size + cheeks.
@@ -308,7 +308,7 @@ enum CatRenderer {
         let cx = CatPhysics.seatAnchor.x + physics.bodyShiftX.value
         let breath = physics.breathingOffset
         let headLift: CGFloat = build(skin).headLift
-        let liveDrop: CGFloat = skin.isLiveMojo ? 40.0 : 0.0
+        let liveDrop: CGFloat = skin.isLiveMojo ? 54.0 : 0.0
         let headCenter = CGPoint(x: cx + physics.bodyTilt.value * 42, y: 124 + headLift + physics.headOffsetY.value + breath + liveDrop)
         if hypot((p.x - headCenter.x) / ((skin.isLiveMojo ? 58.0 : 44.0 * shape.cheekFullness) * shape.headScale),
                  (p.y - headCenter.y) / ((skin.isLiveMojo ? 48.0 : 38.0) * shape.headScale)) <= 1.0 {
@@ -953,8 +953,8 @@ enum CatRenderer {
         let baseHead = headPosition(physics, skin: skin)
         let sharedSleepHead = ["builtin:0", "builtin:1", "builtin:2", "builtin:3"].contains(skin.id)
             ? (standardBuild.headLift - build(skin).headLift) * lieS : 0
-        // Live Bubu: the ball centre drops onto the keyboard's back edge (awake ≈ y 166, napping pillow ≈ y 196).
-        let liveHeadDrop: CGFloat = skin.isLiveMojo ? (40.0 * (1.0 - lieS * 0.72)) : 0.0
+        // Live Bubu: the ball centre drops snugly onto the keyboard's back edge (awake ≈ y 180, napping pillow ≈ y 201).
+        let liveHeadDrop: CGFloat = skin.isLiveMojo ? (54.0 * (1.0 - lieS * 0.72)) : 0.0
         let localHeadCenter = CGPoint(x: baseHead.x - lieS * 4.0, y: baseHead.y + lieS * 60.0 + sharedSleepHead + liveHeadDrop)
         let holdingGamepad = skin.supportsGamepad && physics.holdsGamepad
         let tailInFront = !holdingGamepad && (physics.tailTyping.value > 0.05 || lieS >= 0.45)
@@ -5753,12 +5753,12 @@ enum CatRenderer {
         let armSp = skin.shape.armSpacing
         let armLen = skin.shape.armLength
         let armRY = skin.shape.armRootY
-        // Live Bubu: short chubby arms sprout from the lower sides of the ball (≈ ±44, y ≈ 186) and rest on the
-        // keyboard's back edge — the typing arm length stays natural.
-        let shX: CGFloat = skin.isLiveMojo ? 44.0 * bw : bd.shoulderX * bw * armSp
+        // Live Bubu: short chubby arms sprout inside the lower sides of the ball (≈ ±40, y ≈ 200) and rest on the
+        // keyboard's back edge — zero floating gap between ball and shoulders.
+        let shX: CGFloat = skin.isLiveMojo ? 40.0 * bw : bd.shoulderX * bw * armSp
         let approved = !skin.colorpoint && skin.palette.belly != nil && skin.palette.belly == skin.palette.legs && !skin.idleLegsTinted && !skin.marks.isEmpty
         let shoulderDepth: CGFloat = max(16.0, (approved ? 43.0 : 49.0) - armRY)
-        let liveShoulderY: CGFloat = seatY - 18.0 + lieS * 10.0
+        let liveShoulderY: CGFloat = seatY - 26.0 + lieS * 10.0
         let tiltChinDrop: CGFloat = abs(sin(physics.headTilt.value)) * 20.0 * skin.shape.cheekFullness * skin.shape.headScale + max(0, skin.shape.headScale - 1.0) * 32.0
         let faceClearance: CGFloat = (approved ? 52.0 : 51.0) + tiltChinDrop
         let faceBottom = headBottom + faceClearance
@@ -5777,9 +5777,9 @@ enum CatRenderer {
         // Align idle sitting forearm root with typing shoulder(±shX) when awake; keep inward/downward tuck during sleep.
         let leftIdleTop = CGPoint(x: leftShoulder.x + lieS * 5.0, y: leftShoulder.y + lieS * 16.0)
         let rightIdleTop = CGPoint(x: rightShoulder.x - lieS * 5.0, y: rightShoulder.y + lieS * 16.0)
-        let idleBotX: CGFloat = (skin.isLiveMojo ? 33.0 : bd.idleBotX * bw * armSp) - lieS * 4.5
+        let idleBotX: CGFloat = (skin.isLiveMojo ? 31.0 : bd.idleBotX * bw * armSp) - lieS * 4.5
         let idleBotY: CGFloat = skin.isLiveMojo
-            ? max(liveShoulderY + 26.0, seatY + 8.0 + lieS * 8.0)
+            ? seatY + 4.0 + lieS * 6.0
             : max(max(leftIdleTop.y, rightIdleTop.y) + 14.0, (seatY + 12.0 + (armLen - 1.0) * 16.0) + lieS * 12.0)
         let idleAlpha: CGFloat = 1.0 - smoothstep(0.48, 0.78, lieS)
         let elbowFlare = (armLen - 1.0) * 18.0
@@ -5891,11 +5891,11 @@ enum CatRenderer {
         if skin.isLiveMojo {
             // Same jointed plush arm as typing / mouse / pen / cover / scruff: zero visual seam between poses.
             let sign: CGFloat = isLeft ? -1.0 : 1.0
-            // Short chubby velvet arm resting against the lower side of the ball (never a long noodle in front of the belly).
-            drawLimb(in: ctx, start: CGPoint(x: top.x + sign * 1.0, y: top.y + 8.0),
-                     control: CGPoint(x: top.x + sign * 5.0, y: top.y + 16.0),
-                     end: CGPoint(x: bottom.x, y: bottom.y - 3.0),
-                     startWidth: 21.0, endWidth: 18.5, outlineOnLeftSide: !isLeft, outlineAlpha: 0.78,
+            // Short chubby velvet arm sprouting seamlessly from the lower side of the ball onto the keyboard edge.
+            drawLimb(in: ctx, start: CGPoint(x: top.x - sign * 2.0, y: top.y),
+                     control: CGPoint(x: top.x + sign * 6.0, y: (top.y + bottom.y) * 0.52),
+                     end: CGPoint(x: bottom.x, y: bottom.y - 2.0),
+                     startWidth: 22.0, endWidth: 19.0, outlineOnLeftSide: !isLeft, outlineAlpha: 0.78,
                      skin: skin, frontPaw: true, outlineOnly: outlineOnly)
             return
         }
@@ -10116,14 +10116,14 @@ enum CatRenderer {
             let extraOutlineW: CGFloat = (pal.outline != nil) ? 2.0 : 0.0
             let whiteRimW = blackOutlineWidth * 2.0 + extraOutlineW
             ctx.saveGState()
+            ctx.setStrokeColor(blackOutlineColor.cgColor)
             if !isLive {
-                ctx.setStrokeColor(blackOutlineColor.cgColor)
                 ctx.setLineWidth(tailW + whiteRimW)
                 ctx.addPath(tailCurvePath)
                 ctx.strokePath()
             }
             ctx.setLineWidth(whiteRimW)
-            for l in [backLeftLimb, backRightLimb, frontLeftLimb, frontRightLimb] {
+            for l in (isLive ? [frontLeftLimb, frontRightLimb] : [backLeftLimb, backRightLimb, frontLeftLimb, frontRightLimb]) {
                 ctx.addPath(limbGeo(l).rim)
                 ctx.strokePath()
             }
@@ -10229,9 +10229,11 @@ enum CatRenderer {
                             tailTipOverride: tailTip, anchors: [.tailTip])
         }
 
-        // 2. Dangling hind legs emerging from the lower belly hem
-        drawDragLimb(backLeftLimb)
-        drawDragLimb(backRightLimb)
+        // 2. Dangling hind legs emerging from the lower belly hem (Bubu: round radish bottom, no cat hind legs)
+        if !isLive {
+            drawDragLimb(backLeftLimb)
+            drawDragLimb(backRightLimb)
+        }
 
         // 3. Native 3D Ears tucked cleanly behind the head crown (seamless ear bases just like seated mode!)
         drawEarsLayer(in: ctx, center: headCenter, physics: physics, skin: skin)
