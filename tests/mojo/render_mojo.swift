@@ -2,6 +2,7 @@
 //   _tmp/mojo-verify/bubu-poses.png   (orange Bubu: idle / typing + lightstick / music cheer / napping / scruff-lifted)
 // Plus the 12 × 19 slot decode smoke assertions (every character atlas decodes; sprite sizes match MojoAtlas.rects).
 //   _tmp/mojo-verify/all-12-live.png  (all 12 MOJO characters typing on the real comic keyboard with lightsticks)
+//   _tmp/mojo-verify/live-bubu-expressions.png  (live 2.5D Bubu pair on the standard-cat engine: 12 expressions / poses)
 // Build + run:  bash tests/mojo/run.sh   (compiles like scripts/check-skins.sh: CatSettings → RenderSettings,
 // CatPhysics without `private(set) `, MojoRenderer.swift appended to the renamed renderer).
 import AppKit
@@ -215,6 +216,69 @@ func nonBackgroundPixels(_ img: CGImage) -> Int {
 }
 for (name, p) in bubuPoses { check(nonBackgroundPixels(render(p)) > 4000, "pose '\(name)' drew content") }
 for img in cells { check(nonBackgroundPixels(img) > 4000, "character panel drew content") }
+
+// 4. Live 2.5D Bubu pair on the standard-cat engine: 12 expressions / poses → _tmp/mojo-verify/live-bubu-expressions.png
+let blue = SkinSpec.builtInMojo("bubu-blue")
+check(bubu.isLiveMojo && blue.isLiveMojo, "bubu-orange / bubu-blue are live MOJO")
+check(SkinSpec.builtInMojo("banana-bro").isLiveMojo == false, "other MOJO stay on the sprite rig")
+check(!bubu.usesDouniDesk && bubu.supportsSkinSwap && bubu.supportsGamepad, "live Bubu keeps skin-swap + gamepad, leaves the Douni desk")
+check(SkinSpec.builtInMojo("banana-bro").usesDouniDesk && !SkinSpec.builtInMojo("banana-bro").supportsSkinSwap, "sprite MOJO keep the Douni desk rules")
+
+/// Drives the standard-cat springs (not the Douni raise channels) for one live pose.
+func live(_ skin: SkinSpec, time: CGFloat = 1.7, yaw: CGFloat = 0, pitch: CGFloat = 0, gaze: CGPoint = .zero,
+          hunt: CGFloat = 0, happy: CGFloat = 0, petBody: CGFloat = 0, anger: CGFloat = 0, dizzy: CGFloat = 0,
+          sleep: CGFloat = 0, lie: CGFloat = 0, yawn: CGFloat = 0, cover: CGFloat = 0,
+          music: CGFloat = 0, musicPhase: CGFloat = 0, scruff: CGFloat = 0, swing: CGFloat = 0,
+          typing: Bool = false, swap: CatPhysics.SkinSwapState? = nil) -> CatPhysics {
+    let p = CatPhysics()
+    p.time = time
+    p.headYaw.value = yaw; p.headYaw.target = yaw
+    p.headPitch.value = pitch; p.headPitch.target = pitch
+    p.headTilt.value = yaw * 0.06
+    p.eyeGaze.x.value = gaze.x; p.eyeGaze.y.value = gaze.y
+    p.huntIntensity.value = hunt
+    p.petHeadIntensity = happy; p.petBodyIntensity = petBody
+    p.angerIntensity.value = anger; p.angerIntensity.target = anger
+    p.dizzyIntensity.value = dizzy; p.dizzyIntensity.target = dizzy; p.dizzyPhase = 2.1
+    p.sleepiness = sleep
+    p.lieIntensity.value = lie; p.lieIntensity.target = lie
+    p.yawnAmount = yawn
+    p.pluginFrontPawCoverProgress = cover
+    p.musicIntensity = music; p.musicPhase = musicPhase
+    p.scruffDrag.value = scruff; p.scruffDrag.target = scruff; p.scruffSwing.value = swing
+    if typing {
+        p.rightPaw.x.value = 236; p.rightPaw.y.value = 262; p.rightPawTyping = true
+        p.leftPaw.x.value = 150; p.leftPaw.y.value = 258; p.leftPawTyping = true
+        p.kbImpactY.value = 0.5; p.kbImpactTilt.value = 0.2
+    }
+    p.skinSwap = swap
+    RenderSettings.shared.overrideSkin = skin
+    return p
+}
+let liveCells: [(String, SkinSpec, CatPhysics)] = [
+    ("1 idle · head turned right · gaze right", bubu, live(bubu, yaw: 0.8, gaze: CGPoint(x: 0.8, y: 0.1))),
+    ("2 typing on the 3D keyboard", bubu, live(bubu, time: 2.3, anger: 0.1, typing: true)),
+    ("3 hunt: boba pupils + twin highlights", bubu, live(bubu, time: 1.2, pitch: -0.3, gaze: CGPoint(x: -0.5, y: 0.3), hunt: 1.0)),
+    ("4 petted: happy ^ ^ eyes", bubu, live(bubu, time: 1.9, happy: 0.9, petBody: 0.5)),
+    ("5 fast typing: angry + 💢", bubu, live(bubu, time: 2.2, anger: 1.0, typing: true)),
+    ("6 dizzy: @ @ spiral eyes + stars + slump", bubu, live(bubu, time: 3.0, dizzy: 1.0)),
+    ("7 sleepy: plush eyelids half down + big yawn", bubu, live(bubu, time: 0.8, sleep: 0.35, yawn: 0.5)),
+    ("8 napping pillow on the keyboard (sleep = lie = 1, ︶ ︶)", bubu, live(bubu, time: 5.1, sleep: 1.0, lie: 1.0)),
+    ("9 both paws cover eyes (plugin)", bubu, live(bubu, time: 1.4, yaw: -0.2, cover: 1.0)),
+    ("10 music: blue-sea lightstick #1EB8FF + notes", bubu, live(bubu, time: 3.3, pitch: -0.3, gaze: CGPoint(x: 0.3, y: -0.4), music: 1.0, musicPhase: 1.2)),
+    ("11 scruff lift: chubby round radish + startled o (no cat ghost)", bubu, live(bubu, time: 4.2, scruff: 1.0, swing: 0.3, typing: true)),
+    ("12 blue Bubu: stubborn brows + typing + skin-swap bump", blue, live(blue, time: 2.6, anger: 0.35, typing: true,
+                                                                     swap: CatPhysics.SkinSwapState(phase: .bump, elapsed: CatPhysics.skinSwapIncomingDuration + CatPhysics.skinSwapBumpDuration * 0.15, fromSkin: bubu))),
+]
+check(liveCells.count == 12, "12 live cells")
+let liveImgs = liveCells.map { cell -> CGImage in
+    RenderSettings.shared.overrideSkin = cell.1
+    return render(cell.2)
+}
+for (i, img) in liveImgs.enumerated() { check(nonBackgroundPixels(img) > 4000, "live cell \(i + 1) '\(liveCells[i].0)' drew content") }
+let liveSheet = sheet(cells: liveImgs, cols: 4, labels: liveCells.map { $0.0 })
+let liveUrl = write(liveSheet, "live-bubu-expressions.png")
+check(liveSheet.width == 4 * (W + 8) + 8, "live-bubu-expressions.png size")
 
 if failures != 0 { print("\(failures) check(s) failed"); exit(1) }
 print("PASS: MOJO renderer — \(bubuUrl.path) (\(bubuImg.width)x\(bubuImg.height)), \(allUrl.path) (\(allImg.width)x\(allImg.height))")
