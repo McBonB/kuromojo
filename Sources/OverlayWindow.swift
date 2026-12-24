@@ -2221,11 +2221,13 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
                 popup.addItem(withTitle: CatSettings.shared.appLanguage == .zh ? info.nameZh : info.nameEn)
                 skinIds.append("mojo:\(info.id)")
             }
-            popup.menu?.addItem(.separator())
-            skinIds.append("")
-            for sk in SkinLibrary.shared.skins {
-                popup.addItem(withTitle: SkinLibrary.shared.displayName(for: sk))
-                skinIds.append("custom:\(sk.id)")
+            if !SkinLibrary.shared.skins.isEmpty {
+                popup.menu?.addItem(.separator())
+                skinIds.append("")
+                for sk in SkinLibrary.shared.skins {
+                    popup.addItem(withTitle: SkinLibrary.shared.displayName(for: sk))
+                    skinIds.append("custom:\(sk.id)")
+                }
             }
             let activeToken = s.customSkin.hasPrefix("mojo:") ? s.customSkin : "custom:\(s.customSkin)"
             if !s.customSkin.isEmpty, let idx = skinIds.firstIndex(of: activeToken) {

@@ -2379,9 +2379,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             "当前运行的是基于 KuroCat 的 KuroMojo 非官方二开版本（内置 MOJO 玩偶家族）。\n\n为避免被上游 chanke17/KuroCat 的安装包静默覆盖而丢失 MOJO 功能，本版本不提供自动覆盖安装更新；可前往上游发布页查看 KuroCat 最新版本，或关注 KuroMojo 项目获取跟进更新。",
             "You are running KuroMojo, an unofficial fork of KuroCat with the built-in MOJO plush family.\n\nTo avoid silently overwriting this build (and losing MOJO) with the upstream chanke17/KuroCat package, in-app self-install is disabled. You can open the upstream release page to see the latest KuroCat, or follow the KuroMojo project for updates.",
             "Вы запускаете KuroMojo — неофициальный форк KuroCat со встроенной серией MOJO.\n\nЧтобы случайно не перезаписать эту сборку пакетом upstream chanke17/KuroCat, автоустановка обновлений отключена. Можно открыть страницу релизов upstream или следить за проектом KuroMojo.")
-        alert.addButton(withTitle: L("打开发布页", "Open Release Page", "Открыть страницу релизов"))
         alert.addButton(withTitle: L("好", "OK", "ОК"))
-        if runModalAlert(alert) == .alertFirstButtonReturn, let url = URL(string: AppDelegate.updatePageURLString) {
+        alert.addButton(withTitle: L("查看上游 KuroCat", "View Upstream KuroCat", "Открыть upstream KuroCat"))
+        if runModalAlert(alert) == .alertSecondButtonReturn, let url = URL(string: AppDelegate.updatePageURLString) {
             NSWorkspace.shared.open(url)
         }
         return true
