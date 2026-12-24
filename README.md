@@ -1,127 +1,68 @@
 <p align="center">
 
-> **Official Website / [KuroCat 官网](https://kurocat.cc/)**: [`https://kurocat.cc`](https://kurocat.cc/) · **Workshop & Plugins / [皮肤工坊与插件市场](https://workshop.kurocat.cc/)**: [`https://workshop.kurocat.cc`](https://workshop.kurocat.cc/) — Pure-native Swift / Win32 C++17 / GTK3 desktop cat pet by `chanke17` (zero Electron/Tauri).
-> **Security & Provenance**: [SECURITY.md](SECURITY.md) · [SHA-256 Verification](https://kurocat.cc/security/)
-> **Quick Links**: [Download Center](https://kurocat.cc/download/) · [OBS Guide](https://kurocat.cc/en/obs-guide/) · [143+ Community Skins](https://workshop.kurocat.cc/skins/) · [11 Official Plugins](https://workshop.kurocat.cc/plugins/)
+# KuroMojo
 
-  <img src="assets/readme/hero.svg" width="100%" alt="KuroCat — a tiny native black cat that types, mouses and games right along with you. macOS, Windows, Linux / UOS.">
+### Mayday × STAYREAL MOJO FAMILY Desktop Doll Pet
+**Forked from [KuroCat](https://github.com/chanke17/KuroCat) · Unofficial · Non-commercial · Fan project**
+
+<b>English</b> · <a href="README.zh-CN.md">简体中文</a>
+
 </p>
 
-<p align="center">
-  <a href="https://github.com/chanke17/KuroCat/releases/latest"><img src="https://img.shields.io/github/v/release/chanke17/KuroCat?style=flat-square&color=16161A&label=Release" alt="Latest Release"/></a>
-  <a href="https://github.com/chanke17/KuroCat/releases"><img src="https://img.shields.io/github/downloads/chanke17/KuroCat/total?style=flat-square&color=16161A&label=Downloads" alt="Total Downloads"/></a>
-  <a href="https://github.com/chanke17/KuroCat/stargazers"><img src="https://img.shields.io/github/stars/chanke17/KuroCat?style=flat-square&color=16161A&label=Stars" alt="GitHub Stars"/></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/chanke17/KuroCat?style=flat-square&color=16161A" alt="MIT License"/></a>
-  <a href="https://signpath.io/"><img src="https://img.shields.io/badge/Code%20Signing-SignPath.io-16161A?style=flat-square" alt="Code Signing by SignPath.io"/></a>
-</p>
-
-<p align="center">
-  <b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ru.md">Русский</a>
-  <br/>
-  <a href="https://kurocat.cc/"><b>KuroCat 官网</b></a> ·
-  <a href="https://github.com/chanke17/KuroCat/releases/latest"><b>Download</b></a> ·
-  <a href="https://kurocat.cc/en/download/">Official Download Center</a> ·
-  <a href="https://kurocat.cc/en/">Live demo</a> ·
-  <a href="https://workshop.kurocat.cc/">Skin Workshop</a> ·
-  <a href="https://workshop.kurocat.cc/#plugins">Plugin Market</a> ·
-  <a href="https://kurocat.cc/obs-guide/">OBS guide</a>
-</p>
-
-<br/>
-
-<p align="center">
-  <img src="assets/demo_typing.gif" width="32%" alt="The cat types along as you press keys; pressed keys pop up as keycaps"/>
-  <img src="assets/demo_hunting.gif" width="32%" alt="Shake the mouse fast and the cat enters hunting mode with big round eyes"/>
-  <img src="assets/demo_combo.gif" width="32%" alt="Typing while dragging the mouse; a third key is pressed with the hind paw"/>
-</p>
-<p align="center"><sub><b>Typing</b> — every key you press, it presses &nbsp;·&nbsp; <b>Hunting</b> — shake the mouse for boba eyes &nbsp;·&nbsp; <b>Combo</b> — 3 keys? it uses a hind paw</sub></p>
+> ⚠️ **Unofficial & non-commercial notice**: KuroMojo is an **open-source fork maintained by fans**. It is **not affiliated with, endorsed by, or licensed by STAYREAL, B'in Music, Mayday** or any of their companies. **All commercial activity is strictly prohibited** (selling, paid distribution, traffic monetisation, merchandising, corporate use, claiming official endorsement, etc.). Character visuals and brand names are **not covered by the MIT license**. See [ASSET-NOTICE.md](ASSET-NOTICE.md).
 
 ---
 
-KuroCat is a black cat that sits on your desktop in front of a tiny keyboard and mouse. It mirrors **what your hands are doing in real time**: keys, combos, mouse movement, even inside full-screen games. It is a native app on every platform, so it stays small, light, and private. Streamers use it as a transparent OBS overlay; everyone else just likes the company.
+KuroMojo brings the 12 MOJO FAMILY dolls (Orange Bubu, Blue Stubborn Bubu, Pure Bunny, Banana Bro, Shy Strawberry, …) onto your desktop. They sit in front of a tiny keyboard and mouse and **mirror your hands in real time** — press a key and they press it, shake the mouse and they go into "hunting" mode, chain keystrokes and they **raise a cheering light stick** in Mayday blue. While music plays, the light stick **sways and breathes between blue-ocean and rainbow**, with star-and-note particles floating around.
 
-### Key Facts (`v1.10.0`)
+All three platforms (macOS / Windows / Linux) are **pure-native apps** (Swift / Win32 C++17 / GTK3) — zero Electron, zero Tauri, tiny footprint, and your input never leaves your machine.
 
-| Attribute | Verified Value |
+### Key features
+
+| Feature | Details |
 | :--- | :--- |
-| **Latest Release** | **`v1.10.0`** (2026-12-22, actively maintained) |
-| **Architecture** | 100% pure-native Swift (macOS), Win32 C++17 + GDI+ (Windows), C++17 + GTK3/Cairo (Linux / UOS 20 / Kylin V10) — zero Electron, zero Tauri |
-| **Package Sizes** | Windows `.exe` **1.69 MB** (`1,772,032` B) / `.zip` **853 KB** · macOS Universal **2.11 MB** (`2,209,039` B) · Linux `.deb` **448–513 KB** |
-| **Creator Ecosystem** | [**143+ free `.kurocat` skins**](https://workshop.kurocat.cc/skins/) · **140+ accessories** · **45+ `.kurokb` keyboards** · [**11 official `.kuroplugin` add-ons**](https://workshop.kurocat.cc/plugins/) (10 live web-tryable + 1 desktop-only, with native visual Plugin Settings UI) |
-| **License & Privacy** | MIT License · 100% local RAM input processing · zero keystroke logging or telemetry |
+| **Dedicated doll rendering engine** | The `.kurocat` skin protocol adds `renderStyle: "mojo"`, implemented in sync on macOS (`Sources/MojoRenderer.swift`), Windows (`windows/src/MojoRenderer.hpp`) and Linux (`linux/src/MojoRenderer.hpp`), with sitting / sleeping / lifted / typing / mouse-holding poses plus independent facial parts and bouncy top accessories |
+| **12 built-in MOJO FAMILY skins** | Available in the "MOJO Family (12)" submenu on all three platforms — no manual import needed (see table below) |
+| **Mayday blue-ocean / colour-changing light-stick effects** | Lights up and sways to the beat while music plays (blue-ocean ↔ rainbow breathing); automatically raises the glowing stick with star-note particles on typing combos, fast typing or happy head-pats |
+| **Matching blue-ocean keyboard skin** | `skins/mojo/mayday-blue-sea.kurokb` works on all three platforms |
+| **Freely extensible `.kurocat` doll skins** | Custom 1024×384 doll atlases via `mojoAtlasPng`, custom cheering colour via `mojoLightstickColor`, character via `mojoId`; fully backward compatible with existing cat skins |
+| **Everything inherited from upstream** | 2.5D spherical head tracking, hunting big-eyes, foot / tail key presses, keyboard glow, mechanical-key & purr sounds, game mode, click-through, plugin system, tri-lingual UI |
 
-### Official Domain & Entity Disambiguation
+### The full MOJO FAMILY lineup (12)
 
-| Domain / Repository | Project & Architecture | Trust Status |
-| :--- | :--- | :--- |
-| **`kurocat.cc`** / **`workshop.kurocat.cc`** / **`chanke17/KuroCat`** | **This project (original pure-native 2.5D KuroCat)**: Swift / Win32 C++17 / GTK3 (`~1.6–2.1 MB`, ICP `京ICP备2025127017号-4`) | Official & Safe (SHA-256 verified) |
-| `kurocat.org` / `qianyiai/KuroCat` | Independent same-name open-source project (Rust + Tauri v2) | Unaffiliated (no fork or ownership relationship) |
-| `kurocat.net` | **High-risk unfiled copycat site** | **DO NOT DOWNLOAD** — unrelated to KuroCat |
+| # | English name | 中文名 | `mojoId` | Skin file | Light stick |
+| :-: | :--- | :--- | :--- | :--- | :--- |
+| 1 | Orange Bubu | 橙色卜卜 | `bubu-orange` | `skins/mojo/bubu-orange.kurocat` | `#1E90FF` Mayday blue |
+| 2 | Blue Stubborn Bubu | 蓝色倔强卜 | `bubu-blue` | `skins/mojo/bubu-blue.kurocat` | `#38BDF8` sky blue |
+| 3 | Pure Bunny | 纯真兔 | `pure-bunny` | `skins/mojo/pure-bunny.kurocat` | `#FF85B3` sakura pink |
+| 4 | Banana Bro | 四处流香香蕉哥 | `banana-bro` | `skins/mojo/banana-bro.kurocat` | `#FFD43B` cheer gold |
+| 5 | Shy Strawberry | 羞羞答答小草莓 | `shy-strawberry` | `skins/mojo/shy-strawberry.kurocat` | `#FF4D6D` strawberry red |
+| 6 | Sweet Green Apple | 野蛮甜青苹果 | `green-apple` | `skins/mojo/green-apple.kurocat` | `#4ADE80` apple green |
+| 7 | Miss Pear | 鸭梨大小姐 | `miss-pear` | `skins/mojo/miss-pear.kurocat` | `#FACC15` pear yellow |
+| 8 | Cherry Twins | 红得发紫樱桃姐妹 | `cherry-twins` | `skins/mojo/cherry-twins.kurocat` | `#E11D48` cherry red |
+| 9 | Pumpkin Baby | 人见人爱南瓜贝贝 | `pumpkin-baby` | `skins/mojo/pumpkin-baby.kurocat` | `#FB923C` warm orange |
+| 10 | Cozy Golden Shrimp | 窝心暖暖金多虾 | `golden-shrimp` | `skins/mojo/golden-shrimp.kurocat` | `#FF7A45` shrimp orange |
+| 11 | Stubborn Bird | 逆风飞翔倔鸟仔 | `stubborn-bird` | `skins/mojo/stubborn-bird.kurocat` | `#60A5FA` stubborn blue |
+| 12 | Slacker Bear | 人生海海摸鱼熊 | `slacker-bear` | `skins/mojo/slacker-bear.kurocat` | `#A78BFA` star-sea purple |
 
-## Why KuroCat
+> 🖼️ **Offline preview gallery**: open [`homepage/mojo-gallery.html`](homepage/mojo-gallery.html) in any browser (single file, no external links, works offline) to browse all 12 doll cards and try the "Blue-Ocean Night Mode" with breathing light sticks.
 
-| | KuroCat | Electron / web-based pets |
-| :--- | :--- | :--- |
-| **Size** | **~1.7 MB** single dependency-free Windows `.exe` | 80 MB – 150 MB+ (bundled Chromium) |
-| **Resources** | Native Swift / C++17, adaptive 30/20/10 fps idle throttling | Heavy background renderer process |
-| **In-game input** | **True NKRO hardware capture**, works in DirectX / Vulkan games | Often blocked by IME, game focus, or UAC |
-| **Animation** | Live2D-style spherical head tracking, hunting boba eyes, long-cat drag | Static sprite swaps |
-| **Skins & AI** | Online [2.5D Skin Workshop](https://workshop.kurocat.cc/) + [AI MCP Server](https://github.com/chanke17/KuroCat-Workshop/tree/main/mcp) | Manual image / asset editing |
-| **Privacy** | **100% local in-memory processing**, zero keystroke logging | Closed-source or telemetry-heavy |
+### How it works
 
-## How it works
-
-<p align="center">
-  <img src="assets/readme/how-it-works.svg" width="100%" alt="On each platform KuroCat reads hardware input (IOHIDManager + CGEventTap on macOS, Raw Input on Windows, XInput2 + evdev on Linux) and draws it with a native renderer (CoreGraphics, GDI+, GTK3/Cairo) into a transparent overlay. Everything stays in local memory.">
-</p>
-
-- **macOS** — dual-layer `IOHIDManager` (kernel HID) + `CGEventTap`, unaffected by IME switching. Handles held `WASD`, combos, standalone modifiers (`⌘ ⇧ ⌥ ⌃ Fn`), arrow keys and `F1–F12`.
-- **Windows** — `Raw Input API (RIDEV_INPUTSINK)` hardware scan codes, so keystrokes and mouse micro-movements still register inside DirectX / Vulkan games.
-- **Linux & UOS / Kylin** — dual-layer `XInput2` + kernel `evdev`. **Works without `sudo` on UOS / Deepin / Ubuntu X11**; on Wayland, `.deb` automatically installs a session-scoped `udev` `uaccess` rule (or run `bash install.sh --with-input-access`).
-
-## What it does
-
-- **2.5D head tracking** — head, ears, eyes and whiskers turn toward your cursor with spherical perspective. Keyboard and mouse face the cat, matching a left-hand-keyboard / right-hand-mouse posture.
-- **Hunting mode** — shake the mouse fast: pupils dilate into big round boba eyes, the cat crouches and its tail wags faster.
-- **Hind paw & tail** — hold 3 keys and it lifts a hind paw to press the extra one; hold 4 and the tail joins in.
-- **Keyboard marquee** — compact toggle + 4 marquee modes sweeping across the keyboard across all three platforms, faster and longer with more keys held.
-- **Mechanical keyboard & purr** — 3D keycaps whose tops sink when pressed, optional switch sounds (Linear / Tactile / Clicky / Mahjong, off by default), optional purr (`PetOrSleep` / Ambient, off by default on fresh installs) with a unified volume slider, and **auto-mute purr during music playback or fullscreen games** without overwriting your saved settings.
-- **Game Mode & fine-grained behavior controls (`v1.10.0`)** — one-click **Game Mode** (temporarily links Always Hold Mouse + Lock Eyes Center + Mute Purr and restores your saved preferences on exit), 3-state **Mouse Hold** (`Auto` / `Always` / `Never`), 4-tier **Sleep Delay** (`45s` / `3m` / `5m` / `Never`), **Lock Eyes Center**, and `75%–200%` **Floating Key Badge Size** scaling.
-- **Layered 3-tab settings & streamlined 8-item menu** — unified across macOS, Windows, and Linux (`Appearance & Sound`, `Interaction & System` with collapsible Detail Tweaks preserving every gesture/bubble toggle, and `Support Author` with embedded WeChat QR), plus a tight 64pt macOS canvas margin.
-- **Petting & sleep** — stroke its head for happy closed eyes `— —` and shimmer particles; leave it idle and it dozes off with floating `z`s.
-- **Click-through** — transparent areas pass clicks through; **Full Click-Through** for competitive gaming, plus Launch at Login.
-- **Skins, batch manager, outline & stats** — unified 4 built-in cats (Classic Black, Siamese, American Shorthair, Orange & White, with smooth legacy fallback on Windows) and 6 eye colors, plus **143+ community `.kurocat` skins** with inline single-delete & modal **Batch Manage** (search, select all/clear, bulk delete), `.kurokb` keyboard delete on all 3 platforms, customizable outer outline color (5 presets + native color picker), and smooth rounded keyboards. 3 keyboard themes, 5 sizes, daily keystroke counter and live KPM.
-- **Plugin Market (`.kuroplugin` v1) & Visual Plugin Settings (`v1.10.0`)** — keep the desktop core light and add optional plugins on demand (**11 official plugins** at [workshop.kurocat.cc/#plugins](https://workshop.kurocat.cc/#plugins): Pomodoro timer, privacy paw cover, hover fade, combo FX, Caps Lock indicator, edge peek hide, ear boing pet, music beat pulse, voice mouth sync, skin swap theater, app focus mood) and configure them visually with live hot-reload in the native **Plugin Settings…** window — zero manual JSON editing and zero overhead when none are installed.
-- **Three UI languages** — 简体中文 / English / Русский, in **Settings → Language** on every platform.
-- **Verified updates** — the in-app updater installs a release only when its SHA-256 matches the digest GitHub publishes for it (the China mirror is just a faster download source).
-
-<details>
-<summary><b>Built-in skins — 6-state previews</b></summary>
-<br/>
-
-| Classic Black Cat | Siamese Cat |
-| :---: | :---: |
-| <img src="assets/preview_black.jpg" width="420" alt="Classic Black Cat preview"/> | <img src="assets/preview_siamese.jpg" width="420" alt="Siamese Cat preview"/> |
-
-| American Shorthair | Orange & White Cat |
-| :---: | :---: |
-| <img src="assets/preview_shorthair.jpg" width="420" alt="American Shorthair preview"/> | <img src="assets/preview_orangeWhite.jpg" width="420" alt="Orange & White Cat preview"/> |
-
-</details>
+- **macOS**: `IOHIDManager` + `CGEventTap` hardware-level input, CoreGraphics rendering into a transparent overlay.
+- **Windows**: `Raw Input API` hardware scancode listening, GDI+ rendering, works in DirectX / Vulkan games.
+- **Linux / UOS / Kylin**: `XInput2` + kernel `evdev`, GTK3 / Cairo rendering.
+- Everything is **processed in local memory only** — no key logging, no log files, no uploads.
 
 ---
 
-## Download & Run
+## Building from source
 
-Grab the latest pre-built binaries from **[GitHub Releases](https://github.com/chanke17/KuroCat/releases/latest)** or the self-hosted **[Official Download Center](https://kurocat.cc/en/download/)** ([中文高速下载页](https://kurocat.cc/download/)):
+No pre-built binaries are provided at the moment; please build per platform (after `git clone`).
 
-### macOS (Universal: Apple Silicon & Intel · macOS 11+)
-1. Download `KuroCat-macOS-universal.zip`, unzip, and drag `KuroCat.app` into **Applications** (menu bar app, no Dock icon).
-2. Click the bottom prompt pill to enable `KuroCat` in **System Settings → Privacy & Security → Input Monitoring**, then click **Restart KuroCat** from the menu bar.
-3. While **Full Click-Through** is active, use the menu bar icon or **hold `⌥ Option` to right-click / drag**.
+### macOS (macOS 11+, Apple Silicon & Intel)
 
-<details>
-<summary>🛠️ Build from source on macOS</summary>
+Requirements: Xcode Command Line Tools and `cmake` (needed for the bundled `third_party/mediaremote-adapter`, which the music-reactive light-stick effect uses to read system playback state).
 
 ```bash
 chmod +x build.sh
@@ -129,129 +70,89 @@ chmod +x build.sh
 open KuroCat.app
 ```
 
-</details>
+On first run, enable the app under **System Settings → Privacy & Security → Input Monitoring**, then "Restart" from the menu-bar icon.
 
 ### Windows (Windows 7 SP1 / 8 / 10 / 11 x64)
-1. Download the single-file `KuroCat-Windows-x64.exe` (~**1.7 MB**, zero external runtime dependencies). Double-click to run; lives in the system tray.
-2. While **Full Click-Through** is active, exit or open the menu anytime via:
-   - Global hotkey: **`Ctrl + Alt + Shift + P`**;
-   - Temporary unlock: hold **`Alt`** and right-click / drag the cat;
-   - System tray icon, or **double-click `KuroCat.exe` again** to reset click-through and open the menu.
 
-<details>
-<summary>❓ Windows FAQ & Build from Source</summary>
+Requirements: MSVC (Visual Studio Build Tools) or MinGW; CMake optional.
 
-- **Follows mouse but not keyboard in a game?** Games running as Administrator isolate keystrokes from normal apps. Right-click the cat → **Restart as administrator** (or enable **Run as Admin on Manual Launch**).
-- **Cat disappears in-game?** Switch the game from *Exclusive Fullscreen* to *Borderless / Windowed Fullscreen*.
-- **Still prompted to update after downloading?** An older process was still running; newer builds auto-close older instances on launch.
-
-**Build from source (MSVC / MinGW / CMake):**
 ```bat
 cd windows
 build.bat
-:: Or via CMake
+:: or with CMake
 cmake -B build && cmake --build build --config Release
 ```
 
-</details>
+If a game runs as administrator, right-click the tray icon → "Restart as administrator".
 
-### Linux & UOS / Kylin (x86_64 & ARM64)
-Supports **Ubuntu 20.04+ / Debian 11+ / Deepin / UOS / Kylin / Arch / Fedora**:
+### Linux / UOS / Kylin (x86_64 & ARM64)
 
-1. **No-password install (recommended on UOS / Kylin)**: extract `KuroCat-Linux-x86_64.tar.gz` or `KuroCat-Linux-arm64.tar.gz` and run `bash install.sh` (installs to `~/.local` without `sudo`; `bash uninstall.sh` removes it).
-2. **`.deb` package**:
-   ```bash
-   sudo apt install ./KuroCat-Linux-amd64.deb
-   ```
+```bash
+sudo apt install g++ pkg-config libgtk-3-dev libcairo2-dev libx11-dev libxi-dev
+cd linux && chmod +x build.sh build_deb.sh
+./build.sh        # build the executable
+./build_deb.sh    # package a .deb (recommended on Wayland — writes the udev uaccess rule)
+```
 
-<details>
-<summary>❓ Linux / Wayland Input Permissions / Build from Source</summary>
+### Importing skins & keyboards
 
-- **Wayland input permissions (`evdev` + `udev` `uaccess`)**:
-  - Under Wayland (e.g. UOS `kwin_wayland`), `XInput2` only sees XWayland apps (browsers/Electron); global tracking on the desktop, file manager, and native Wayland windows requires kernel `evdev` (`/dev/input/event*`) access.
-  - **`.deb` package (recommended on Wayland)**: Automatically installs `/usr/lib/udev/rules.d/99-kurocat-input-uaccess.rules` (`TAG+="uaccess"`, scoped to the active `systemd-logind` session, no `0666` / `chown` / `setuid`) and reloads `udev`. Log out and log back in to apply; removing the `.deb` cleans up the rule and reloads `udev`.
-  - **`install.sh` (passwordless by default)**: Installs to `~/.local` without `sudo`. Pass `bash install.sh --with-input-access` to also install `/etc/udev/rules.d/99-kurocat-input-uaccess.rules` when passwordless `sudo` is available (if unavailable, installation still succeeds and prints manual instructions; `bash uninstall.sh` cleans up `/etc/udev/rules.d/99-kurocat-input-uaccess.rules` if permitted).
-  - **Systems without `systemd-logind`**: As a manual fallback, run `sudo usermod -aG input $USER` and re-login (note: `input` group membership is permanent until revoked).
-- **Kylin blocks `.deb` install?** Set *Security Center → App Protection / Execution Control* to Warn or Off, or use `install.sh`.
-- **Build from source (including LoongArch)**:
-  ```bash
-  sudo apt install g++ pkg-config libgtk-3-dev libcairo2-dev libx11-dev libxi-dev
-  cd linux && chmod +x build.sh build_deb.sh
-  ./build.sh        # Compile binary
-  ./build_deb.sh    # Package .deb installer
-  ```
-
-</details>
-
----
-
-## Ecosystem & Tools
-
-| Resource | Link | Description |
-| :--- | :--- | :--- |
-| **Official Website** | [kurocat.cc/en/](https://kurocat.cc/en/) · [中文](https://kurocat.cc/) | Interactive 2.5D web pet demo, [self-hosted downloads](https://kurocat.cc/en/download/) with SHA-256 checksums & FAQ |
-| **Plugin Market** | [workshop.kurocat.cc/#plugins](https://workshop.kurocat.cc/#plugins) | Keep the desktop core light; add Pomodoro timer, password eye-cover, hover fade, combo effects, Caps Lock indicator & more on demand (with live drag-and-try in the browser) |
-| **Skin Workshop & Plaza** | [workshop.kurocat.cc](https://workshop.kurocat.cc/) | Browser-based 2.5D skin editor + free `.kurocat` skins & `.kurokb` keyboards |
-| **OBS Streaming Guide** | [kurocat.cc/obs-guide](https://kurocat.cc/obs-guide/) | Transparent window capture, `#00FF00` green screen & gaming click-through setup |
-| **KuroCat MCP Server** | [KuroCat-Workshop/mcp](https://github.com/chanke17/KuroCat-Workshop/tree/main/mcp) | Zero-dependency Node.js MCP server for Claude, Cursor & Antigravity to generate and install skins |
-| **Skin Format Spec** | [English](docs/skin-format.en.md) · [中文](docs/skin-format.md) · [Русский](docs/skin-format.ru.md) | `.kurocat` v1 schema reference & coordinate diagram |
-| **HarmonyOS PC Port** (community) | [544138272/kurocatforharmonyos](https://github.com/544138272/kurocatforharmonyos) | Community-maintained port by @544138272 with Skin Plaza drag-and-drop import. Not on the official store due to required permissions; install via DevEco Studio. The Dock icon cannot be hidden due to system limits |
-
----
-
-## Code signing policy
-
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). See the [Code signing policy](docs/CODE_SIGNING_POLICY.md) for what is signed, team roles and the privacy policy.
-
----
-
-## Contributing
-
-- **Submit Skins & Keyboards**: Open a PR on [KuroCat-Workshop](https://github.com/chanke17/KuroCat-Workshop) to publish your `.kurocat` or `.kurokb` creations to the Community Plaza.
-- **Code & Bug Reports**: Contributions are welcome via [Issues](https://github.com/chanke17/KuroCat/issues) and Pull Requests!
+- **Built-in skins**: right-click the pet → "Skins" → "MOJO Family (12)" and pick one; no import needed.
+- **External `.kurocat` / `.kurokb`**: drop the file onto the pet window, or use "Skins → Import skin… / Import keyboard…" and choose `skins/mojo/<id>.kurocat` or `skins/mojo/mayday-blue-sea.kurokb`.
+- **Make your own doll**: write a `JSON` per the [skin format spec](docs/skin-format.en.md) (`formatVersion: 2`, `renderStyle: "mojo"`, `mojoId`, `mojoLightstickColor`, optional base64 `mojoAtlasPng` ≤ 512 KB), pack it into a `.kurocat`, and import it.
 
 <details>
-<summary><b>📁 Project Structure</b></summary>
+<summary><b>📁 Repository layout</b></summary>
 
 ```text
-KuroCat/
-├── Sources/                    # macOS native Swift source (Universal)
-├── Resources/                  # macOS Info.plist & AppIcon.icns
-├── build.sh                    # macOS universal build script
-├── windows/                    # Windows native C++17 (Win32 + GDI+ + Raw Input)
-├── linux/                      # Linux & UOS native C++17 (GTK3 + Cairo + XInput2 + evdev)
-├── shared/                     # Shared code: skin format, update verification, UI language
-├── docs/                       # Skin format specification & screenshots
-└── .github/workflows/build.yml # Multi-platform automated release workflow
+KuroMojo/
+├── Sources/                    # macOS native Swift (incl. MojoRenderer.swift / MojoAtlas.swift)
+├── windows/                    # Windows native C++17 (incl. src/MojoRenderer.hpp)
+├── linux/                      # Linux native C++17 (incl. src/MojoRenderer.hpp)
+├── shared/                     # Cross-platform specs & atlases (rig.json / MojoAtlas.hpp / music-players.json)
+├── scripts/                    # Generator & check scripts (gen-mojo-atlases.py, …)
+├── skins/mojo/                 # 12 MOJO .kurocat skins + mayday-blue-sea.kurokb
+├── homepage/mojo-gallery.html  # Offline 12-character preview gallery
+├── docs/                       # Skin format spec & progress docs
+└── build.sh                    # macOS build script
 ```
 
 </details>
 
 ---
 
-## Privacy & Code Signing
+## Acknowledgements & upstream license
 
-- **Privacy**: All keyboard and mouse signals are processed **strictly in local memory in real time**—no keystrokes are ever logged or saved. Aside from checking for updates, KuroCat makes zero network requests.
-- **Code Signing Policy**: Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
-  - **Committers & Reviewers**: Project maintainers of `chanke17/KuroCat` (reproducibly built via GitHub Actions).
-  - **Approvers**: Repository owner (`chanke17`).
+| Project | Notes |
+| :--- | :--- |
+| **[`chanke17/KuroCat`](https://github.com/chanke17/KuroCat)** | **Code upstream**. [MIT License](LICENSE), Copyright (c) 2026 chanke17. This repository's three-platform pet engine, skin protocol and physics / rendering logic all originate from it — sincere thanks. |
+| **[`Jingjing-nx/mayday-bubu-digital-materials`](https://github.com/Jingjing-nx/mayday-bubu-digital-materials)** | **Inspiration**. A fan-curated Bubu digital-material reference project. **No third-party original images were copied** — all 12 character atlases are re-drawn in a unified chibi style by `scripts/gen-mojo-atlases.py`. |
 
-## Support KuroCat
+- The MIT license in [`LICENSE`](LICENSE) **applies only to the upstream KuroCat code and the original code & scripts added by this fork**; the upstream copyright notice is preserved in full.
+- **MOJO FAMILY / Bubu character visuals, the Mayday light-stick cheering concept, and all brand / band names & trademarks are outside the scope of the MIT license.** Full details in [ASSET-NOTICE.md](ASSET-NOTICE.md).
 
-If KuroCat brightens your day, you can support its continued development via WeChat. Thank you!
+## No commercial use & disclaimer
 
-<img src="homepage/assets/kurocat_reward.png" alt="WeChat appreciation code" width="260" />
+- This is an **unofficial fan work**, not affiliated with, endorsed by, or licensed by STAYREAL, B'in Music or Mayday.
+- **Every form of commercial activity is strictly prohibited**, including but not limited to: paid downloads / paid distribution, resale on Xianyu / Taobao / Pinduoduo or any other marketplace, traffic monetisation, commercial advertising, corporate use, merchandising, and claiming official endorsement.
+- The software is provided **"as is"** under the MIT license without warranty of any kind; the authors are not liable for any loss arising from its use.
+- Rights to characters and band names belong to their respective rights-holders; this project claims no rights over those elements.
 
-## Star History
+## Rights-holder takedown channel
 
-<a href="https://star-history.com/#chanke17/KuroCat&Date">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=chanke17/KuroCat&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=chanke17/KuroCat&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=chanke17/KuroCat&type=Date" width="600" />
- </picture>
-</a>
+If **STAYREAL / B'in Music / Mayday or any rights-holder** believes any content in this repository should be adjusted or removed:
+
+1. Open a **GitHub Issue** (title: "Rights-holder Notice / 权利方通知") or contact the maintainer via the contact details on their GitHub profile;
+2. State the rights-holder you represent, the specific file / page paths, and the reason for adjustment or removal;
+3. The maintainer will **remove the relevant assets immediately after verification** (typically within 72 hours) and note it in the commit history; released versions will be withdrawn or replaced accordingly.
+
+Full process in [ASSET-NOTICE.md §4](ASSET-NOTICE.md).
+
+## Contributing
+
+- Issues and pull requests that improve the three platforms, add characters or fix bugs are welcome;
+- Any character / art assets you submit must be original or properly licensed, and must follow this repository's non-commercial notice;
+- **Do not post sales, paid-group or traffic links in Issues / PRs — they will be removed immediately.**
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Code is released under the [MIT License](LICENSE) (Copyright (c) 2026 chanke17; code added by this fork uses the same license). Character visuals, brands and cheering concepts are **not covered by MIT** and are governed by [ASSET-NOTICE.md](ASSET-NOTICE.md).
