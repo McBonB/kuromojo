@@ -207,7 +207,7 @@ enum CatRenderer {
             return .permissionPill
         }
         let skin = CatSettings.shared.activeSkin
-        if skin.renderStyle == .douni || skin.renderStyle == .beagle {
+        if skin.renderStyle == .douni || skin.renderStyle == .beagle || skin.renderStyle == .mojo {
             let loaf = max(0, min(1, physics.douniLoafBlend.value))
             let loafS = loaf * loaf * (3.0 - 2.0 * loaf)
             let scruff = max(0, min(1, physics.scruffDrag.value))
@@ -276,7 +276,7 @@ enum CatRenderer {
     /// only fades when hovering the cat itself.
     static func hitTestPluginHoverZone(point p: CGPoint, physics: CatPhysics) -> String {
         let skin = CatSettings.shared.activeSkin
-        if skin.renderStyle == .douni || skin.renderStyle == .beagle {
+        if skin.renderStyle == .douni || skin.renderStyle == .beagle || skin.renderStyle == .mojo {
             let loaf = max(0, min(1, physics.douniLoafBlend.value))
             let loafS = loaf * loaf * (3.0 - 2.0 * loaf)
             let scruff = max(0, min(1, physics.scruffDrag.value))
@@ -327,7 +327,7 @@ enum CatRenderer {
     }
 
     static func canSplitLayers(physics: CatPhysics, skin: SkinSpec) -> Bool {
-        skin.renderStyle != .douni && skin.renderStyle != .beagle && physics.scruffDrag.value <= 0.005 && !physics.holdsGamepad && physics.skinSwap == nil
+        skin.renderStyle != .douni && skin.renderStyle != .beagle && skin.renderStyle != .mojo && physics.scruffDrag.value <= 0.005 && !physics.holdsGamepad && physics.skinSwap == nil
     }
 
     /// Backdrop only (optional green screen + mouse/tablet + keyboard) for split-layer marquee caching.
@@ -447,6 +447,33 @@ enum CatRenderer {
         let lie = max(0, min(1, physics.lieIntensity.value))
         let dizzy = max(0, min(1, physics.dizzyIntensity.value))
         let kbSkin = settings.activeKeyboardSkin
+
+        if skin.renderStyle == .mojo {
+            drawMojoScene(
+                in: ctx,
+                physics: physics,
+                skin: skin,
+                kbSkin: kbSkin,
+                kbTheme: settings.keyboardTheme,
+                eyeTheme: settings.eyeTheme,
+                showLegends: settings.showKeyLegends,
+                flipped: flipped,
+                marquee: settings.showsKeyboardMarquee
+            )
+            drawSparkles(in: ctx, physics: physics, eyeTheme: settings.eyeTheme, flipped: flipped)
+            if !physics.floatingKeycaps.isEmpty {
+                drawFloatingKeycaps(in: ctx, physics: physics, flipped: flipped, badgeScale: keyBadgeScale)
+            }
+            if hasCanvasTransform { ctx.restoreGState() }
+            if showEdit {
+                drawEditOverlay(in: ctx, isEnglish: settings.isEnglish, scale: settings.scale, rotationDeg: rotationDeg, flipped: flipped)
+            }
+            if !isPreview && showPermissionPill {
+                drawPermissionPill(in: ctx, text: permissionPillText)
+            }
+            ctx.restoreGState()
+            return
+        }
 
         if skin.renderStyle == .beagle {
             drawBeagleScene(
@@ -6489,7 +6516,7 @@ enum CatRenderer {
         return NSColor(calibratedRed: r + m, green: g + m, blue: b + m, alpha: 1.0)
     }
 
-    private static func blendColor(_ a: NSColor, _ b: NSColor, t: CGFloat) -> NSColor {
+    static func blendColor(_ a: NSColor, _ b: NSColor, t: CGFloat) -> NSColor {
         let ca = a.usingColorSpace(.deviceRGB) ?? a
         let cb = b.usingColorSpace(.deviceRGB) ?? b
         let clamped = max(0, min(1, t))
@@ -6527,21 +6554,21 @@ enum CatRenderer {
 
     // MARK: - Pixel-Traced Xiao Douni (Video 1 & Video 2) & Universal Video 1 Drag Renderer
 
-    private static let douniInkColor   = NSColor(calibratedRed: 0.149, green: 0.118, blue: 0.094, alpha: 1.0) // #261E18
+    static let douniInkColor   = NSColor(calibratedRed: 0.149, green: 0.118, blue: 0.094, alpha: 1.0) // #261E18
     private static let douniCreamColor = NSColor(calibratedRed: 0.965, green: 0.937, blue: 0.902, alpha: 1.0) // #F6EFE6
     private static let douniTaupeColor = NSColor(calibratedRed: 0.659, green: 0.576, blue: 0.482, alpha: 1.0) // #A8937B
     private static let douniIceIris    = NSColor(calibratedRed: 0.847, green: 0.937, blue: 0.918, alpha: 1.0) // #D8EFEA
     private static let douniV2Sclera   = NSColor(calibratedRed: 0.918, green: 0.922, blue: 0.906, alpha: 1.0) // #EAEBE7
 
-    private static func lerp(_ a: CGFloat, _ b: CGFloat, _ t: CGFloat) -> CGFloat {
+    static func lerp(_ a: CGFloat, _ b: CGFloat, _ t: CGFloat) -> CGFloat {
         a + (b - a) * t
     }
 
-    private static func lerpPt(_ a: CGPoint, _ b: CGPoint, _ t: CGFloat) -> CGPoint {
+    static func lerpPt(_ a: CGPoint, _ b: CGPoint, _ t: CGFloat) -> CGPoint {
         CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
     }
 
-    private static func smoothstep(_ edge0: CGFloat, _ edge1: CGFloat, _ x: CGFloat) -> CGFloat {
+    static func smoothstep(_ edge0: CGFloat, _ edge1: CGFloat, _ x: CGFloat) -> CGFloat {
         let t = max(0, min(1, (x - edge0) / max(0.0001, edge1 - edge0)))
         return t * t * (3.0 - 2.0 * t)
     }
@@ -8646,7 +8673,7 @@ enum CatRenderer {
     }
 
     /// Bilinear interpolation on Xiao Douni's upper-left hand-drawn comic Graphics Tablet in V2Space (`832x720`).
-    private static func v2TabletPoint(u: CGFloat, v: CGFloat) -> CGPoint {
+    static func v2TabletPoint(u: CGFloat, v: CGFloat) -> CGPoint {
         let tl = CGPoint(x: 84, y: 184)
         let tr = CGPoint(x: 268, y: 222)
         let br = CGPoint(x: 192, y: 316)
@@ -8659,7 +8686,7 @@ enum CatRenderer {
     }
 
     /// Maps standard 360x320 canvas tablet coordinates (`tabletNib` & `tabletTrail`) into normalized `(u, v)` on Douni's comic tablet!
-    private static func douniTabletUV(from canvasPt: CGPoint) -> (u: CGFloat, v: CGFloat) {
+    static func douniTabletUV(from canvasPt: CGPoint) -> (u: CGFloat, v: CGFloat) {
         let dx = canvasPt.x - 18.0
         let dy = canvasPt.y - 235.0
         let det: CGFloat = 76.0 * 49.0 - (-5.0) * 5.0
@@ -8673,7 +8700,7 @@ enum CatRenderer {
         KeyboardLayout.v2KbPoint(u: u, v: v)
     }
 
-    private static func drawDouniV2Keyboard(
+    static func drawDouniV2Keyboard(
         in ctx: CGContext,
         physics: CatPhysics,
         deckColor: NSColor,
@@ -8904,7 +8931,7 @@ enum CatRenderer {
         ctx.restoreGState() // end keyboard squash/shake transform
     }
 
-    private static func drawDouniComicMouse(
+    static func drawDouniComicMouse(
         in ctx: CGContext,
         center: CGPoint,
         pressLeft: CGFloat,
@@ -8991,7 +9018,7 @@ enum CatRenderer {
     }
 
     /// Hand-drawn chunky comic Graphics Tablet in Video 2's bold-ink aesthetic (with live glowing stroke trail & parked stylus!).
-    private static func drawDouniComicTablet(
+    static func drawDouniComicTablet(
         in ctx: CGContext,
         physics: CatPhysics,
         deckColor: NSColor,
@@ -9171,7 +9198,7 @@ enum CatRenderer {
     }
 
     /// Chunky hand-drawn comic stylus oriented along +X from nib `(0,0)` to rounded eraser cap `(length,0)`.
-    private static func drawDouniComicStylus(
+    static func drawDouniComicStylus(
         in ctx: CGContext,
         length: CGFloat,
         accentColor: NSColor,

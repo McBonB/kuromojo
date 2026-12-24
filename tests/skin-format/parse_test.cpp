@@ -239,6 +239,50 @@ int main() {
     kuro_i18n::currentLanguage() = kuro_i18n::LANG_ZH;
     rejects("", "空");
 
+    // MOJO FAMILY plush skins (renderStyle "mojo", 12 embedded characters)
+    {
+        static const char* mojos[] = {"bubu-orange", "bubu-blue", "pure-bunny", "banana-bro", "shy-strawberry", "green-apple", "miss-pear",
+                                      "cherry-twins", "pumpkin-baby", "golden-shrimp", "stubborn-bird", "slacker-bear"};
+        SkinSpec first;
+        for (const char* id : mojos) {
+            std::string path = std::string("skins/mojo/") + id + ".kurocat";
+            SkinSpec m; std::string e;
+            bool ok = SkinSpec::loadFile(path, m, e);
+            CHECK(ok, path.c_str());
+            if (!ok) { std::printf("      %s\n", e.c_str()); continue; }
+            CHECK(m.renderStyle == SkinRenderStyle::Mojo, "mojo renderStyle");
+            CHECK(m.mojoId == id, "mojoId parsed");
+            CHECK(m.mojoLightstickColor.set, "mojoLightstickColor set");
+            CHECK(!m.supportsGamepad(), "mojo skins never support gamepad");
+            CHECK(m.mojoAtlasPng.empty(), "built-in mojo skins carry no custom atlas");
+            if (id == std::string("bubu-orange")) {
+                first = m;
+                CHECK(m.name == "橙色卜卜" && m.palette.body.set, "bubu-orange name/palette");
+                CHECK(m.mojoLightstickColor.r == 0x1E / 255.0 && m.mojoLightstickColor.g == 0x90 / 255.0 && m.mojoLightstickColor.b == 0xFF / 255.0, "bubu-orange lightstick #1E90FF");
+            }
+        }
+        CHECK(first.renderStyle == SkinRenderStyle::Mojo, "bubu-orange.kurocat loads");
+        SkinSpec bm = SkinSpec::builtInMojo("bubu-orange");
+        CHECK(bm.builtIn && bm.id == "mojo:bubu-orange" && bm.renderStyle == SkinRenderStyle::Mojo && bm.mojoId == "bubu-orange", "builtInMojo fields");
+        CHECK(bm.name == "橙色卜卜" && bm.palette.body.sameAs(SkinColor::hex(0xFF8A2A)) && bm.mojoLightstickColor.sameAs(SkinColor::hex(0x1E90FF)), "builtInMojo palette");
+        CHECK(bm.palette.body.sameAs(first.palette.body), "builtInMojo body colour matches the shipped skin");
+        CHECK(SkinSpec::builtInMojo("slacker-bear").id == "mojo:slacker-bear", "builtInMojo second character");
+        SkinSpec fb = SkinSpec::builtInMojo("does-not-exist");
+        CHECK(fb.mojoId == "bubu-orange", "builtInMojo unknown id falls back to bubu-orange");
+        SkinSpec dm = accepts(R"({"formatVersion":2,"name":"x","renderStyle":"mojo","palette":{"body":"#000000"}})");
+        CHECK(dm.renderStyle == SkinRenderStyle::Mojo && dm.mojoId == "bubu-orange" && !dm.mojoLightstickColor.set && !dm.supportsGamepad(), "mojo defaults: bubu-orange, no lightstick colour");
+        SkinSpec cm = accepts(R"({"formatVersion":2,"name":"x","renderStyle":"mojo","mojoId":"pure-bunny","mojoLightstickColor":"#FF85B380","palette":{"body":"#000000"}})");
+        CHECK(cm.mojoId == "pure-bunny" && std::fabs(cm.mojoLightstickColor.a - 128 / 255.0) < 1e-6, "mojoId + #RRGGBBAA lightstick colour");
+        rejects(R"({"formatVersion":2,"name":"x","renderStyle":"mojo","mojoLightstickColor":"#1E90","palette":{"body":"#000000"}})", "mojoLightstickColor");
+        rejects(R"({"formatVersion":2,"name":"x","renderStyle":"mojo","mojoLightstickColor":"blue","palette":{"body":"#000000"}})", "mojoLightstickColor");
+        rejects(R"({"formatVersion":2,"name":"x","renderStyle":"mojo","mojoLightstickColor":"#1E90FG","palette":{"body":"#000000"}})", "mojoLightstickColor");
+        rejects(R"({"formatVersion":2,"name":"x","renderStyle":"mojo","mojoLightstickColor":123,"palette":{"body":"#000000"}})", "mojoLightstickColor");
+        rejects(R"({"formatVersion":2,"name":"x","renderStyle":"mojo","mojoAtlasPng":"not-base64!!","palette":{"body":"#000000"}})", "mojoAtlasPng");
+        rejects(R"({"formatVersion":2,"name":"x","renderStyle":"mojo","mojoAtlasPng":"aGVsbG8=","palette":{"body":"#000000"}})", "mojoAtlasPng"); // decodes, but is not a PNG
+        rejects(R"({"formatVersion":2,"name":"x","renderStyle":"mojo","mojoId":"","palette":{"body":"#000000"}})", "mojoId");
+        rejects(R"({"formatVersion":2,"name":"x","renderStyle":"mojo","mojoId":7,"palette":{"body":"#000000"}})", "mojoId");
+    }
+
     if (failures) { std::printf("%d check(s) failed\n", failures); return 1; }
     std::printf("PASS: .kurocat parser — templates/sample load, 28 malformed inputs rejected in Chinese (plus English/Russian spot checks), clamping/defaults/escapes/stickers OK\n");
     return 0;

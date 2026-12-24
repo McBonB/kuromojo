@@ -1289,7 +1289,7 @@ final class CatPhysics {
                 isMediaPlaying: false,
                 isFullscreenApp: false
             )
-            if (s.activeSkin.renderStyle == .douni || s.activeSkin.renderStyle == .beagle)
+            if (s.activeSkin.renderStyle == .douni || s.activeSkin.renderStyle == .beagle || s.activeSkin.renderStyle == .mojo)
                 && effUx.mouseHoldMode != .never {
                 douniSlapTimer = 0
                 douniLeftRaise.target = 0
@@ -1874,7 +1874,7 @@ final class CatPhysics {
 
         let isDouniTyping = activeSkin.typingStyle == .douni
         let isDouniSkin = activeSkin.renderStyle == .douni
-        let usesDouniDesk = isDouniSkin || activeSkin.renderStyle == .beagle
+        let usesDouniDesk = isDouniSkin || activeSkin.renderStyle == .beagle || activeSkin.renderStyle == .mojo
 
         // Trackpad mode: the pointer device becomes a trackpad while the keyboard stays (a tablet wins over it)
         let pMode = CatSettings.shared.trackpadMode
@@ -2334,11 +2334,11 @@ enum SkinSpace: String { case head, skull, body, tail, leftEar, rightEar, leftAr
 enum SkinBuild: String { case standard, sleek }
 enum SkinHeadSurface: String { case dome, plane }
 enum SkinAnchorPoint: String { case headTop, face, neck, tailTip }
-enum SkinRenderStyle: String { case standard, douni, dazed, beagle }
+enum SkinRenderStyle: String { case standard, douni, dazed, beagle, mojo }
 
 extension SkinRenderStyle {
     /// 只有走通用绘制流程的皮肤才能同帧画两只猫（小豆泥 / 比格犬有各自独立场景）。
-    var supportsSkinSwap: Bool { self != .douni && self != .beagle }
+    var supportsSkinSwap: Bool { self != .douni && self != .beagle && self != .mojo }
 }
 enum SkinTypingStyle: String { case standard, douni }
 
@@ -2620,6 +2620,10 @@ struct SkinSpec {
     var partTextures: [String: SkinPartTexture] = [:]
     var partTextureOptions = SkinPartTextureOptions()
     var preview: Data?
+    /// renderStyle "mojo": MOJO FAMILY plush doll drawn from a 19-slot sprite atlas (MojoAtlas.swift).
+    var mojoId = "bubu-orange"
+    var mojoLightstickColor: SkinColor?
+    var mojoAtlasPng: Data?
 
     static let maxFileBytes = 2 * 1024 * 1024
     // formatVersion 2 = written by the workshop when the skin needs an app newer than 1.5.2; `minAppVersion` says which one.
@@ -2636,7 +2640,7 @@ struct SkinSpec {
         return 0
     }
 
-    var supportsGamepad: Bool { renderStyle != .douni && renderStyle != .beagle }
+    var supportsGamepad: Bool { renderStyle != .douni && renderStyle != .beagle && renderStyle != .mojo }
     var colorpoint: Bool { palette.points != nil }
     func partTexture(_ key: String) -> SkinPartTexture? { partTextures[key] }
     static func partSpaceTextureKey(_ space: SkinSpace) -> String? {
@@ -2660,6 +2664,23 @@ struct SkinSpec {
     // MARK: Built-in coats (exact colours of the pre-SkinSpec CoreGraphics renderer)
 
     static func builtIn(_ coat: CatCoatTheme) -> SkinSpec { builtIns[coat] ?? builtIns[.classicBlack]! }
+
+    /// 内置 MOJO 玩偶皮肤（与 shared/SkinSpec.hpp `builtInMojo` 对齐）；未知 id 回退 bubu-orange。
+    static func builtInMojo(_ id: String) -> SkinSpec {
+        let info = MojoAtlas.resolvedCharacter(for: id)
+        var spec = SkinSpec()
+        spec.id = "mojo:\(info.id)"
+        spec.builtIn = true
+        spec.name = info.nameZh
+        spec.author = "KuroMojo Fan Project (Non-Commercial)"
+        spec.renderStyle = .mojo
+        spec.mojoId = info.id
+        let (br, bg, bb) = info.bodyRGB, (lr, lg, lb) = info.lightstickRGB
+        spec.palette.body = SkinColor.hex(Int(br) << 16 | Int(bg) << 8 | Int(bb))
+        spec.mojoLightstickColor = SkinColor.hex(Int(lr) << 16 | Int(lg) << 8 | Int(lb))
+        spec.palette.outline = SkinColor.hex(0x26201D)
+        return spec
+    }
 
     private static let builtIns: [CatCoatTheme: SkinSpec] = {
         let black = SkinColor.rgba(0.085, 0.085, 0.095)
@@ -3047,6 +3068,24 @@ struct SkinSpec {
                 throw fail(L("preview 必须是不超过 512 KB 的 base64 PNG", "preview must be a base64 PNG no larger than 512 KB", "preview должно быть PNG в base64 не больше 512 КБ"))
             }
             spec.preview = png
+        }
+
+        if spec.renderStyle == .mojo || !isNull(root["mojoId"]) || !isNull(root["mojoLightstickColor"]) || !isNull(root["mojoAtlasPng"]) {
+            if let mid = root["mojoId"], !isNull(mid) {
+                guard let mids = mid as? String, !mids.trimmingCharacters(in: .whitespaces).isEmpty, mids.count <= 64 else {
+                    throw fail(L("mojoId 必须是 1–64 字符的字符串", "mojoId must be a 1–64 character string", "mojoId должно быть строкой из 1–64 символов"))
+                }
+                spec.mojoId = mids
+            }
+            if let ls = root["mojoLightstickColor"], !isNull(ls) {
+                spec.mojoLightstickColor = try color(ls, "mojoLightstickColor")
+            }
+            if let ap = root["mojoAtlasPng"], !isNull(ap) {
+                guard let astr = ap as? String, let png = decodeBase64PNG(astr), pngSize(png) != nil, png.count <= 512 * 1024 else {
+                    throw fail(L("mojoAtlasPng 必须是不超过 512 KB 的 base64 PNG", "mojoAtlasPng must be a base64 PNG no larger than 512 KB", "mojoAtlasPng должно быть PNG в base64 не больше 512 КБ"))
+                }
+                spec.mojoAtlasPng = png
+            }
         }
 
         spec.id = contentId(data)

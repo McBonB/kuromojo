@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 #include "CoatPatterns.hpp"
+#include "MojoAtlas.hpp"
 
 struct SkinColor {
     double r = 0, g = 0, b = 0, a = 1;
@@ -30,7 +31,7 @@ enum class SkinSpace : int { Head = 0, Skull, Body, Tail, LeftEar, RightEar, Lef
 enum class SkinBuild : int { Standard = 0, Sleek };
 enum class SkinHeadSurface : int { Dome = 0, Plane };
 enum class SkinAnchorPoint : int { HeadTop = 0, Face, Neck, TailTip };
-enum class SkinRenderStyle : int { Standard = 0, Douni, Dazed, Beagle };
+enum class SkinRenderStyle : int { Standard = 0, Douni, Dazed, Beagle, Mojo };
 enum class SkinTypingStyle : int { Standard = 0, Douni };
 
 struct SkinPoint { float x = 0, y = 0; };
@@ -122,9 +123,28 @@ struct SkinSpec {
     std::map<std::string, SkinPartTexture> partTextures;
     SkinPartTextureOptions partTextureOptions;
     std::vector<uint8_t> preview;
+    // renderStyle "mojo": MOJO FAMILY plush doll drawn from a 19-slot sprite atlas (see MojoAtlas.hpp).
+    std::string mojoId;                 // character id, e.g. "bubu-orange"; unknown ids fall back to the first one
+    SkinColor mojoLightstickColor;      // optional lightstick colour; defaults to the character's cheer colour
+    std::vector<uint8_t> mojoAtlasPng;  // optional custom atlas (base64 PNG, <= 512 KB, 1024x384 with kRects slots)
 
     bool supportsGamepad() const {
-        return renderStyle != SkinRenderStyle::Douni && renderStyle != SkinRenderStyle::Beagle;
+        return renderStyle != SkinRenderStyle::Douni && renderStyle != SkinRenderStyle::Beagle && renderStyle != SkinRenderStyle::Mojo;
+    }
+    // Built-in MOJO plush for a character id (macOS: CatPhysics.swift mirrors this as SkinSpec.builtInMojo).
+    static SkinSpec builtInMojo(const std::string& mojoId) {
+        const mojo_atlas::CharacterInfo& c = mojo_atlas::findCharacter(mojoId);
+        SkinSpec s;
+        s.id = std::string("mojo:") + c.id;
+        s.builtIn = true;
+        s.name = c.name_zh;
+        s.author = "KuroMojo Fan Project (Non-Commercial)";
+        s.renderStyle = SkinRenderStyle::Mojo;
+        s.mojoId = c.id;
+        s.palette.body = SkinColor::hex((unsigned)c.body_rgb[0] << 16 | (unsigned)c.body_rgb[1] << 8 | c.body_rgb[2]);
+        s.mojoLightstickColor = SkinColor::hex((unsigned)c.lightstick_rgb[0] << 16 | (unsigned)c.lightstick_rgb[1] << 8 | c.lightstick_rgb[2]);
+        s.palette.outline = SkinColor::hex(0x26201D);
+        return s;
     }
     bool colorpoint() const { return palette.points.set; }
     bool hasPartTexture(const char* key) const {
@@ -620,6 +640,25 @@ inline bool SkinSpec::parse(const std::string& bytes, SkinSpec& out, std::string
         if (rs->s == "douni") s.renderStyle = SkinRenderStyle::Douni;
         else if (rs->s == "dazed") s.renderStyle = SkinRenderStyle::Dazed;
         else if (rs->s == "beagle") s.renderStyle = SkinRenderStyle::Beagle;
+        else if (rs->s == "mojo") s.renderStyle = SkinRenderStyle::Mojo;
+    }
+    if (s.renderStyle == SkinRenderStyle::Mojo || root.get("mojoId") || root.get("mojoLightstickColor") || root.get("mojoAtlasPng")) {
+        if (const Value* mid = root.get("mojoId")) {
+            if (mid->type == Value::JString) {
+                if (mid->s.empty() || mid->s.size() > 64) { error = kuro_i18n::tr("mojoId 必须是 1–64 字符的字符串", "mojoId must be a 1–64 character string", "mojoId должно быть строкой из 1–64 символов"); return false; }
+                s.mojoId = mid->s;
+            } else if (mid->type != Value::JNull) { error = kuro_i18n::tr("mojoId 必须是字符串", "mojoId must be a string", "mojoId должно быть строкой"); return false; }
+        }
+        if (s.mojoId.empty()) s.mojoId = "bubu-orange";
+        if (!color(c, root.get("mojoLightstickColor"), "mojoLightstickColor", s.mojoLightstickColor)) { error = c.error; return false; }
+        if (const Value* ap = root.get("mojoAtlasPng")) {
+            if (ap->type == Value::JString) {
+                int w = 0, h = 0;
+                if (!skinjson::base64Decode(ap->s, s.mojoAtlasPng) || !skinjson::pngSize(s.mojoAtlasPng, w, h) || s.mojoAtlasPng.size() > 512 * 1024) {
+                    error = kuro_i18n::tr("mojoAtlasPng 必须是不超过 512 KB 的 base64 PNG", "mojoAtlasPng must be a base64 PNG no larger than 512 KB", "mojoAtlasPng должно быть PNG в base64 не больше 512 КБ"); return false;
+                }
+            } else if (ap->type != Value::JNull) { error = kuro_i18n::tr("mojoAtlasPng 必须是 base64 PNG 字符串", "mojoAtlasPng must be a base64 PNG string", "mojoAtlasPng должно быть строкой PNG в base64"); return false; }
+        }
     }
     if (const Value* ts = root.get("typingStyle"); ts && ts->type == Value::JString) {
         if (ts->s == "douni") s.typingStyle = SkinTypingStyle::Douni;

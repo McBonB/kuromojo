@@ -131,7 +131,7 @@ private struct RenderedPose {
         let scruff = physics.scruffDrag.value
         let loaf = physics.douniLoafBlend.value
         let asleep = physics.sleepiness >= 0.95
-        let usesDouniDesk = (skin.renderStyle == .douni || skin.renderStyle == .beagle)
+        let usesDouniDesk = (skin.renderStyle == .douni || skin.renderStyle == .beagle || skin.renderStyle == .mojo)
         let keyboardVisible = usesDouniDesk ? (loaf < 0.99 && scruff < 0.99) : (scruff * 2.6 < 0.99)
         marqueeBucket = (settings.showsKeyboardMarquee && keyboardVisible && !physics.holdsGamepad)
             ? CatRenderer.marqueeBucket(phase: physics.marqueePhase, asleep: asleep)
@@ -558,7 +558,7 @@ final class CatCanvasView: NSView {
 
         // Petting triggers strictly on the cat's head (never on keyboard or torso)!
         if zone == .head {
-            let skipPetForHunt = ((CatSettings.shared.activeSkin.renderStyle == .douni || CatSettings.shared.activeSkin.renderStyle == .beagle) && physics.huntIntensity.value > 0.20)
+            let skipPetForHunt = ((CatSettings.shared.activeSkin.renderStyle == .douni || CatSettings.shared.activeSkin.renderStyle == .beagle || CatSettings.shared.activeSkin.renderStyle == .mojo) && physics.huntIntensity.value > 0.20)
             if !skipPetForHunt, let prev = lastHoverCanvasPt {
                 let delta = hypot(catPt.x - prev.x, catPt.y - prev.y)
                 if delta > 1.2 && delta < 80 {
@@ -1797,7 +1797,9 @@ final class SkinBatchSheetController: NSObject, NSSearchFieldDelegate {
                 row.addSubview(check)
 
                 let coatCol: NSColor
-                if sk.renderStyle == .beagle {
+                if sk.renderStyle == .mojo, let ls = sk.mojoLightstickColor {
+                    coatCol = NSColor(srgbRed: ls.r, green: ls.g, blue: ls.b, alpha: 1)
+                } else if sk.renderStyle == .beagle {
                     coatCol = NSColor(srgbRed: 0.78, green: 0.56, blue: 0.37, alpha: 1)
                 } else if sk.renderStyle == .douni {
                     coatCol = NSColor(srgbRed: 0.96, green: 0.95, blue: 0.93, alpha: 1)
