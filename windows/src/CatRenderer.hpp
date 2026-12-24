@@ -21,6 +21,7 @@
 #include "../../shared/GamepadTail.hpp"
 #include "../../shared/KeyboardSkinSpec.hpp"
 #include "../../shared/BeagleAtlas.hpp"
+#include "../../shared/MojoAtlas.hpp"
 #include "../../shared/AssetDrop.hpp"
 
 enum class CatHitZone {
@@ -98,6 +99,22 @@ inline const SkinSpec& builtInSkin(CatCoatTheme coat) {
 class CatRenderer {
 public:
     static constexpr float RadToDeg = 57.2957795f;
+
+    // MARK: - MOJO FAMILY plush dolls (renderStyle "mojo") — definitions live in MojoRenderer.hpp (included after this class)
+    static Gdiplus::Bitmap* getMojoAtlasBitmap(const SkinSpec& skin);
+    static void purgeMojoAtlasCache();
+    static void drawMojoScene(Gdiplus::Graphics& g, const CatPhysics& physics, const SkinSpec& skin,
+                              const KeyboardSkinSpec& kbSkin, const CatSettings& settings);
+    static void drawMojoSprite(Gdiplus::Graphics& g, Gdiplus::Bitmap* atlas, mojo_atlas::SpriteId id,
+                               float px, float py, float ax, float ay, float sc, float rot = 0.0f, bool flipX = false, float alpha = 1.0f);
+    static void drawMojoSpriteCentered(Gdiplus::Graphics& g, Gdiplus::Bitmap* atlas, mojo_atlas::SpriteId id,
+                                        float cx, float cy, float sc, float rot = 0.0f, bool flipX = false, float alpha = 1.0f);
+    static Gdiplus::Rect mojoOpaqueBounds(Gdiplus::Bitmap* atlas, mojo_atlas::SpriteId id);
+    static void drawMojoStar(Gdiplus::Graphics& g, float cx, float cy, float size, Gdiplus::Color color, float rot = 0.0f);
+    static void drawMojoNote(Gdiplus::Graphics& g, float x, float y, float size, Gdiplus::Color color, float rot = 0.0f);
+    static void drawMojoSoftGlow(Gdiplus::Graphics& g, float cx, float cy, float radius, Gdiplus::Color color);
+    static Gdiplus::Color mojoLightstickColor(const SkinSpec& skin, const mojo_atlas::CharacterInfo& info,
+                                              const CatPhysics& physics, float huePhase);
 
     struct ScratchBitmapSlot {
         int w = 0, h = 0;
@@ -306,7 +323,7 @@ public:
     }
 
     static CatHitZone hitTest(Pt p, const CatPhysics& physics, const SkinSpec& skin) {
-        if (skin.renderStyle == SkinRenderStyle::Douni || skin.renderStyle == SkinRenderStyle::Beagle) {
+        if (skin.renderStyle == SkinRenderStyle::Douni || skin.renderStyle == SkinRenderStyle::Beagle || skin.renderStyle == SkinRenderStyle::Mojo) {
             float loaf = std::clamp(physics.douniLoafBlend.value, 0.0f, 1.0f);
             float loafS = loaf * loaf * (3.0f - 2.0f * loaf);
             float scruff = std::clamp(physics.scruffDrag.value, 0.0f, 1.0f);
@@ -364,7 +381,7 @@ public:
     /// Separates the keyboard/mouse deck from the cat torso so hover-transparent(includeKeyboard=false)
     /// only fades on actual cat head/body hover.
     static int hitTestPluginHoverZone(Pt p, const CatPhysics& physics, const SkinSpec& skin) {
-        if (skin.renderStyle == SkinRenderStyle::Douni || skin.renderStyle == SkinRenderStyle::Beagle) {
+        if (skin.renderStyle == SkinRenderStyle::Douni || skin.renderStyle == SkinRenderStyle::Beagle || skin.renderStyle == SkinRenderStyle::Mojo) {
             float loaf = std::clamp(physics.douniLoafBlend.value, 0.0f, 1.0f);
             float loafS = loaf * loaf * (3.0f - 2.0f * loaf);
             float scruff = std::clamp(physics.scruffDrag.value, 0.0f, 1.0f);
@@ -486,6 +503,18 @@ public:
 
         if (skin.renderStyle == SkinRenderStyle::Beagle) {
             drawBeagleScene(g, physics, skin, kbSkin, settings);
+            if (!physics.floatingKeycaps.empty()) {
+                drawFloatingKeycaps(g, physics, settings.flipHorizontal, kuro_ux::keyBadgeScaleFactor(settings.keyBadgeScalePct));
+            }
+            g.Restore(flipState);
+            if (settings.isEditMode) {
+                drawEditOverlay(g, settings.scale, settings.rotationDeg, settings.flipHorizontal);
+            }
+            return;
+        }
+
+        if (skin.renderStyle == SkinRenderStyle::Mojo) {
+            drawMojoScene(g, physics, skin, kbSkin, settings);
             if (!physics.floatingKeycaps.empty()) {
                 drawFloatingKeycaps(g, physics, settings.flipHorizontal, kuro_ux::keyBadgeScaleFactor(settings.keyBadgeScalePct));
             }
@@ -8335,3 +8364,5 @@ private:
 inline void drawDropHoverOverlay(Gdiplus::Graphics& g, const kuro_drop::DropHoverState& state) {
     CatRenderer::drawDropHoverOverlay(g, state);
 }
+
+#include "MojoRenderer.hpp"

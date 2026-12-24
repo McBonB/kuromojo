@@ -1,0 +1,13 @@
+{
+  "formatVersion": 2,
+  "minAppVersion": "1.10.0",
+  "name": "律动人心贝斯弟",
+  "author": "KuroMojo Fan Project (Non-Commercial)",
+  "renderStyle": "mojo",
+  "mojoId": "bass-bro",
+  "mojoLightstickColor": "#A855F7",
+  "palette": {
+    "body": "#DC3949",
+    "outline": "#1E1A18"
+  }
+}

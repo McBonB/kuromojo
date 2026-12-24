@@ -573,7 +573,9 @@
       _livePartTextures: livePartTextures,
       _livePartTextureRev: livePartTextureRev,
       headSurface: raw.headSurface === 'plane' ? 'plane' : 'dome',
-      renderStyle: (raw.renderStyle === 'douni' || raw.renderStyle === 'dazed' || raw.renderStyle === 'damiao' || raw.renderStyle === 'naimi' || raw.renderStyle === 'beagle') ? raw.renderStyle : 'standard',
+      mojoId: (typeof raw.mojoId === 'string' && raw.mojoId) ? raw.mojoId.trim().slice(0, 64) : undefined,
+      mojoLightstickColor: isValidHex(raw.mojoLightstickColor) ? raw.mojoLightstickColor : undefined,
+      renderStyle: (raw.renderStyle === 'douni' || raw.renderStyle === 'dazed' || raw.renderStyle === 'damiao' || raw.renderStyle === 'naimi' || raw.renderStyle === 'beagle' || raw.renderStyle === 'mojo') ? raw.renderStyle : 'standard',
       typingStyle: raw.typingStyle === 'douni' ? 'douni' : 'standard',
       // "legs" (default): sitting front legs tinted with palette.legs; "chest": built-in coat look
       idleLegsTinted: raw.idleLegs !== 'chest',
@@ -626,8 +628,13 @@
     }
     clean.shape = shape;
     clean.headSurface = raw.headSurface === 'plane' ? 'plane' : 'dome';
-    if (raw.renderStyle === 'douni' || raw.renderStyle === 'dazed' || raw.renderStyle === 'damiao' || raw.renderStyle === 'naimi' || raw.renderStyle === 'beagle') clean.renderStyle = raw.renderStyle;
+    if (raw.renderStyle === 'douni' || raw.renderStyle === 'dazed' || raw.renderStyle === 'damiao' || raw.renderStyle === 'naimi' || raw.renderStyle === 'beagle' || raw.renderStyle === 'mojo') clean.renderStyle = raw.renderStyle;
     if (raw.typingStyle === 'douni') clean.typingStyle = 'douni';
+    if (clean.renderStyle === 'mojo') {
+      // MOJO plush: keep mojoId / mojoLightstickColor (mojoAtlasPng is too large for the workshop's export and is dropped)
+      if (typeof raw.mojoId === 'string' && raw.mojoId.trim()) clean.mojoId = raw.mojoId.trim().slice(0, 64);
+      if (isValidHex(raw.mojoLightstickColor)) clean.mojoLightstickColor = raw.mojoLightstickColor;
+    }
     if (raw.idleLegs === 'chest') clean.idleLegs = 'chest';
 
     if (raw.regions && raw.regions.length > 0) {
@@ -1141,6 +1148,7 @@
     if (raw && raw.typingStyle) need('1.4.1', '打字动作 typingStyle');
     if (raw && raw.renderStyle === 'dazed') need('1.4.4', '呆猫造型');
     if (raw && raw.renderStyle === 'beagle') need('1.5.0', '比格造型');
+    if (raw && raw.renderStyle === 'mojo') need('1.10.0', 'MOJO 玩偶造型');
     for (const k of ['earBaseWidth', 'neckWidth']) if (differs(k)) need('1.4.4', `体型 ${k}`);
     for (const k of ['armLength', 'armRootY', 'armSpacing', 'earSpacing', 'tailRootY']) if (differs(k)) need('1.4.5', `体型 ${k}`);
     for (const k of ['hindLegReach', 'hindLegRootX', 'hindLegRootY', 'hindLegWidth']) if (differs(k)) need('1.4.6', `体型 ${k}`);

@@ -15,12 +15,14 @@ b = physics.index('\n    }', a)
 original = subprocess.check_output(['git','-C',str(root),'show','v1.2.1:Sources/CatRenderer.swift'], text=True)
 for name, source in [('OriginalRenderer',original),('FixedRenderer',(root/'Sources/CatRenderer.swift').read_text())]:
     source = source.replace('enum CatRenderer {','enum '+name+' {').replace('private static func drawEye3D','static func drawEye3D')
+    if name == 'FixedRenderer':
+        source += '\n' + (root/'Sources/MojoRenderer.swift').read_text().replace('extension CatRenderer', 'extension FixedRenderer')
     if name == 'OriginalRenderer': source = source.replace('CatHitZone','OriginalCatHitZone')
     (out/(name+'.swift')).write_text(source)
 PY
 swiftc -module-cache-path "$CHECK_DIR/cache" \
     "$ROOT/Sources/KeyMap.swift" "$ROOT/Sources/InputEngine.swift" \
-    "$ROOT/Sources/CoatPatterns.swift" "$ROOT/Sources/BeagleAtlas.swift" "$CHECK_DIR/CatPhysics.swift" "$CHECK_DIR/OriginalRenderer.swift" "$CHECK_DIR/FixedRenderer.swift" \
+    "$ROOT/Sources/CoatPatterns.swift" "$ROOT/Sources/BeagleAtlas.swift" "$ROOT/Sources/MojoAtlas.swift" "$CHECK_DIR/CatPhysics.swift" "$CHECK_DIR/OriginalRenderer.swift" "$CHECK_DIR/FixedRenderer.swift" \
     "$ROOT/tests/eye-closure/main.swift" -o "$CHECK_DIR/check" \
     -framework AppKit -framework CoreGraphics -framework QuartzCore -framework IOKit -framework ApplicationServices -framework Carbon -framework ImageIO
 "$CHECK_DIR/check"

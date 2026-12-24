@@ -1,0 +1,13 @@
+{
+  "formatVersion": 2,
+  "minAppVersion": "1.10.0",
+  "name": "心甜手辣小辣椒",
+  "author": "KuroMojo Fan Project (Non-Commercial)",
+  "renderStyle": "mojo",
+  "mojoId": "little-chili",
+  "mojoLightstickColor": "#F97316",
+  "palette": {
+    "body": "#E92326",
+    "outline": "#1E1A18"
+  }
+}

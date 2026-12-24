@@ -1,0 +1,13 @@
+{
+  "formatVersion": 2,
+  "minAppVersion": "1.10.0",
+  "name": "幸福刚好红苹果",
+  "author": "KuroMojo Fan Project (Non-Commercial)",
+  "renderStyle": "mojo",
+  "mojoId": "red-apple",
+  "mojoLightstickColor": "#EF4444",
+  "palette": {
+    "body": "#E8212C",
+    "outline": "#1E1A18"
+  }
+}

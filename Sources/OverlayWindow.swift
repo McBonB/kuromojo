@@ -131,7 +131,7 @@ private struct RenderedPose {
         let scruff = physics.scruffDrag.value
         let loaf = physics.douniLoafBlend.value
         let asleep = physics.sleepiness >= 0.95
-        let usesDouniDesk = (skin.renderStyle == .douni || skin.renderStyle == .beagle)
+        let usesDouniDesk = (skin.renderStyle == .douni || skin.renderStyle == .beagle || skin.renderStyle == .mojo)
         let keyboardVisible = usesDouniDesk ? (loaf < 0.99 && scruff < 0.99) : (scruff * 2.6 < 0.99)
         marqueeBucket = (settings.showsKeyboardMarquee && keyboardVisible && !physics.holdsGamepad)
             ? CatRenderer.marqueeBucket(phase: physics.marqueePhase, asleep: asleep)
@@ -558,7 +558,7 @@ final class CatCanvasView: NSView {
 
         // Petting triggers strictly on the cat's head (never on keyboard or torso)!
         if zone == .head {
-            let skipPetForHunt = ((CatSettings.shared.activeSkin.renderStyle == .douni || CatSettings.shared.activeSkin.renderStyle == .beagle) && physics.huntIntensity.value > 0.20)
+            let skipPetForHunt = ((CatSettings.shared.activeSkin.renderStyle == .douni || CatSettings.shared.activeSkin.renderStyle == .beagle || CatSettings.shared.activeSkin.renderStyle == .mojo) && physics.huntIntensity.value > 0.20)
             if !skipPetForHunt, let prev = lastHoverCanvasPt {
                 let delta = hypot(catPt.x - prev.x, catPt.y - prev.y)
                 if delta > 1.2 && delta < 80 {
@@ -1797,7 +1797,9 @@ final class SkinBatchSheetController: NSObject, NSSearchFieldDelegate {
                 row.addSubview(check)
 
                 let coatCol: NSColor
-                if sk.renderStyle == .beagle {
+                if sk.renderStyle == .mojo, let ls = sk.mojoLightstickColor {
+                    coatCol = NSColor(srgbRed: ls.r, green: ls.g, blue: ls.b, alpha: 1)
+                } else if sk.renderStyle == .beagle {
                     coatCol = NSColor(srgbRed: 0.78, green: 0.56, blue: 0.37, alpha: 1)
                 } else if sk.renderStyle == .douni {
                     coatCol = NSColor(srgbRed: 0.96, green: 0.95, blue: 0.93, alpha: 1)
@@ -2211,11 +2213,24 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
                 popup.addItem(withTitle: coat.localizedName)
                 skinIds.append("coat:\(coat.rawValue)")
             }
-            for sk in SkinLibrary.shared.skins {
-                popup.addItem(withTitle: SkinLibrary.shared.displayName(for: sk))
-                skinIds.append("custom:\(sk.id)")
+            // Built-in MOJO FAMILY (12 plush dolls): listed like the 4 built-in coats — not deletable (no Delete button,
+            // not in SkinLibrary / batch manage), persisted as customSkin = "mojo:<id>".
+            popup.menu?.addItem(.separator())
+            skinIds.append("")
+            for info in MojoAtlas.characters {
+                popup.addItem(withTitle: CatSettings.shared.appLanguage == .zh ? info.nameZh : info.nameEn)
+                skinIds.append("mojo:\(info.id)")
             }
-            if !s.customSkin.isEmpty, let idx = skinIds.firstIndex(of: "custom:\(s.customSkin)") {
+            if !SkinLibrary.shared.skins.isEmpty {
+                popup.menu?.addItem(.separator())
+                skinIds.append("")
+                for sk in SkinLibrary.shared.skins {
+                    popup.addItem(withTitle: SkinLibrary.shared.displayName(for: sk))
+                    skinIds.append("custom:\(sk.id)")
+                }
+            }
+            let activeToken = s.customSkin.hasPrefix("mojo:") ? s.customSkin : "custom:\(s.customSkin)"
+            if !s.customSkin.isEmpty, let idx = skinIds.firstIndex(of: activeToken) {
                 popup.selectItem(at: idx)
             } else if let idx = skinIds.firstIndex(of: "coat:\(s.coatTheme.rawValue)") {
                 popup.selectItem(at: idx)
@@ -2828,7 +2843,11 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         let idx = popup.indexOfSelectedItem
         guard idx >= 0 && idx < skinIds.count else { return }
         let token = skinIds[idx]
-        if token.hasPrefix("custom:") {
+        if token.hasPrefix("mojo:") {
+            // Built-in MOJO doll: same path as the tray menu (persisted as "mojo:<id>", restored by CatSettings.activeSkin).
+            CatSettings.shared.overrideSkinIris = false
+            CatSettings.shared.customSkin = token
+        } else if token.hasPrefix("custom:") {
             CatSettings.shared.overrideSkinIris = false
             CatSettings.shared.customSkin = String(token.dropFirst(7))
         } else if token.hasPrefix("coat:"), let coat = CatCoatTheme(rawValue: String(token.dropFirst(5))) {
@@ -2851,7 +2870,8 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
 
     @objc private func onTapDeleteSkin() {
         let id = CatSettings.shared.customSkin
-        guard !id.isEmpty else { return }
+        // Built-in MOJO dolls ("mojo:<id>") are never deletable — same rule as the 4 built-in coats.
+        guard !id.isEmpty, !id.hasPrefix("mojo:") else { return }
         onDeleteSkin?(id)
     }
 

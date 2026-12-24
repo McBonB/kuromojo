@@ -45,6 +45,7 @@ __CRT_UUID_DECL(IAudioMeterInformation, 0xc02216f6, 0x8c67, 0x4b5b,
 #include <vector>
 #include <initializer_list>
 #include <unordered_set>
+#include <map>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -147,6 +148,7 @@ enum MenuCmd : UINT {
     CMD_SKIN_SELECT_BASE = 4000,  // + index into AppState::skins.skins
     CMD_PLUGIN_TOGGLE_BASE = 6000,
     CMD_PLUGIN_DELETE_BASE = 7000,
+    CMD_MOJO_SELECT_BASE = 8000,  // + index into mojo_atlas::kCharacters (built-in MOJO plush dolls)
     CMD_SKIN_RANGE = 900
 };
 constexpr const wchar_t* SETTINGS_WINDOW_CLASS = L"KuroCatSettingsWindowClass";
@@ -1088,7 +1090,35 @@ DWORD WINAPI updateCheckThreadProc(LPVOID param) {
     return 0;
 }
 
+// KuroMojo is an unofficial fork of chanke17/KuroCat. Never let the in-app updater silently overwrite this
+// MOJO build with the upstream KuroCat binary: background checks are skipped entirely, and a manual check only
+// tells the user what this build is (offering to open the upstream release page) — nothing is downloaded or installed.
+void showKuroMojoForkNotice(HWND owner) {
+    const int lang = g_app ? g_app->settings.language : UI_LANG_ZH;
+    std::wstring title = pickLang(lang, L"KuroMojo \u975E\u5B98\u65B9\u4E8C\u5F00\u7248\u672C", L"KuroMojo \u2014 Unofficial Fork",
+                                  L"KuroMojo \u2014 \u043D\u0435\u043E\u0444\u0438\u0446\u0438\u0430\u043B\u044C\u043D\u044B\u0439 \u0444\u043E\u0440\u043A");
+    std::wstring text = pickLang(lang,
+        L"\u5F53\u524D\u8FD0\u884C\u7684\u662F\u57FA\u4E8E KuroCat \u7684 KuroMojo \u975E\u5B98\u65B9\u4E8C\u5F00\u7248\u672C\uFF08\u5185\u7F6E MOJO \u73A9\u5076\u5BB6\u65CF\uFF09\u3002\n\n"
+        L"\u4E3A\u907F\u514D\u88AB\u4E0A\u6E38 chanke17/KuroCat \u7684\u5B89\u88C5\u5305\u9759\u9ED8\u8986\u76D6\u800C\u4E22\u5931 MOJO \u529F\u80FD\uFF0C\u672C\u7248\u672C\u4E0D\u63D0\u4F9B\u81EA\u52A8\u8986\u76D6\u5B89\u88C5\u66F4\u65B0\uFF1B"
+        L"\u53EF\u524D\u5F80\u4E0A\u6E38\u53D1\u5E03\u9875\u67E5\u770B KuroCat \u6700\u65B0\u7248\u672C\uFF0C\u6216\u5173\u6CE8 KuroMojo \u9879\u76EE\u83B7\u53D6\u8DDF\u8FDB\u66F4\u65B0\u3002\n\n"
+        L"\u73B0\u5728\u6253\u5F00\u4E0A\u6E38\u53D1\u5E03\u9875\uFF1F",
+        L"You are running KuroMojo, an unofficial fork of KuroCat with the built-in MOJO plush family.\n\n"
+        L"To avoid silently overwriting this build (and losing MOJO) with the upstream chanke17/KuroCat package, in-app self-install "
+        L"updates are disabled. You can open the upstream release page to see the latest KuroCat, or follow the KuroMojo project for updates.\n\n"
+        L"Open the upstream release page now?",
+        L"\u0412\u044B \u0437\u0430\u043F\u0443\u0441\u043A\u0430\u0435\u0442\u0435 KuroMojo \u2014 \u043D\u0435\u043E\u0444\u0438\u0446\u0438\u0430\u043B\u044C\u043D\u044B\u0439 \u0444\u043E\u0440\u043A KuroCat \u0441\u043E \u0432\u0441\u0442\u0440\u043E\u0435\u043D\u043D\u043E\u0439 \u0441\u0435\u0440\u0438\u0435\u0439 MOJO.\n\n"
+        L"\u0427\u0442\u043E\u0431\u044B \u043D\u0435 \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u044D\u0442\u0443 \u0441\u0431\u043E\u0440\u043A\u0443 \u043F\u0430\u043A\u0435\u0442\u043E\u043C upstream chanke17/KuroCat, \u0430\u0432\u0442\u043E\u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0439 \u043E\u0442\u043A\u043B\u044E\u0447\u0435\u043D\u0430. "
+        L"\u041C\u043E\u0436\u043D\u043E \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0440\u0435\u043B\u0438\u0437\u043E\u0432 upstream \u0438\u043B\u0438 \u0441\u043B\u0435\u0434\u0438\u0442\u044C \u0437\u0430 \u043F\u0440\u043E\u0435\u043A\u0442\u043E\u043C KuroMojo.\n\n"
+        L"\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0440\u0435\u043B\u0438\u0437\u043E\u0432?");
+    if (MessageBoxW(owner, text.c_str(), title.c_str(), MB_YESNO | MB_ICONINFORMATION | MB_TOPMOST | MB_DEFBUTTON2) == IDYES) {
+        ShellExecuteW(nullptr, L"open", UPDATE_PAGE_URL, nullptr, nullptr, SW_SHOWNORMAL);
+    }
+}
+
 bool startAsyncUpdateCheck(HWND notifyHwnd, bool manual, int delayMs = 0) {
+    if (!manual) return false;  // KuroMojo fork: never auto-download / install the upstream binary (see showKuroMojoForkNotice)
+    showKuroMojoForkNotice(notifyHwnd);
+    return false;
     auto* params = new UpdateCheckThreadParams{ notifyHwnd, manual, delayMs };
     HANDLE hThread = CreateThread(nullptr, 0, updateCheckThreadProc, params, 0, nullptr);
     if (hThread) {
@@ -2127,13 +2157,39 @@ void applyOBSMode(AppState& app) {
 
 // MARK: - Skins (built-in coats + imported .kurocat files)
 
+const SkinSpec* builtInMojoIfId(const std::string& customSkin);  // defined below (built-in MOJO plush dolls)
+
 const SkinSpec& activeSkin(const AppState& app) {
     if (!app.settings.customSkin.empty())
         if (const SkinSpec* s = app.skins.find(app.settings.customSkin)) return *s;
+    if (const SkinSpec* s = builtInMojoIfId(app.settings.customSkin)) return *s;
     return builtInSkin(app.settings.coatTheme);
 }
 
+// MARK: - Built-in MOJO FAMILY plush dolls (12 characters; persisted as customSkin = "mojo:<id>", never deletable)
+
+/// `customSkin` starting with `"mojo:"` resolves to the built-in plush (unknown id falls back to bubu-orange, as on macOS);
+/// non-MOJO ids return nullptr so imported `.kurocat` skins keep their own path.
+const SkinSpec* builtInMojoIfId(const std::string& customSkin) {
+    static std::map<std::string, SkinSpec> cache;
+    if (customSkin.rfind("mojo:", 0) != 0) return nullptr;
+    auto it = cache.find(customSkin);
+    if (it != cache.end()) return &it->second;
+    // findCharacter() already falls back to bubu-orange for stale / unknown ids, so a persisted value keeps working.
+    SkinSpec resolved = SkinSpec::builtInMojo(customSkin.substr(5));
+    resolved.id = "mojo:" + resolved.mojoId;  // normalised on the next settings save
+    return &(cache[customSkin] = resolved);
+}
+
+bool isBuiltInMojoId(const std::string& id) { return id.rfind("mojo:", 0) == 0; }
+
+/// MOJO character name following the UI language (Chinese name in zh, English name elsewhere; no Russian name exists).
+std::wstring mojoDisplayName(const mojo_atlas::CharacterInfo& info, int lang) {
+    return utf8ToWide(lang == UI_LANG_ZH ? info.name_zh : info.name_en);
+}
+
 void syncSkinSwapNow(AppState& app) {
+    purgeMojoAtlasCache();  // a custom `mojoAtlasPng` may have changed with the skin switch
     double now = nowSeconds();
     if (app.physics.skinSwap.update(activeSkin(app), 0.0f, app.settings.skinSwapAnimation,
                                     static_cast<int>(app.settings.eyeTheme), app.settings.overrideSkinIris)) {
@@ -2718,6 +2774,7 @@ static LRESULT CALLBACK RenameSkinDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LP
 }
 
 void confirmDeleteSkin(AppState& app, const std::string& id) {
+    if (isBuiltInMojoId(id)) return;  // built-in MOJO plush dolls are not files and can never be deleted
     const SkinSpec* s = app.skins.find(id);
     if (!s) return;
     const int lang = app.settings.language;
@@ -4263,14 +4320,25 @@ void rebuildCombosAndSync(AppState& app) {
         };
         for (int i = 0; i < 4; ++i) SendMessageW(coatCb, CB_ADDSTRING, 0, (LPARAM)builtins[i]);
         int sel = std::clamp((int)app.settings.coatTheme, 0, 3);
+        const int lang0 = app.settings.language;
+        int customCount = (int)app.skins.skins.size();
         for (size_t i = 0; i < app.skins.skins.size(); ++i) {
             SendMessageW(coatCb, CB_ADDSTRING, 0, (LPARAM)utf8ToWide(app.skins.displayName(app.skins.skins[i])).c_str());
             if (!app.settings.customSkin.empty() && app.skins.skins[i].id == app.settings.customSkin) {
                 sel = 4 + (int)i;
             }
         }
+        // Built-in MOJO FAMILY plush dolls (12, listed after the imported .kurocat skins; index = 4 + customCount + i)
+        const SkinSpec* activeMojo = isBuiltInMojoId(app.settings.customSkin) ? builtInMojoIfId(app.settings.customSkin) : nullptr;
+        for (int i = 0; i < mojo_atlas::kCharacterCount; ++i) {
+            const mojo_atlas::CharacterInfo& c = mojo_atlas::kCharacters[i];
+            std::wstring label = std::wstring(L"MOJO \u00B7 ") + mojoDisplayName(c, lang0);
+            SendMessageW(coatCb, CB_ADDSTRING, 0, (LPARAM)label.c_str());
+            if (activeMojo && activeMojo->mojoId == c.id) sel = 4 + customCount + i;
+        }
         SendMessageW(coatCb, CB_SETCURSEL, (WPARAM)sel, 0);
-        bool hasCustom = !app.settings.customSkin.empty() && app.skins.find(app.settings.customSkin) != nullptr;
+        bool hasCustom = !app.settings.customSkin.empty() && !isBuiltInMojoId(app.settings.customSkin)
+                         && app.skins.find(app.settings.customSkin) != nullptr;
         if (HWND hDel = GetDlgItem(hwnd, ID_BTN_DEL_SKIN)) {
             EnableWindow(hDel, hasCustom ? TRUE : FALSE);
             InvalidateRect(hDel, nullptr, TRUE);
@@ -5002,6 +5070,9 @@ LRESULT CALLBACK settingsWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
                         }
                     } else if ((size_t)(sel - 4) < app->skins.skins.size()) {
                         app->settings.customSkin = app->skins.skins[sel - 4].id;
+                    } else if (sel - 4 - (int)app->skins.skins.size() >= 0
+                               && sel - 4 - (int)app->skins.skins.size() < mojo_atlas::kCharacterCount) {
+                        app->settings.customSkin = std::string("mojo:") + mojo_atlas::kCharacters[sel - 4 - (int)app->skins.skins.size()].id;
                     }
                     app->settings.saveToRegistry();
                     syncSkinSwapNow(*app);
@@ -5092,7 +5163,8 @@ LRESULT CALLBACK settingsWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
                     case ID_TAB_2: switchSettingsTab(*app, 2); break;
                     case ID_BTN_IMPORT_SKIN: chooseSkinFile(*app); break;
                     case ID_BTN_DEL_SKIN:
-                        if (!app->settings.customSkin.empty()) confirmDeleteSkin(*app, app->settings.customSkin);
+                        if (!app->settings.customSkin.empty() && !isBuiltInMojoId(app->settings.customSkin))
+                            confirmDeleteSkin(*app, app->settings.customSkin);
                         break;
                     case ID_BTN_BATCH_SKINS:
                         confirmBatchDeleteSkins(*app);
@@ -6871,7 +6943,7 @@ void showContextMenu(AppState& app, POINT screenPt) {
 
     // 3. Cat Skin submenu (4 built-in + imported + Import / Open Skins Folder / Workshop)
     HMENU coatMenu = CreatePopupMenu();
-    bool customActive = app.skins.find(app.settings.customSkin) != nullptr;
+    bool customActive = app.skins.find(app.settings.customSkin) != nullptr || isBuiltInMojoId(app.settings.customSkin);
     auto coatCheck = [&](CatCoatTheme c) -> UINT { return !customActive && app.settings.coatTheme == c ? MF_CHECKED : 0; };
     AppendMenuW(coatMenu, MF_STRING | coatCheck(CatCoatTheme::ClassicBlack), CMD_COAT_BLACK, tr(L"\u7ECF\u5178\u5C0F\u9ED1\u732B (\u539F\u7248)", L"Classic Black Cat", L"Классический чёрный кот"));
     AppendMenuW(coatMenu, MF_STRING | coatCheck(CatCoatTheme::Siamese), CMD_COAT_SIAMESE, tr(L"\u6316\u7164\u66B9\u7F57\u732B", L"Siamese Cat", L"Сиамский кот"));
@@ -6883,6 +6955,19 @@ void showContextMenu(AppState& app, POINT screenPt) {
         const SkinSpec& s = app.skins.skins[i];
         AppendMenuW(coatMenu, MF_STRING | (app.settings.customSkin == s.id ? MF_CHECKED : 0),
                     CMD_SKIN_SELECT_BASE + (UINT)i, utf8ToWide(app.skins.displayName(s)).c_str());
+    }
+    // MOJO FAMILY — 12 built-in plush dolls (SkinSpec::builtInMojo, persisted as customSkin = "mojo:<id>")
+    {
+        const SkinSpec* activeMojo = isBuiltInMojoId(app.settings.customSkin) ? builtInMojoIfId(app.settings.customSkin) : nullptr;
+        HMENU mojoMenu = CreatePopupMenu();
+        for (int i = 0; i < mojo_atlas::kCharacterCount && i < (int)CMD_SKIN_RANGE; ++i) {
+            const mojo_atlas::CharacterInfo& c = mojo_atlas::kCharacters[i];
+            AppendMenuW(mojoMenu, MF_STRING | (activeMojo && activeMojo->mojoId == c.id ? MF_CHECKED : 0),
+                        CMD_MOJO_SELECT_BASE + (UINT)i, mojoDisplayName(c, app.settings.language).c_str());
+        }
+        AppendMenuW(coatMenu, MF_SEPARATOR, 0, nullptr);
+        AppendMenuW(coatMenu, MF_POPUP, (UINT_PTR)mojoMenu,
+                    tr(L"MOJO \u73A9\u5076\u5BB6\u65CF (12)", L"MOJO Family (12)", L"\u0421\u0435\u043C\u0435\u0439\u0441\u0442\u0432\u043E MOJO (12)"));
     }
     AppendMenuW(coatMenu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(coatMenu, MF_STRING, CMD_IMPORT_SKIN, tr(L"\u5BFC\u5165\u76AE\u80A4\u2026", L"Import Skin...", L"Импорт скина..."));
@@ -7057,6 +7142,11 @@ void showContextMenu(AppState& app, POINT screenPt) {
             if (cmd >= CMD_SKIN_SELECT_BASE && cmd < CMD_SKIN_SELECT_BASE + CMD_SKIN_RANGE && cmd - CMD_SKIN_SELECT_BASE < app.skins.skins.size()) {
                 app.settings.overrideSkinIris = false;
                 app.settings.customSkin = app.skins.skins[cmd - CMD_SKIN_SELECT_BASE].id;
+                app.settings.saveToRegistry();
+                syncSkinSwapNow(app);
+            } else if (cmd >= CMD_MOJO_SELECT_BASE && cmd < CMD_MOJO_SELECT_BASE + (UINT)mojo_atlas::kCharacterCount) {
+                app.settings.overrideSkinIris = false;
+                app.settings.customSkin = std::string("mojo:") + mojo_atlas::kCharacters[cmd - CMD_MOJO_SELECT_BASE].id;
                 app.settings.saveToRegistry();
                 syncSkinSwapNow(app);
             } else if (cmd >= CMD_PLUGIN_TOGGLE_BASE && cmd < CMD_PLUGIN_TOGGLE_BASE + CMD_SKIN_RANGE && cmd - CMD_PLUGIN_TOGGLE_BASE < app.plugins.plugins.size()) {
@@ -7318,7 +7408,8 @@ void tickAndRender(AppState& app) {
                      curSkin.typingStyle == SkinTypingStyle::Douni,
                      curSkin.renderStyle == SkinRenderStyle::Douni,
                      isClassicBuiltIn,
-                     curSkin.renderStyle == SkinRenderStyle::Beagle);
+                     curSkin.renderStyle == SkinRenderStyle::Beagle,
+                     curSkin.renderStyle == SkinRenderStyle::Mojo);
     const kuro_ux::EffectiveBehavior effUx = kuro_ux::resolveEffectiveBehavior(
         kuro_ux::clampMouseHoldMode(app.settings.mouseHoldMode),
         app.settings.lockGazeCenter,
@@ -7376,7 +7467,7 @@ void tickAndRender(AppState& app) {
                     app.pluginRuntime.onHover(now, hoverCat, hoverAcc);
                 }
                 if (zone == CatHitZone::Head) {
-                    bool skipPetForHunt = ((curSkin.renderStyle == SkinRenderStyle::Douni || curSkin.renderStyle == SkinRenderStyle::Beagle) && app.physics.huntIntensity.value > 0.20f);
+                    bool skipPetForHunt = ((curSkin.renderStyle == SkinRenderStyle::Douni || curSkin.renderStyle == SkinRenderStyle::Beagle || curSkin.renderStyle == SkinRenderStyle::Mojo) && app.physics.huntIntensity.value > 0.20f);
                     if (!skipPetForHunt && app.hasLastHover) {
                         float d = std::hypot(cp.x - app.lastHoverCanvas.x, cp.y - app.lastHoverCanvas.y);
                         if (d > 1.2f && d < 80.0f) {
@@ -8729,7 +8820,7 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR, int) {
                 }
             }
         }
-        app.physics.triggerMouseClick(btn, down, app.settings, activeSkin(app).renderStyle == SkinRenderStyle::Douni || activeSkin(app).renderStyle == SkinRenderStyle::Beagle);
+        app.physics.triggerMouseClick(btn, down, app.settings, activeSkin(app).renderStyle == SkinRenderStyle::Douni || activeSkin(app).renderStyle == SkinRenderStyle::Beagle || activeSkin(app).renderStyle == SkinRenderStyle::Mojo);
     };
 
     WNDCLASSEXW wc = {};
@@ -8913,6 +9004,7 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR, int) {
 
     CatSettings::saveStatsToRegistry(app.statsDay, app.input.totalKeystrokesToday, app.physics.totalPetSessions);
     g_app = nullptr;
+    CatRenderer::purgeMojoAtlasCache();
     CatRenderer::cleanupGdiplusCaches();
     Gdiplus::GdiplusShutdown(gdipToken);
     if (app.oleInitialized) OleUninitialize();

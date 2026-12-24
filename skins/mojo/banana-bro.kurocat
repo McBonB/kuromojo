@@ -1,0 +1,13 @@
+{
+  "formatVersion": 2,
+  "minAppVersion": "1.10.0",
+  "name": "四处流香香蕉哥",
+  "author": "KuroMojo Fan Project (Non-Commercial)",
+  "renderStyle": "mojo",
+  "mojoId": "banana-bro",
+  "mojoLightstickColor": "#FFD43B",
+  "palette": {
+    "body": "#FAD33B",
+    "outline": "#1E1A18"
+  }
+}

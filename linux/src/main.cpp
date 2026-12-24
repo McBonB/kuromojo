@@ -16,6 +16,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <limits.h>
+#include <map>
 #include <memory>
 #include <string>
 #include <thread>
@@ -1145,7 +1146,22 @@ static std::string fetchRedirectLocation(const std::string& url) {
 
 static void startInAppUpdate();
 
+static void showMessage(GtkMessageType type, const char* title, const std::string& detail);
+
+/// KuroMojo is an unofficial fork: never let the upstream chanke17/KuroCat package silently self-install over it.
+/// Background checks are skipped; a manual "Check for updates" explains why and offers the upstream release page.
+/// Always returns true (the upstream check path below is intentionally left in place for the stock build).
+static bool handleForkUpdateCheck(bool manual) {
+    if (!manual) return true;
+    showMessage(GTK_MESSAGE_INFO, T("KuroMojo 非官方二开版本", "KuroMojo — Unofficial Fork", "KuroMojo — неофициальный форк"),
+        T("当前运行的是基于 KuroCat 的 KuroMojo 非官方二开版本（内置 MOJO 玩偶家族）。\n\n为避免被上游 chanke17/KuroCat 的安装包静默覆盖而丢失 MOJO 功能，本版本已禁用自动覆盖安装更新；请通过 KuroMojo 仓库获取后续版本更新。",
+          "You are running KuroMojo, an unofficial fork of KuroCat with the built-in MOJO plush family.\n\nTo avoid silently overwriting this build (and losing MOJO) with the upstream chanke17/KuroCat package, in-app self-install is disabled. Please follow the KuroMojo repository for updates.",
+          "Вы запускаете KuroMojo — неофициальный форк KuroCat со встроенной серией MOJO.\n\nЧтобы случайно не перезаписать эту сборку пакетом upstream chanke17/KuroCat, автоустановка обновлений отключена. Следите за обновлениями в репозитории KuroMojo."));
+    return true;
+}
+
 static void startAsyncUpdateCheck(bool manual, int delayMs = 0) {
+    if (handleForkUpdateCheck(manual)) return;
     if (g_app) {
         if (g_app->isCheckingUpdates) {
             if (manual) g_app->pendingManualUpdateCheck = true;
@@ -1493,9 +1509,24 @@ static GdkPixbuf* createCatTrayPixbuf() {
 
 // MARK: - Skins (built-in coats + imported .kurocat files)
 
+/// 内置 MOJO 玩偶（`customSkin = "mojo:<id>"`，与 shared/SkinSpec.hpp `builtInMojo` 对齐）；非该前缀返回 nullptr。
+static bool isMojoSkinId(const std::string& id) { return id.size() > 5 && id.compare(0, 5, "mojo:") == 0; }
+
+static const SkinSpec* builtInMojoIfId(const std::string& id) {
+    if (!isMojoSkinId(id)) return nullptr;
+    static std::map<std::string, SkinSpec> cache;
+    auto it = cache.find(id);
+    if (it == cache.end()) {  // unknown ids fall back to bubu-orange inside builtInMojo
+        it = cache.emplace(id, SkinSpec::builtInMojo(id.substr(5))).first;
+    }
+    return &it->second;
+}
+
 static const SkinSpec& activeSkin(const LinuxApp& app) {
-    if (!app.settings.customSkin.empty())
+    if (!app.settings.customSkin.empty()) {
+        if (const SkinSpec* m = builtInMojoIfId(app.settings.customSkin)) return *m;  // built-ins are not in SkinLibrary
         if (const SkinSpec* s = app.skins.find(app.settings.customSkin)) return *s;
+    }
     return builtInSkin(app.settings.coatTheme);
 }
 
@@ -1517,7 +1548,14 @@ static void showMessage(GtkMessageType type, const char* title, const std::strin
 }
 
 /// Name shown in the UI. Built-in coats are translated; imported skins keep their author-given name.
+static std::string mojoDisplayName(const mojo_atlas::CharacterInfo& info) {
+    return kuro_i18n::pick(kuro_i18n::currentLanguage(), info.name_zh, info.name_en, info.name_en);
+}
+
 static std::string localizedSkinName(const SkinSpec& skin) {
+    if (skin.builtIn && skin.renderStyle == SkinRenderStyle::Mojo) {
+        return mojoDisplayName(mojo_atlas::findCharacter(skin.mojoId));
+    }
     if (skin.builtIn) {
         if (skin.id == "builtin:0") return T("经典小黑猫", "Classic Black Cat", "Классический чёрный кот");
         if (skin.id == "builtin:1") return T("挖煤暹罗猫", "Siamese Cat", "Сиамский кот");
@@ -1544,6 +1582,7 @@ static void showDesktopNotification(const std::string& title, const std::string&
 
 static void selectCustomSkin(LinuxApp& app, const std::string& id) {
     app.settings.overrideSkinIris = false;
+    purgeMojoAtlasCache();  // release any decoded MOJO atlas of the previous skin
     app.settings.customSkin = id;
     app.settings.save();
     syncSkinSwapNow(app);
@@ -2082,6 +2121,7 @@ static void chooseSkinFile() {
 }
 
 static void confirmDeleteSkin(const std::string& id) {
+    if (isMojoSkinId(id)) return;  // built-in MOJO dolls cannot be deleted
     const SkinSpec* s = g_app->skins.find(id);
     if (!s) return;
     GtkWidget* dlg = gtk_message_dialog_new(g_app && g_app->settingsWindow ? GTK_WINDOW(g_app->settingsWindow) : nullptr,
@@ -2343,9 +2383,15 @@ static void refreshSettingsWindow(LinuxApp& app) {
         gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(app.setCoatCombo), tr("美短（银虎斑加白）", "Silver Tabby Shorthair", "Серебристый табби с белым"));
         gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(app.setCoatCombo), tr("橘白猫", "Orange & White Cat", "Рыже-белый кот"));
         int sel = (int)app.settings.coatTheme;
+        // Built-in MOJO FAMILY (12) — grouped right after the coats, always present, never deletable.
+        for (int i = 0; i < mojo_atlas::kCharacterCount; ++i) {
+            std::string lbl = std::string("MOJO · ") + mojoDisplayName(mojo_atlas::kCharacters[i]);
+            gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(app.setCoatCombo), lbl.c_str());
+            if (app.settings.customSkin == std::string("mojo:") + mojo_atlas::kCharacters[i].id) sel = 4 + i;
+        }
         for (size_t i = 0; i < app.skins.skins.size(); ++i) {
             gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(app.setCoatCombo), app.skins.skins[i].name.c_str());
-            if (!app.settings.customSkin.empty() && app.skins.skins[i].id == app.settings.customSkin) sel = 4 + (int)i;
+            if (!app.settings.customSkin.empty() && app.skins.skins[i].id == app.settings.customSkin) sel = 4 + mojo_atlas::kCharacterCount + (int)i;
         }
         gtk_combo_box_set_active(GTK_COMBO_BOX(app.setCoatCombo), sel);
     }
@@ -2640,9 +2686,12 @@ static void showSettingsWindow() {
                 g_app->settings.eyeTheme = coat == CatCoatTheme::Siamese ? EyeColorTheme::SiameseBlue :
                     (coat == CatCoatTheme::ClassicBlack ? EyeColorTheme::NeonChartreuse :
                     (coat == CatCoatTheme::Shorthair ? EyeColorTheme::ReferenceHazel : EyeColorTheme::WarmAmber));
-            } else if ((size_t)(idx - 4) < g_app->skins.skins.size()) {
+            } else if (idx - 4 < mojo_atlas::kCharacterCount) {
                 g_app->settings.overrideSkinIris = false;
-                g_app->settings.customSkin = g_app->skins.skins[idx - 4].id;
+                g_app->settings.customSkin = std::string("mojo:") + mojo_atlas::kCharacters[idx - 4].id;
+            } else if ((size_t)(idx - 4 - mojo_atlas::kCharacterCount) < g_app->skins.skins.size()) {
+                g_app->settings.overrideSkinIris = false;
+                g_app->settings.customSkin = g_app->skins.skins[idx - 4 - mojo_atlas::kCharacterCount].id;
             }
             g_app->settings.save();
             syncSkinSwapNow(*g_app);
@@ -4263,6 +4312,31 @@ static void showPopupMenu(LinuxApp& app, GdkEventButton* evt) {
         addCoat(tr("挖煤暹罗猫", "Siamese Cat", "Сиамский кот"), CatCoatTheme::Siamese);
         addCoat(tr("美短（银虎斑加白）", "Silver Tabby Shorthair", "Серебристый табби с белым"), CatCoatTheme::Shorthair);
         addCoat(tr("橘白猫", "Orange & White Cat", "Рыже-белый кот"), CatCoatTheme::OrangeWhite);
+        // MOJO FAMILY — 12 built-in plush dolls (SkinSpec::builtInMojo, persisted as customSkin = "mojo:<id>").
+        {
+            if (isMojoSkinId(app.settings.customSkin)) {  // coats are mutually exclusive with the MOJO dolls
+                GList* kids = gtk_container_get_children(GTK_CONTAINER(sub));
+                for (GList* k = kids; k; k = k->next)
+                    if (GTK_IS_CHECK_MENU_ITEM(k->data)) gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(k->data), FALSE);
+                g_list_free(kids);
+            }
+            GtkWidget* mojoMenu = gtk_menu_new();
+            for (int i = 0; i < mojo_atlas::kCharacterCount; ++i) {
+                const mojo_atlas::CharacterInfo& info = mojo_atlas::kCharacters[i];
+                std::string id = std::string("mojo:") + info.id;
+                std::string lbl = mojoDisplayName(info);
+                GtkWidget* it = gtk_check_menu_item_new_with_label(lbl.c_str());
+                gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(it), app.settings.customSkin == id);
+                g_object_set_data_full(G_OBJECT(it), "skin-id", g_strdup(id.c_str()), g_free);
+                g_signal_connect(it, "activate", G_CALLBACK(+[](GtkMenuItem* item, gpointer) {
+                    selectCustomSkin(*g_app, (const char*)g_object_get_data(G_OBJECT(item), "skin-id"));
+                }), nullptr);
+                gtk_menu_shell_append(GTK_MENU_SHELL(mojoMenu), it);
+            }
+            GtkWidget* mojoParent = gtk_menu_item_new_with_label(tr("MOJO 玩偶家族 (12)", "MOJO Family (12)", "Семейство MOJO (12)"));
+            gtk_menu_item_set_submenu(GTK_MENU_ITEM(mojoParent), mojoMenu);
+            gtk_menu_shell_append(GTK_MENU_SHELL(sub), mojoParent);
+        }
         if (!app.skins.skins.empty()) gtk_menu_shell_append(GTK_MENU_SHELL(sub), gtk_separator_menu_item_new());
         for (const SkinSpec& s : app.skins.skins) {
             GtkWidget* it = gtk_check_menu_item_new_with_label(s.name.c_str());

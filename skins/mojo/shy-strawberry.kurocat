@@ -1,0 +1,13 @@
+{
+  "formatVersion": 2,
+  "minAppVersion": "1.10.0",
+  "name": "羞羞答答小草莓",
+  "author": "KuroMojo Fan Project (Non-Commercial)",
+  "renderStyle": "mojo",
+  "mojoId": "shy-strawberry",
+  "mojoLightstickColor": "#FF4D6D",
+  "palette": {
+    "body": "#E2233A",
+    "outline": "#1E1A18"
+  }
+}

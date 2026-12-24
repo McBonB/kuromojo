@@ -242,6 +242,12 @@ inline const SkinSpec& builtInSkin(CatCoatTheme coat) {
     return skins[(size_t)i];
 }
 
+// MOJO FAMILY plush renderer lives in MojoRenderer.hpp (included at the tail of this header so it can reuse the
+// Douni V2 comic desk helpers); only the entry point is declared here.
+void drawMojoScene(cairo_t* cr, const CatPhysics& physics, const SkinSpec& skin,
+                   const KeyboardSkinSpec& kbSkin, const CatSettings& settings);
+void purgeMojoAtlasCache();
+
 class CatRenderer {
 public:
     static CatHitZone hitTest(Pt p, const CatPhysics& physics, const SkinSpec& skin) {
@@ -417,6 +423,18 @@ public:
         float dizzy = std::clamp(physics.dizzyIntensity.value, 0.0f, 1.0f);
 
         const float badgeScale = kuro_ux::keyBadgeScaleFactor(settings.keyBadgeScalePct);
+
+        if (skin.renderStyle == SkinRenderStyle::Mojo) {
+            drawMojoScene(cr, physics, skin, kbSkin, settings);
+            if (!physics.floatingKeycaps.empty()) {
+                drawFloatingKeycaps(cr, physics, settings.flipHorizontal, badgeScale);
+            }
+            cairo_restore(cr);
+            if (settings.isEditMode) {
+                drawEditOverlay(cr, settings.scale, settings.rotationDeg, settings.flipHorizontal);
+            }
+            return;
+        }
 
         if (skin.renderStyle == SkinRenderStyle::Beagle) {
             drawBeagleScene(cr, physics, skin, kbSkin, settings);
@@ -1125,6 +1143,7 @@ private:
     static float around(float v, float c, float k) { return k == 1.0f ? v : c + (v - c) * k; }
     static double around(double v, double c, double k) { return k == 1.0 ? v : c + (v - c) * k; }
 
+public:  // colour / blend helpers (static, no state) reused by MojoRenderer.hpp
     static void setCol(cairo_t* cr, RGBA c, double alphaMul = 1.0) {
         cairo_set_source_rgba(cr, c.r, c.g, c.b, c.a * alphaMul);
     }
@@ -4984,6 +5003,7 @@ private:
         }
     }
 
+public:  // Douni V2 desk helpers (keyboard / mouse / tablet / stylus) reused by MojoRenderer.hpp
     // MARK: - Pixel-Traced Xiao Douni (Video 1 & Video 2) & Universal Native-Face Scruff Drag Renderer
 
     struct PtD {
@@ -7091,7 +7111,7 @@ public:
         cairo_restore(cr);
     }
 
-private:
+public:  // Cairo drawing helpers (Douni V2 keyboard / mouse / tablet / stylus) reused by MojoRenderer.hpp
     // MARK: - V1Space Geometry & Sub-Helpers
 
     static PtD v1RotatePoint(PtD pt, PtD pivot, double angle) {
@@ -8632,3 +8652,5 @@ private:
 inline void drawDropHoverOverlay(cairo_t* cr, const kuro_drop::DropHoverState& state) {
     CatRenderer::drawDropHoverOverlay(cr, state);
 }
+
+#include "MojoRenderer.hpp"

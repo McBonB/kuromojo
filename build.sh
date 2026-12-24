@@ -28,6 +28,8 @@ SWIFT_SOURCES=(
     "$ROOT/Sources/PluginManager.swift"
     "$ROOT/Sources/PluginHost.swift"
     "$ROOT/Sources/BeagleAtlas.swift"
+    "$ROOT/Sources/MojoAtlas.swift"
+    "$ROOT/Sources/MojoRenderer.swift"
     "$ROOT/Sources/CatRenderer.swift"
     "$ROOT/Sources/KeySound.swift"
     "$ROOT/Sources/CoatPatterns.swift"

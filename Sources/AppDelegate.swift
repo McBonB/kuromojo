@@ -938,14 +938,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let coatMenu = NSMenu()
         let library = SkinLibrary.shared
         let customActive = library.skin(id: settings.customSkin) != nil
+        let mojoActive = settings.customSkin.hasPrefix("mojo:")
         for coat in CatCoatTheme.allCases {
             let coatTitle = coat.localizedName
             let item = NSMenuItem(title: coatTitle, action: #selector(selectCoatTheme(_:)), keyEquivalent: "")
             item.target = self
             item.representedObject = coat.rawValue
-            item.state = !customActive && settings.coatTheme == coat ? .on : .off
+            item.state = !customActive && !mojoActive && settings.coatTheme == coat ? .on : .off
             coatMenu.addItem(item)
         }
+        coatMenu.addItem(.separator())
+        // MOJO FAMILY — 12 built-in plush dolls (SkinSpec.builtInMojo, persisted as customSkin = "mojo:<id>").
+        let mojoMenu = NSMenu()
+        for info in MojoAtlas.characters {
+            let item = NSMenuItem(title: mojoDisplayName(info), action: #selector(selectMojoSkin(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = info.id
+            item.state = settings.customSkin == "mojo:\(info.id)" ? .on : .off
+            mojoMenu.addItem(item)
+        }
+        let mojoParent = NSMenuItem(title: tr("MOJO 玩偶家族 (12)", "MOJO Family (12)", "Семейство MOJO (12)"), action: nil, keyEquivalent: "")
+        mojoParent.submenu = mojoMenu
+        coatMenu.addItem(mojoParent)
         if !library.skins.isEmpty {
             coatMenu.addItem(.separator())
             for skin in library.skins {
@@ -1324,7 +1338,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if CatSettings.shared.activeSkin.renderStyle != .beagle {
             BeagleAtlas.purgeCache()
         }
+        MojoAtlas.purgeCache()
         CatRenderer.purgeVolatileCaches()
+    }
+
+    /// MOJO character name following the UI language (Chinese name in zh, English name elsewhere; no Russian name exists).
+    private func mojoDisplayName(_ info: MojoCharacterInfo) -> String {
+        CatSettings.shared.appLanguage == .zh ? info.nameZh : info.nameEn
+    }
+
+    @objc private func selectMojoSkin(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? String else { return }
+        CatSettings.shared.overrideSkinIris = false
+        CatSettings.shared.customSkin = "mojo:\(MojoAtlas.resolvedCharacter(for: id).id)"
+        purgeSkinCachesIfNeeded()
+        wakeToActive(immediateRedraw: true)
+        settingsWindow?.refresh()
     }
 
     // MARK: - Actions
@@ -2338,7 +2367,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    /// KuroMojo is an unofficial fork of chanke17/KuroCat. Never let the in-app updater silently overwrite this
+    /// MOJO build with the upstream KuroCat binary: background checks are skipped entirely, and a manual check
+    /// only tells the user what this is and offers to open the upstream release page in the browser. Always returns `true`.
+    private func handleForkUpdateCheck(manual: Bool) -> Bool {
+        guard manual else { return true }
+        let alert = NSAlert()
+        alert.alertStyle = .informational
+        alert.messageText = L("KuroMojo 非官方二开版本", "KuroMojo — Unofficial Fork", "KuroMojo — неофициальный форк")
+        alert.informativeText = L(
+            "当前运行的是基于 KuroCat 的 KuroMojo 非官方二开版本（内置 MOJO 玩偶家族）。\n\n为避免被上游 chanke17/KuroCat 的安装包静默覆盖而丢失 MOJO 功能，本版本不提供自动覆盖安装更新；可前往上游发布页查看 KuroCat 最新版本，或关注 KuroMojo 项目获取跟进更新。",
+            "You are running KuroMojo, an unofficial fork of KuroCat with the built-in MOJO plush family.\n\nTo avoid silently overwriting this build (and losing MOJO) with the upstream chanke17/KuroCat package, in-app self-install is disabled. You can open the upstream release page to see the latest KuroCat, or follow the KuroMojo project for updates.",
+            "Вы запускаете KuroMojo — неофициальный форк KuroCat со встроенной серией MOJO.\n\nЧтобы случайно не перезаписать эту сборку пакетом upstream chanke17/KuroCat, автоустановка обновлений отключена. Можно открыть страницу релизов upstream или следить за проектом KuroMojo.")
+        alert.addButton(withTitle: L("好", "OK", "ОК"))
+        alert.addButton(withTitle: L("查看上游 KuroCat", "View Upstream KuroCat", "Открыть upstream KuroCat"))
+        if runModalAlert(alert) == .alertSecondButtonReturn, let url = URL(string: AppDelegate.updatePageURLString) {
+            NSWorkspace.shared.open(url)
+        }
+        return true
+    }
+
     private func checkForUpdates(manual: Bool) {
+        if handleForkUpdateCheck(manual: manual) { return }
         if isCheckingUpdates {
             if manual { pendingManualUpdateCheck = true }
             return

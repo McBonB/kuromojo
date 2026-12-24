@@ -13,7 +13,7 @@
 
 ---
 
-KuroMojo 会把 12 位 MOJO FAMILY 玩偶（橙色卜卜、蓝色倔强卜、纯真兔、香蕉哥、小草莓……）搬到你的桌面上：它们蹲在小键盘和鼠标前 **实时复刻你双手的动作**——你按什么它按什么，晃鼠标它会进入"捕猎"模式，打字连击时会 **举起应援荧光棒** 亮起五迷蓝，听歌时荧光棒会随节拍 **蓝海 ↔ 彩虹呼吸摇摆** 并飘出星光音符。
+KuroMojo 会把 12 位正版 STAYREAL MOJO FAMILY 玩偶（橙色卜卜、蓝色倔强卜、香蕉哥、樱桃姐妹、红苹果、蜜桃桃、西瓜哥、小草莓、青苹果、小辣椒、纯真兔、贝斯弟）以官方 2D 粗黑描边原画搬到你的桌面上：它们蹲在小键盘和鼠标前 **实时复刻你双手的动作**——你按什么它按什么，晃鼠标它会进入"捕猎"模式，打字连击时会 **举起应援荧光棒** 亮起五迷蓝，听歌时荧光棒会随节拍 **蓝海 ↔ 彩虹呼吸摇摆** 并飘出星光音符。
 
 三端（macOS / Windows / Linux）均为 **纯原生应用**（Swift / Win32 C++17 / GTK3），零 Electron、零 Tauri，体积小、占用低、数据不出本机。
 
@@ -34,16 +34,16 @@ KuroMojo 会把 12 位 MOJO FAMILY 玩偶（橙色卜卜、蓝色倔强卜、纯
 | :-: | :--- | :--- | :--- | :--- | :--- |
 | 1 | 橙色卜卜 | Orange Bubu | `bubu-orange` | `skins/mojo/bubu-orange.kurocat` | `#1E90FF` 五迷蓝 |
 | 2 | 蓝色倔强卜 | Blue Stubborn Bubu | `bubu-blue` | `skins/mojo/bubu-blue.kurocat` | `#38BDF8` 晴空蓝 |
-| 3 | 纯真兔 | Pure Bunny | `pure-bunny` | `skins/mojo/pure-bunny.kurocat` | `#FF85B3` 樱花粉 |
-| 4 | 四处流香香蕉哥 | Banana Bro | `banana-bro` | `skins/mojo/banana-bro.kurocat` | `#FFD43B` 应援金 |
-| 5 | 羞羞答答小草莓 | Shy Strawberry | `shy-strawberry` | `skins/mojo/shy-strawberry.kurocat` | `#FF4D6D` 草莓红 |
-| 6 | 野蛮甜青苹果 | Sweet Green Apple | `green-apple` | `skins/mojo/green-apple.kurocat` | `#4ADE80` 青苹绿 |
-| 7 | 鸭梨大小姐 | Miss Pear | `miss-pear` | `skins/mojo/miss-pear.kurocat` | `#FACC15` 暖梨黄 |
-| 8 | 红得发紫樱桃姐妹 | Cherry Twins | `cherry-twins` | `skins/mojo/cherry-twins.kurocat` | `#E11D48` 绯樱红 |
-| 9 | 人见人爱南瓜贝贝 | Pumpkin Baby | `pumpkin-baby` | `skins/mojo/pumpkin-baby.kurocat` | `#FB923C` 暖橙光 |
-| 10 | 窝心暖暖金多虾 | Cozy Golden Shrimp | `golden-shrimp` | `skins/mojo/golden-shrimp.kurocat` | `#FF7A45` 暖虾橙 |
-| 11 | 逆风飞翔倔鸟仔 | Stubborn Bird | `stubborn-bird` | `skins/mojo/stubborn-bird.kurocat` | `#60A5FA` 倔强蓝 |
-| 12 | 人生海海摸鱼熊 | Slacker Bear | `slacker-bear` | `skins/mojo/slacker-bear.kurocat` | `#A78BFA` 星海紫 |
+| 3 | 四处流香香蕉哥 | Banana Bro | `banana-bro` | `skins/mojo/banana-bro.kurocat` | `#FFD43B` 应援金 |
+| 4 | 红得发紫樱桃姐妹 | Cherry Twins | `cherry-twins` | `skins/mojo/cherry-twins.kurocat` | `#E11D48` 绯樱红 |
+| 5 | 幸福刚好红苹果 | Red Apple | `red-apple` | `skins/mojo/red-apple.kurocat` | `#EF4444` 苹果红 |
+| 6 | 桃你喜欢蜜桃桃 | Sweet Peach | `sweet-peach` | `skins/mojo/sweet-peach.kurocat` | `#F472B6` 蜜桃粉 |
+| 7 | 紧张西西西瓜哥 | Watermelon Bro | `watermelon-bro` | `skins/mojo/watermelon-bro.kurocat` | `#22C55E` 西瓜绿 |
+| 8 | 羞羞答答小草莓 | Shy Strawberry | `shy-strawberry` | `skins/mojo/shy-strawberry.kurocat` | `#FF4D6D` 草莓红 |
+| 9 | 野蛮甜青苹果 | Sweet Green Apple | `green-apple` | `skins/mojo/green-apple.kurocat` | `#4ADE80` 青苹绿 |
+| 10 | 心甜手辣小辣椒 | Little Chili | `little-chili` | `skins/mojo/little-chili.kurocat` | `#F97316` 辣椒橙 |
+| 11 | 纯真兔 | Pure Bunny | `pure-bunny` | `skins/mojo/pure-bunny.kurocat` | `#FF85B3` 樱花粉 |
+| 12 | 律动人心贝斯弟 | Bass Bro | `bass-bro` | `skins/mojo/bass-bro.kurocat` | `#A855F7` 贝斯紫 |
 
 > 🖼️ **离线预览画廊**：直接用浏览器打开 [`homepage/mojo-gallery.html`](homepage/mojo-gallery.html)（单文件、不加载任何外部资源、可离线），查看全部 12 位玩偶卡片，并体验「蓝海应援夜场模式」荧光棒呼吸发光。
 
@@ -125,7 +125,7 @@ KuroMojo/
 | 项目 | 说明 |
 | :--- | :--- |
 | **[`chanke17/KuroCat`](https://github.com/chanke17/KuroCat)** | **代码上游**。[MIT License](LICENSE)，Copyright (c) 2026 chanke17。本仓库的三端桌宠引擎、皮肤协议、物理与渲染逻辑均源自该项目，在此致以诚挚感谢。 |
-| **[`Jingjing-nx/mayday-bubu-digital-materials`](https://github.com/Jingjing-nx/mayday-bubu-digital-materials)** | **灵感来源**。歌迷整理的卜卜数字素材参考项目。本仓库 **未直接搬运任何第三方原图**，全部 12 角色图集均通过 `scripts/gen-mojo-atlases.py` 统一 Q 版重绘生成。 |
+| **[`Jingjing-nx/mayday-bubu-digital-materials`](https://github.com/Jingjing-nx/mayday-bubu-digital-materials)** | **灵感来源**。歌迷整理的卜卜数字素材参考项目。角色原画版权归 STAYREAL 所有；全部 12 角色图集由 `scripts/gen-mojo-atlases.py` 对已审定原画做零白边抠图、四象限拆件与 19 槽位打包生成（非商业、仅限歌迷自用）。 |
 
 - 本仓库 [`LICENSE`](LICENSE) 中的 MIT 协议 **仅适用于上游 KuroCat 代码及本 Fork 新增的原创程序代码与脚本**，已完整保留上游版权文本。
 - **MOJO FAMILY / 卜卜等角色视觉元素、五月天应援荧光棒概念、品牌 / 团名 / 商标均不属于 MIT 商业授权范围。** 完整说明见 [ASSET-NOTICE.md](ASSET-NOTICE.md)。

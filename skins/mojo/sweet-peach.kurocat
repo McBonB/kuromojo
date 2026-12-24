@@ -1,0 +1,13 @@
+{
+  "formatVersion": 2,
+  "minAppVersion": "1.10.0",
+  "name": "桃你喜欢蜜桃桃",
+  "author": "KuroMojo Fan Project (Non-Commercial)",
+  "renderStyle": "mojo",
+  "mojoId": "sweet-peach",
+  "mojoLightstickColor": "#F472B6",
+  "palette": {
+    "body": "#FABCB2",
+    "outline": "#1E1A18"
+  }
+}

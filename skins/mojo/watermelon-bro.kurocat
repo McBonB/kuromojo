@@ -1,0 +1,13 @@
+{
+  "formatVersion": 2,
+  "minAppVersion": "1.10.0",
+  "name": "紧张西西西瓜哥",
+  "author": "KuroMojo Fan Project (Non-Commercial)",
+  "renderStyle": "mojo",
+  "mojoId": "watermelon-bro",
+  "mojoLightstickColor": "#22C55E",
+  "palette": {
+    "body": "#F95355",
+    "outline": "#1E1A18"
+  }
+}
