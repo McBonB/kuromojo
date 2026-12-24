@@ -30,18 +30,33 @@ else
 fi
 
 step "3/4 cross-port contract + compliance"
-# Renderers: macOS is mandatory; Windows / Linux are checked when the file exists in this tree (parallel branches).
+# Renderers: macOS, Windows (GDI+), and Linux (Cairo).
 need Sources/MojoRenderer.swift "func drawMojoScene"
-for H in windows/src/MojoRenderer.hpp linux/src/MojoRenderer.hpp; do
-    if [ -f "$H" ]; then need "$H" "drawMojoScene"; need "$H" "cairo_image_surface_create_from_png_stream"; else skip "$H (not in this tree yet)"; fi
-done
-# Every renderer must seat the crown accessory with the shared per-character nudges and overlap glow + stick exactly.
-for F in Sources/MojoRenderer.swift windows/src/MojoRenderer.hpp linux/src/MojoRenderer.hpp; do
-    [ -f "$F" ] || continue
-    need "$F" "mojoTopAccNudges"
-    need "$F" "banana-bro"
-    need "$F" "lightstickGlow"
-done
+need Sources/MojoRenderer.swift "mojoTopAccNudges"
+need Sources/MojoRenderer.swift "banana-bro"
+need Sources/MojoRenderer.swift "bass-bro"
+need Sources/MojoRenderer.swift "lightstickGlow"
+if [ -f windows/src/MojoRenderer.hpp ]; then
+    need windows/src/MojoRenderer.hpp "drawMojoScene"
+    need windows/src/MojoRenderer.hpp "Bitmap::FromStream"
+    need windows/src/MojoRenderer.hpp "mojoTopAccNudge"
+    need windows/src/MojoRenderer.hpp "banana-bro"
+    need windows/src/MojoRenderer.hpp "bass-bro"
+    need windows/src/MojoRenderer.hpp "lightstickGlow"
+    if python3 scripts/check-windows-syntax.py; then ok "check-windows-syntax.py"; else bad "check-windows-syntax.py"; fi
+else
+    skip "windows/src/MojoRenderer.hpp (not in this tree yet)"
+fi
+if [ -f linux/src/MojoRenderer.hpp ]; then
+    need linux/src/MojoRenderer.hpp "drawMojoScene"
+    need linux/src/MojoRenderer.hpp "cairo_image_surface_create_from_png_stream"
+    need linux/src/MojoRenderer.hpp "mojoTopAccNudges"
+    need linux/src/MojoRenderer.hpp "banana-bro"
+    need linux/src/MojoRenderer.hpp "bass-bro"
+    need linux/src/MojoRenderer.hpp "lightstickGlow"
+else
+    skip "linux/src/MojoRenderer.hpp (not in this tree yet)"
+fi
 # Entry points resolve the persisted "mojo:<id>" built-in skin on every port that is present.
 need Sources/CatPhysics.swift "builtInMojoIfId"
 if [ -f windows/src/MojoRenderer.hpp ]; then need windows/src/main.cpp "builtInMojo"; else skip "windows entry (MojoRenderer.hpp not in this tree yet)"; fi
