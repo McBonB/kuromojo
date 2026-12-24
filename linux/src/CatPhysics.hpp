@@ -1193,11 +1193,12 @@ public:
             kbImpactY.value = 0.0f; kbImpactTilt.value = 0.0f; kbSparkTimer = 0.0f;
         }
         if (isDouniSkin || isBeagleSkin || isMojoSkin) {
-            bool wantsLoaf = isBeagleSkin
+            const bool beagleOrMojo = isBeagleSkin || isMojoSkin;
+            bool wantsLoaf = beagleOrMojo
                 ? (!isScruffDragging_ && scruff < 0.08f && (lie > 0.45f || sleepiness > 0.48f))
                 : (!isScruffDragging_ && scruff < 0.08f && dizzy < 0.15f && hunt < 0.22f
                     && (petHeadIntensity > 0.30f || isCurrentlyPetting_ || petBodyIntensity > 0.35f || sleepiness > 0.48f));
-            douniLoafBlend.target = (!isBeagleSkin && wantsLoaf) ? 1.0f : 0.0f;
+            douniLoafBlend.target = (!beagleOrMojo && wantsLoaf) ? 1.0f : 0.0f;
             douniLoafBlend.step(dt, 52.0f, 13.5f);
             bool typingNow = (douniSlapTimer > 0.04f || !activeKeys.empty());
             bool tabletUsed = isTabletActive && (engine.leftMouseDown || mouseActivelyUsed);

@@ -1153,10 +1153,9 @@ static void showMessage(GtkMessageType type, const char* title, const std::strin
 static bool handleForkUpdateCheck(bool manual) {
     if (!manual) return true;
     showMessage(GTK_MESSAGE_INFO, T("KuroMojo 非官方二开版本", "KuroMojo — Unofficial Fork", "KuroMojo — неофициальный форк"),
-        T("当前运行的是基于 KuroCat 的 KuroMojo 非官方二开版本（内置 MOJO 玩偶家族）。\n\n为避免被上游 chanke17/KuroCat 的安装包静默覆盖而丢失 MOJO 功能，本版本不提供自动覆盖安装更新；可前往上游发布页查看 KuroCat 最新版本，或关注 KuroMojo 项目获取跟进更新。",
-          "You are running KuroMojo, an unofficial fork of KuroCat with the built-in MOJO plush family.\n\nTo avoid silently overwriting this build (and losing MOJO) with the upstream chanke17/KuroCat package, in-app self-install is disabled. You can open the upstream release page to see the latest KuroCat, or follow the KuroMojo project for updates.",
-          "Вы запускаете KuroMojo — неофициальный форк KuroCat со встроенной серией MOJO.\n\nЧтобы случайно не перезаписать эту сборку пакетом upstream chanke17/KuroCat, автоустановка обновлений отключена. Можно открыть страницу релизов upstream или следить за проектом KuroMojo."));
-    openUrlInBrowser(UPDATE_PAGE_URL);
+        T("当前运行的是基于 KuroCat 的 KuroMojo 非官方二开版本（内置 MOJO 玩偶家族）。\n\n为避免被上游 chanke17/KuroCat 的安装包静默覆盖而丢失 MOJO 功能，本版本已禁用自动覆盖安装更新；请通过 KuroMojo 仓库获取后续版本更新。",
+          "You are running KuroMojo, an unofficial fork of KuroCat with the built-in MOJO plush family.\n\nTo avoid silently overwriting this build (and losing MOJO) with the upstream chanke17/KuroCat package, in-app self-install is disabled. Please follow the KuroMojo repository for updates.",
+          "Вы запускаете KuroMojo — неофициальный форк KuroCat со встроенной серией MOJO.\n\nЧтобы случайно не перезаписать эту сборку пакетом upstream chanke17/KuroCat, автоустановка обновлений отключена. Следите за обновлениями в репозитории KuroMojo."));
     return true;
 }
 
@@ -1514,13 +1513,12 @@ static bool isMojoSkinId(const std::string& id) { return id.size() > 5 && id.com
 
 static const SkinSpec* builtInMojoIfId(const std::string& id) {
     if (!isMojoSkinId(id)) return nullptr;
-    static std::string cachedKey;
-    static SkinSpec cached;
-    if (cachedKey != id) {  // unknown ids fall back to bubu-orange inside builtInMojo
-        cachedKey = id;
-        cached = SkinSpec::builtInMojo(id.substr(5));
+    static std::map<std::string, SkinSpec> cache;
+    auto it = cache.find(id);
+    if (it == cache.end()) {  // unknown ids fall back to bubu-orange inside builtInMojo
+        it = cache.emplace(id, SkinSpec::builtInMojo(id.substr(5))).first;
     }
-    return &cached;
+    return &it->second;
 }
 
 static const SkinSpec& activeSkin(const LinuxApp& app) {

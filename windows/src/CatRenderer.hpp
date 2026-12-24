@@ -513,7 +513,7 @@ public:
             return;
         }
 
-        if (skin.renderStyle == SkinRenderStyle::Beagle) {
+        if (skin.renderStyle == SkinRenderStyle::Mojo) {
             drawMojoScene(g, physics, skin, kbSkin, settings);
             if (!physics.floatingKeycaps.empty()) {
                 drawFloatingKeycaps(g, physics, settings.flipHorizontal, kuro_ux::keyBadgeScaleFactor(settings.keyBadgeScalePct));
