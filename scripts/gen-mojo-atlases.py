@@ -77,6 +77,13 @@ TRANSPARENT_SLOTS = ["eyeL", "eyeR", "eyeClosed", "eyeHappy", "mouthIdle", "mout
 
 ATLAS_W, ATLAS_H = 1024, 384
 TOP_ANCHOR_Y = 112  # topAcc 槽内对齐行：配件底部落在这一行，渲染时贴到主体最顶边并微微嵌入头顶
+# topAcc 槽内预缩放（渲染倍率 top_acc_scale_permille 不变，故最终显示同比缩小）：绿叶顶端在 360×320 画布内
+# 留出舒适上边距，趴睡 / 拎起态不顶天花板。按 bbox 底边中点缩放，槽内落座位置与未缩放时完全一致。
+TOP_ACC_SCALE = {
+    "bubu-orange": 0.90,
+    "bubu-blue": 0.90,
+    "shy-strawberry": 0.90,
+}
 INK = (30, 26, 24)  # 正版原画粗黑描边 #1E1A18
 WHITE_T = 232
 AUTHOR = "KuroMojo Fan Project (Non-Commercial)"
@@ -200,6 +207,22 @@ def fit(img: Image.Image, slot: str, pad: int = 2, align: str = "center"):
     return tile, k
 
 
+def scale_slot_tile(tile: Image.Image, s: float) -> Image.Image:
+    """把整槽图中的不透明内容按 s 等比缩放，底边中点保持不动（不影响渲染器按 kTopAnchorY 的落座）。"""
+    if abs(s - 1.0) < 1e-6:
+        return tile
+    bb = tile.getbbox()
+    if not bb:
+        return tile
+    img = tile.crop(bb)
+    nw, nh = max(1, int(round(img.width * s))), max(1, int(round(img.height * s)))
+    img = img.resize((nw, nh), Image.LANCZOS)
+    out = Image.new("RGBA", tile.size, (0, 0, 0, 0))
+    cx, bottom = (bb[0] + bb[2]) / 2.0, bb[3]
+    out.alpha_composite(img, (int(round(cx - nw / 2.0)), bottom - nh))
+    return out
+
+
 def paw_faces_left(paw: Image.Image) -> bool:
     """短手的“鼓包端”（圆手/thumb）在左半边则视为朝左。"""
     arr = np.asarray(paw)[..., 3] > 100
@@ -313,6 +336,7 @@ def build_atlas(cid: str, acc_src: str | None):
     acc_img = clean_quad(quads["tr"])
     # 底部居中对齐到 kTopAnchorY，渲染时严丝合缝贴到主体最顶边
     acc_tile, scales["topAcc"] = fit(acc_img, "topAcc", align="bottom")
+    acc_tile = scale_slot_tile(acc_tile, TOP_ACC_SCALE.get(cid, 1.0))
     ax, ay, aw, ah = RECTS["topAcc"]
     shifted = Image.new("RGBA", (aw, ah), (0, 0, 0, 0))
     abb = acc_tile.getbbox()

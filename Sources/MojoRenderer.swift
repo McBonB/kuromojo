@@ -23,6 +23,14 @@ extension CatRenderer {
         return MojoAtlas.sprites(for: skin.mojoId) ?? [:]
     }
 
+    /// Per-character crown-seating nudge for `topAcc` (1x body px; dx → right, dy → down). The atlas slot is only
+    /// 120 px tall with its anchor row at 112, so a 20+ px sink cannot be baked into the PNG without clipping the
+    /// art — it is applied here in screen space instead, keeping `CharacterInfo` untouched (Win/Linux ABI).
+    private static let mojoTopAccNudges: [String: (CGFloat, CGFloat)] = [
+        "banana-bro": (60, 20),  // brown stem centred on the banana tip (body apex sits 60 px right of centre) and seated firmly on it
+        "bass-bro": (0, 22),     // neck bottom sinks seamlessly into the red bass body's top groove
+    ]
+
     private static var mojoBoundsCache: [ObjectIdentifier: CGRect] = [:]
 
     /// Opaque bounding box of a sprite in image pixels (y-down, like the V2 canvas); cached per image.
@@ -306,7 +314,8 @@ extension CatRenderer {
             let m = bodyMetrics(bodyId, sc)
             let k = sc * info.topAccScale
             let ay = min(1, CGFloat(MojoAtlas.topAnchorY) / max(1, CGFloat(acc.height)))
-            drawMojoSprite(set, in: ctx, .topAcc, px: cx + m.0, py: bodyTopY + m.1 + embed * sc,
+            let nudge = mojoTopAccNudges[info.id] ?? (0, 0)
+            drawMojoSprite(set, in: ctx, .topAcc, px: cx + m.0 + nudge.0 * sc, py: bodyTopY + m.1 + (embed + nudge.1) * sc,
                            ax: 0.5, ay: ay, sc: k, rot: rot)
         }
 
@@ -334,7 +343,6 @@ extension CatRenderer {
             guard alpha > 0.01, set[.lightstick] != nil, set[.lightstickGlow] != nil else { return }
             let stickH = CGFloat(set[.lightstick]!.height) * k
             let stickW = CGFloat(set[.lightstick]!.width) * k
-            let glowH = CGFloat(set[.lightstickGlow]!.height) * k
             let color = mojoLightstickColor(skin: skin, info: info, physics: physics, huePhase: physics.musicPhase * 0.5)
             let breathe = 1.0 + music * 0.22 * beat + anger * 0.10 * sin(t * 14.0)
             ctx.saveGState()
@@ -342,11 +350,13 @@ extension CatRenderer {
             ctx.translateBy(x: stickBase.x, y: stickBase.y)
             ctx.rotate(by: sway)
             if layer == 0 {
-                // soft radial halo + tinted glow sprite behind the stick
-                drawMojoSoftGlow(in: ctx, center: CGPoint(x: 0, y: -stickH * 0.80), radius: stickW * 2.6 * breathe, color: color)
+                // Soft radial halo centred on the glowing tube (upper 62% of the stick) + tinted glow sprite.
+                // The glow sprite shares the stick's EXACT (px, py, ax, ay, sc, rot): the atlas already lays both slots
+                // on the same base line and horizontal centre, so the colour hugs the tube instead of drifting above it.
+                drawMojoSoftGlow(in: ctx, center: CGPoint(x: 0, y: -stickH * 0.69), radius: stickW * 2.6 * breathe, color: color)
                 ctx.saveGState()
                 ctx.setAlpha(alpha * 0.85 * min(1, 0.45 + music))
-                drawMojoSprite(set, in: ctx, .lightstickGlow, px: 0, py: -stickH + glowH * 0.08, ax: 0.5, ay: 1.0, sc: k * (0.9 + 0.25 * breathe))
+                drawMojoSprite(set, in: ctx, .lightstickGlow, px: 0, py: 0, ax: 0.5, ay: 1.0, sc: k)
                 ctx.restoreGState()
                 ctx.restoreGState()
                 return

@@ -2213,11 +2213,22 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
                 popup.addItem(withTitle: coat.localizedName)
                 skinIds.append("coat:\(coat.rawValue)")
             }
+            // Built-in MOJO FAMILY (12 plush dolls): listed like the 4 built-in coats — not deletable (no Delete button,
+            // not in SkinLibrary / batch manage), persisted as customSkin = "mojo:<id>".
+            popup.menu?.addItem(.separator())
+            skinIds.append("")
+            for info in MojoAtlas.characters {
+                popup.addItem(withTitle: CatSettings.shared.appLanguage == .zh ? info.nameZh : info.nameEn)
+                skinIds.append("mojo:\(info.id)")
+            }
+            popup.menu?.addItem(.separator())
+            skinIds.append("")
             for sk in SkinLibrary.shared.skins {
                 popup.addItem(withTitle: SkinLibrary.shared.displayName(for: sk))
                 skinIds.append("custom:\(sk.id)")
             }
-            if !s.customSkin.isEmpty, let idx = skinIds.firstIndex(of: "custom:\(s.customSkin)") {
+            let activeToken = s.customSkin.hasPrefix("mojo:") ? s.customSkin : "custom:\(s.customSkin)"
+            if !s.customSkin.isEmpty, let idx = skinIds.firstIndex(of: activeToken) {
                 popup.selectItem(at: idx)
             } else if let idx = skinIds.firstIndex(of: "coat:\(s.coatTheme.rawValue)") {
                 popup.selectItem(at: idx)
@@ -2830,7 +2841,11 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         let idx = popup.indexOfSelectedItem
         guard idx >= 0 && idx < skinIds.count else { return }
         let token = skinIds[idx]
-        if token.hasPrefix("custom:") {
+        if token.hasPrefix("mojo:") {
+            // Built-in MOJO doll: same path as the tray menu (persisted as "mojo:<id>", restored by CatSettings.activeSkin).
+            CatSettings.shared.overrideSkinIris = false
+            CatSettings.shared.customSkin = token
+        } else if token.hasPrefix("custom:") {
             CatSettings.shared.overrideSkinIris = false
             CatSettings.shared.customSkin = String(token.dropFirst(7))
         } else if token.hasPrefix("coat:"), let coat = CatCoatTheme(rawValue: String(token.dropFirst(5))) {
@@ -2853,7 +2868,8 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
 
     @objc private func onTapDeleteSkin() {
         let id = CatSettings.shared.customSkin
-        guard !id.isEmpty else { return }
+        // Built-in MOJO dolls ("mojo:<id>") are never deletable — same rule as the 4 built-in coats.
+        guard !id.isEmpty, !id.hasPrefix("mojo:") else { return }
         onDeleteSkin?(id)
     }
 

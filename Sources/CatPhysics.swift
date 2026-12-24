@@ -417,7 +417,7 @@ final class CatSettings {
         if key == cachedSkinKey && lib.revision == cachedSkinRev, let cached = cachedSkinValue {
             return cached
         }
-        let resolved = lib.skin(id: customSkin) ?? SkinSpec.builtIn(coatTheme)
+        let resolved = SkinSpec.builtInMojoIfId(customSkin) ?? lib.skin(id: customSkin) ?? SkinSpec.builtIn(coatTheme)
         cachedSkinKey = key
         cachedSkinRev = lib.revision
         cachedSkinValue = resolved
@@ -2680,6 +2680,13 @@ struct SkinSpec {
         spec.mojoLightstickColor = SkinColor.hex(Int(lr) << 16 | Int(lg) << 8 | Int(lb))
         spec.palette.outline = SkinColor.hex(0x26201D)
         return spec
+    }
+
+    /// `customSkin` 以 `"mojo:<id>"` 持久化（下次启动自动还原为对应内置 MOJO 玩偶）；非该前缀返回 nil。
+    /// 内置皮肤不在 `SkinLibrary` 里，所以 `activeSkin` 必须先于库查询在这里还原。
+    static func builtInMojoIfId(_ id: String) -> SkinSpec? {
+        guard id.hasPrefix("mojo:") else { return nil }
+        return builtInMojo(String(id.dropFirst(5)))
     }
 
     private static let builtIns: [CatCoatTheme: SkinSpec] = {
