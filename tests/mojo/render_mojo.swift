@@ -1,5 +1,6 @@
 // Headless MOJO plush render check: drives the real `CatRenderer.draw(...)` into an offscreen CGContext and writes
 //   _tmp/mojo-verify/bubu-poses.png   (orange Bubu: idle / typing + lightstick / music cheer / napping / scruff-lifted)
+// Plus the 12 × 19 slot decode smoke assertions (every character atlas decodes; sprite sizes match MojoAtlas.rects).
 //   _tmp/mojo-verify/all-12-live.png  (all 12 MOJO characters typing on the real comic keyboard with lightsticks)
 // Build + run:  bash tests/mojo/run.sh   (compiles like scripts/check-skins.sh: CatSettings → RenderSettings,
 // CatPhysics without `private(set) `, MojoRenderer.swift appended to the renamed renderer).
@@ -105,14 +106,58 @@ func write(_ img: CGImage, _ name: String) -> URL {
     return url
 }
 
+// 12 characters × 19 slots: every embedded Indexed-256 + tRNS atlas decodes, and every sprite matches MojoAtlas.rects.
 var failures = 0
 func check(_ ok: Bool, _ msg: String) { if !ok { print("FAIL: \(msg)"); failures += 1 } }
-
-// Sprite metrics used for face/accessory placement must come from the real opaque art (not the slot box).
+check(MojoAtlas.spriteCount == 19, "19 slots declared (got \(MojoAtlas.spriteCount))")
+check(MojoAtlas.characters.count == 12, "12 characters (got \(MojoAtlas.characters.count))")
+check(MojoAtlas.characters.map { $0.id } == ["bubu-orange", "bubu-blue", "banana-bro", "cherry-twins", "red-apple", "sweet-peach",
+                                              "watermelon-bro", "shy-strawberry", "green-apple", "little-chili", "pure-bunny", "bass-bro"],
+      "final 12-character roster order")
+let faceSlots: Set<MojoSpriteId> = [.eyeL, .eyeR, .eyeClosed, .eyeHappy, .mouthIdle, .mouthHappy, .mouthAngry, .blush, .prop]
+let artSlots: [MojoSpriteId: (Int, Int)] = [.body: (140, 218), .sleepBody: (160, 226), .liftBody: (130, 206), .topAcc: (15, 180), .pawL: (55, 120), .pawR: (55, 120)]
+func opaquePixels(_ img: CGImage) -> (Int, CGRect) {
+    let w = img.width, h = img.height
+    guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(),
+                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return (0, .zero) }
+    ctx.draw(img, in: CGRect(x: 0, y: 0, width: w, height: h))
+    guard let data = ctx.data else { return (0, .zero) }
+    let px = data.assumingMemoryBound(to: UInt8.self)
+    var n = 0, minX = w, minY = h, maxX = -1, maxY = -1
+    for y in 0..<h { for x in 0..<w where px[(y * w + x) * 4 + 3] > 24 {
+        n += 1; minX = min(minX, x); maxX = max(maxX, x); minY = min(minY, y); maxY = max(maxY, y)
+    } }
+    // bitmap row 0 is the bottom of the drawn image → flip to y-down image coordinates
+    return n == 0 ? (0, .zero) : (n, CGRect(x: minX, y: h - 1 - maxY, width: maxX - minX + 1, height: maxY - minY + 1))
+}
+for info in MojoAtlas.characters {
+    guard let set = MojoAtlas.sprites(for: info.id) else { check(false, "\(info.id) atlas decodes"); continue }
+    check(set.count == MojoAtlas.spriteCount, "\(info.id): 19 sprites decoded (got \(set.count))")
+    for id in MojoSpriteId.allCases {
+        guard let img = set[id] else { check(false, "\(info.id).\(id.rawValue) missing"); continue }
+        let r = MojoAtlas.rects[id] ?? .zero
+        check(img.width == Int(r.width) && img.height == Int(r.height), "\(info.id).\(id.rawValue) size \(img.width)x\(img.height) matches rect \(r.size)")
+        let (n, bb) = opaquePixels(img)
+        if faceSlots.contains(id) {
+            check(n == 0, "\(info.id).\(id.rawValue) stays fully transparent (authentic face lives on the body)")
+        } else if let (minW, maxW) = artSlots[id] {
+            check(n > 200 && bb.width >= CGFloat(minW) && bb.width <= CGFloat(maxW), "\(info.id).\(id.rawValue) opaque art width \(bb.width) in \(minW)...\(maxW)")
+        } else {
+            check(n > 200, "\(info.id).\(id.rawValue) has opaque art")
+        }
+    }
+    // strictly mirrored symmetric paws: pawR is pawL flipped
+    if let l = set[.pawL], let r = set[.pawR] {
+        let (_, lb) = opaquePixels(l), (_, rb) = opaquePixels(r)
+        check(Int(lb.width) == Int(rb.width) && Int(lb.height) == Int(rb.height) && abs(lb.minX - (CGFloat(l.width) - rb.maxX)) <= 1.0,
+              "\(info.id): pawL / pawR are strict mirror images")
+    }
+}
+// Sprite metrics used for accessory placement must come from the real opaque art (not the slot box).
 if let sleep = MojoAtlas.sprites(for: "bubu-orange")?[.sleepBody], let body = MojoAtlas.sprites(for: "bubu-orange")?[.body] {
     let sb = CurrentRenderer.mojoOpaqueBounds(sleep), bb = CurrentRenderer.mojoOpaqueBounds(body)
-    check(sb.minY > 20 && sb.minY < 60, "sleepBody opaque top found (got \(sb.minY))")
-    check(bb.width > 150 && bb.width < 220, "body opaque width (got \(bb.width))")
+    check(sb.minY > 2 && sb.minY < 90, "sleepBody opaque top found (got \(sb.minY))")
+    check(bb.width > 140 && bb.width <= 220, "body opaque width (got \(bb.width))")
 } else { check(false, "bubu-orange atlas sprites decode") }
 
 // 1. Orange Bubu — five poses side by side

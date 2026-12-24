@@ -264,9 +264,8 @@
   <div class="controls" id="controls">
     <div class="filters" role="tablist" aria-label="角色筛选">
       <button class="active" data-filter="all" role="tab" aria-selected="true">全部<span class="n">12</span></button>
-      <button data-filter="core" role="tab" aria-selected="false">卜卜核心<span class="n">3</span></button>
-      <button data-filter="fruit" role="tab" aria-selected="false">果蔬伙伴<span class="n">6</span></button>
-      <button data-filter="pet" role="tab" aria-selected="false">萌宠伙伴<span class="n">3</span></button>
+      <button data-filter="core" role="tab" aria-selected="false">卜卜核心<span class="n">4</span></button>
+      <button data-filter="fruit" role="tab" aria-selected="false">果蔬伙伴<span class="n">8</span></button>
     </div>
     <label class="switch" title="切换演唱会暗蓝背景，并让所有荧光棒呼吸发光">
       <input type="checkbox" id="nightToggle">
@@ -283,7 +282,7 @@
     <section>
       <h2>上游致谢 · Acknowledgements</h2>
       代码上游：<a href="https://github.com/chanke17/KuroCat">chanke17/KuroCat</a>（<a href="../LICENSE">MIT License</a>，Copyright (c) 2026 chanke17）——三端桌宠引擎、皮肤协议与物理渲染逻辑均源自该项目。<br>
-      灵感来源：<a href="https://github.com/Jingjing-nx/mayday-bubu-digital-materials">Jingjing-nx/mayday-bubu-digital-materials</a>（歌迷整理的卜卜数字素材参考）。本仓库 <b>未直接搬运任何第三方原图</b>，全部 12 角色图集均由 <code>scripts/gen-mojo-atlases.py</code> 统一 Q 版重绘生成。
+      灵感来源：<a href="https://github.com/Jingjing-nx/mayday-bubu-digital-materials">Jingjing-nx/mayday-bubu-digital-materials</a>（歌迷整理的卜卜数字素材参考）。角色原画版权归 STAYREAL 所有；全部 12 角色图集由 <code>scripts/gen-mojo-atlases.py</code> 对已审定原画做零白边抠图与 19 槽位打包生成，仅限非商业歌迷自用。本页为单文件，不加载任何外部资源。
     </section>
     <section>
       <h2>严禁商业行为 · No commercial use</h2>
@@ -337,18 +336,18 @@
   var CHARS = [
     { id: 'bubu-orange',    zh: '橙色卜卜',        en: 'Orange Bubu',        color: '#1E90FF', cname: '五迷蓝',   group: 'core'  },
     { id: 'bubu-blue',      zh: '蓝色倔强卜',      en: 'Blue Stubborn Bubu', color: '#38BDF8', cname: '晴空蓝',   group: 'core'  },
-    { id: 'pure-bunny',     zh: '纯真兔',          en: 'Pure Bunny',         color: '#FF85B3', cname: '樱花粉',   group: 'core'  },
     { id: 'banana-bro',     zh: '四处流香香蕉哥',  en: 'Banana Bro',         color: '#FFD43B', cname: '应援金',   group: 'fruit' },
+    { id: 'cherry-twins',   zh: '红得发紫樱桃姐妹', en: 'Cherry Twins',      color: '#E11D48', cname: '绯樱红',   group: 'fruit' },
+    { id: 'red-apple',      zh: '幸福刚好红苹果',  en: 'Red Apple',          color: '#EF4444', cname: '苹果红',   group: 'fruit' },
+    { id: 'sweet-peach',    zh: '桃你喜欢蜜桃桃',  en: 'Sweet Peach',        color: '#F472B6', cname: '蜜桃粉',   group: 'fruit' },
+    { id: 'watermelon-bro', zh: '紧张西西西瓜哥',  en: 'Watermelon Bro',     color: '#22C55E', cname: '西瓜绿',   group: 'fruit' },
     { id: 'shy-strawberry', zh: '羞羞答答小草莓',  en: 'Shy Strawberry',     color: '#FF4D6D', cname: '草莓红',   group: 'fruit' },
     { id: 'green-apple',    zh: '野蛮甜青苹果',    en: 'Sweet Green Apple',  color: '#4ADE80', cname: '青苹绿',   group: 'fruit' },
-    { id: 'miss-pear',      zh: '鸭梨大小姐',      en: 'Miss Pear',          color: '#FACC15', cname: '暖梨黄',   group: 'fruit' },
-    { id: 'cherry-twins',   zh: '红得发紫樱桃姐妹', en: 'Cherry Twins',      color: '#E11D48', cname: '绯樱红',   group: 'fruit' },
-    { id: 'pumpkin-baby',   zh: '人见人爱南瓜贝贝', en: 'Pumpkin Baby',      color: '#FB923C', cname: '暖橙光',   group: 'fruit' },
-    { id: 'golden-shrimp',  zh: '窝心暖暖金多虾',  en: 'Cozy Golden Shrimp', color: '#FF7A45', cname: '暖虾橙',   group: 'pet'   },
-    { id: 'stubborn-bird',  zh: '逆风飞翔倔鸟仔',  en: 'Stubborn Bird',      color: '#60A5FA', cname: '倔强蓝',   group: 'pet'   },
-    { id: 'slacker-bear',   zh: '人生海海摸鱼熊',  en: 'Slacker Bear',       color: '#A78BFA', cname: '星海紫',   group: 'pet'   }
+    { id: 'little-chili',   zh: '心甜手辣小辣椒',  en: 'Little Chili',       color: '#F97316', cname: '辣椒橙',   group: 'fruit' },
+    { id: 'pure-bunny',     zh: '纯真兔',          en: 'Pure Bunny',         color: '#FF85B3', cname: '樱花粉',   group: 'core'  },
+    { id: 'bass-bro',       zh: '律动人心贝斯弟',  en: 'Bass Bro',           color: '#A855F7', cname: '贝斯紫',   group: 'core'  }
   ];
-  var GROUP_NAME = { core: '卜卜核心', fruit: '果蔬伙伴', pet: '萌宠伙伴' };
+  var GROUP_NAME = { core: '卜卜核心', fruit: '果蔬伙伴' };
 
   /* ---- inline SVG placeholder (no network) ---- */
   function placeholder(color, label) {

@@ -4,6 +4,11 @@
 // Xiao Douni V2 comic desk (keyboard / mouse / tablet) with `.douni` and `.beagle` so `.kurokb` skins such as
 // `mayday-blue-sea.kurokb` keep working. Everything is drawn in V2Space (832x720) under the same desk transform.
 // Listening to music is shown with a cheering lightstick + floating notes instead of cat-ear headphones.
+//
+// The authentic STAYREAL 2D art already carries the signature face on `body` / `sleepBody` / `liftBody`, so this
+// renderer never overlays the eye / mouth / blush slots: it only adds the top accessory (seamlessly seated on the
+// crown, 6–10 px embedded and drawn behind the body), the symmetric short paws (kept on the lower half so they never
+// cover the face), the napping bubble, the fast-typing anger mark and the Mayday lightstick FX.
 
 import AppKit
 import CoreGraphics
@@ -155,7 +160,7 @@ extension CatRenderer {
 
         let deskV2Scale: CGFloat = 0.405
         let deskTx: CGFloat = 14.0 + physics.bodyShiftX.value
-        let deskTy: CGFloat = 22.0
+        let deskTy: CGFloat = 58.0 // desk sits a touch lower than Douni so the authentic low-set mouth stays visible above the keys
 
         // Same desk styling as Douni V2 / Beagle: retro grey by default, or the chosen .kurokb skin
         let useDefaultRetroGrey = (kbSkin.id == "builtin:0")
@@ -201,9 +206,6 @@ extension CatRenderer {
         let bodyW: CGFloat = CGFloat(set[.body]?.width ?? 220) * SM
         let bodyH: CGFloat = CGFloat(set[.body]?.height ?? 210) * SM
         let gaze = physics.eyeGaze.point
-        let gazeX = max(-1, min(1, gaze.x)) * 4.5
-        let gazeY = max(-1, min(1, gaze.y)) * 3.5
-        let blinking = physics.blinkProgress > 0.55
         let music = physics.musicIntensity
         let beat = abs(sin(physics.musicPhase))
 
@@ -256,51 +258,56 @@ extension CatRenderer {
             ctx.restoreGState()
         }
 
-        // Face: eyes follow gaze, auto-blink, password field = closed eyes, happy/angry mouth variants.
-        // (cx, bodySpriteTopY, sc, mode, bodyId): face features are laid out on the opaque art of the body sprite.
-        let drawFace: (CGFloat, CGFloat, CGFloat, String, MojoSpriteId) -> Void = { cx, bodyTopY, sc, mode, bodyId in
-            let gx = gazeX * sc / 1.55, gy = gazeY * sc / 1.55
-            let bb = set[bodyId].map { mojoOpaqueBounds($0) } ?? CGRect(x: 0, y: 0, width: 220, height: 210)
-            let bcx = cx + (set[bodyId].map { bb.midX - CGFloat($0.width) / 2 } ?? 0) * sc
-            let bw = bb.width * sc, bh = bb.height * sc
-            let crown = bodyTopY + bb.minY * sc
-            let fy = crown + bh * 0.40 + CGFloat(info.faceOffsetY) * sc
-            let eyeDX = bw * 0.21
-            if mode == "sleep" {
-                drawMojoSprite(set, in: ctx, .eyeClosed, cx: bcx - eyeDX, cy: fy, sc: sc)
-                drawMojoSprite(set, in: ctx, .eyeClosed, cx: bcx + eyeDX, cy: fy, sc: sc)
-                drawMojoSprite(set, in: ctx, .mouthIdle, cx: bcx, cy: fy + bh * 0.16, sc: sc)
-                let bubSc = sc * (0.88 + 0.18 * sin(t * 2.2))
-                drawMojoSprite(set, in: ctx, .bubble, cx: bcx + bw * 0.62, cy: crown + bh * 0.05 + breath * 1.5, sc: bubSc)
-                return
-            }
-            let closed = physics.passwordFieldFocused || blinking
-            if closed {
-                drawMojoSprite(set, in: ctx, .eyeClosed, cx: bcx - eyeDX, cy: fy, sc: sc)
-                drawMojoSprite(set, in: ctx, .eyeClosed, cx: bcx + eyeDX, cy: fy, sc: sc)
-            } else if mode == "happy" {
-                drawMojoSprite(set, in: ctx, .eyeHappy, cx: bcx - eyeDX, cy: fy, sc: sc)
-                drawMojoSprite(set, in: ctx, .eyeHappy, cx: bcx + eyeDX, cy: fy, sc: sc)
-            } else {
-                drawMojoSprite(set, in: ctx, .eyeL, cx: bcx - eyeDX + gx, cy: fy + gy, sc: sc)
-                drawMojoSprite(set, in: ctx, .eyeR, cx: bcx + eyeDX + gx, cy: fy + gy, sc: sc)
-            }
-            for sgn: CGFloat in [-1, 1] {
-                drawMojoSprite(set, in: ctx, .blush, cx: bcx + sgn * bw * 0.36, cy: fy + bh * 0.12, sc: sc * 1.1)
-            }
-            let mouth: MojoSpriteId = mode == "angry" ? .mouthAngry : (mode == "happy" || happy > 0.15 ? .mouthHappy : .mouthIdle)
-            drawMojoSprite(set, in: ctx, mouth, cx: bcx, cy: fy + bh * 0.20, sc: sc)
+        // Opaque art metrics of a body sprite: (centre x offset from the sprite centre, crown offset, width, height) × sc.
+        let bodyMetrics: (MojoSpriteId, CGFloat) -> (CGFloat, CGFloat, CGFloat, CGFloat) = { bodyId, sc in
+            let img = set[bodyId]
+            let bb = img.map { mojoOpaqueBounds($0) } ?? CGRect(x: 0, y: 0, width: 220, height: 210)
+            let cxOff = (bb.midX - CGFloat(img?.width ?? 220) / 2) * sc
+            return (cxOff, bb.minY * sc, bb.width * sc, bb.height * sc)
+        }
+        // Password field focused: a gentle privacy shade (ink sunglasses bar) over the eyes — the only face overlay.
+        let drawPrivacyShade: (CGFloat, CGFloat, CGFloat, MojoSpriteId) -> Void = { cx, bodyTopY, sc, bodyId in
+            guard physics.passwordFieldFocused else { return }
+            let m = bodyMetrics(bodyId, sc)
+            let bcx = cx + m.0, bw = m.2, bh = m.3
+            let eyeY = bodyTopY + m.1 + bh * 0.40
+            let barW = bw * 0.56, barH = max(8, bh * 0.135)
+            let r = CGRect(x: bcx - barW / 2, y: eyeY - barH / 2, width: barW, height: barH)
+            ctx.saveGState()
+            ctx.setShadow(offset: CGSize(width: 0, height: sc * 1.5), blur: sc * 4, color: NSColor.black.withAlphaComponent(0.28).cgColor)
+            ctx.setFillColor(ink.cgColor)
+            ctx.addPath(CGPath(roundedRect: r, cornerWidth: barH / 2, cornerHeight: barH / 2, transform: nil))
+            ctx.fillPath()
+            ctx.restoreGState()
+            // glint
+            ctx.setFillColor(NSColor.white.withAlphaComponent(0.55).cgColor)
+            ctx.fillEllipse(in: CGRect(x: r.minX + barW * 0.10, y: r.minY + barH * 0.22, width: barW * 0.14, height: barH * 0.30))
+            ctx.fillEllipse(in: CGRect(x: r.minX + barW * 0.60, y: r.minY + barH * 0.22, width: barW * 0.14, height: barH * 0.30))
+        }
+        // Napping: comic sleep bubble drifting up from the crown of `sleepBody`.
+        let drawSleepBubble: (CGFloat, CGFloat, CGFloat, MojoSpriteId) -> Void = { cx, bodyTopY, sc, bodyId in
+            let m = bodyMetrics(bodyId, sc)
+            let bubSc = sc * (0.95 + 0.12 * sin(t * 2.2))
+            drawMojoSprite(set, in: ctx, .bubble, cx: cx + m.0 + m.2 * 0.60, cy: bodyTopY + m.1 + m.3 * 0.06 + breath * 1.5 - abs(sin(t * 1.3)) * 3.0, sc: bubSc)
+        }
+        // Fast-typing anger mark bouncing beside the crown.
+        let drawAngerMark: (CGFloat, CGFloat, CGFloat, MojoSpriteId) -> Void = { cx, bodyTopY, sc, bodyId in
+            let m = bodyMetrics(bodyId, sc)
+            let pulse: CGFloat = 1.0 + sin(t * 14.0) * 0.12
+            let hop = abs(sin(t * 9.0)) * 4.0
+            drawMojoSprite(set, in: ctx, .anger, cx: cx + m.0 + m.2 * 0.34, cy: bodyTopY + m.1 - sc * 10 - hop, sc: sc * 0.9 * pulse * (0.8 + 0.2 * min(1, anger * 3)), rot: sin(t * 9.0) * 0.15)
         }
 
-        // (cx, spriteTopY, sc, rot) — spriteTopY is the top edge of the body sprite; the crown of the opaque art is found
-        // from the sprite's opaque bounds so the accessory never floats above a half-empty slot.
-        let drawTopAcc: (CGFloat, CGFloat, CGFloat, CGFloat, MojoSpriteId) -> Void = { cx, bodyTopY, sc, rot, bodyId in
-            let crownY = bodyTopY + (set[bodyId].map { mojoOpaqueBounds($0).minY } ?? 0) * sc
-            let accH = CGFloat(set[.topAcc]?.height ?? 120)
-            // pivot = the kTopAnchorY row inside the slot (fraction from the top), laid on the crown of the body
-            let ay = min(1, CGFloat(MojoAtlas.topAnchorY) / max(1, accH))
-            drawMojoSprite(set, in: ctx, .topAcc, px: cx, py: crownY + 3 + CGFloat(info.topAccOffsetY) * sc,
-                           ax: 0.5, ay: ay, sc: sc, rot: rot)
+        // (cx, spriteTopY, sc, rot, bodyId) — top accessory seated seamlessly on the crown of the opaque art:
+        // the kTopAnchorY row (art bottom) is laid `embed` px *below* the crown so it sinks 6–10 px into the head,
+        // and the accessory is drawn BEFORE the body so the overlap tucks behind it (never floats).
+        let drawTopAcc: (CGFloat, CGFloat, CGFloat, CGFloat, MojoSpriteId, CGFloat) -> Void = { cx, bodyTopY, sc, rot, bodyId, embed in
+            guard let acc = set[.topAcc] else { return }
+            let m = bodyMetrics(bodyId, sc)
+            let k = sc * info.topAccScale
+            let ay = min(1, CGFloat(MojoAtlas.topAnchorY) / max(1, CGFloat(acc.height)))
+            drawMojoSprite(set, in: ctx, .topAcc, px: cx + m.0, py: bodyTopY + m.1 + embed * sc,
+                           ax: 0.5, ay: ay, sc: k, rot: rot)
         }
 
         // Short plush paw stretched from shoulder to tip. pawL's wrist is on its right end, pawR's on its left end;
@@ -379,13 +386,20 @@ extension CatRenderer {
             let hy: CGFloat = 158
             let accSwing = sin(t * 4.5) * 0.07 - swing * 0.22
             let lh = CGFloat(set[.liftBody]?.height ?? 210) * SL
-            // whole plush pendulums with the scruff swing (liftBody already carries its dangling paws)
+            let lTop = -lh * 0.5
+            // whole plush pendulums with the scruff swing
             ctx.saveGState()
             ctx.translateBy(x: hx, y: hy)
             ctx.rotate(by: swing * 0.16)
+            drawTopAcc(0, lTop, SL, accSwing, .liftBody, 8)
+            // paws hang from the sides of liftBody, wrists tucked behind the body, tips dangling with a light sway
+            let m = bodyMetrics(.liftBody, SL)
+            let sy = lTop + m.1 + m.3 * 0.60 + abs(sin(t * 3.4)) * 1.5
+            let sway = sin(t * 4.2) * 7.0 + swing * 14.0
+            drawPaw(CGPoint(x: m.0 - m.2 / 2 + SL * 12, y: sy), CGPoint(x: m.0 - m.2 / 2 - SL * 10 + sway, y: sy + SL * 62), true)
+            drawPaw(CGPoint(x: m.0 + m.2 / 2 - SL * 12, y: sy), CGPoint(x: m.0 + m.2 / 2 + SL * 10 + sway, y: sy + SL * 62), false)
             drawMojoSprite(set, in: ctx, .liftBody, cx: 0, cy: 0, sc: SL)
-            drawFace(0, -lh * 0.5, SL, "lift", .liftBody)
-            drawTopAcc(0, -lh * 0.5, SL, accSwing, .liftBody)
+            drawPrivacyShade(0, lTop, SL, .liftBody)
             ctx.restoreGState()
             return
         }
@@ -399,9 +413,9 @@ extension CatRenderer {
             let lh = CGFloat(set[.sleepBody]?.height ?? 170) * SS
             ctx.saveGState()
             ctx.setAlpha(slAlpha)
+            drawTopAcc(hx, hy - lh * 0.5, SS, 0, .sleepBody, 6)
             drawMojoSprite(set, in: ctx, .sleepBody, cx: hx, cy: hy, sc: SS)
-            drawFace(hx, hy - lh * 0.5, SS, "sleep", .sleepBody)
-            drawTopAcc(hx, hy - lh * 0.5, SS, 0, .sleepBody)
+            drawSleepBubble(hx, hy - lh * 0.5, SS, .sleepBody)
             ctx.restoreGState()
             return
         }
@@ -411,9 +425,10 @@ extension CatRenderer {
         let happyBounce = happy > 0.15 ? abs(sin(t * 7.5)) * 6.0 * smoothstep(0.15, 0.6, happy) : 0
         let musicSway = sin(physics.musicPhase * 0.5) * 0.05 * music
         let headBobY = abs(leftPose - rightPose) * 2.5 + breath * 1.6 + impY * 5.2 + anger * 5.0 - happyBounce
-        let bodyTiltRad = -rightPose * 0.010 + leftPose * 0.012 + physics.headTilt.value * 0.10 + impT * 0.014 + musicSway
+        let mouseTilt = max(-1, min(1, gaze.x)) * 0.035 // head tilts slightly towards the pointer
+        let bodyTiltRad = -rightPose * 0.010 + leftPose * 0.012 + physics.headTilt.value * 0.10 + impT * 0.014 + musicSway + mouseTilt
         // Q-bouncy breathing: squash & stretch around the seat
-        let stretch = 1.0 + breath * 0.012 + impY * 0.018
+        let stretch = 1.0 + breath * 0.016 + impY * 0.030 // squash & stretch: typing impact lands, then springs back
         let faceMode = anger > 0.15 ? "angry" : (happy > 0.15 ? "happy" : "idle")
         let accBob = sin(t * 2.3 - 0.5) * 0.04 + (leftPose - rightPose) * 0.05 + impY * 0.06
 
@@ -446,7 +461,7 @@ extension CatRenderer {
 
         // 2. Lightstick (glow layer) behind the body, on the doll's right side
         let bx = 524 + angerShakeX + musicSway * 40.0
-        let by = 300 + headBobY
+        let by = 254 + headBobY
         let bodyLeft = bx - bodyW / 2, bodyRight = bx + bodyW / 2
         let bodyTop = by - bodyH / 2 * stretch, bodyBottom = by + bodyH / 2 * stretch
         let stickBase = CGPoint(x: bodyRight + 10.0, y: bodyBottom - 14.0)
@@ -458,6 +473,7 @@ extension CatRenderer {
         ctx.translateBy(x: bx, y: by)
         ctx.rotate(by: bodyTiltRad)
         ctx.scaleBy(x: 1.0 / stretch, y: stretch)
+        drawTopAcc(0, -bodyH / 2, SM, accBob, .body, 8)
         drawMojoSprite(set, in: ctx, .body, cx: 0, cy: 0, sc: SM)
         ctx.restoreGState()
 
@@ -475,10 +491,10 @@ extension CatRenderer {
         let leftToolTarget = isTablet
             ? CGPoint(x: v2Nib.x + 14.0, y: v2Nib.y - 12.0 + tabletPress * 5.0)
             : CGPoint(x: mouseCenter.x + 10.0, y: mouseCenter.y - 2.0 + mousePress * 8.0)
-        let lIdleSh = CGPoint(x: bodyLeft + 6, y: bodyTop + bodyH * 0.66), lIdleTip = CGPoint(x: 300, y: 362)
-        let lSlamSh = CGPoint(x: bodyLeft + 6, y: bodyTop + bodyH * 0.66 + 4), lSlamTip = lTarget
-        let lHighSh = CGPoint(x: bodyLeft + 10, y: bodyTop + bodyH * 0.58), lHighTip = CGPoint(x: 296, y: 292)
-        let lMouseSh = CGPoint(x: bodyLeft + 6, y: bodyTop + bodyH * 0.58), lMouseTip = leftToolTarget
+        let lIdleSh = CGPoint(x: bodyLeft + 6, y: bodyTop + bodyH * 0.78), lIdleTip = CGPoint(x: 300, y: 362)
+        let lSlamSh = CGPoint(x: bodyLeft + 6, y: bodyTop + bodyH * 0.78 + 4), lSlamTip = lTarget
+        let lHighSh = CGPoint(x: bodyLeft + 10, y: bodyTop + bodyH * 0.72), lHighTip = CGPoint(x: 296, y: 292)
+        let lMouseSh = CGPoint(x: bodyLeft + 6, y: bodyTop + bodyH * 0.72), lMouseTip = leftToolTarget
         let lTypT = max(0, min(1.05, abs(leftPose)))
         let lTypSh = leftPose >= 0 ? lerpPt(lIdleSh, lHighSh, lTypT) : lerpPt(lIdleSh, lSlamSh, lTypT)
         let lTypTip = leftPose >= 0 ? lerpPt(lIdleTip, lHighTip, lTypT) : lerpPt(lIdleTip, lSlamTip, lTypT)
@@ -501,34 +517,20 @@ extension CatRenderer {
 
         // 6. Right paw (in front of the keyboard, below the chin)
         let rTarget = CGPoint(x: physics.douniRightKeyTarget.point.x + impT * 10.0, y: physics.douniRightKeyTarget.point.y + impY * 8.5)
-        let rIdleSh = CGPoint(x: bodyRight - 6, y: bodyTop + bodyH * 0.70), rIdleTip = CGPoint(x: 446, y: 374)
-        let rSlamSh = CGPoint(x: bodyRight - 6, y: bodyTop + bodyH * 0.70 + 4), rSlamTip = rTarget
-        let rHighSh = CGPoint(x: bodyRight - 10, y: bodyTop + bodyH * 0.64), rHighTip = CGPoint(x: 486, y: 336)
+        let rIdleSh = CGPoint(x: bodyRight - 6, y: bodyTop + bodyH * 0.86), rIdleTip = CGPoint(x: 452, y: 384)
+        let rSlamSh = CGPoint(x: bodyRight - 6, y: bodyTop + bodyH * 0.86 + 4), rSlamTip = rTarget
+        let rHighSh = CGPoint(x: bodyRight - 10, y: bodyTop + bodyH * 0.80), rHighTip = CGPoint(x: 492, y: 348)
         let rTypT = max(0, min(1.05, abs(rightPose)))
         let rSh = rightPose >= 0 ? lerpPt(rIdleSh, rHighSh, rTypT) : lerpPt(rIdleSh, rSlamSh, rTypT)
         let rTip = rightPose >= 0 ? lerpPt(rIdleTip, rHighTip, rTypT) : lerpPt(rIdleTip, rSlamTip, rTypT)
         drawPaw(rSh, rTip, false)
 
-        // 7. Face + top accessory (drawn in the body's local space so they follow the bouncy breathing)
+        // 7. Privacy shade / anger mark on the body (face itself is part of the authentic art)
         ctx.saveGState()
         ctx.translateBy(x: bx, y: by)
         ctx.rotate(by: bodyTiltRad)
-        drawFace(0, -bodyH / 2, SM, faceMode, .body)
-        if faceMode == "angry" {
-            let pulse: CGFloat = 1.0 + sin(t * 14.0) * 0.12
-            drawMojoSprite(set, in: ctx, .anger, cx: bodyW * 0.30, cy: -bodyH * 0.40, sc: SM * 0.8 * pulse * (0.8 + 0.2 * min(1, anger * 3)), rot: sin(t * 9.0) * 0.15)
-        }
-        if faceMode == "happy", set[.prop] != nil {
-            // happy plush proudly holds up its little prop (carrot / leaf / …) for a moment
-            let hop = abs(sin(t * 7.5)) * 10.0
-            drawMojoSprite(set, in: ctx, .prop, cx: -bodyW * 0.62, cy: -bodyH * 0.30 - hop, sc: SM * 0.8, rot: sin(t * 7.5) * 0.2)
-        }
-        ctx.restoreGState()
-        ctx.saveGState()
-        ctx.translateBy(x: bx, y: by)
-        ctx.rotate(by: bodyTiltRad)
-        ctx.scaleBy(x: 1.0 / stretch, y: stretch)
-        drawTopAcc(0, -bodyH / 2, SM * 0.84, accBob, .body)
+        drawPrivacyShade(0, -bodyH / 2, SM, .body)
+        if faceMode == "angry" { drawAngerMark(0, -bodyH / 2, SM, .body) }
         ctx.restoreGState()
 
         // 8. Lightstick stick + particles in front of the body (glow was drawn behind)

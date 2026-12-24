@@ -1,13 +1,13 @@
 {
   "formatVersion": 2,
   "minAppVersion": "1.10.0",
-  "name": "逆风飞翔倔鸟仔",
+  "name": "桃你喜欢蜜桃桃",
   "author": "KuroMojo Fan Project (Non-Commercial)",
   "renderStyle": "mojo",
-  "mojoId": "stubborn-bird",
-  "mojoLightstickColor": "#60A5FA",
+  "mojoId": "sweet-peach",
+  "mojoLightstickColor": "#F472B6",
   "palette": {
-    "body": "#60A5FA",
-    "outline": "#26201D"
+    "body": "#FABCB2",
+    "outline": "#1E1A18"
   }
 }

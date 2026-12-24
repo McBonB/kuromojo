@@ -241,8 +241,8 @@ int main() {
 
     // MOJO FAMILY plush skins (renderStyle "mojo", 12 embedded characters)
     {
-        static const char* mojos[] = {"bubu-orange", "bubu-blue", "pure-bunny", "banana-bro", "shy-strawberry", "green-apple", "miss-pear",
-                                      "cherry-twins", "pumpkin-baby", "golden-shrimp", "stubborn-bird", "slacker-bear"};
+        static const char* mojos[] = {"bubu-orange", "bubu-blue", "banana-bro", "cherry-twins", "red-apple", "sweet-peach", "watermelon-bro",
+                                      "shy-strawberry", "green-apple", "little-chili", "pure-bunny", "bass-bro"};
         SkinSpec first;
         for (const char* id : mojos) {
             std::string path = std::string("skins/mojo/") + id + ".kurocat";
@@ -264,9 +264,10 @@ int main() {
         CHECK(first.renderStyle == SkinRenderStyle::Mojo, "bubu-orange.kurocat loads");
         SkinSpec bm = SkinSpec::builtInMojo("bubu-orange");
         CHECK(bm.builtIn && bm.id == "mojo:bubu-orange" && bm.renderStyle == SkinRenderStyle::Mojo && bm.mojoId == "bubu-orange", "builtInMojo fields");
-        CHECK(bm.name == "橙色卜卜" && bm.palette.body.sameAs(SkinColor::hex(0xFF8A2A)) && bm.mojoLightstickColor.sameAs(SkinColor::hex(0x1E90FF)), "builtInMojo palette");
+        CHECK(bm.name == "橙色卜卜" && bm.palette.body.sameAs(SkinColor::hex(0xFC8C32)) && bm.mojoLightstickColor.sameAs(SkinColor::hex(0x1E90FF)), "builtInMojo palette");
         CHECK(bm.palette.body.sameAs(first.palette.body), "builtInMojo body colour matches the shipped skin");
-        CHECK(SkinSpec::builtInMojo("slacker-bear").id == "mojo:slacker-bear", "builtInMojo second character");
+        CHECK(SkinSpec::builtInMojo("bass-bro").id == "mojo:bass-bro", "builtInMojo last character");
+        CHECK(mojo_atlas::kCharacterCount == 12 && std::string(mojo_atlas::findCharacter("sweet-peach").name_en) == "Sweet Peach" && mojo_atlas::findCharacter("sweet-peach").top_acc_scale_permille == 800, "embedded 12-character atlas table");
         SkinSpec fb = SkinSpec::builtInMojo("does-not-exist");
         CHECK(fb.mojoId == "bubu-orange", "builtInMojo unknown id falls back to bubu-orange");
         SkinSpec dm = accepts(R"({"formatVersion":2,"name":"x","renderStyle":"mojo","palette":{"body":"#000000"}})");

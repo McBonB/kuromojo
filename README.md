@@ -13,7 +13,7 @@
 
 ---
 
-KuroMojo brings the 12 MOJO FAMILY dolls (Orange Bubu, Blue Stubborn Bubu, Pure Bunny, Banana Bro, Shy Strawberry, …) onto your desktop. They sit in front of a tiny keyboard and mouse and **mirror your hands in real time** — press a key and they press it, shake the mouse and they go into "hunting" mode, chain keystrokes and they **raise a cheering light stick** in Mayday blue. While music plays, the light stick **sways and breathes between blue-ocean and rainbow**, with star-and-note particles floating around.
+KuroMojo brings the 12 authentic STAYREAL MOJO FAMILY dolls (Orange Bubu, Blue Stubborn Bubu, Banana Bro, Cherry Twins, Red Apple, Sweet Peach, Watermelon Bro, Shy Strawberry, Sweet Green Apple, Little Chili, Pure Bunny, Bass Bro) onto your desktop, using the official 2D thick-ink character art. They sit in front of a tiny keyboard and mouse and **mirror your hands in real time** — press a key and they press it, shake the mouse and they go into "hunting" mode, chain keystrokes and they **raise a cheering light stick** in Mayday blue. While music plays, the light stick **sways and breathes between blue-ocean and rainbow**, with star-and-note particles floating around.
 
 All three platforms (macOS / Windows / Linux) are **pure-native apps** (Swift / Win32 C++17 / GTK3) — zero Electron, zero Tauri, tiny footprint, and your input never leaves your machine.
 
@@ -21,7 +21,7 @@ All three platforms (macOS / Windows / Linux) are **pure-native apps** (Swift / 
 
 | Feature | Details |
 | :--- | :--- |
-| **Dedicated doll rendering engine** | The `.kurocat` skin protocol adds `renderStyle: "mojo"`, implemented in sync on macOS (`Sources/MojoRenderer.swift`), Windows (`windows/src/MojoRenderer.hpp`) and Linux (`linux/src/MojoRenderer.hpp`), with sitting / sleeping / lifted / typing / mouse-holding poses plus independent facial parts and bouncy top accessories |
+| **Dedicated doll rendering engine** | The `.kurocat` skin protocol adds `renderStyle: "mojo"`, implemented in sync on macOS (`Sources/MojoRenderer.swift`), Windows (`windows/src/MojoRenderer.hpp`) and Linux (`linux/src/MojoRenderer.hpp`), with sitting / sleeping / lifted / typing / mouse-holding poses, seamless top accessories, symmetric paws and Q-bouncy squash & stretch |
 | **12 built-in MOJO FAMILY skins** | Available in the "MOJO Family (12)" submenu on all three platforms — no manual import needed (see table below) |
 | **Mayday blue-ocean / colour-changing light-stick effects** | Lights up and sways to the beat while music plays (blue-ocean ↔ rainbow breathing); automatically raises the glowing stick with star-note particles on typing combos, fast typing or happy head-pats |
 | **Matching blue-ocean keyboard skin** | `skins/mojo/mayday-blue-sea.kurokb` works on all three platforms |
@@ -32,20 +32,20 @@ All three platforms (macOS / Windows / Linux) are **pure-native apps** (Swift / 
 
 | # | English name | 中文名 | `mojoId` | Skin file | Light stick |
 | :-: | :--- | :--- | :--- | :--- | :--- |
-| 1 | Orange Bubu | 橙色卜卜 | `bubu-orange` | `skins/mojo/bubu-orange.kurocat` | `#1E90FF` Mayday blue |
-| 2 | Blue Stubborn Bubu | 蓝色倔强卜 | `bubu-blue` | `skins/mojo/bubu-blue.kurocat` | `#38BDF8` sky blue |
-| 3 | Pure Bunny | 纯真兔 | `pure-bunny` | `skins/mojo/pure-bunny.kurocat` | `#FF85B3` sakura pink |
-| 4 | Banana Bro | 四处流香香蕉哥 | `banana-bro` | `skins/mojo/banana-bro.kurocat` | `#FFD43B` cheer gold |
-| 5 | Shy Strawberry | 羞羞答答小草莓 | `shy-strawberry` | `skins/mojo/shy-strawberry.kurocat` | `#FF4D6D` strawberry red |
-| 6 | Sweet Green Apple | 野蛮甜青苹果 | `green-apple` | `skins/mojo/green-apple.kurocat` | `#4ADE80` apple green |
-| 7 | Miss Pear | 鸭梨大小姐 | `miss-pear` | `skins/mojo/miss-pear.kurocat` | `#FACC15` pear yellow |
-| 8 | Cherry Twins | 红得发紫樱桃姐妹 | `cherry-twins` | `skins/mojo/cherry-twins.kurocat` | `#E11D48` cherry red |
-| 9 | Pumpkin Baby | 人见人爱南瓜贝贝 | `pumpkin-baby` | `skins/mojo/pumpkin-baby.kurocat` | `#FB923C` warm orange |
-| 10 | Cozy Golden Shrimp | 窝心暖暖金多虾 | `golden-shrimp` | `skins/mojo/golden-shrimp.kurocat` | `#FF7A45` shrimp orange |
-| 11 | Stubborn Bird | 逆风飞翔倔鸟仔 | `stubborn-bird` | `skins/mojo/stubborn-bird.kurocat` | `#60A5FA` stubborn blue |
-| 12 | Slacker Bear | 人生海海摸鱼熊 | `slacker-bear` | `skins/mojo/slacker-bear.kurocat` | `#A78BFA` star-sea purple |
+| 1 | 橙色卜卜 | Orange Bubu | `bubu-orange` | `skins/mojo/bubu-orange.kurocat` | `#1E90FF` Mayday blue |
+| 2 | 蓝色倔强卜 | Blue Stubborn Bubu | `bubu-blue` | `skins/mojo/bubu-blue.kurocat` | `#38BDF8` sky blue |
+| 3 | 四处流香香蕉哥 | Banana Bro | `banana-bro` | `skins/mojo/banana-bro.kurocat` | `#FFD43B` cheer gold |
+| 4 | 红得发紫樱桃姐妹 | Cherry Twins | `cherry-twins` | `skins/mojo/cherry-twins.kurocat` | `#E11D48` cherry red |
+| 5 | 幸福刚好红苹果 | Red Apple | `red-apple` | `skins/mojo/red-apple.kurocat` | `#EF4444` apple red |
+| 6 | 桃你喜欢蜜桃桃 | Sweet Peach | `sweet-peach` | `skins/mojo/sweet-peach.kurocat` | `#F472B6` peach pink |
+| 7 | 紧张西西西瓜哥 | Watermelon Bro | `watermelon-bro` | `skins/mojo/watermelon-bro.kurocat` | `#22C55E` watermelon green |
+| 8 | 羞羞答答小草莓 | Shy Strawberry | `shy-strawberry` | `skins/mojo/shy-strawberry.kurocat` | `#FF4D6D` strawberry red |
+| 9 | 野蛮甜青苹果 | Sweet Green Apple | `green-apple` | `skins/mojo/green-apple.kurocat` | `#4ADE80` apple green |
+| 10 | 心甜手辣小辣椒 | Little Chili | `little-chili` | `skins/mojo/little-chili.kurocat` | `#F97316` chili orange |
+| 11 | 纯真兔 | Pure Bunny | `pure-bunny` | `skins/mojo/pure-bunny.kurocat` | `#FF85B3` sakura pink |
+| 12 | 律动人心贝斯弟 | Bass Bro | `bass-bro` | `skins/mojo/bass-bro.kurocat` | `#A855F7` bass purple |
 
-> 🖼️ **Offline preview gallery**: open [`homepage/mojo-gallery.html`](homepage/mojo-gallery.html) in any browser (single file, loads zero external subresources, works offline) to browse all 12 doll cards and try the "Blue-Ocean Night Mode" with breathing light sticks.
+> 🖼️ **Offline preview gallery**: open [`homepage/mojo-gallery.html`](homepage/mojo-gallery.html) in any browser (single file, loads no external resources, works offline) to browse all 12 doll cards and try the "Blue-Ocean Night Mode" with breathing light sticks.
 
 ### How it works
 
@@ -125,7 +125,7 @@ KuroMojo/
 | Project | Notes |
 | :--- | :--- |
 | **[`chanke17/KuroCat`](https://github.com/chanke17/KuroCat)** | **Code upstream**. [MIT License](LICENSE), Copyright (c) 2026 chanke17. This repository's three-platform pet engine, skin protocol and physics / rendering logic all originate from it — sincere thanks. |
-| **[`Jingjing-nx/mayday-bubu-digital-materials`](https://github.com/Jingjing-nx/mayday-bubu-digital-materials)** | **Inspiration**. A fan-curated Bubu digital-material reference project. **No third-party original images were copied** — all 12 character atlases are re-drawn in a unified chibi style by `scripts/gen-mojo-atlases.py`. |
+| **[`Jingjing-nx/mayday-bubu-digital-materials`](https://github.com/Jingjing-nx/mayday-bubu-digital-materials)** | **Inspiration**. A fan-curated Bubu digital-material reference project. Character art © STAYREAL; the 12 character atlases are packed by `scripts/gen-mojo-atlases.py` from the approved art (zero-fringe cut-out, quadrant split, 19-slot packing) — non-commercial fan use only. |
 
 - The MIT license in [`LICENSE`](LICENSE) **applies only to the upstream KuroCat code and the original code & scripts added by this fork**; the upstream copyright notice is preserved in full.
 - **MOJO FAMILY / Bubu character visuals, the Mayday light-stick cheering concept, and all brand / band names & trademarks are outside the scope of the MIT license.** Full details in [ASSET-NOTICE.md](ASSET-NOTICE.md).
