@@ -45,7 +45,7 @@ All three platforms (macOS / Windows / Linux) are **pure-native apps** (Swift / 
 | 11 | Stubborn Bird | 逆风飞翔倔鸟仔 | `stubborn-bird` | `skins/mojo/stubborn-bird.kurocat` | `#60A5FA` stubborn blue |
 | 12 | Slacker Bear | 人生海海摸鱼熊 | `slacker-bear` | `skins/mojo/slacker-bear.kurocat` | `#A78BFA` star-sea purple |
 
-> 🖼️ **Offline preview gallery**: open [`homepage/mojo-gallery.html`](homepage/mojo-gallery.html) in any browser (single file, no external links, works offline) to browse all 12 doll cards and try the "Blue-Ocean Night Mode" with breathing light sticks.
+> 🖼️ **Offline preview gallery**: open [`homepage/mojo-gallery.html`](homepage/mojo-gallery.html) in any browser (single file, loads zero external subresources, works offline) to browse all 12 doll cards and try the "Blue-Ocean Night Mode" with breathing light sticks.
 
 ### How it works
 

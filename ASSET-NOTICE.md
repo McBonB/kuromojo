@@ -38,7 +38,7 @@
 
 **本项目严禁任何形式的商业行为。** 包括但不限于：
 
-- ❌ **付费下载 / 收费分发**：在任何平台（包括但不限于闲鱼、淘宝、拼多多、小红书、微信、网盘、独立站点）出售、打包出售或以"打赏解锁""付费进群"等变相方式收费分发本仓库的皮肤、图集、程序或衍生作品；
+- ❌ **付费下载 / 收费分发**：在任何平台（包括但不限于闲鱼、淘宝、拼多多、小红书、微信、网盘、独立站点）出售、打包出售或以"打赏解锁""付费进群"等变相方式收费分发本仓库的 MOJO 皮肤、角色图集、含角色资产的发行包或衍生作品；
 - ❌ **倒卖 / 二次贩售**：将本仓库资源（含 AI 再生成、重绘、改色的版本）作为商品上架；
 - ❌ **引流变现 / 商业推广**：以本仓库资源作为付费课程、会员、广告、带货内容的诱因或卖点；
 - ❌ **周边变现**：制作并销售实体周边（贴纸、玩偶、钥匙扣、手机壳等）或数字周边（付费壁纸、付费表情包等）；
@@ -99,7 +99,7 @@ In short: **you may freely use, modify and redistribute the "code" under MIT, bu
 
 **Every form of commercial activity is strictly prohibited**, including but not limited to:
 
-- ❌ **Paid downloads / paid distribution** — selling or bundling this repository's skins, atlases, programs or derivatives on any platform (Xianyu, Taobao, Pinduoduo, Xiaohongshu, WeChat, cloud drives, standalone sites), including "donation-to-unlock" or "paid group access";
+- ❌ **Paid downloads / paid distribution** — selling or bundling this repository's MOJO skins, character atlases, asset-bundled distributions, or derivatives on any platform (Xianyu, Taobao, Pinduoduo, Xiaohongshu, WeChat, cloud drives, standalone sites), including "donation-to-unlock" or "paid group access";
 - ❌ **Resale** — listing this repository's assets (including AI-regenerated, re-drawn or re-coloured versions) as products;
 - ❌ **Traffic monetisation / commercial promotion** — using these assets as bait for paid courses, memberships, ads or influencer commerce;
 - ❌ **Merchandising** — making and selling physical merch (stickers, plush toys, keychains, phone cases) or paid digital merch (wallpapers, sticker packs);

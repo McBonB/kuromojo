@@ -45,7 +45,7 @@ KuroMojo 会把 12 位 MOJO FAMILY 玩偶（橙色卜卜、蓝色倔强卜、纯
 | 11 | 逆风飞翔倔鸟仔 | Stubborn Bird | `stubborn-bird` | `skins/mojo/stubborn-bird.kurocat` | `#60A5FA` 倔强蓝 |
 | 12 | 人生海海摸鱼熊 | Slacker Bear | `slacker-bear` | `skins/mojo/slacker-bear.kurocat` | `#A78BFA` 星海紫 |
 
-> 🖼️ **离线预览画廊**：直接用浏览器打开 [`homepage/mojo-gallery.html`](homepage/mojo-gallery.html)（单文件、无外链、可离线），查看全部 12 位玩偶卡片，并体验「蓝海应援夜场模式」荧光棒呼吸发光。
+> 🖼️ **离线预览画廊**：直接用浏览器打开 [`homepage/mojo-gallery.html`](homepage/mojo-gallery.html)（单文件、不加载任何外部资源、可离线），查看全部 12 位玩偶卡片，并体验「蓝海应援夜场模式」荧光棒呼吸发光。
 
 ### 工作原理
 
