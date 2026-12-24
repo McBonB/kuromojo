@@ -690,7 +690,7 @@ public:
                 kuro_ux::clampMouseHoldMode(settings.mouseHoldMode),
                 settings.lockGazeCenter, settings.gameMode,
                 settings.autoMutePurrOnMediaOrGame, false, false);
-            if ((renderStyle == SkinRenderStyle::Douni || renderStyle == SkinRenderStyle::Beagle)
+            if ((renderStyle == SkinRenderStyle::Douni || renderStyle == SkinRenderStyle::Beagle || renderStyle == SkinRenderStyle::Mojo)
                 && effUx.mouseHoldMode != kuro_ux::MouseHoldMode::Never) {
                 douniSlapTimer = 0.0f;
                 douniLeftRaise.target = 0.0f;
@@ -1155,6 +1155,8 @@ public:
         bool isDouniTyping = (typingStyle == SkinTypingStyle::Douni);
         bool isDouniSkin = (renderStyle == SkinRenderStyle::Douni);
         bool isBeagleSkin = (renderStyle == SkinRenderStyle::Beagle);
+        // MOJO plush shares the Xiao Douni V2 comic desk (mouse / tablet blend) exactly like Beagle; no loaf pose.
+        bool isMojoSkin = (renderStyle == SkinRenderStyle::Mojo);
         if (isDouniTyping) {
             douniSlapTimer = std::max(0.0f, douniSlapTimer - dt);
             bool leftHeldNow = false;
@@ -1190,7 +1192,7 @@ public:
             douniRightRaise.target = 0.0f;
             kbImpactY.value = 0.0f; kbImpactTilt.value = 0.0f; kbSparkTimer = 0.0f;
         }
-        if (isDouniSkin || isBeagleSkin) {
+        if (isDouniSkin || isBeagleSkin || isMojoSkin) {
             bool wantsLoaf = isBeagleSkin
                 ? (!isScruffDragging_ && scruff < 0.08f && (lie > 0.45f || sleepiness > 0.48f))
                 : (!isScruffDragging_ && scruff < 0.08f && dizzy < 0.15f && hunt < 0.22f
