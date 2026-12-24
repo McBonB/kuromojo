@@ -131,7 +131,7 @@ private struct RenderedPose {
         let scruff = physics.scruffDrag.value
         let loaf = physics.douniLoafBlend.value
         let asleep = physics.sleepiness >= 0.95
-        let usesDouniDesk = (skin.renderStyle == .douni || skin.renderStyle == .beagle || skin.renderStyle == .mojo)
+        let usesDouniDesk = skin.usesDouniDesk
         let keyboardVisible = usesDouniDesk ? (loaf < 0.99 && scruff < 0.99) : (scruff * 2.6 < 0.99)
         marqueeBucket = (settings.showsKeyboardMarquee && keyboardVisible && !physics.holdsGamepad)
             ? CatRenderer.marqueeBucket(phase: physics.marqueePhase, asleep: asleep)
@@ -558,7 +558,7 @@ final class CatCanvasView: NSView {
 
         // Petting triggers strictly on the cat's head (never on keyboard or torso)!
         if zone == .head {
-            let skipPetForHunt = ((CatSettings.shared.activeSkin.renderStyle == .douni || CatSettings.shared.activeSkin.renderStyle == .beagle || CatSettings.shared.activeSkin.renderStyle == .mojo) && physics.huntIntensity.value > 0.20)
+            let skipPetForHunt = (CatSettings.shared.activeSkin.usesDouniDesk && physics.huntIntensity.value > 0.20)
             if !skipPetForHunt, let prev = lastHoverCanvasPt {
                 let delta = hypot(catPt.x - prev.x, catPt.y - prev.y)
                 if delta > 1.2 && delta < 80 {

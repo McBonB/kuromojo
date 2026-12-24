@@ -915,7 +915,7 @@ final class CatPhysics {
         guard let previous = lastRenderSkin else { return }
         if previous.id == skin.id { return }
         guard enabled,
-              previous.renderStyle.supportsSkinSwap, skin.renderStyle.supportsSkinSwap
+              previous.supportsSkinSwap, skin.supportsSkinSwap
         else {
             // 关闭换肤动画或切入/切出小豆泥/比格时立刻结束残留过渡，避免拖尾占用重绘。
             skinSwap = nil
@@ -1289,7 +1289,7 @@ final class CatPhysics {
                 isMediaPlaying: false,
                 isFullscreenApp: false
             )
-            if (s.activeSkin.renderStyle == .douni || s.activeSkin.renderStyle == .beagle || s.activeSkin.renderStyle == .mojo)
+            if s.activeSkin.usesDouniDesk
                 && effUx.mouseHoldMode != .never {
                 douniSlapTimer = 0
                 douniLeftRaise.target = 0
@@ -1874,7 +1874,7 @@ final class CatPhysics {
 
         let isDouniTyping = activeSkin.typingStyle == .douni
         let isDouniSkin = activeSkin.renderStyle == .douni
-        let usesDouniDesk = isDouniSkin || activeSkin.renderStyle == .beagle || activeSkin.renderStyle == .mojo
+        let usesDouniDesk = isDouniSkin || activeSkin.usesDouniDesk
 
         // Trackpad mode: the pointer device becomes a trackpad while the keyboard stays (a tablet wins over it)
         let pMode = CatSettings.shared.trackpadMode
@@ -2640,7 +2640,12 @@ struct SkinSpec {
         return 0
     }
 
-    var supportsGamepad: Bool { renderStyle != .douni && renderStyle != .beagle && renderStyle != .mojo }
+    /// Live 2.5D MOJO (STAYREAL Bubu pair) rides the standard-cat engine: 3D keyboard, jointed arms, 3D head, full expressions.
+    var isLiveMojo: Bool { renderStyle == .mojo && (mojoId == "bubu-orange" || mojoId == "bubu-blue") }
+    /// Douni-style desk behaviour (petting keeps the doll on the desk, sleeping curls up, no skin-swap / gamepad).
+    var usesDouniDesk: Bool { renderStyle == .douni || renderStyle == .beagle || (renderStyle == .mojo && !isLiveMojo) }
+    var supportsSkinSwap: Bool { !usesDouniDesk }
+    var supportsGamepad: Bool { !usesDouniDesk }
     var colorpoint: Bool { palette.points != nil }
     func partTexture(_ key: String) -> SkinPartTexture? { partTextures[key] }
     static func partSpaceTextureKey(_ space: SkinSpace) -> String? {

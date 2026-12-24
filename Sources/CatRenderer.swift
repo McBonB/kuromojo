@@ -11,10 +11,12 @@ enum CatHitZone {
 
 enum CatRenderer {
     static let catBlack = NSColor(calibratedRed: 0.085, green: 0.085, blue: 0.095, alpha: 1.0)
-    private static let blackOutlineWidth: CGFloat = 1.8
+    static let blackOutlineWidth: CGFloat = 1.8
     private static let classicBlackCreaseColor = NSColor(calibratedWhite: 1.0, alpha: 0.75)
-    private static var blackOutlineColor: NSColor { OutlineColor.nsColor(CatSettings.shared.outlineColor, alpha: 0.96) }
-    private static let rgbColorSpace = CGColorSpaceCreateDeviceRGB()
+    /// Sticker white-outline toggle exposed for the live MOJO renderer (which never reads `CatSettings` directly).
+    static var stickerWhiteOutline: Bool { CatSettings.shared.whiteOutline }
+    static var blackOutlineColor: NSColor { OutlineColor.nsColor(CatSettings.shared.outlineColor, alpha: 0.96) }
+    static let rgbColorSpace = CGColorSpaceCreateDeviceRGB()
     private static let srgbColorSpace = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
     private static func usesSRGB(_ skin: SkinSpec) -> Bool { !skin.builtIn && skin.author != "KuroCat" }
     private static func skinColorSpace(_ skin: SkinSpec) -> CGColorSpace { usesSRGB(skin) ? srgbColorSpace : rgbColorSpace }
@@ -207,7 +209,7 @@ enum CatRenderer {
             return .permissionPill
         }
         let skin = CatSettings.shared.activeSkin
-        if skin.renderStyle == .douni || skin.renderStyle == .beagle || skin.renderStyle == .mojo {
+        if skin.usesDouniDesk {
             let loaf = max(0, min(1, physics.douniLoafBlend.value))
             let loafS = loaf * loaf * (3.0 - 2.0 * loaf)
             let scruff = max(0, min(1, physics.scruffDrag.value))
@@ -276,7 +278,7 @@ enum CatRenderer {
     /// only fades when hovering the cat itself.
     static func hitTestPluginHoverZone(point p: CGPoint, physics: CatPhysics) -> String {
         let skin = CatSettings.shared.activeSkin
-        if skin.renderStyle == .douni || skin.renderStyle == .beagle || skin.renderStyle == .mojo {
+        if skin.usesDouniDesk {
             let loaf = max(0, min(1, physics.douniLoafBlend.value))
             let loafS = loaf * loaf * (3.0 - 2.0 * loaf)
             let scruff = max(0, min(1, physics.scruffDrag.value))
@@ -327,7 +329,7 @@ enum CatRenderer {
     }
 
     static func canSplitLayers(physics: CatPhysics, skin: SkinSpec) -> Bool {
-        skin.renderStyle != .douni && skin.renderStyle != .beagle && skin.renderStyle != .mojo && physics.scruffDrag.value <= 0.005 && !physics.holdsGamepad && physics.skinSwap == nil
+        !skin.usesDouniDesk && physics.scruffDrag.value <= 0.005 && !physics.holdsGamepad && physics.skinSwap == nil
     }
 
     /// Backdrop only (optional green screen + mouse/tablet + keyboard) for split-layer marquee caching.
@@ -448,7 +450,7 @@ enum CatRenderer {
         let dizzy = max(0, min(1, physics.dizzyIntensity.value))
         let kbSkin = settings.activeKeyboardSkin
 
-        if skin.renderStyle == .mojo {
+        if skin.renderStyle == .mojo && !skin.isLiveMojo {
             drawMojoScene(
                 in: ctx,
                 physics: physics,
@@ -563,7 +565,7 @@ enum CatRenderer {
         }
 
         if let swap = physics.skinSwap, scruff <= 0.005, !physics.holdsGamepad,
-           swap.fromSkin.renderStyle.supportsSkinSwap, skin.renderStyle.supportsSkinSwap {
+           swap.fromSkin.supportsSkinSwap, skin.supportsSkinSwap {
             drawSkinSwap(in: ctx, physics: physics, swap: swap, newSkin: skin,
                          eyeTheme: settings.eyeTheme, keyboardTheme: settings.keyboardTheme,
                          whiteOutline: settings.whiteOutline,
@@ -801,6 +803,7 @@ enum CatRenderer {
     private static func drawGamepadTail(in ctx: CGContext, seatX: CGFloat, seatY: CGFloat,
                                         physics: CatPhysics, skin: SkinSpec,
                                         front: Bool, outlineOnly: Bool = false) {
+        if skin.isLiveMojo { return } // Bubu is a carrot doll: no cat tail.
         let tail = GamepadTailPath(seatX:seatX,seatY:seatY,physics:physics)
         let width = KuroRig.gamepadTailWidth
         let furColor = skin.palette.tail
@@ -4080,6 +4083,7 @@ enum CatRenderer {
     }
 
     private static func drawTail(in ctx: CGContext, seatX: CGFloat, seatY: CGFloat, physics: CatPhysics, skin: SkinSpec, outlineOnly: Bool = false, tStart: CGFloat = 0, tEnd: CGFloat = 1) {
+        if skin.isLiveMojo { return } // Bubu is a carrot doll: no cat tail.
         let srgb = usesSRGB(skin)
         let curve = tailCurve(seatX: seatX, seatY: seatY, physics: physics, skin: skin)
         let awakeTailWidth = (skin.renderStyle == .dazed) ? 13.0 : (build(skin).tailWidth * skin.shape.tailThickness)
@@ -4184,6 +4188,10 @@ enum CatRenderer {
     ) {
         if skin.renderStyle == .dazed {
             if !outlineOnly { drawDazedSilhouette(in: ctx, seatX: seatX, seatY: seatY, head: headCenter, physics: physics) }
+            return
+        }
+        if skin.isLiveMojo {
+            drawLiveMojoSilhouette(in: ctx, seatX: seatX, seatY: seatY, head: headCenter, physics: physics, skin: skin, outlineOnly: outlineOnly)
             return
         }
         let bd = build(skin)
@@ -4702,6 +4710,7 @@ enum CatRenderer {
     // MARK: - 3rd Key Hind Foot Easter Egg
 
     private static func drawHindFoot(in ctx: CGContext, seatX: CGFloat, seatY: CGFloat, physics: CatPhysics, skin: SkinSpec, outlineOnly: Bool = false) {
+        if skin.isLiveMojo { return } // Bubu has no hind feet (carrot doll sits as one plush body).
         let hlRX = skin.shape.hindLegRootX
         let hlRY = skin.shape.hindLegRootY
         let hlW = skin.shape.hindLegWidth
@@ -4735,7 +4744,7 @@ enum CatRenderer {
 
     /// Projects a 3D point on the cat's head ellipsoid rotated by (yawRad, pitchRad)
     /// into 2D head-local coordinates — creating true Live2D-style 2.5D head turning!
-    private static func projectHead3D(
+    static func projectHead3D(
         x: CGFloat, y: CGFloat, z: CGFloat,
         yawRad: CGFloat, pitchRad: CGFloat
     ) -> (pt: CGPoint, z: CGFloat) {
@@ -4772,6 +4781,11 @@ enum CatRenderer {
         let pitchRad = physics.headPitch.value * KuroRig.pitchPerUnit
         let fold = physics.earFold.value
         let twitch = physics.earTwitch.value * 0.045
+        if skin.isLiveMojo {
+            drawLiveMojoTopAccessory(in: ctx, center: .zero, physics: physics, skin: skin, outlineOnly: outlineOnly, yawRad: yawRad, pitchRad: pitchRad, fold: fold, twitch: twitch)
+            ctx.restoreGState()
+            return
+        }
 
         drawEar3D(in: ctx, isLeft: true, yawRad: yawRad, pitchRad: pitchRad, fold: fold, twitch: twitch, skin: skin, outlineOnly: outlineOnly)
         drawEar3D(in: ctx, isLeft: false, yawRad: yawRad, pitchRad: pitchRad, fold: fold, twitch: -twitch, skin: skin, outlineOnly: outlineOnly)
@@ -4791,6 +4805,7 @@ enum CatRenderer {
         let t = max(0, min(1, physics.musicIntensity))
         let pop = t * t * (3.0 - 2.0 * t)
         if pop < 0.01 { return }
+        if skin.isLiveMojo { drawLiveMojoMusicLightstick(in: ctx, center: center, physics: physics, skin: skin); return }
 
         ctx.saveGState()
         ctx.translateBy(x: center.x, y: center.y + (1.0 - pop) * -14.0)
@@ -4927,6 +4942,11 @@ enum CatRenderer {
             ctx.restoreGState()
             return
         }
+        if skin.isLiveMojo {
+            drawLiveMojoFace(in: ctx, physics: physics, eyeTheme: eyeTheme, skin: skin, yawRad: yawRad, pitchRad: pitchRad, scruffStartle: scruffStartle, scruffWide: scruffWide, overrideSkinIris: overrideSkinIris)
+            ctx.restoreGState()
+            return
+        }
 
         // 1. 3D-Projected Eyes with authentic spherical foreshortening & parallax!
         drawEye3D(in: ctx, isLeft: true, yawRad: yawRad, pitchRad: pitchRad, physics: physics, eyeTheme: eyeTheme, skin: skin, scruffStartle: scruffStartle, scruffWide: scruffWide, overrideSkinIris: overrideSkinIris)
@@ -5000,7 +5020,7 @@ enum CatRenderer {
         ctx.restoreGState()
     }
 
-    private static func drawYawnMouth(in ctx: CGContext, yawRad: CGFloat, pitchRad: CGFloat, yawn: CGFloat, skin: SkinSpec) {
+    static func drawYawnMouth(in ctx: CGContext, yawRad: CGFloat, pitchRad: CGFloat, yawn: CGFloat, skin: SkinSpec) {
         let y = max(0, min(1, yawn))
         let center = projectHead3D(x: 0, y: 16.2 + y * 2.2, z: 30.2, yawRad: yawRad, pitchRad: pitchRad).pt
         let rx = 3.0 + y * 6.2
@@ -5628,6 +5648,7 @@ enum CatRenderer {
         coverT: CGFloat,
         headScale: CGFloat
     ) {
+        if skin.isLiveMojo { return } // the plush arm already carries its own #1E1A18 contour
         let steps = 16
         var leftEdge: [CGPoint] = []
         var rightEdge: [CGPoint] = []
@@ -5853,6 +5874,16 @@ enum CatRenderer {
 
     /// Signature tucked sitting front legs (black with mint lines OR colour-point cream-to-chocolate socks!)
     private static func drawIdleFrontLeg(in ctx: CGContext, top: CGPoint, bottom: CGPoint, isLeft: Bool, skin: SkinSpec, outlineOnly: Bool = false) {
+        if skin.isLiveMojo {
+            // Same jointed plush arm as typing / mouse / pen / cover / scruff: zero visual seam between poses.
+            let sign: CGFloat = isLeft ? -1.0 : 1.0
+            drawLimb(in: ctx, start: CGPoint(x: top.x + sign * 1.0, y: top.y + 11.0),
+                     control: CGPoint(x: top.x + sign * 7.0, y: top.y + 22.0),
+                     end: CGPoint(x: bottom.x, y: bottom.y - 4.0),
+                     startWidth: 18.0, endWidth: 14.5, outlineOnLeftSide: !isLeft, outlineAlpha: 0.78,
+                     skin: skin, frontPaw: true, outlineOnly: outlineOnly)
+            return
+        }
         if skin.renderStyle == .dazed {
             let sign: CGFloat = isLeft ? -1.0 : 1.0
             let shoulder = CGPoint(x: top.x + sign * 2.0, y: top.y + 13.0)
@@ -6091,11 +6122,21 @@ enum CatRenderer {
                 for idx in 1..<rightEdge.count { ctx.addLine(to: rightEdge[idx]) }
                 ctx.strokePath()
             }
-            ctx.strokeEllipse(in: skin.renderStyle == .dazed ? pawRect.insetBy(dx: -pawR * 0.28, dy: -pawR * 0.46) : pawRect)
+            if skin.isLiveMojo {
+                ctx.addPath(limbPath); ctx.strokePath()
+                ctx.strokeEllipse(in: pawRect.insetBy(dx: -pawR * 0.22, dy: -pawR * 0.34))
+            } else {
+                ctx.strokeEllipse(in: skin.renderStyle == .dazed ? pawRect.insetBy(dx: -pawR * 0.28, dy: -pawR * 0.46) : pawRect)
+            }
             ctx.restoreGState()
             return
         }
 
+        if skin.isLiveMojo {
+            drawLiveMojoArm(in: ctx, arm: limbPath, left: leftEdge, right: rightEdge,
+                            paw: pawRect.insetBy(dx: -pawR * 0.22, dy: -pawR * 0.34), skin: skin, frontPaw: frontPaw)
+            return
+        }
         if skin.renderStyle == .dazed {
             let dazedPawRect = pawRect.insetBy(dx: -pawR * 0.28, dy: -pawR * 0.46)
             if frontPaw {
@@ -9617,6 +9658,7 @@ enum CatRenderer {
         let bw = skin.shape.bodyWidth
         let nw = skin.shape.neckWidth
         let isDazed = (skin.renderStyle == .dazed)
+        let isLive = skin.isLiveMojo
         let isBlackRim = isClassicBlackRim(skin)
         let srgb = usesSRGB(skin)
         let limbInk = isBlackRim
@@ -9878,6 +9920,20 @@ enum CatRenderer {
 
         func drawDragLimb(_ limb: DragLimb) {
             let g = limbGeo(limb)
+            if isLive {
+                // Red line #1: lifted forearms are the very same plush arm as the seated one (same fill, paw, contour).
+                var leftEdge: [CGPoint] = [], rightEdge: [CGPoint] = []
+                for i in 0...10 {
+                    let t = CGFloat(i) / 10.0, omt = 1.0 - t
+                    leftEdge.append(CGPoint(x: omt * omt * g.p0L.x + 2 * omt * t * g.midL.x + t * t * g.p1L.x,
+                                            y: omt * omt * g.p0L.y + 2 * omt * t * g.midL.y + t * t * g.p1L.y))
+                    rightEdge.append(CGPoint(x: omt * omt * g.p0R.x + 2 * omt * t * g.midR.x + t * t * g.p1R.x,
+                                             y: omt * omt * g.p0R.y + 2 * omt * t * g.midR.y + t * t * g.p1R.y))
+                }
+                let pawRect = CGRect(x: limb.tip.x - g.r1 * 1.1, y: limb.tip.y - g.r1 * 0.55, width: g.r1 * 2.2, height: g.r1 * 2.1)
+                drawLiveMojoArm(in: ctx, arm: g.fill, left: leftEdge, right: rightEdge, paw: pawRect, skin: skin, frontPaw: !limb.isBehindBody)
+                return
+            }
             if isDazed, limb.armSpace != nil {
                 // Authentic Monster Hunter Palico wide indigo sleeve + cream paw on front arms!
                 var leftEdge: [CGPoint] = []
@@ -10045,18 +10101,25 @@ enum CatRenderer {
             let extraOutlineW: CGFloat = (pal.outline != nil) ? 2.0 : 0.0
             let whiteRimW = blackOutlineWidth * 2.0 + extraOutlineW
             ctx.saveGState()
-            ctx.setStrokeColor(blackOutlineColor.cgColor)
-            ctx.setLineWidth(tailW + whiteRimW)
-            ctx.addPath(tailCurvePath)
-            ctx.strokePath()
+            if !isLive {
+                ctx.setStrokeColor(blackOutlineColor.cgColor)
+                ctx.setLineWidth(tailW + whiteRimW)
+                ctx.addPath(tailCurvePath)
+                ctx.strokePath()
+            }
             ctx.setLineWidth(whiteRimW)
             for l in [backLeftLimb, backRightLimb, frontLeftLimb, frontRightLimb] {
                 ctx.addPath(limbGeo(l).rim)
                 ctx.strokePath()
             }
             drawEarsLayer(in: ctx, center: headCenter, physics: physics, skin: skin, outlineOnly: true)
-            ctx.addPath(longCatPath)
-            ctx.strokePath()
+            if isLive {
+                ctx.addPath(liveMojoScruffPath(head: headCenter, rumpX: rumpCenterX, bottomY: torsoBottomY + bottomDip * 0.78, hipLagX: hipLagX, startle: startle))
+                ctx.strokePath()
+            } else {
+                ctx.addPath(longCatPath)
+                ctx.strokePath()
+            }
             ctx.restoreGState()
         }
 
@@ -10077,9 +10140,12 @@ enum CatRenderer {
             ctx.restoreGState()
         }
 
-        // 1. Limp drooping/whipping tail behind the lower body
+        // 1. Limp drooping/whipping tail behind the lower body (Bubu: none — carrot doll)
         ctx.saveGState()
         ctx.setLineCap(.round)
+        if isLive {
+            ctx.restoreGState()
+        } else {
         if !isBlackRim && pal.outline == nil {
             ctx.setStrokeColor(NSColor(srgbRed: 0, green: 0, blue: 0, alpha: 0.16).cgColor)
             ctx.setLineWidth(tailW + 2.0)
@@ -10141,6 +10207,7 @@ enum CatRenderer {
             ctx.restoreGState()
         }
         ctx.restoreGState()
+        }
 
         if !skin.decorations.isEmpty {
             drawDecorations(in: ctx, seatX: rumpCenterX, seatY: torsoBottomY, head: headCenter, physics: physics, skin: skin,
@@ -10159,7 +10226,9 @@ enum CatRenderer {
         let headWhiteMap: (CGPoint) -> CGPoint = { Self.headPoint($0, skull: false, skin: skin, head: headCenter, physics: physics, whiteSurface: true) }
         let skullMap: (CGPoint) -> CGPoint = { Self.headPoint($0, skull: true, skin: skin, head: headCenter, physics: physics) }
 
-        if isDazed {
+        if isLive {
+            drawLiveMojoScruffBody(in: ctx, path: liveMojoScruffPath(head: headCenter, rumpX: rumpCenterX, bottomY: torsoBottomY + bottomDip * 0.78, hipLagX: hipLagX, startle: startle), head: headCenter, physics: physics, skin: skin)
+        } else if isDazed {
             // Authentic stretched Monster Hunter Palico hood + indigo tunic + cream lower tummy
             ctx.saveGState()
             ctx.addPath(longCatPath)
@@ -10384,6 +10453,11 @@ enum CatRenderer {
         }
 
         // 5. Native KuroCat Face Features (normal authentic almond eyes — no round bug-eyes!)
+        if isLive {
+            // Startled `o` mouth + wide prey eyes while lifted by the scruff
+            drawHeadFeatures(in: ctx, center: headCenter, physics: physics, eyeTheme: eyeTheme, skin: skin,
+                             scruffStartle: startle, scruffWide: physics.isScruffDragging ? 0.6 : 0.0, overrideSkinIris: overrideSkinIris)
+        } else {
         drawHeadFeatures(
             in: ctx,
             center: headCenter,
@@ -10394,6 +10468,7 @@ enum CatRenderer {
             scruffWide: 0,
             overrideSkinIris: overrideSkinIris
         )
+        }
         if catLayerAlpha < 0.995 {
             ctx.endTransparencyLayer()
             ctx.setAlpha(1.0)
