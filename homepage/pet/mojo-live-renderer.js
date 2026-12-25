@@ -1841,7 +1841,7 @@
   function drawArms(ctx, seatX, seatY, state, pal, outlineOnly, holdingGamepad) {
     var lieS = smoothstep(0, 1, clamp(state.lieIntensity || 0, 0, 1));
     if (lieS > 0.76) return;
-    var dizzy = clamp(state.dizzyIntensity || 0, 0, 1);
+    var dizzy = clamp(state.dizzyVisual !== undefined ? state.dizzyVisual : (state.dizzyIntensity || 0), 0, 1);
     if (dizzy >= 0.48) return;
     var dizzyFade = 1 - smoothstep(0.34, 0.48, dizzy);
     if (outlineOnly && dizzy > 0.40) return;
@@ -2264,8 +2264,8 @@
     var breath = Math.sin(t * 2.1) * 1.6;
     var lie = clamp(state.lieIntensity || 0, 0, 1);
     var lieS = lie * lie * (3 - 2 * lie);
-    var dizzy = clamp(state.dizzyIntensity || 0, 0, 1);
-    var dizzyFallRaw = clamp((dizzy - 0.38) / 0.55, 0, 1);
+    var dizzy = clamp(state.dizzyVisual !== undefined ? state.dizzyVisual : (state.dizzyIntensity || 0), 0, 1);
+    var dizzyFallRaw = clamp((dizzy - 0.38) / 0.58, 0, 1);
     var dizzyFall = dizzyFallRaw * dizzyFallRaw * (3 - 2 * dizzyFallRaw);
     var preWobble = clamp((dizzy - 0.08) / 0.30, 0, 1) * (1 - dizzyFall);
     var fallAngle = -dizzyFall * 1.44 + Math.sin(t * 9.5) * 0.16 * preWobble;

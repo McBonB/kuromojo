@@ -490,7 +490,6 @@
         effectivePose = 'dizzy';
         tYaw = 0; tPitch = 0.15; tEarFold = 0.45;
         state.leftPawActive = false; state.rightPawActive = false;
-        state.dizzyIntensity = Math.min(1, (state.dizzyIntensity || 0) + dt * 2.8);
       } else if (forcedPose === 'sleep') {
         effectivePose = curYawn > 0.08 ? 'idle' : 'sleep';
         tSleep = curYawn > 0.08 ? 0.55 : 1;
@@ -590,6 +589,11 @@
       state.headOffsetY = lerp(state.headOffsetY || 0, tHeadY);
 
       KR.stepPhysicsExtras(state, standardStub, effectivePose, dt);
+      // Smooth slow roll onto the keyboard (matches desktop slow tumble!)
+      var dzTarget = state.dizzyIntensity || 0;
+      var dzCur = state.dizzyVisual || 0;
+      var dzRate = dzTarget > dzCur ? 1.45 : 2.4;
+      state.dizzyVisual = dzCur + (dzTarget - dzCur) * Math.min(1, dt * dzRate);
       // Restore animated open-mouth yawn right after stepPhysicsExtras (upstream zeroes yawnAmount)
       state.yawnAmount = curYawn;
       if (forcedPose === 'fierce') {

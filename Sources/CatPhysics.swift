@@ -1639,7 +1639,8 @@ final class CatPhysics {
         } else {
             dizzyIntensity.target = 0.0
         }
-        dizzyIntensity.step(dt: dt, stiffness: 75, damping: 14)
+        let dizzyFalling = dizzyIntensity.target > dizzyIntensity.value
+        dizzyIntensity.step(dt: dt, stiffness: dizzyFalling ? 14 : 24, damping: dizzyFalling ? 7.2 : 9.5)
         let dizzy = max(0, min(1, dizzyIntensity.value))
 
         let moodHunt: CGFloat
