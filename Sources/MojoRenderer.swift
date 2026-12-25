@@ -737,85 +737,115 @@ extension CatRenderer {
         return p
     }
 
-    /// Big springy three-leaf crown anchored at the very top of the ball (3D parallax via `projectHead3D`),
-    /// fanned out from a tiny stem, swaying with earFold / earTwitch.
+    /// Big springy three-leaf crown with authentic cat-ear 3D physics:
+    /// - Left & right leaves sit cleanly separated from the tall centre leaf so all three lobes read clearly.
+    /// - `earFold` flattens the side leaves outward like airplane cat ears (petted / angry / sleepy).
+    /// - `earTwitch` flicks each leaf asymmetrically on clicks, keystrokes and idle ear twitches.
+    /// - Each leaf's base is individually 3D-projected via `projectHead3D` for true head-turn parallax.
     static func drawLiveMojoTopAccessory(in ctx: CGContext, center: CGPoint, physics: CatPhysics, skin: SkinSpec, outlineOnly: Bool,
                                          yawRad: CGFloat, pitchRad: CGFloat, fold: CGFloat, twitch: CGFloat) {
         let pal = livePalette(skin)
         let lieS = smoothstep(0.0, 1.0, max(0, min(1, physics.lieIntensity.value)))
-        let base = projectHead3D(x: 0.0, y: -44.0 + lieS * 12.0, z: -2.0, yawRad: yawRad, pitchRad: pitchRad).pt
-        let foldK = 1.0 - fold * 0.28
-        let flutter = sin(physics.time * 3.1) * 0.03
-        // left / right / centre: (angle, length, half-width, sway sign)
-        let leaves: [(angle: CGFloat, len: CGFloat, hw: CGFloat, sway: CGFloat)] = [
-            (-0.60 * foldK, 45.0 * foldK, 15.0, -1.0),
-            (0.60 * foldK, 45.0 * foldK, 15.0, 1.0),
-            (0.0, 50.0 * foldK, 16.5, 0.0),
-        ]
+        let crownY: CGFloat = -43.0 + lieS * 12.0
+        let foldOut = max(0.0, min(1.2, fold))
+        let breatheSway = sin(physics.time * 3.1) * 0.035
+
+        // Left, right, centre leaves: distinct 3D bases + wider splay angles so they never merge into one lump.
+        struct LeafSpec {
+            let base: CGPoint
+            let rot: CGFloat
+            let len: CGFloat
+            let hw: CGFloat
+        }
+        let leftBase = projectHead3D(x: -9.5, y: crownY + 1.5, z: -2.5, yawRad: yawRad, pitchRad: pitchRad).pt
+        let rightBase = projectHead3D(x: 9.5, y: crownY + 1.5, z: -2.5, yawRad: yawRad, pitchRad: pitchRad).pt
+        let midBase = projectHead3D(x: 0.0, y: crownY - 1.0, z: -0.5, yawRad: yawRad, pitchRad: pitchRad).pt
+        let stemBase = projectHead3D(x: 0.0, y: crownY + 2.5, z: -2.0, yawRad: yawRad, pitchRad: pitchRad).pt
+
+        let leftRot = -(0.86 + foldOut * 0.44) + twitch * 2.8 + breatheSway
+        let rightRot = +(0.86 + foldOut * 0.44) - twitch * 2.4 - sin(physics.time * 3.1 + 0.8) * 0.035
+        let midRot = twitch * 1.15 + yawRad * 0.22 + sin(physics.time * 2.6) * 0.025
+
+        // Draw far side leaf first when turning head so 3D depth ordering stays authentic!
+        let leftLeaf = LeafSpec(base: leftBase, rot: leftRot, len: 43.0 * (1.0 - foldOut * 0.08), hw: 12.2)
+        let rightLeaf = LeafSpec(base: rightBase, rot: rightRot, len: 43.0 * (1.0 - foldOut * 0.08), hw: 12.2)
+        let midLeaf = LeafSpec(base: midBase, rot: midRot, len: 48.0 * (1.0 - foldOut * 0.14), hw: 13.4)
+        let orderedLeaves: [LeafSpec] = yawRad >= 0 ? [rightLeaf, leftLeaf, midLeaf] : [leftLeaf, rightLeaf, midLeaf]
+
         let stem = CGMutablePath()
         stem.addRect(CGRect(x: -3.2, y: -7.0, width: 6.4, height: 10.0))
-        ctx.saveGState()
-        ctx.translateBy(x: center.x + base.x, y: center.y + base.y)
-        ctx.scaleBy(x: max(0.45, cos(yawRad)), y: 1.0)
+
         if outlineOnly {
-            guard whiteOutlineEnabled() else { ctx.restoreGState(); return }
+            guard whiteOutlineEnabled() else { return }
+            ctx.saveGState()
             ctx.setStrokeColor(blackOutlineColor.cgColor)
             ctx.setLineWidth(2.3 + blackOutlineWidth * 2.0)
             ctx.setLineJoin(.round)
-            for l in leaves {
+            for l in orderedLeaves {
                 ctx.saveGState()
-                ctx.rotate(by: l.angle + twitch * l.sway * 1.6 + flutter)
+                ctx.translateBy(x: center.x + l.base.x, y: center.y + l.base.y)
+                ctx.rotate(by: l.rot)
                 ctx.addPath(liveLeafPath(len: l.len, hw: l.hw))
                 ctx.strokePath()
                 ctx.restoreGState()
             }
+            ctx.saveGState()
+            ctx.translateBy(x: center.x + stemBase.x, y: center.y + stemBase.y)
             ctx.addPath(stem); ctx.strokePath()
+            ctx.restoreGState()
             ctx.restoreGState()
             return
         }
-        // stem first so the leaves sit over it
+
+        // Small pinched stem tucked into crown
+        ctx.saveGState()
+        ctx.translateBy(x: center.x + stemBase.x, y: center.y + stemBase.y)
         ctx.setFillColor(pal.leaf[1])
         ctx.addPath(stem)
         ctx.fillPath()
-        for l in leaves {
-            let rot = l.angle + twitch * l.sway * 1.6 + flutter
+        ctx.restoreGState()
+
+        for l in orderedLeaves {
             let path = liveLeafPath(len: l.len, hw: l.hw)
             ctx.saveGState()
-            ctx.rotate(by: rot)
+            ctx.translateBy(x: center.x + l.base.x, y: center.y + l.base.y)
+            ctx.rotate(by: l.rot)
+            ctx.saveGState()
             ctx.addPath(path)
             ctx.clip()
             if let g = liveGrad([pal.leaf[0], pal.leaf[1], pal.leaf[2]], [0.0, 0.52, 1.0]) {
-                ctx.drawLinearGradient(g, start: CGPoint(x: -l.hw, y: -l.len), end: CGPoint(x: l.hw * 0.6, y: 0), options: [])
+                ctx.drawLinearGradient(g, start: CGPoint(x: -l.hw, y: -l.len), end: CGPoint(x: l.hw * 0.65, y: 0), options: [])
             }
-            // fluffy highlight on the lit side
+            // fluffy highlight on the lit side so even dark navy leaves clearly separate from each other
             if let g = CGGradient(colorsSpace: rgbColorSpace,
-                                  colors: [NSColor.white.withAlphaComponent(0.30).cgColor, NSColor.white.withAlphaComponent(0.0).cgColor] as CFArray,
+                                  colors: [NSColor.white.withAlphaComponent(0.32).cgColor, NSColor.white.withAlphaComponent(0.0).cgColor] as CFArray,
                                   locations: [0.0, 1.0]) {
-                ctx.drawRadialGradient(g, startCenter: CGPoint(x: -l.hw * 0.35, y: -l.len * 0.62), startRadius: 0,
-                                       endCenter: CGPoint(x: -l.hw * 0.35, y: -l.len * 0.62), endRadius: l.hw * 1.1, options: [])
+                ctx.drawRadialGradient(g, startCenter: CGPoint(x: -l.hw * 0.35, y: -l.len * 0.64), startRadius: 0,
+                                       endCenter: CGPoint(x: -l.hw * 0.35, y: -l.len * 0.64), endRadius: l.hw * 1.15, options: [])
             }
-            // soft fold shadow along the lower edge
-            if let g = liveGrad([liveAlpha(pal.leaf[2], 0.0), liveAlpha(pal.leaf[2], 0.55)], [0.55, 1.0]) {
+            // soft fold shadow along the lower right edge
+            if let g = liveGrad([liveAlpha(pal.leaf[2], 0.0), liveAlpha(pal.leaf[2], 0.58)], [0.52, 1.0]) {
                 ctx.drawLinearGradient(g, start: CGPoint(x: -l.hw, y: -l.len * 0.3), end: CGPoint(x: l.hw, y: -l.len * 0.3), options: [])
             }
             ctx.restoreGState()
-            // centre vein crease (very thin, slightly darker)
-            ctx.saveGState()
-            ctx.rotate(by: rot)
-            ctx.setStrokeColor(liveAlpha(pal.leaf[2], 0.42))
-            ctx.setLineWidth(0.9)
+            // centre vein crease
+            ctx.setStrokeColor(liveAlpha(pal.leaf[2], 0.45))
+            ctx.setLineWidth(0.95)
             ctx.setLineCap(.round)
             ctx.move(to: CGPoint(x: 0, y: -3.0))
             ctx.addQuadCurve(to: CGPoint(x: 0, y: -l.len * 0.82), control: CGPoint(x: 1.2, y: -l.len * 0.45))
             ctx.strokePath()
-            // faint edge only
-            ctx.setStrokeColor(liveAlpha(pal.leaf[2], 0.55))
-            ctx.setLineWidth(0.7)
+            // subtle rim separation so the three leaves read crisply even on dark navy Blue Bubu
+            ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.16).cgColor)
+            ctx.setLineWidth(0.85)
+            ctx.addPath(path)
+            ctx.strokePath()
+            ctx.setStrokeColor(liveAlpha(pal.leaf[2], 0.60))
+            ctx.setLineWidth(0.75)
             ctx.addPath(path)
             ctx.strokePath()
             ctx.restoreGState()
         }
-        ctx.restoreGState()
     }
 
     // MARK: Face
@@ -1186,111 +1216,68 @@ extension CatRenderer {
         return blendColor(base, shimmer, t: strong * 0.55)
     }
 
-    /// Cheering with a strictly straight, equal-width Mayday lightstick (white grip → silver ring → frosted dome tube
-    /// with the glowing blue crown `M`). Drawn at the doll's right side, swinging with `musicPhase`; kept while dragged.
+    /// Cheering with the EXACT approved straight Mayday concert lightstick sprite from `MojoAtlas`
+    /// (`.lightstick` + `.lightstickGlow` at identical anchor/scale/rotation + blue-sea radial halo + rising notes).
+    /// Drawn neatly beside Bubu's right side, swinging with `musicPhase`; kept while dragged.
     static func drawLiveMojoMusicLightstick(in ctx: CGContext, center: CGPoint, physics: CatPhysics, skin: SkinSpec) {
         let t = max(0, min(1, physics.musicIntensity))
         let pop = t * t * (3.0 - 2.0 * t)
         if pop < 0.01 { return }
+        let set = mojoSprites(for: skin)
+        guard let stickImg = set[.lightstick] else { return }
+
         let phase = physics.musicPhase
         let beat = 0.5 + 0.5 * sin(phase * 2.0)
         let glowColor = liveLightstickColor(skin: skin, physics: physics)
 
-        // pivot = the doll's right hand on the keyboard edge
-        let hand = CGPoint(x: center.x + 62.0, y: center.y + 56.0)
-        let sway = sin(phase * 1.0) * 0.42 * pop
+        // Position cleanly to the right of the round ball so it never covers Bubu's cheek or paw
+        let hand = CGPoint(x: center.x + 74.0, y: center.y + 46.0)
+        let sway = 0.24 + sin(phase * 1.15) * 0.32 * pop
+        let targetH: CGFloat = 94.0
+        let k = targetH / max(1.0, CGFloat(stickImg.height))
+        let stickH = CGFloat(stickImg.height) * k
+        let stickW = CGFloat(stickImg.width) * k
+        let breathe = 1.0 + t * 0.18 * beat
+
         ctx.saveGState()
         ctx.setAlpha(pop)
         ctx.translateBy(x: hand.x, y: hand.y)
         ctx.rotate(by: sway)
-        let k: CGFloat = 1.6
-        ctx.scaleBy(x: k, y: k)
 
-        let handleW: CGFloat = 10.0
-        let handleH: CGFloat = 20.0
-        let ringH: CGFloat = 2.4
-        let tubeH: CGFloat = 30.0
-        let tubeW: CGFloat = 9.6
-        let tubeMidY = -(handleH + ringH + tubeH * 0.5)
-        let propEdge = NSColor(calibratedRed: 0.30, green: 0.36, blue: 0.48, alpha: 1.0).cgColor
-        // soft blue-sea halo around the frosted tube
+        // 1. Soft blue-sea radial halo centred on the glowing upper tube + matching atlas glow sprite
         ctx.saveGState()
-        ctx.setAlpha(pop * (0.55 + 0.35 * beat))
-        drawMojoSoftGlow(in: ctx, center: CGPoint(x: 0, y: tubeMidY), radius: 30.0 + beat * 8.0, color: glowColor)
+        ctx.setAlpha(pop * (0.58 + 0.32 * beat))
+        drawMojoSoftGlow(in: ctx, center: CGPoint(x: 0, y: -stickH * 0.69), radius: max(30.0, stickW * 2.1) * breathe, color: glowColor)
         ctx.restoreGState()
-        // frosted glowing tube: straight equal-width cylinder with a dome cap
-        let tube = CGMutablePath()
-        tube.addRect(CGRect(x: -tubeW * 0.5, y: -(handleH + ringH + tubeH) + tubeW * 0.5, width: tubeW, height: tubeH - tubeW * 0.5))
-        tube.addEllipse(in: CGRect(x: -tubeW * 0.5, y: -(handleH + ringH + tubeH), width: tubeW, height: tubeW))
-        ctx.saveGState()
-        ctx.addPath(tube)
-        ctx.clip()
-        ctx.setFillColor(NSColor.white.withAlphaComponent(0.92).cgColor)
-        ctx.fill(CGRect(x: -tubeW, y: -(handleH + ringH + tubeH) - 1, width: tubeW * 2, height: tubeH + 2))
-        if let g = liveGrad([NSColor(srgbRed: 0.28, green: 0.82, blue: 1.0, alpha: 1).cgColor, // #47D1FF
-                             glowColor.cgColor,
-                             liveColor(0x1EB8FF)], [0.0, 0.5, 1.0]) {
+
+        if set[.lightstickGlow] != nil {
             ctx.saveGState()
-            ctx.setAlpha(0.80 + 0.20 * beat)
-            ctx.drawLinearGradient(g, start: CGPoint(x: -tubeW * 0.5, y: 0), end: CGPoint(x: tubeW * 0.5, y: 0), options: [])
+            ctx.setAlpha(pop * (0.72 + 0.22 * beat))
+            drawMojoSprite(set, in: ctx, .lightstickGlow, px: 0, py: 0, ax: 0.5, ay: 1.0, sc: k)
             ctx.restoreGState()
         }
-        ctx.restoreGState()
-        ctx.setStrokeColor(propEdge)
-        ctx.setLineWidth(1.2)
-        ctx.addPath(tube)
-        ctx.strokePath()
-        // silver metal ring
-        ctx.setFillColor(NSColor(calibratedRed: 0.78, green: 0.81, blue: 0.86, alpha: 1.0).cgColor)
-        ctx.fill(CGRect(x: -handleW * 0.5, y: -(handleH + ringH), width: handleW, height: ringH))
-        // straight white grip: equal width top to bottom, rounded bottom cap only
-        let grip = CGMutablePath()
-        grip.move(to: CGPoint(x: -handleW * 0.5, y: -handleH))
-        grip.addLine(to: CGPoint(x: handleW * 0.5, y: -handleH))
-        grip.addLine(to: CGPoint(x: handleW * 0.5, y: -4.0))
-        grip.addQuadCurve(to: CGPoint(x: 0, y: 2.5), control: CGPoint(x: handleW * 0.5, y: 2.5))
-        grip.addQuadCurve(to: CGPoint(x: -handleW * 0.5, y: -4.0), control: CGPoint(x: -handleW * 0.5, y: 2.5))
-        grip.closeSubpath()
-        ctx.addPath(grip)
-        ctx.setFillColor(NSColor.white.cgColor)
-        ctx.fillPath()
-        // side shading so the cylinder reads as 3D — straight bands, never a waist
+
+        // 2. Approved straight Mayday lightstick sprite at the EXACT same (px, py, ax, ay, sc)
+        drawMojoSprite(set, in: ctx, .lightstick, px: 0, py: 0, ax: 0.5, ay: 1.0, sc: k)
+
+        // 3. Subtle beat twinkle near the top dome
         ctx.saveGState()
-        ctx.addPath(grip)
-        ctx.clip()
-        if let g = liveGrad([NSColor.white.cgColor, NSColor(calibratedWhite: 0.86, alpha: 1).cgColor], [0.0, 1.0]) {
-            ctx.drawLinearGradient(g, start: CGPoint(x: -handleW * 0.5, y: 0), end: CGPoint(x: handleW * 0.5, y: 0), options: [])
-        }
+        ctx.setAlpha(pop * 0.45 * beat)
+        drawMojoStar(in: ctx, center: CGPoint(x: 0, y: -stickH * 0.88), size: 5.5 * breathe, color: NSColor.white.cgColor, rot: physics.time * 1.6)
         ctx.restoreGState()
-        ctx.setStrokeColor(propEdge)
-        ctx.setLineWidth(1.2)
-        ctx.addPath(grip)
-        ctx.strokePath()
-        // glowing blue crown "M" button on the grip
-        let btn = CGRect(x: -3.2, y: -14.0, width: 6.4, height: 6.4)
-        ctx.setFillColor(glowColor.cgColor)
-        ctx.fillEllipse(in: btn)
-        ctx.setStrokeColor(propEdge)
-        ctx.setLineWidth(1.0)
-        ctx.strokeEllipse(in: btn)
-        ctx.setStrokeColor(NSColor.white.cgColor)
-        ctx.setLineWidth(1.1)
-        ctx.move(to: CGPoint(x: -1.8, y: -8.9))
-        ctx.addLine(to: CGPoint(x: -1.8, y: -12.4))
-        ctx.addLine(to: CGPoint(x: 0, y: -10.3))
-        ctx.addLine(to: CGPoint(x: 1.8, y: -12.4))
-        ctx.addLine(to: CGPoint(x: 1.8, y: -8.9))
-        ctx.strokePath()
-        // four floating notes / sparkles (blue-sea + white)
+
+        // 4. Four floating sky-blue notes & sparkles
         for i in 0..<4 {
             let a = phase * 0.9 + CGFloat(i) * (.pi * 0.5)
-            let nx = sin(a) * 22.0 + 4.0
-            let ny = tubeMidY - 12.0 - ((phase * 14.0 + CGFloat(i) * 9.0).truncatingRemainder(dividingBy: 26.0))
-            let col = (i % 2 == 0) ? glowColor.withAlphaComponent(0.95) : NSColor.white.withAlphaComponent(0.85)
+            let rise = ((physics.time * 22.0 + CGFloat(i) * 12.0).truncatingRemainder(dividingBy: 42.0))
+            let nx = sin(a) * 18.0 + (i % 2 == 0 ? 10.0 : -10.0)
+            let ny = -stickH * 0.82 - rise
+            let fade = sin((rise / 42.0) * .pi)
+            let col = (i % 2 == 0) ? glowColor.withAlphaComponent(0.95 * fade) : NSColor.white.withAlphaComponent(0.88 * fade)
             if i % 2 == 0 {
-                drawMojoNote(in: ctx, at: CGPoint(x: nx, y: ny), size: 7.0, color: col.cgColor, rot: sin(a) * 0.3)
+                drawMojoNote(in: ctx, at: CGPoint(x: nx, y: ny), size: 9.5, color: col.cgColor, rot: sin(a) * 0.3)
             } else {
-                drawMojoStar(in: ctx, center: CGPoint(x: nx, y: ny), size: 3.4, color: col.cgColor, rot: a)
+                drawMojoStar(in: ctx, center: CGPoint(x: nx, y: ny), size: 4.2, color: col.cgColor, rot: a)
             }
         }
         ctx.restoreGState()
