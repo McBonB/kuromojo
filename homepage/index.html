@@ -53,7 +53,6 @@
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
       line-height: 1.55;
-      transition: background-color 0.35s ease, color 0.3s ease;
       overflow-x: hidden;
     }
     a { color: inherit; text-decoration: none; }
@@ -222,26 +221,27 @@
     .hero-meta span { display: inline-flex; align-items: center; gap: 6px; }
     .meta-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 
-    /* Interactive Transparent Plush Stage */
+    /* Interactive Live 60fps Canvas Toy Stage (kurocat.cc parity) */
     .toy-stage {
       position: relative;
       border-radius: 32px;
       background: var(--stage-bg);
       border: 2.5px solid var(--line);
       box-shadow: 8px 8px 0 var(--line);
-      padding: 20px 22px 18px;
+      padding: 18px 20px 16px;
       overflow: hidden;
     }
     .stage-topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
     }
     .stage-title-pill {
       font-size: 12.5px;
-      font-weight: 800;
+      font-weight: 850;
       padding: 4px 12px;
       border-radius: 999px;
       background: var(--surface);
@@ -250,44 +250,161 @@
       align-items: center;
       gap: 6px;
     }
-    .stage-hint {
-      font-size: 12px;
-      font-weight: 650;
-      color: var(--muted);
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+      display: inline-block;
     }
+    .stage-controls-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .keys-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      font-weight: 850;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--bg);
+      letter-spacing: 0.03em;
+    }
+    .float-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: var(--yellow);
+      color: #1c1917;
+      border: 1.5px solid #1c1917;
+      box-shadow: 2px 2px 0 #1c1917;
+      transition: transform 0.14s ease;
+    }
+    .float-btn:hover { transform: translate(-1px, -1px); }
+    .float-btn.active { background: var(--orange); color: #ffffff; }
+
     .stage-arena {
       position: relative;
-      height: 332px;
+      height: 344px;
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
       user-select: none;
+      -webkit-user-select: none;
     }
-    /* Soft pedestal shadow under floating transparent plush */
+    /* Soft pedestal glow under live 2.5D canvas */
     .stage-arena::after {
       content: "";
       position: absolute;
-      bottom: 18px;
-      width: 68%;
+      bottom: 14px;
+      width: 72%;
       height: 26px;
       border-radius: 50%;
       background: var(--stage-floor);
       filter: blur(12px);
       z-index: 0;
+      pointer-events: none;
     }
-    .hero-plush {
+    .pet-mount {
       position: relative;
       z-index: 2;
-      max-height: 312px;
-      width: auto;
-      object-fit: contain;
-      filter: drop-shadow(0 16px 24px rgba(28, 25, 23, 0.16));
-      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .hero-plush.boing {
-      transform: scale(1.07, 0.94) translateY(-6px);
+    #livePetCanvas {
+      width: 404px;
+      max-width: 100%;
+      height: auto;
+      aspect-ratio: 360 / 320;
+      margin-top: -12px;
+      cursor: grab;
+      touch-action: pan-y;
+      filter: drop-shadow(0 12px 18px rgba(28, 25, 23, 0.14));
+      will-change: transform;
     }
+    #livePetCanvas.is-dragging { cursor: grabbing; }
+
+    .undocked-placeholder {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      padding: 24px;
+      border: 2px dashed var(--line-soft);
+      border-radius: 22px;
+      width: 88%;
+      height: 82%;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 700;
+      z-index: 2;
+    }
+    .stage-arena.is-undocked .pet-mount { display: none; }
+    .stage-arena.is-undocked .undocked-placeholder { display: flex; }
+
+    .stage-hint-bar {
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: -4px;
+      margin-bottom: 8px;
+    }
+
+    /* Floating Corner Pet Dock (drag anywhere while scrolling!) */
+    .floating-pet-dock {
+      position: fixed;
+      right: 18px;
+      bottom: 16px;
+      z-index: 90;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+    .floating-pet-dock.active { display: flex; }
+    .floating-pet-dock #petFloatMount {
+      width: 248px;
+      pointer-events: auto;
+    }
+    .floating-pet-dock #livePetCanvas {
+      width: 248px;
+      filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.28));
+    }
+    .float-dock-bar {
+      margin-top: -10px;
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 2px solid var(--line);
+      box-shadow: 3px 3px 0 var(--line);
+    }
+    .float-dock-bar button {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+    .float-dock-bar button:hover { background: var(--yellow); color: #1c1917; }
+
     .float-fx {
       position: absolute;
       z-index: 5;
@@ -305,21 +422,26 @@
     .stage-moods {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 5px;
       justify-content: center;
-      margin-top: 8px;
+      margin-top: 6px;
     }
     .mood-pill {
-      padding: 6px 12px;
+      padding: 5px 10px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 750;
       background: var(--surface);
       border: 1.5px solid var(--line-soft);
       color: var(--muted);
-      transition: all 0.15s;
+      transition: transform 0.14s ease;
     }
-    .mood-pill:hover { border-color: var(--line); color: var(--ink); }
+    html[data-theme="concert"] .mood-pill {
+      background: rgba(15, 27, 56, 0.92);
+      border-color: rgba(56, 189, 248, 0.36);
+      color: #cbd5e1;
+    }
+    .mood-pill:hover { border-color: var(--line); color: var(--ink); transform: translateY(-1px); }
     .mood-pill.active {
       background: var(--ink);
       color: var(--bg);
@@ -750,23 +872,37 @@
         </div>
       </div>
 
-      <!-- Interactive Die-Cut Transparent Plush Stage -->
+      <!-- Live 60fps Interactive 2.5D Plush Canvas Stage (just like kurocat.cc!) -->
       <div class="toy-stage">
         <div class="stage-topbar">
-          <span class="stage-title-pill" id="stageTitle">🥕 橙色卜卜 · 日常呆萌 ω</span>
-          <span class="stage-hint" data-i18n="stageHint">点玩偶摸头 · 敲键盘互动</span>
+          <span class="stage-title-pill" id="stageTitle"><i class="live-dot"></i><span>橙色卜卜 · LIVE 试玩</span></span>
+          <div class="stage-controls-top">
+            <span class="keys-pill" id="petKeyCounter">KEYS 0</span>
+            <button class="float-btn" id="petFloatToggle" type="button" aria-pressed="false">
+              <span>📌</span><span id="petFloatLabel" data-i18n="floatBtn">放到网页角落</span>
+            </button>
+          </div>
         </div>
-        <div class="stage-arena" id="stageArena" title="点我摸头互动！">
-          <img class="hero-plush" id="heroPlush" src="./assets/mojo/live/bubu-orange-idle.webp" alt="KuroMojo 活体 2.5D 珊瑚绒桌宠">
+        <div class="stage-arena" id="petCanvasBox">
+          <div class="pet-mount" id="petHomeMount">
+            <canvas id="livePetCanvas" width="720" height="640" aria-label="KuroMojo 实时 2.5D 互动桌宠画布"></canvas>
+          </div>
+          <div class="undocked-placeholder">
+            <div data-i18n="undockedMsg">玩偶正在网页右下角陪你逛页面 ✦</div>
+            <button class="chip-btn" id="petDockBackBtn" type="button" data-i18n="dockBack">↩ 收回主舞台</button>
+          </div>
         </div>
+        <div class="stage-hint-bar" data-i18n="stageHint">直接敲键盘 · 移鼠标追视线 · 抚摸脑袋 ^ ^ · 按住玩偶拎起晃动</div>
         <div class="stage-moods" id="heroMoods">
-          <button class="mood-pill active" type="button" data-pose="idle" data-i18n="mIdle">呆萌 ω</button>
-          <button class="mood-pill" type="button" data-pose="starry" data-i18n="mStarry">星星眼+荧光棒</button>
-          <button class="mood-pill" type="button" data-pose="fierce" data-i18n="mFierce">狂打咬牙 💢</button>
-          <button class="mood-pill" type="button" data-pose="scruff" data-i18n="mScruff">拎起惊吓 o</button>
-          <button class="mood-pill" type="button" data-pose="happy" data-i18n="mHappy">摸头 ^ ^</button>
+          <button class="mood-pill" type="button" data-pet-pose="typing" aria-pressed="false" data-i18n="mTyping">自动打字</button>
+          <button class="mood-pill" type="button" data-pet-pose="petHead" aria-pressed="false" data-i18n="mHappy">摸头 ^ ^</button>
+          <button class="mood-pill" type="button" data-pet-pose="music" aria-pressed="false" data-i18n="mStarry">蓝海荧光棒</button>
+          <button class="mood-pill" type="button" data-pet-pose="fierce" aria-pressed="false" data-i18n="mFierce">狂打咬牙 💢</button>
+          <button class="mood-pill" type="button" data-pet-pose="drag" aria-pressed="false" data-i18n="mScruff">拎起 o</button>
+          <button class="mood-pill" type="button" data-pet-pose="sleep" aria-pressed="false" data-i18n="mSleep">趴睡 ︶ ︶</button>
+          <button class="mood-pill" type="button" data-pet-pose="gamepad" aria-pressed="false" data-i18n="mPad">手柄</button>
         </div>
-        <div class="mini-dock" id="miniDock" aria-label="快速切换角色"></div>
+        <div class="mini-dock" id="miniDock" aria-label="快速切换 12 位 MOJO 家族"></div>
       </div>
     </section>
 
@@ -939,10 +1075,26 @@
           <button class="f-btn pose" type="button" data-mpose="scruff" data-i18n="pScruff">拎起惊吓</button>
         </div>
         <p class="modal-desc" id="mDesc"></p>
+        <div style="margin-top:14px;">
+          <button class="btn-pop primary" id="mTryLive" type="button" style="padding:10px 20px;font-size:13.5px;" data-i18n="mTryLive">🎮 放到舞台实时试玩</button>
+        </div>
       </div>
     </div>
   </div>
 
+  <!-- Floating Corner Live Pet Dock -->
+  <div class="floating-pet-dock" id="floatingPetDock" aria-label="悬浮桌宠">
+    <div id="petFloatMount"></div>
+    <div class="float-dock-bar">
+      <button id="floatNextDollBtn" type="button" data-i18n="floatNext">换只玩偶</button>
+      <button id="floatDockBtn" type="button" data-i18n="dockBackShort">收回</button>
+    </div>
+  </div>
+
+  <script src="./pet/spec.js"></script>
+  <script src="./pet/renderer.js"></script>
+  <script src="./pet/mojo-live-renderer.js"></script>
+  <script src="./pet/mojo-web-pet.js"></script>
   <script>
     const DOLLS = [
       { no: "01", id: "bubu-orange", cat: "bubu", pastel: "#fff0dc", bead: "#1eb8ff", zh: "橙色卜卜", en: "Orange Bubu",
@@ -980,8 +1132,13 @@
         heroCopy: "Fork 自开源 KuroCat 原生 2.5D 物理引擎——全员 12 位珊瑚绒毛绒玩偶，实时敲击 3D 机械键盘、2.5D 扭头追光标、12+ 活体动态表情，放歌时亮起五月天蓝海荧光棒陪你敲代码。",
         ctaDl: "⬇ 下载桌面端 (Releases)", ctaRoster: "🎁 打开 12 位盲盒墙",
         meta1: "macOS / Windows / Linux", meta2: "MIT 开源 · 零广告零联网", meta3: "兼容 .kurocat / .kurokb / 插件",
-        stageHint: "点玩偶摸头 · 敲键盘互动",
-        mIdle: "呆萌 ω", mStarry: "星星眼+荧光棒", mFierce: "狂打咬牙 💢", mScruff: "拎起惊吓 o", mHappy: "摸头 ^ ^",
+        stageHint: "直接敲键盘 · 移鼠标追视线 · 抚摸脑袋 ^ ^ · 按住玩偶拎起晃动",
+        floatBtn: "放到网页角落", floatBtnDock: "收回主舞台",
+        undockedMsg: "玩偶正在网页右下角陪你逛页面 ✦",
+        dockBack: "↩ 收回主舞台", floatNext: "换只玩偶", dockBackShort: "收回",
+        mTyping: "自动打字", mHappy: "摸头 ^ ^", mStarry: "蓝海荧光棒", mFierce: "狂打咬牙 💢",
+        mScruff: "拎起 o", mSleep: "趴睡 ︶ ︶", mPad: "手柄",
+        mTryLive: "🎮 放到舞台实时试玩",
         momTitle: "不是贴图换皮，每只都会眨眼、甩叶、挥荧光棒",
         momSub: "3D 锁锚珊瑚绒纹理随转头同步流动，原版 3D 机械键盘 / 鼠标 / 触控板 / 数位板 / 手柄 / OBS 透明直播全部保留。",
         c1T: "精准敲击 3D 键帽", c1D: "你按哪个键，毛绒短臂就敲哪颗键，支持全套外设与连击回弹。",
@@ -1019,8 +1176,13 @@
         heroCopy: "An unofficial non-commercial fork of KuroCat's native 2.5D physics engine — all 12 STAYREAL MOJO FAMILY coral-fleece plush dolls typing on a 3D mechanical keyboard with Mayday concert lightsticks.",
         ctaDl: "⬇ Download (Releases)", ctaRoster: "🎁 Open 12-Doll Shelf",
         meta1: "macOS / Windows / Linux", meta2: "MIT Open Source · 100% Local", meta3: "Full .kurocat / .kurokb / Plugins",
-        stageHint: "Click to pet · Type any key",
-        mIdle: "Calm ω", mStarry: "Starry + Stick", mFierce: "Fierce 💢", mScruff: "Scruff o", mHappy: "Pet ^ ^",
+        stageHint: "Type real keys · Move mouse to track · Stroke head ^ ^ · Drag to lift",
+        floatBtn: "Float on Page", floatBtnDock: "Dock Back",
+        undockedMsg: "Your MOJO plush is floating in the corner ✦",
+        dockBack: "↩ Dock Back", floatNext: "Next Doll", dockBackShort: "Dock",
+        mTyping: "Auto Type", mHappy: "Pet ^ ^", mStarry: "Lightstick", mFierce: "Fierce 💢",
+        mScruff: "Lift o", mSleep: "Nap ︶ ︶", mPad: "Gamepad",
+        mTryLive: "🎮 Try Live on Stage",
         momTitle: "Not Flat Reskins — Living 2.5D Coral-Fleece Plush",
         momSub: "3D-locked wool-fleece nap moves with every head turn and leaf flick, keeping full 3D keyboard, mouse, tablet, gamepad, and OBS capture.",
         c1T: "Real 3D Keycaps", c1D: "Articulated plush arms hit the exact keys you type with spring recoil.",
@@ -1059,46 +1221,46 @@
     let activeCat = "all";
     let activePose = "idle";
     let modalDoll = null;
-    let keyTimer = null;
 
-    const heroPlush = document.getElementById("heroPlush");
     const stageTitle = document.getElementById("stageTitle");
-    const stageArena = document.getElementById("stageArena");
+    const petCanvasBox = document.getElementById("petCanvasBox");
     const miniDock = document.getElementById("miniDock");
     const blindboxGrid = document.getElementById("blindboxGrid");
+    const petFloatLabel = document.getElementById("petFloatLabel");
 
     function dollById(id) { return DOLLS.find(d => d.id === id) || DOLLS[0]; }
 
-    function updateHero() {
+    function updateStageTitle() {
       const d = dollById(heroDollId);
-      const src = (heroPose === "happy")
-        ? "./assets/mojo/live/expr-happy.webp"
-        : `./assets/mojo/live/${d.id}-${heroPose}.webp`;
-      heroPlush.src = src;
-      const poseNamesZh = { idle: "日常呆萌", starry: "星星眼 + 蓝海荧光棒", fierce: "狂打咬牙 💢", scruff: "拎起惊吓 o", happy: "摸头开心 ^ ^" };
-      const poseNamesEn = { idle: "Calm Idle", starry: "Starry + Lightstick", fierce: "Fierce Grin 💢", scruff: "Scruff Lift o", happy: "Happy Pet ^ ^" };
-      const name = (heroPose === "happy") ? (lang === "zh" ? "橙色卜卜" : "Orange Bubu") : (lang === "zh" ? d.zh : d.en);
-      stageTitle.textContent = `✦ ${name} · ${lang === "zh" ? poseNamesZh[heroPose] : poseNamesEn[heroPose]}`;
-      document.querySelectorAll("#heroMoods .mood-pill").forEach(b => b.classList.toggle("active", b.dataset.pose === heroPose));
-      document.querySelectorAll("#miniDock .dock-dot").forEach(b => b.classList.toggle("active", b.dataset.id === heroDollId));
+      const poseNamesZh = {
+        idle: "LIVE 实时互动", typing: "自动打字", petHead: "摸头 ^ ^",
+        music: "蓝海荧光棒应援", fierce: "狂打咬牙 💢", drag: "拎起惊吓 o",
+        sleep: "趴键盘打盹 ︶ ︶", gamepad: "游戏手柄模式"
+      };
+      const poseNamesEn = {
+        idle: "LIVE Interactive", typing: "Auto Typing", petHead: "Happy Pet ^ ^",
+        music: "Blue-Sea Lightstick", fierce: "Fierce Grin 💢", drag: "Scruff Lift o",
+        sleep: "Cozy Nap ︶ ︶", gamepad: "Gamepad Mode"
+      };
+      const name = lang === "zh" ? d.zh : d.en;
+      const pName = lang === "zh" ? (poseNamesZh[heroPose] || "LIVE") : (poseNamesEn[heroPose] || "LIVE");
+      stageTitle.innerHTML = `<i class="live-dot"></i><span>${name} · ${pName}</span>`;
+      document.querySelectorAll("#miniDock .dock-dot").forEach(b => b.classList.toggle("active", b.dataset.dollId === heroDollId));
+      if (petFloatLabel && window.MojoWebPet) {
+        const dict = I18N[lang];
+        petFloatLabel.textContent = window.MojoWebPet.isUndocked() ? dict.floatBtnDock : dict.floatBtn;
+      }
     }
 
     function spawnFx(emoji) {
+      if (!petCanvasBox || (window.MojoWebPet && window.MojoWebPet.isUndocked())) return;
       const el = document.createElement("span");
       el.className = "float-fx";
       el.textContent = emoji;
-      el.style.left = (38 + Math.random() * 26) + "%";
-      el.style.top = (22 + Math.random() * 22) + "%";
-      stageArena.appendChild(el);
+      el.style.left = (36 + Math.random() * 28) + "%";
+      el.style.top = (16 + Math.random() * 22) + "%";
+      petCanvasBox.appendChild(el);
       setTimeout(() => el.remove(), 860);
-    }
-
-    function boingHero(emoji) {
-      heroPlush.classList.remove("boing");
-      void heroPlush.offsetWidth;
-      heroPlush.classList.add("boing");
-      setTimeout(() => heroPlush.classList.remove("boing"), 240);
-      if (emoji) spawnFx(emoji);
     }
 
     function renderDock() {
@@ -1107,14 +1269,14 @@
         const b = document.createElement("button");
         b.type = "button";
         b.className = "dock-dot" + (d.id === heroDollId ? " active" : "");
-        b.dataset.id = d.id;
+        b.dataset.dollId = d.id;
         b.title = lang === "zh" ? d.zh : d.en;
         b.innerHTML = `<img src="./assets/mojo/live/${d.id}-idle.webp" alt="${d.zh}">`;
         b.addEventListener("click", () => {
           heroDollId = d.id;
-          if (heroPose === "happy") heroPose = "idle";
-          updateHero();
-          boingHero("✨");
+          if (window.MojoWebPet) window.MojoWebPet.selectDoll(d.id);
+          updateStageTitle();
+          spawnFx("✨");
         });
         miniDock.appendChild(b);
       });
@@ -1157,21 +1319,38 @@
         if (dict[k]) el.innerHTML = dict[k];
       });
       document.getElementById("themeToggle").textContent = theme === "day" ? dict.btnConcertDay : dict.btnConcertNight;
-      updateHero();
+      updateStageTitle();
       renderDock();
       renderShelf();
       if (modalDoll) updateModal(modalDoll, document.querySelector("#mPoses .active")?.dataset.mpose || "idle");
     }
 
-    // Theme switch: Sunny Park <-> Mayday Blue-Sea Concert Night
+    // Listen to live web-pet state changes
+    window.addEventListener("mojo:doll", e => {
+      heroDollId = e.detail.id;
+      updateStageTitle();
+    });
+    window.addEventListener("mojo:pose", e => {
+      heroPose = e.detail.pose;
+      updateStageTitle();
+    });
+    window.addEventListener("mojo:undock", () => updateStageTitle());
+    window.addEventListener("mojo:pet", () => {
+      spawnFx(["💛", "✨", "🎵", "🥕"][Math.floor(Math.random() * 4)]);
+    });
+
+    // Theme switch: Sunny Park <-> Mayday Blue-Sea Concert Night (auto-waves lightstick!)
     document.getElementById("themeToggle").addEventListener("click", () => {
       theme = theme === "day" ? "concert" : "day";
       document.documentElement.dataset.theme = theme;
-      heroPose = theme === "concert" ? "starry" : "idle";
       activePose = theme === "concert" ? "starry" : "idle";
       document.querySelectorAll("#poseTabs .pose").forEach(b => b.classList.toggle("active", b.dataset.pose === activePose));
+      if (window.MojoWebPet) {
+        window.MojoWebPet.setKbTheme(theme === "concert" ? "maydayBlueSea" : "classicMilk");
+        window.MojoWebPet.setPose(theme === "concert" ? "music" : "idle");
+      }
       applyLang();
-      boingHero(theme === "concert" ? "🎤" : "☀️");
+      spawnFx(theme === "concert" ? "🎤" : "☀️");
     });
 
     document.getElementById("langToggle").addEventListener("click", () => {
@@ -1179,36 +1358,8 @@
       applyLang();
     });
 
-    // Petting click on hero stage
-    stageArena.addEventListener("click", () => {
-      const prev = heroPose;
-      if (heroDollId === "bubu-orange" && prev !== "happy") {
-        heroPose = "happy";
-        updateHero();
-        setTimeout(() => { if (heroPose === "happy") { heroPose = prev; updateHero(); } }, 1200);
-      }
-      boingHero(["💛", "✨", "🎵", "🥕"][Math.floor(Math.random() * 4)]);
-    });
-
-    // Real keyboard typing makes the hero doll react live!
     document.addEventListener("keydown", e => {
-      if (e.key === "Escape") { document.getElementById("modal").classList.remove("open"); return; }
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      boingHero(e.key === " " ? "🎵" : null);
-      if (heroDollId === "bubu-orange" && heroPose === "idle") {
-        heroPlush.src = "./assets/mojo/live/expr-typing.webp";
-        clearTimeout(keyTimer);
-        keyTimer = setTimeout(() => updateHero(), 360);
-      }
-    });
-
-    document.querySelectorAll("#heroMoods .mood-pill").forEach(btn => {
-      btn.addEventListener("click", () => {
-        heroPose = btn.dataset.pose;
-        if (heroPose === "happy") heroDollId = "bubu-orange";
-        updateHero();
-        boingHero();
-      });
+      if (e.key === "Escape") document.getElementById("modal").classList.remove("open");
     });
 
     document.querySelectorAll("#catTabs .f-btn").forEach(btn => {
@@ -1251,8 +1402,41 @@
         if (modalDoll) updateModal(modalDoll, btn.dataset.mpose);
       });
     });
+    document.getElementById("mTryLive").addEventListener("click", () => {
+      if (!modalDoll) return;
+      heroDollId = modalDoll.id;
+      if (window.MojoWebPet) window.MojoWebPet.selectDoll(modalDoll.id);
+      modal.classList.remove("open");
+      if (!window.MojoWebPet || !window.MojoWebPet.isUndocked()) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      updateStageTitle();
+      spawnFx("✨");
+    });
     document.getElementById("mClose").addEventListener("click", () => modal.classList.remove("open"));
     modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
+
+    // Optional URL deep-link params: ?theme=concert&doll=pure-bunny&pose=music
+    (function applyUrlParams() {
+      const sp = new URLSearchParams(window.location.search);
+      const t = sp.get("theme");
+      if (t === "concert") {
+        theme = "concert";
+        document.documentElement.dataset.theme = "concert";
+        activePose = "starry";
+        document.querySelectorAll("#poseTabs .pose").forEach(b => b.classList.toggle("active", b.dataset.pose === activePose));
+      }
+      const d = sp.get("doll");
+      if (d && DOLLS.some(x => x.id === d)) {
+        heroDollId = d;
+        if (window.MojoWebPet) window.MojoWebPet.selectDoll(d);
+      }
+      const p = sp.get("pose") || (t === "concert" ? "music" : "");
+      if (p && window.MojoWebPet) {
+        heroPose = p;
+        window.MojoWebPet.setPose(p);
+      }
+    })();
 
     applyLang();
   </script>
