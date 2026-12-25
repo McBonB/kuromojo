@@ -2640,8 +2640,8 @@ struct SkinSpec {
         return 0
     }
 
-    /// Live 2.5D MOJO (STAYREAL Bubu pair) rides the standard-cat engine: 3D keyboard, jointed arms, 3D head, full expressions.
-    var isLiveMojo: Bool { renderStyle == .mojo && (mojoId == "bubu-orange" || mojoId == "bubu-blue") }
+    /// All 12 STAYREAL MOJO FAMILY plush dolls ride the live 2.5D standard-cat engine (3D keyboard, jointed arms, 3D head, full expressions).
+    var isLiveMojo: Bool { renderStyle == .mojo }
     /// Douni-style desk behaviour (petting keeps the doll on the desk, sleeping curls up, no skin-swap / gamepad).
     var usesDouniDesk: Bool { renderStyle == .douni || renderStyle == .beagle || (renderStyle == .mojo && !isLiveMojo) }
     var supportsSkinSwap: Bool { !usesDouniDesk }

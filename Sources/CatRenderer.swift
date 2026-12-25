@@ -10129,7 +10129,7 @@ enum CatRenderer {
             }
             drawEarsLayer(in: ctx, center: headCenter, physics: physics, skin: skin, outlineOnly: true)
             if isLive {
-                ctx.addPath(liveMojoScruffPath(head: headCenter, rumpX: rumpCenterX, bottomY: torsoBottomY + bottomDip * 0.78, hipLagX: hipLagX, startle: startle))
+                ctx.addPath(liveMojoScruffPath(head: headCenter, rumpX: rumpCenterX, bottomY: torsoBottomY + bottomDip * 0.78, hipLagX: hipLagX, startle: startle, skin: skin))
                 ctx.strokePath()
             } else {
                 ctx.addPath(longCatPath)
@@ -10244,7 +10244,7 @@ enum CatRenderer {
         let skullMap: (CGPoint) -> CGPoint = { Self.headPoint($0, skull: true, skin: skin, head: headCenter, physics: physics) }
 
         if isLive {
-            drawLiveMojoScruffBody(in: ctx, path: liveMojoScruffPath(head: headCenter, rumpX: rumpCenterX, bottomY: torsoBottomY + bottomDip * 0.78, hipLagX: hipLagX, startle: startle), head: headCenter, physics: physics, skin: skin)
+            drawLiveMojoScruffBody(in: ctx, path: liveMojoScruffPath(head: headCenter, rumpX: rumpCenterX, bottomY: torsoBottomY + bottomDip * 0.78, hipLagX: hipLagX, startle: startle, skin: skin), head: headCenter, physics: physics, skin: skin)
         } else if isDazed {
             // Authentic stretched Monster Hunter Palico hood + indigo tunic + cream lower tummy
             ctx.saveGState()

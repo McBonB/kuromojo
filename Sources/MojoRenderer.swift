@@ -570,6 +570,21 @@ extension CatRenderer {
         let blush: CGColor
         let iris: [CGColor]
         let stubbornBrows: Bool
+        let armTop: CGColor
+        let armMid: CGColor
+        let armBottom: CGColor
+        let stem: [CGColor]
+
+        init(top: CGColor, mid: CGColor, bottom: CGColor, leaf: [CGColor], blush: CGColor, iris: [CGColor],
+             stubbornBrows: Bool = false, arm: [CGColor]? = nil, stem: [CGColor]? = nil) {
+            self.top = top; self.mid = mid; self.bottom = bottom
+            self.leaf = leaf; self.blush = blush; self.iris = iris
+            self.stubbornBrows = stubbornBrows
+            self.armTop = arm?[0] ?? top
+            self.armMid = arm?[1] ?? mid
+            self.armBottom = arm?[2] ?? bottom
+            self.stem = stem ?? [liveColor(0x784628), liveColor(0x5A321A), liveColor(0x3D1F0E)]
+        }
     }
 
     private static func liveColor(_ hex: Int, _ alpha: CGFloat = 1.0) -> CGColor {
@@ -583,17 +598,82 @@ extension CatRenderer {
     }
 
     private static func livePalette(_ skin: SkinSpec) -> LiveMojoPalette {
-        if skin.mojoId == "bubu-blue" {
+        switch skin.mojoId {
+        case "bubu-blue":
             // Deep saturated STAYREAL royal cobalt blue, midnight navy crown leaves.
             return LiveMojoPalette(top: liveColor(0x3E5ED4), mid: liveColor(0x2442B5), bottom: liveColor(0x142A82),
                                    leaf: [liveColor(0x203160), liveColor(0x121E42), liveColor(0x0A1129)],
                                    blush: liveColor(0x6D86F0, 0.40),
                                    iris: [liveColor(0x26A4FF), liveColor(0x0966CC)], stubbornBrows: true)
+        case "red-apple":
+            // Official STAYREAL plush red apple (mojo_01.jpg): rich crimson velvet, single emerald plush leaf, black irises.
+            return LiveMojoPalette(top: liveColor(0xF4363A), mid: liveColor(0xD61B20), bottom: liveColor(0x9E0D12),
+                                   leaf: [liveColor(0x5EC848), liveColor(0x329426), liveColor(0x1B6014)],
+                                   blush: liveColor(0xFFA0A8, 0.85),
+                                   iris: [liveColor(0x24201E), liveColor(0x12100F)])
+        case "green-apple":
+            // Official STAYREAL plush green apple (mojo_09.jpg): vibrant apple green, emerald leaf, warm orange round blush.
+            return LiveMojoPalette(top: liveColor(0x92E23C), mid: liveColor(0x65BE1A), bottom: liveColor(0x3D880B),
+                                   leaf: [liveColor(0x52C242), liveColor(0x2B8D22), liveColor(0x185A12)],
+                                   blush: liveColor(0xFF9F5A, 0.80),
+                                   iris: [liveColor(0x24201E), liveColor(0x12100F)])
+        case "sweet-peach":
+            // Official STAYREAL plush sweet peach (mojo_01.jpg): baby pink plush ball, twin flat lime leaves, coral hatch blush.
+            return LiveMojoPalette(top: liveColor(0xFFD6DA), mid: liveColor(0xF9B2BC), bottom: liveColor(0xDF8492),
+                                   leaf: [liveColor(0xA8E24E), liveColor(0x76BE24), liveColor(0x4B860F)],
+                                   blush: liveColor(0xE86A74, 0.88),
+                                   iris: [liveColor(0x24201E), liveColor(0x12100F)])
+        case "shy-strawberry":
+            // Official STAYREAL plush strawberry (mojo_13.jpg): deep berry magenta-red, chunky 5-petal green calyx cap, black irises.
+            return LiveMojoPalette(top: liveColor(0xEA2448), mid: liveColor(0xC61234), bottom: liveColor(0x8D0722),
+                                   leaf: [liveColor(0x5EC846), liveColor(0x329424), liveColor(0x1C6413)],
+                                   blush: liveColor(0xFF92A8, 0.86),
+                                   iris: [liveColor(0x24201E), liveColor(0x12100F)])
+        case "watermelon-bro":
+            // Official STAYREAL plush watermelon slice (mojo_01.jpg): juicy coral-red flesh, plush green rind & matching green arms.
+            let rind = [liveColor(0x62C24C), liveColor(0x3B982A), liveColor(0x226816)]
+            return LiveMojoPalette(top: liveColor(0xF74E4E), mid: liveColor(0xDE2C30), bottom: liveColor(0xB31820),
+                                   leaf: rind,
+                                   blush: liveColor(0xFF8C94, 0.34),
+                                   iris: [liveColor(0x24201E), liveColor(0x12100F)],
+                                   arm: rind)
+        case "banana-bro":
+            // Official STAYREAL plush crescent banana (mojo_01.jpg / mojo_09.jpg): sunny banana yellow, cocoa-brown crown & tip.
+            return LiveMojoPalette(top: liveColor(0xFFE43E), mid: liveColor(0xF5C414), bottom: liveColor(0xC68C06),
+                                   leaf: [liveColor(0x885630), liveColor(0x60381C), liveColor(0x3D210E)],
+                                   blush: liveColor(0xFF8E66, 0.42),
+                                   iris: [liveColor(0x24201E), liveColor(0x12100F)],
+                                   stem: [liveColor(0x8A5832), liveColor(0x623A1D), liveColor(0x3F220F)])
+        case "cherry-twins":
+            // Official STAYREAL plush cherry twins (mojo_01.jpg / mojo_09.jpg): plump magenta-plum twins, vibrant green Y-stems & leaf.
+            return LiveMojoPalette(top: liveColor(0xD83A96), mid: liveColor(0xAC1E74), bottom: liveColor(0x761050),
+                                   leaf: [liveColor(0x62CA46), liveColor(0x369824), liveColor(0x1E6614)],
+                                   blush: liveColor(0xFF9AC8, 0.56),
+                                   iris: [liveColor(0x24201E), liveColor(0x12100F)])
+        case "little-chili":
+            // Official STAYREAL plush little chili (mojo_12.jpg): velvety chili red, scalloped emerald calyx + red bow, big rosy cheeks.
+            return LiveMojoPalette(top: liveColor(0xF4222C), mid: liveColor(0xCC0E1A), bottom: liveColor(0x8E050E),
+                                   leaf: [liveColor(0x40BE52), liveColor(0x208C32), liveColor(0x105E1E)],
+                                   blush: liveColor(0xEE8298, 0.90),
+                                   iris: [liveColor(0x24201E), liveColor(0x12100F)])
+        case "bass-bro":
+            // Official STAYREAL plush bass guitar (mojo_15.jpg): crimson cherry guitar velvet, black fretboard, vivid cobalt-blue left iris.
+            return LiveMojoPalette(top: liveColor(0xE82848), mid: liveColor(0xBA1432), bottom: liveColor(0x82081E),
+                                   leaf: [liveColor(0x38343A), liveColor(0x242026), liveColor(0x141216)],
+                                   blush: liveColor(0xFF7B94, 0.45),
+                                   iris: [liveColor(0x2496F7), liveColor(0x0A5EC8)])
+        case "pure-bunny":
+            // Official STAYREAL Park Pure Bunny (ref_0_00.jpg): snowy cream plush white with soft cool-grey volume, denim overalls, rosy cheeks.
+            return LiveMojoPalette(top: liveColor(0xFFFFFF), mid: liveColor(0xEFF2F7), bottom: liveColor(0xCBD4E2),
+                                   leaf: [liveColor(0xFFFFFF), liveColor(0xEDF1F7), liveColor(0xC8D2E1)],
+                                   blush: liveColor(0xF682A6, 0.85),
+                                   iris: [liveColor(0x24201E), liveColor(0x12100F)])
+        default:
+            return LiveMojoPalette(top: liveColor(0xFF8822), mid: liveColor(0xE86209), bottom: liveColor(0xBA4203),
+                                   leaf: [liveColor(0x88DA28), liveColor(0x4EA912), liveColor(0x2B6F08)],
+                                   blush: liveColor(0xFF6B78, 0.56),
+                                   iris: [liveColor(0x1D8DF2), liveColor(0x0857B8)], stubbornBrows: false)
         }
-        return LiveMojoPalette(top: liveColor(0xFF8822), mid: liveColor(0xE86209), bottom: liveColor(0xBA4203),
-                               leaf: [liveColor(0x88DA28), liveColor(0x4EA912), liveColor(0x2B6F08)],
-                               blush: liveColor(0xFF6B78, 0.56),
-                               iris: [liveColor(0x1D8DF2), liveColor(0x0857B8)], stubbornBrows: false)
     }
 
     private static func liveGrad(_ colors: [CGColor], _ locs: [CGFloat]) -> CGGradient? {
@@ -850,7 +930,369 @@ extension CatRenderer {
         return p
     }
 
-    /// Seated Bubu: plump cotton-stuffed round plush ball bridging the crown to just behind the keyboard.
+    /// Plump apple / peach ball contour with a gentle top dimple where the plush stem nestles in.
+    private static func liveApplePath(topY: CGFloat, bottomY: CGFloat, w: CGFloat, lieS: CGFloat, dimple: CGFloat) -> CGPath {
+        let h = bottomY - topY
+        let cy = topY + h * (0.50 + lieS * 0.04)
+        let hUp = cy - topY, hLo = bottomY - cy
+        let wUp = w * (1.02 - lieS * 0.02), wLo = w * 0.96
+        let n = 96
+        var pts: [CGPoint] = []
+        pts.reserveCapacity(n)
+        for i in 0..<n {
+            let th = CGFloat(i) / CGFloat(n) * .pi * 2.0
+            let s = sin(th), c = cos(th)
+            let rx = c >= 0 ? wUp : wLo
+            let ry = c >= 0 ? hUp : hLo
+            // Smooth top crown dimple centered at th = 0 (c ≈ +1)
+            let dip = c > 0.35 ? pow((c - 0.35) / 0.65, 2.2) * dimple * (1.0 - lieS * 0.5) : 0.0
+            // Very subtle bottom indentation on apples/peaches
+            let botDip = c < -0.75 ? pow((-c - 0.75) / 0.25, 2.0) * 1.4 : 0.0
+            let fuzz = 0.50 + 0.30 * sin(CGFloat(i) * 2.7 + 0.4) + 0.20 * cos(CGFloat(i) * 5.3)
+            let bump = (i % 2 == 0) ? (0.16 + fuzz * 0.14) : -(0.05 + fuzz * 0.04)
+            let px = s * (rx + bump)
+            let py = cy - c * (ry + bump) + dip - botDip
+            pts.append(CGPoint(x: px, y: py))
+        }
+        let p = CGMutablePath()
+        let mid0 = CGPoint(x: (pts[n - 1].x + pts[0].x) * 0.5, y: (pts[n - 1].y + pts[0].y) * 0.5)
+        p.move(to: mid0)
+        for i in 0..<n {
+            let next = pts[(i + 1) % n]
+            let mid = CGPoint(x: (pts[i].x + next.x) * 0.5, y: (pts[i].y + next.y) * 0.5)
+            p.addQuadCurve(to: mid, control: pts[i])
+        }
+        p.closeSubpath()
+        return p
+    }
+
+    /// Plump heart-tapered STAYREAL strawberry contour (full rounded berry shoulders tapering smoothly to a cute rounded tip).
+    private static func liveStrawberryPath(topY: CGFloat, bottomY: CGFloat, w: CGFloat, lieS: CGFloat) -> CGPath {
+        let h = bottomY - topY
+        let cy = topY + h * (0.44 + lieS * 0.06)
+        let hUp = cy - topY, hLo = bottomY - cy
+        let n = 96
+        var pts: [CGPoint] = []
+        pts.reserveCapacity(n)
+        for i in 0..<n {
+            let th = CGFloat(i) / CGFloat(n) * .pi * 2.0
+            let s = sin(th), c = cos(th)
+            // Fuller upper shoulders (`c > 0`), tapering gracefully toward the rounded lower berry belly (`c < 0`)
+            let taper: CGFloat = c >= 0 ? (1.03 - 0.06 * pow(c, 2.0)) : (1.03 - 0.24 * pow(-c, 1.35) * (1.0 - lieS * 0.45))
+            let rx = w * taper
+            let ry = c >= 0 ? hUp : hLo
+            let fuzz = 0.50 + 0.30 * sin(CGFloat(i) * 2.7 + 0.4) + 0.20 * cos(CGFloat(i) * 5.3)
+            let bump = (i % 2 == 0) ? (0.16 + fuzz * 0.14) : -(0.05 + fuzz * 0.04)
+            pts.append(CGPoint(x: s * (rx + bump), y: cy - c * (ry + bump)))
+        }
+        let p = CGMutablePath()
+        let mid0 = CGPoint(x: (pts[n - 1].x + pts[0].x) * 0.5, y: (pts[n - 1].y + pts[0].y) * 0.5)
+        p.move(to: mid0)
+        for i in 0..<n {
+            let next = pts[(i + 1) % n]
+            let mid = CGPoint(x: (pts[i].x + next.x) * 0.5, y: (pts[i].y + next.y) * 0.5)
+            p.addQuadCurve(to: mid, control: pts[i])
+        }
+        p.closeSubpath()
+        return p
+    }
+
+    /// Official STAYREAL plush watermelon half-moon D-slice (`mojo_01.jpg`): gently arched flat-ish plush top edge
+    /// with soft rounded corners and a plump semicircular lower belly!
+    private static func liveWatermelonPath(topY: CGFloat, bottomY: CGFloat, w: CGFloat, lieS: CGFloat) -> CGPath {
+        let h = bottomY - topY
+        let topMidY = topY + h * (0.08 + lieS * 0.06)
+        let cornerY = topMidY + h * 0.14
+        let botY = bottomY
+        let p = CGMutablePath()
+        // Smooth gently convex plush cut edge across the top
+        p.move(to: CGPoint(x: -w * 0.88, y: topMidY + 3.0))
+        p.addQuadCurve(to: CGPoint(x: w * 0.88, y: topMidY + 3.0), control: CGPoint(x: 0, y: topMidY - 7.0))
+        // Rounded right plush corner sweeping cleanly into the plump semicircular lower belly
+        p.addCurve(to: CGPoint(x: w, y: cornerY + 6.0),
+                   control1: CGPoint(x: w * 0.99, y: topMidY + 4.0),
+                   control2: CGPoint(x: w * 1.02, y: cornerY - 2.0))
+        p.addCurve(to: CGPoint(x: 0, y: botY),
+                   control1: CGPoint(x: w * 0.96, y: botY - h * 0.20),
+                   control2: CGPoint(x: w * 0.56, y: botY))
+        p.addCurve(to: CGPoint(x: -w, y: cornerY + 6.0),
+                   control1: CGPoint(x: -w * 0.56, y: botY),
+                   control2: CGPoint(x: -w * 0.96, y: botY - h * 0.20))
+        p.addCurve(to: CGPoint(x: -w * 0.88, y: topMidY + 3.0),
+                   control1: CGPoint(x: -w * 1.02, y: cornerY - 2.0),
+                   control2: CGPoint(x: -w * 0.99, y: topMidY + 4.0))
+        p.closeSubpath()
+        return p
+    }
+
+    /// Layered plush watermelon interior (outer green rind -> pale mint pith -> juicy coral-red flesh + 3D black seeds).
+    private static func drawLiveWatermelonInterior(in ctx: CGContext, path: CGPath, topY: CGFloat, bottomY: CGFloat, w: CGFloat,
+                                                   lieS: CGFloat, pal: LiveMojoPalette, surfOffset: CGPoint,
+                                                   surfScaleX: CGFloat, surfScaleY: CGFloat) {
+        let bb = path.boundingBox
+        ctx.saveGState()
+        ctx.addPath(path)
+        ctx.clip()
+
+        // 1. Plush outer green watermelon rind wrapping the entire semicircular bottom & corners
+        let rindPal = LiveMojoPalette(top: pal.leaf[0], mid: pal.leaf[1], bottom: pal.leaf[2],
+                                      leaf: pal.leaf, blush: pal.blush, iris: pal.iris)
+        liveVelvet(in: ctx, path: path, pal: rindPal, shadow: false,
+                   surfaceOffset: surfOffset, surfaceScaleX: surfScaleX, surfaceScaleY: surfScaleY)
+
+        // 2. Soft creamy-mint pith band inset from the lower/side green arc (flush along top cut edge!)
+        let pithInset = max(8.5, w * 0.185)
+        let pithPath = liveWatermelonPath(topY: topY - 4.0, bottomY: bottomY - pithInset, w: w - pithInset * 0.92, lieS: lieS)
+        ctx.saveGState()
+        ctx.setFillColor(liveColor(0xCEF2B8))
+        ctx.addPath(pithPath)
+        ctx.fillPath()
+        drawPlushGrainOverlay(in: ctx, rect: bb, offset: surfOffset, scaleX: surfScaleX, scaleY: surfScaleY, alpha: 0.55)
+        ctx.restoreGState()
+
+        // 3. Juicy coral-red plush watermelon flesh inset just inside the mint pith!
+        let fleshInset = pithInset + 4.2
+        let fleshPath = liveWatermelonPath(topY: topY - 6.0, bottomY: bottomY - fleshInset, w: w - fleshInset * 0.92, lieS: lieS)
+        liveVelvet(in: ctx, path: fleshPath, pal: pal, shadow: false,
+                   surfaceOffset: surfOffset, surfaceScaleX: surfScaleX, surfaceScaleY: surfScaleY)
+
+        // 4. Four small dark teardrop watermelon seeds tucked symmetrically near the upper corners (3D tracked)
+        ctx.saveGState()
+        ctx.addPath(fleshPath)
+        ctx.clip()
+        let seedPts: [(CGFloat, CGFloat, CGFloat)] = [
+            (-w * 0.58, topY + (bottomY - topY) * 0.25, -0.35),
+            (-w * 0.42, topY + (bottomY - topY) * 0.46, -0.22),
+            (w * 0.58, topY + (bottomY - topY) * 0.25, 0.35),
+            (w * 0.42, topY + (bottomY - topY) * 0.46, 0.22)
+        ]
+        ctx.setFillColor(liveColor(0x2B1416, 0.88))
+        for (sx, sy, rot) in seedPts {
+            ctx.saveGState()
+            ctx.translateBy(x: sx + surfOffset.x * 0.65, y: sy + surfOffset.y * 0.55)
+            ctx.rotate(by: rot)
+            let seed = CGMutablePath()
+            seed.move(to: CGPoint(x: 0, y: -3.4))
+            seed.addCurve(to: CGPoint(x: 0, y: 3.4), control1: CGPoint(x: 2.5, y: -0.6), control2: CGPoint(x: 2.4, y: 3.2))
+            seed.addCurve(to: CGPoint(x: 0, y: -3.4), control1: CGPoint(x: -2.4, y: 3.2), control2: CGPoint(x: -2.5, y: -0.6))
+            seed.closeSubpath()
+            ctx.addPath(seed)
+            ctx.fillPath()
+            ctx.restoreGState()
+        }
+        ctx.restoreGState()
+        ctx.restoreGState()
+    }
+
+    /// Subtle dark-berry embroidered strawberry seeds scattered around the berry cheeks (avoiding face center).
+    private static func drawLiveStrawberrySeeds(in ctx: CGContext, path: CGPath, topY: CGFloat, bottomY: CGFloat, w: CGFloat,
+                                                surfOffset: CGPoint) {
+        let h = bottomY - topY
+        let seeds: [(CGFloat, CGFloat, CGFloat)] = [
+            (-w * 0.62, topY + h * 0.38, -0.18), (-w * 0.44, topY + h * 0.26, -0.10),
+            (-w * 0.64, topY + h * 0.62, -0.24), (-w * 0.30, topY + h * 0.80, -0.12),
+            (w * 0.62, topY + h * 0.38, 0.18), (w * 0.44, topY + h * 0.26, 0.10),
+            (w * 0.64, topY + h * 0.62, 0.24), (w * 0.30, topY + h * 0.80, 0.12),
+            (0.0, topY + h * 0.86, 0.0)
+        ]
+        ctx.saveGState()
+        ctx.addPath(path)
+        ctx.clip()
+        ctx.setFillColor(liveColor(0x76061C, 0.72))
+        for (sx, sy, rot) in seeds {
+            ctx.saveGState()
+            ctx.translateBy(x: sx + surfOffset.x * 0.65, y: sy + surfOffset.y * 0.55)
+            ctx.rotate(by: rot)
+            ctx.fillEllipse(in: CGRect(x: -1.6, y: -2.9, width: 3.2, height: 5.8))
+            ctx.restoreGState()
+        }
+        ctx.restoreGState()
+    }
+
+    /// Smiling curved crescent banana plush silhouette (`mojo_01.jpg` / `mojo_09.jpg`):
+    /// left tip curves upward-left with brown nub, plump yellow belly cradled behind keyboard, right peak rises up-right to crown stalk!
+    private static func liveBananaPath(topY: CGFloat, bottomY: CGFloat, w: CGFloat, lieS: CGFloat) -> CGPath {
+        let h = bottomY - topY
+        let dipY = topY + h * (0.36 + lieS * 0.08)
+        let leftTip = CGPoint(x: -w * 1.00, y: topY + h * (0.20 + lieS * 0.14))
+        let rightPeak = CGPoint(x: w * 0.72, y: topY + h * (0.04 + lieS * 0.12))
+        let p = CGMutablePath()
+        // Rounded left banana tip
+        p.move(to: CGPoint(x: leftTip.x + 3.0, y: leftTip.y - 4.0))
+        // Concave smiling upper curve sweeping across from left tip to high right crown shoulder
+        p.addCurve(to: CGPoint(x: rightPeak.x - 11.0, y: rightPeak.y + 1.0),
+                   control1: CGPoint(x: -w * 0.42, y: dipY + 5.0),
+                   control2: CGPoint(x: w * 0.34, y: dipY + 4.0))
+        // Right crown top shoulder
+        p.addQuadCurve(to: CGPoint(x: rightPeak.x + 11.0, y: rightPeak.y + 8.0),
+                       control: CGPoint(x: rightPeak.x + 4.0, y: rightPeak.y - 3.0))
+        // Outer convex plump banana belly sweeping generously down-right -> bottom -> up-left to tip!
+        p.addCurve(to: CGPoint(x: 4.0, y: bottomY),
+                   control1: CGPoint(x: w * 0.96, y: topY + h * 0.62),
+                   control2: CGPoint(x: w * 0.62, y: bottomY + 1.0))
+        p.addCurve(to: CGPoint(x: leftTip.x - 1.5, y: leftTip.y + 8.5),
+                   control1: CGPoint(x: -w * 0.56, y: bottomY - 1.0),
+                   control2: CGPoint(x: -w * 0.96, y: topY + h * 0.66))
+        p.addQuadCurve(to: CGPoint(x: leftTip.x + 3.0, y: leftTip.y - 4.0),
+                       control: CGPoint(x: leftTip.x - 5.0, y: leftTip.y + 1.0))
+        p.closeSubpath()
+        return p
+    }
+
+    /// Twin snuggled round plush cherries (`mojo_01.jpg` / `mojo_09.jpg`) returned as left & right spheres + union path.
+    private static func liveCherryTwinPaths(topY: CGFloat, bottomY: CGFloat, w: CGFloat, lieS: CGFloat) -> (left: CGPath, right: CGPath) {
+        let h = bottomY - topY
+        let ry = min(h * 0.46, 33.0 * (1.0 - lieS * 0.16))
+        let rx = w * 0.54
+        let cy = bottomY - ry
+        let sep = rx * 0.87
+        let lp = liveBallPath(topY: cy - ry, bottomY: cy + ry, w: rx, lieS: lieS * 0.5)
+        var tL = CGAffineTransform(translationX: -sep, y: 0)
+        var tR = CGAffineTransform(translationX: sep, y: 0)
+        return (lp.copy(using: &tL) ?? lp, lp.copy(using: &tR) ?? lp)
+    }
+
+    /// Plump velvety tapered STAYREAL little chili pepper (`mojo_12.jpg`).
+    private static func liveChiliPath(topY: CGFloat, bottomY: CGFloat, w: CGFloat, lieS: CGFloat) -> CGPath {
+        let h = bottomY - topY
+        let cy = topY + h * (0.44 + lieS * 0.06)
+        let hUp = cy - topY, hLo = bottomY - cy
+        let n = 96
+        var pts: [CGPoint] = []
+        pts.reserveCapacity(n)
+        for i in 0..<n {
+            let th = CGFloat(i) / CGFloat(n) * .pi * 2.0
+            let s = sin(th), c = cos(th)
+            let taper: CGFloat = c >= 0 ? (0.98 - 0.04 * c) : (0.98 - 0.26 * pow(-c, 1.25) * (1.0 - lieS * 0.45))
+            // Subtle organic chili curve leaning playfully slightly right at the tip
+            let curveX: CGFloat = c < 0 ? pow(-c, 1.6) * 4.5 * (1.0 - lieS * 0.7) : 0.0
+            let rx = w * taper, ry = c >= 0 ? hUp : hLo
+            let fuzz = 0.50 + 0.30 * sin(CGFloat(i) * 2.7 + 0.4) + 0.20 * cos(CGFloat(i) * 5.3)
+            let bump = (i % 2 == 0) ? (0.16 + fuzz * 0.14) : -(0.05 + fuzz * 0.04)
+            pts.append(CGPoint(x: s * (rx + bump) + curveX, y: cy - c * (ry + bump)))
+        }
+        let p = CGMutablePath()
+        let mid0 = CGPoint(x: (pts[n - 1].x + pts[0].x) * 0.5, y: (pts[n - 1].y + pts[0].y) * 0.5)
+        p.move(to: mid0)
+        for i in 0..<n {
+            let next = pts[(i + 1) % n]
+            let mid = CGPoint(x: (pts[i].x + next.x) * 0.5, y: (pts[i].y + next.y) * 0.5)
+            p.addQuadCurve(to: mid, control: pts[i])
+        }
+        p.closeSubpath()
+        return p
+    }
+
+    /// Official STAYREAL plush electric bass guitar body (`mojo_15.jpg`): twin plump upper cutaway horns,
+    /// ergonomic waist pinch, and wide chunky lower bout cradling the keyboard!
+    private static func liveBassBodyPath(topY: CGFloat, bottomY: CGFloat, w: CGFloat, lieS: CGFloat) -> CGPath {
+        let h = bottomY - topY
+        let neckY = topY + h * (0.20 + lieS * 0.06)
+        let waistY = topY + h * 0.48
+        let boutY = topY + h * 0.74
+        let p = CGMutablePath()
+        // Center neck pocket -> Right cutaway horn (slightly lower/shorter like a real Jazz/P-Bass!)
+        p.move(to: CGPoint(x: -11.0, y: neckY))
+        p.addLine(to: CGPoint(x: 11.0, y: neckY))
+        p.addCurve(to: CGPoint(x: w * 0.78, y: topY + h * 0.10),
+                   control1: CGPoint(x: 18.0, y: neckY),
+                   control2: CGPoint(x: w * 0.48, y: topY + h * 0.04))
+        p.addCurve(to: CGPoint(x: w * 0.76, y: waistY),
+                   control1: CGPoint(x: w * 1.00, y: topY + h * 0.16),
+                   control2: CGPoint(x: w * 0.86, y: topY + h * 0.36))
+        // Right waist swelling out into plump lower bout
+        p.addCurve(to: CGPoint(x: w * 1.02, y: boutY),
+                   control1: CGPoint(x: w * 0.74, y: waistY + h * 0.10),
+                   control2: CGPoint(x: w * 1.04, y: waistY + h * 0.14))
+        // Wide smooth lower guitar base
+        p.addCurve(to: CGPoint(x: 0.0, y: bottomY),
+                   control1: CGPoint(x: w * 1.00, y: bottomY - h * 0.04),
+                   control2: CGPoint(x: w * 0.50, y: bottomY))
+        p.addCurve(to: CGPoint(x: -w * 1.02, y: boutY),
+                   control1: CGPoint(x: -w * 0.50, y: bottomY),
+                   control2: CGPoint(x: -w * 1.00, y: bottomY - h * 0.04))
+        // Left lower bout into left ergonomic waist
+        p.addCurve(to: CGPoint(x: -w * 0.74, y: waistY),
+                   control1: CGPoint(x: -w * 1.04, y: waistY + h * 0.14),
+                   control2: CGPoint(x: -w * 0.72, y: waistY + h * 0.10))
+        // Left cutaway horn (slightly taller like a real electric bass in mojo_15.jpg!)
+        p.addCurve(to: CGPoint(x: -w * 0.80, y: topY + h * 0.02),
+                   control1: CGPoint(x: -w * 0.86, y: topY + h * 0.32),
+                   control2: CGPoint(x: -w * 1.02, y: topY + h * 0.10))
+        p.addCurve(to: CGPoint(x: -11.0, y: neckY),
+                   control1: CGPoint(x: -w * 0.52, y: topY - h * 0.03),
+                   control2: CGPoint(x: -18.0, y: neckY))
+        p.closeSubpath()
+        return p
+    }
+
+    /// Embroidered bass pickguard contour + dark bass bridge & metallic tailpiece (`mojo_15.jpg`).
+    private static func drawLiveBassDetails(in ctx: CGContext, path: CGPath, topY: CGFloat, bottomY: CGFloat, w: CGFloat, surfOffset: CGPoint) {
+        let h = bottomY - topY
+        ctx.saveGState()
+        ctx.addPath(path)
+        ctx.clip()
+        // Subtle stitched brighter-red pickguard inset border
+        let pg = CGMutablePath()
+        pg.addRoundedRect(in: CGRect(x: -w * 0.68 + surfOffset.x * 0.45, y: topY + h * 0.25 + surfOffset.y * 0.4,
+                                     width: w * 1.36, height: h * 0.62), cornerWidth: w * 0.34, cornerHeight: h * 0.26)
+        ctx.setStrokeColor(liveColor(0xFA5B76, 0.78))
+        ctx.setLineWidth(1.6)
+        ctx.addPath(pg)
+        ctx.strokePath()
+        // Embroidered dark bridge + 4 vertical silver saddles + horizontal silver tailbar near lower belly
+        let bx = surfOffset.x * 0.55
+        let by = bottomY - h * 0.17 + surfOffset.y * 0.40
+        ctx.setFillColor(liveColor(0x2E2428, 0.92))
+        let bridge = CGPath(roundedRect: CGRect(x: bx - 17.5, y: by - 4.5, width: 35.0, height: 8.5), cornerWidth: 2.5, cornerHeight: 2.5, transform: nil)
+        ctx.addPath(bridge); ctx.fillPath()
+        ctx.setFillColor(liveColor(0xD8DEE8, 0.92))
+        for k in 0..<4 {
+            let sx = bx - 10.5 + CGFloat(k) * 7.0
+            ctx.fill(CGRect(x: sx - 1.1, y: by - 3.6, width: 2.2, height: 6.8))
+        }
+        ctx.setFillColor(liveColor(0xAEB6C2, 0.90))
+        ctx.fill(CGRect(x: bx - 13.0, y: by + 5.8, width: 26.0, height: 2.8))
+        ctx.restoreGState()
+    }
+
+    /// Official STAYREAL Park Pure Bunny (`ref_0_00.jpg`): royal-blue plush denim overalls bib & twin sunny-yellow buttons at lower belly.
+    private static func drawLiveBunnyOveralls(in ctx: CGContext, path: CGPath, topY: CGFloat, bottomY: CGFloat, w: CGFloat, surfOffset: CGPoint) {
+        let h = bottomY - topY
+        let bibY = bottomY - h * 0.24 + surfOffset.y * 0.45
+        ctx.saveGState()
+        ctx.addPath(path)
+        ctx.clip()
+        // Denim bib + straps peeking cleanly from the lower plush belly
+        let denim = CGMutablePath()
+        denim.move(to: CGPoint(x: -w * 1.1, y: bottomY + 6.0))
+        denim.addLine(to: CGPoint(x: -w * 1.1, y: bibY + 6.0))
+        denim.addQuadCurve(to: CGPoint(x: w * 1.1, y: bibY + 6.0), control: CGPoint(x: surfOffset.x * 0.5, y: bibY - 4.5))
+        denim.addLine(to: CGPoint(x: w * 1.1, y: bottomY + 6.0))
+        denim.closeSubpath()
+        let denimPal = LiveMojoPalette(top: liveColor(0x3B6FD6), mid: liveColor(0x2352B0), bottom: liveColor(0x16367C),
+                                       leaf: [], blush: liveColor(0x000000, 0), iris: [])
+        liveVelvet(in: ctx, path: denim, pal: denimPal, shadow: false, surfaceOffset: surfOffset)
+        // Subtle denim white topstitch seam + twin sunny yellow buttons
+        ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.38).cgColor)
+        ctx.setLineWidth(1.0)
+        ctx.setLineDash(phase: 0, lengths: [3.0, 2.4])
+        ctx.move(to: CGPoint(x: -w * 0.72, y: bibY + 4.5))
+        ctx.addQuadCurve(to: CGPoint(x: w * 0.72, y: bibY + 4.5), control: CGPoint(x: surfOffset.x * 0.5, y: bibY - 1.5))
+        ctx.strokePath()
+        ctx.setLineDash(phase: 0, lengths: [])
+        for side in [-1.0, 1.0] as [CGFloat] {
+            let cx = side * 16.5 + surfOffset.x * 0.65
+            let cy = bibY + 7.0
+            ctx.setFillColor(liveColor(0xD89A08))
+            ctx.fillEllipse(in: CGRect(x: cx - 4.4, y: cy - 4.2, width: 8.8, height: 8.8))
+            ctx.setFillColor(liveColor(0xFFD944))
+            ctx.fillEllipse(in: CGRect(x: cx - 3.8, y: cy - 4.0, width: 7.6, height: 7.6))
+        }
+        ctx.restoreGState()
+    }
+
+    /// Seated live MOJO plush body bridging the crown to just behind the keyboard.
     static func drawLiveMojoSilhouette(in ctx: CGContext, seatX: CGFloat, seatY: CGFloat, head: CGPoint,
                                        physics: CatPhysics, skin: SkinSpec, outlineOnly: Bool) {
         let lieS = smoothstep(0.0, 1.0, max(0, min(1, physics.lieIntensity.value)))
@@ -859,12 +1301,39 @@ extension CatRenderer {
         let sx = (1.0 + (1.0 - squash) * KuroRig.squashWiden) * (1.0 + lieS * 0.08)
         let breath = physics.breathingOffset * (1.0 - lieS)
         let hs = skin.shape.headScale
-        // Trimmer, neat cotton-stuffed STAYREAL radish ball (≈102 × 95, W:H ≈ 1.07) — plump without looking bloated!
-        let w = 51.0 * hs * (1.0 + lieS * 0.09) / sx
-        let ballH = (95.0 - lieS * 22.0) * hs
-        let topY = ((head.y - seatY) - (48.0 - lieS * 10.5) * hs + breath * 0.5) / max(0.3, sy)
+        let id = skin.mojoId
+
+        // Per-character silhouette proportions (bubu-orange / bubu-blue kept 100% identical to approved prototype!)
+        let baseW: CGFloat
+        let baseH: CGFloat
+        let topDrop: CGFloat
+        switch id {
+        case "red-apple", "green-apple":
+            baseW = 51.5; baseH = 92.0; topDrop = 46.5
+        case "sweet-peach":
+            baseW = 53.0; baseH = 90.0; topDrop = 45.5
+        case "shy-strawberry":
+            baseW = 51.0; baseH = 92.0; topDrop = 46.0
+        case "watermelon-bro":
+            baseW = 58.5; baseH = 84.0; topDrop = 42.0
+        case "banana-bro":
+            baseW = 60.0; baseH = 88.0; topDrop = 44.0
+        case "cherry-twins":
+            baseW = 59.0; baseH = 80.0; topDrop = 36.0
+        case "little-chili":
+            baseW = 46.0; baseH = 96.0; topDrop = 48.0
+        case "bass-bro":
+            baseW = 52.0; baseH = 94.0; topDrop = 46.0
+        case "pure-bunny":
+            baseW = 50.5; baseH = 93.0; topDrop = 46.5
+        default:
+            baseW = 51.0; baseH = 95.0; topDrop = 48.0
+        }
+
+        let w = baseW * hs * (1.0 + lieS * 0.09) / sx
+        let ballH = (baseH - lieS * 22.0) * hs
+        let topY = ((head.y - seatY) - (topDrop - lieS * 10.5) * hs + breath * 0.5) / max(0.3, sy)
         let botY = topY + ballH / max(0.3, sy)
-        let path = liveBallPath(topY: topY, bottomY: botY, w: w, lieS: lieS)
 
         let yawRad = physics.headYaw.value * KuroRig.yawPerUnit
         let pitchRad = physics.headPitch.value * KuroRig.pitchPerUnit
@@ -877,6 +1346,55 @@ extension CatRenderer {
         ctx.translateBy(x: seatX, y: seatY)
         ctx.rotate(by: physics.bodyTilt.value)
         ctx.scaleBy(x: sx, y: sy)
+
+        if id == "cherry-twins" {
+            let twins = liveCherryTwinPaths(topY: topY, bottomY: botY, w: w, lieS: lieS)
+            if outlineOnly {
+                guard whiteOutlineEnabled() else { ctx.restoreGState(); return }
+                ctx.setStrokeColor(blackOutlineColor.cgColor)
+                ctx.setLineWidth((blackOutlineWidth * 2.0) / max(0.6, min(sx, sy)))
+                ctx.setLineJoin(.round)
+                ctx.addPath(twins.left); ctx.strokePath()
+                ctx.addPath(twins.right); ctx.strokePath()
+            } else {
+                let pal = livePalette(skin)
+                liveVelvet(in: ctx, path: twins.left, pal: pal, shadow: false,
+                           surfaceOffset: surfOffset, surfaceScaleX: surfScaleX, surfaceScaleY: surfScaleY)
+                drawSoftPlushEdge(in: ctx, path: twins.left, edgeCol: pal.mid, rimWidth: 1.4 / max(0.7, min(sx, sy)))
+                // Gentle contact shadow where right cherry snuggles against left cherry
+                ctx.saveGState()
+                ctx.setShadow(offset: CGSize(width: -2.5, height: 1.0), blur: 5.0, color: liveAlpha(pal.bottom, 0.45))
+                ctx.setFillColor(pal.mid)
+                ctx.addPath(twins.right); ctx.fillPath()
+                ctx.restoreGState()
+                liveVelvet(in: ctx, path: twins.right, pal: pal, shadow: false,
+                           surfaceOffset: surfOffset, surfaceScaleX: surfScaleX, surfaceScaleY: surfScaleY)
+                drawSoftPlushEdge(in: ctx, path: twins.right, edgeCol: pal.mid, rimWidth: 1.4 / max(0.7, min(sx, sy)))
+            }
+            ctx.restoreGState()
+            return
+        }
+
+        let path: CGPath
+        switch id {
+        case "red-apple", "green-apple":
+            path = liveApplePath(topY: topY, bottomY: botY, w: w, lieS: lieS, dimple: 5.5)
+        case "sweet-peach":
+            path = liveApplePath(topY: topY, bottomY: botY, w: w, lieS: lieS, dimple: 3.5)
+        case "shy-strawberry":
+            path = liveStrawberryPath(topY: topY, bottomY: botY, w: w, lieS: lieS)
+        case "watermelon-bro":
+            path = liveWatermelonPath(topY: topY, bottomY: botY, w: w, lieS: lieS)
+        case "banana-bro":
+            path = liveBananaPath(topY: topY, bottomY: botY, w: w, lieS: lieS)
+        case "little-chili":
+            path = liveChiliPath(topY: topY, bottomY: botY, w: w, lieS: lieS)
+        case "bass-bro":
+            path = liveBassBodyPath(topY: topY, bottomY: botY, w: w, lieS: lieS)
+        default:
+            path = liveBallPath(topY: topY, bottomY: botY, w: w, lieS: lieS)
+        }
+
         if outlineOnly {
             guard whiteOutlineEnabled() else { ctx.restoreGState(); return }
             ctx.setStrokeColor(blackOutlineColor.cgColor)
@@ -886,10 +1404,38 @@ extension CatRenderer {
             ctx.strokePath()
         } else {
             let pal = livePalette(skin)
-            liveVelvet(in: ctx, path: path, pal: pal, shadow: false,
-                       surfaceOffset: surfOffset, surfaceScaleX: surfScaleX, surfaceScaleY: surfScaleY)
-            // Soft fuzzy plush rim feathering along the exact micro-fluff contour (no spiky hairs!)
-            drawSoftPlushEdge(in: ctx, path: path, edgeCol: pal.mid, rimWidth: 1.5 / max(0.7, min(sx, sy)))
+            if id == "watermelon-bro" {
+                drawLiveWatermelonInterior(in: ctx, path: path, topY: topY, bottomY: botY, w: w, lieS: lieS,
+                                           pal: pal, surfOffset: surfOffset, surfScaleX: surfScaleX, surfScaleY: surfScaleY)
+                drawSoftPlushEdge(in: ctx, path: path, edgeCol: pal.leaf[1], rimWidth: 1.5 / max(0.7, min(sx, sy)))
+            } else {
+                liveVelvet(in: ctx, path: path, pal: pal, shadow: false,
+                           surfaceOffset: surfOffset, surfaceScaleX: surfScaleX, surfaceScaleY: surfScaleY)
+                if id == "shy-strawberry" {
+                    drawLiveStrawberrySeeds(in: ctx, path: path, topY: topY, bottomY: botY, w: w, surfOffset: surfOffset)
+                } else if id == "banana-bro" {
+                    // Dark-brown plush left tip cap + soft curved banana ridge seam clipped cleanly inside banana body
+                    ctx.saveGState()
+                    ctx.addPath(path)
+                    ctx.clip()
+                    let tipPatch = CGPath(ellipseIn: CGRect(x: -w * 1.12, y: topY + (botY - topY) * (0.12 + lieS * 0.14), width: 17.5, height: 15.0), transform: nil)
+                    drawPlushStem(in: ctx, path: tipPatch, pal: pal)
+                    ctx.setStrokeColor(liveAlpha(pal.bottom, 0.24))
+                    ctx.setLineWidth(1.6)
+                    ctx.setLineCap(.round)
+                    ctx.move(to: CGPoint(x: -w * 0.72, y: topY + (botY - topY) * 0.56))
+                    ctx.addQuadCurve(to: CGPoint(x: w * 0.62, y: topY + (botY - topY) * 0.44),
+                                     control: CGPoint(x: 0, y: botY - 11.0))
+                    ctx.strokePath()
+                    ctx.restoreGState()
+                } else if id == "bass-bro" {
+                    drawLiveBassDetails(in: ctx, path: path, topY: topY, bottomY: botY, w: w, surfOffset: surfOffset)
+                } else if id == "pure-bunny" {
+                    drawLiveBunnyOveralls(in: ctx, path: path, topY: topY, bottomY: botY, w: w, surfOffset: surfOffset)
+                }
+                // Soft fuzzy plush rim feathering along the exact micro-fluff contour (no spiky hairs!)
+                drawSoftPlushEdge(in: ctx, path: path, edgeCol: id == "pure-bunny" ? pal.bottom : pal.mid, rimWidth: 1.5 / max(0.7, min(sx, sy)))
+            }
         }
         ctx.restoreGState()
     }
@@ -972,20 +1518,581 @@ extension CatRenderer {
         return p
     }
 
-    /// Thick, fuzzy, varied-width STAYREAL three-wave radish leaf crown with lively cat-ear 3D physics:
-    /// - Clearly varied leaf widths (slim left 12.2 / tall medium center 15.0 / broad chubby right 19.0).
-    /// - Plump 3D stuffed sidewall thickness bevel + dual cushion puffs flanking the central plush fold.
-    /// - High-visibility 3D-locked wool fleece nap (`.softLight` + `.overlay`) so green leaves feel just as fuzzy as the body!
+    /// Reusable thick cotton-stuffed plush oval leaf shader (used for Apple leaf, Peach twin leaves, Strawberry calyx petals).
+    private static func livePlushOvalLeafPath(len: CGFloat, hw: CGFloat) -> CGPath {
+        let p = CGMutablePath()
+        p.move(to: CGPoint(x: 0, y: 2.0))
+        p.addCurve(to: CGPoint(x: hw, y: -len * 0.52),
+                   control1: CGPoint(x: hw * 0.72, y: -len * 0.08),
+                   control2: CGPoint(x: hw * 1.08, y: -len * 0.28))
+        p.addCurve(to: CGPoint(x: 0, y: -len),
+                   control1: CGPoint(x: hw * 0.96, y: -len * 0.80),
+                   control2: CGPoint(x: hw * 0.45, y: -len))
+        p.addCurve(to: CGPoint(x: -hw, y: -len * 0.52),
+                   control1: CGPoint(x: -hw * 0.45, y: -len),
+                   control2: CGPoint(x: -hw * 0.96, y: -len * 0.80))
+        p.addCurve(to: CGPoint(x: 0, y: 2.0),
+                   control1: CGPoint(x: -hw * 1.08, y: -len * 0.28),
+                   control2: CGPoint(x: -hw * 0.72, y: -len * 0.08))
+        p.closeSubpath()
+        return p
+    }
+
+    private static func drawThickPlushLeaf(in ctx: CGContext, path: CGPath, len: CGFloat, hw: CGFloat, pal: LiveMojoPalette,
+                                           drawCrease: Bool = true, dropShadow: Bool = false) {
+        let leafRect = CGRect(x: -hw * 1.35, y: -len - 3, width: hw * 2.7, height: len + 8)
+        if dropShadow {
+            ctx.saveGState()
+            ctx.setShadow(offset: CGSize(width: 0, height: 2.2), blur: 4.0, color: liveAlpha(pal.leaf[2], 0.46))
+            ctx.setFillColor(pal.leaf[2])
+            ctx.addPath(path)
+            ctx.fillPath()
+            ctx.restoreGState()
+        }
+        ctx.saveGState()
+        ctx.addPath(path)
+        ctx.clip()
+        // Thick 3D stuffed sidewall base
+        ctx.setFillColor(pal.leaf[2])
+        ctx.fill(leafRect)
+        // Raised inner cotton cushion core shifted upper-left
+        ctx.saveGState()
+        ctx.translateBy(x: -1.6, y: -1.8)
+        ctx.scaleBy(x: 0.85, y: 0.90)
+        ctx.setShadow(offset: CGSize(width: 0.5, height: 0.7), blur: 4.5, color: liveAlpha(pal.leaf[1], 0.95))
+        ctx.setFillColor(pal.leaf[1])
+        ctx.addPath(path)
+        ctx.fillPath()
+        ctx.restoreGState()
+        // Juicy sunlit front pillow dome
+        if let g = CGGradient(colorsSpace: rgbColorSpace,
+                              colors: [pal.leaf[0], pal.leaf[0], pal.leaf[1], liveAlpha(pal.leaf[2], 0.0)] as CFArray,
+                              locations: [0.0, 0.35, 0.72, 1.0]) {
+            ctx.saveGState()
+            ctx.translateBy(x: -hw * 0.22, y: -len * 0.58)
+            ctx.scaleBy(x: 1.0, y: (len * 0.46) / max(1, hw))
+            ctx.drawRadialGradient(g, startCenter: .zero, startRadius: 0, endCenter: .zero, endRadius: hw * 1.08, options: [])
+            ctx.restoreGState()
+        }
+        if drawCrease {
+            let crease = CGMutablePath()
+            crease.move(to: CGPoint(x: 0, y: -len * 0.12))
+            crease.addQuadCurve(to: CGPoint(x: hw * 0.06, y: -len * 0.76), control: CGPoint(x: hw * 0.12, y: -len * 0.44))
+            ctx.saveGState()
+            ctx.setShadow(offset: CGSize(width: 0.8, height: 0.5), blur: 3.6, color: liveAlpha(pal.leaf[2], 0.85))
+            ctx.setStrokeColor(liveAlpha(pal.leaf[2], 0.72))
+            ctx.setLineWidth(3.0)
+            ctx.setLineCap(.round)
+            ctx.addPath(crease)
+            ctx.strokePath()
+            ctx.restoreGState()
+            ctx.setStrokeColor(liveAlpha(pal.leaf[2], 0.62))
+            ctx.setLineWidth(1.2)
+            ctx.setLineCap(.round)
+            ctx.addPath(crease)
+            ctx.strokePath()
+        }
+        // Soft darkened outer plush thickness wrap
+        ctx.saveGState()
+        ctx.setStrokeColor(liveAlpha(pal.leaf[2], 0.38))
+        ctx.setLineWidth(2.6)
+        ctx.setLineJoin(.round)
+        ctx.addPath(path)
+        ctx.strokePath()
+        ctx.restoreGState()
+        // 3D-locked coral fleece nap
+        drawPlushGrainOverlay(in: ctx, rect: leafRect, scaleX: 0.85, scaleY: 0.85, alpha: 0.96, blendMode: .softLight)
+        drawPlushGrainOverlay(in: ctx, rect: leafRect, offset: CGPoint(x: 5.0, y: -4.0), scaleX: 0.82, scaleY: 0.82, alpha: 0.26, blendMode: .overlay)
+        ctx.restoreGState()
+        drawSoftPlushEdge(in: ctx, path: path, edgeCol: pal.leaf[2], rimWidth: 1.4)
+    }
+
+    /// Thick plush brown stem helper (for Red Apple, Green Apple, Sweet Peach).
+    private static func drawPlushStem(in ctx: CGContext, path: CGPath, pal: LiveMojoPalette) {
+        let bb = path.boundingBox
+        ctx.saveGState()
+        ctx.addPath(path)
+        ctx.clip()
+        ctx.setFillColor(pal.stem[2])
+        ctx.fill(bb)
+        if let g = liveGrad([pal.stem[0], pal.stem[1], pal.stem[2]], [0.0, 0.55, 1.0]) {
+            ctx.drawLinearGradient(g, start: CGPoint(x: bb.minX, y: bb.minY), end: CGPoint(x: bb.maxX, y: bb.maxY),
+                                   options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+        }
+        drawPlushGrainOverlay(in: ctx, rect: bb, scaleX: 0.82, scaleY: 0.82, alpha: 0.88, blendMode: .softLight)
+        ctx.restoreGState()
+        drawSoftPlushEdge(in: ctx, path: path, edgeCol: pal.stem[2], rimWidth: 1.2)
+    }
+
+    /// Character-dispatched plush top accessory with full cat-ear 3D physics (`earFold`, `earTwitch`, `musicPhase`).
     static func drawLiveMojoTopAccessory(in ctx: CGContext, center: CGPoint, physics: CatPhysics, skin: SkinSpec, outlineOnly: Bool,
                                          yawRad: CGFloat, pitchRad: CGFloat, fold: CGFloat, twitch: CGFloat) {
+        let id = skin.mojoId
+        if id == "watermelon-bro" { return } // Official STAYREAL watermelon slice has a clean top rim (no leaf/vine!)
+
         let pal = livePalette(skin)
         let lieS = smoothstep(0.0, 1.0, max(0, min(1, physics.lieIntensity.value)))
         let scruff = max(0.0, min(1.0, physics.scruffDrag.value))
-        let liftScale: CGFloat = 1.0 - scruff * 0.22
-        let crownY: CGFloat = (-47.5 + scruff * 4.5) + lieS * 11.5
+        let liftScale: CGFloat = 1.0 - scruff * 0.18
         let foldOut = max(0.0, min(1.2, fold))
         let musicBounce = sin(physics.musicPhase * 2.0) * 0.14 * max(0, min(1, physics.musicIntensity))
-        let squashLag = (1.0 - physics.bodySquash.value) * 0.65
+        let squashLag = (1.0 - physics.bodySquash.value) * 0.60
+
+        // ---- Red Apple & Green Apple: visible plump curved brown stem (leaning slightly left) + ONE big plush emerald leaf right ----
+        if id == "red-apple" || id == "green-apple" {
+            let crownY: CGFloat = (-44.5 + scruff * 4.0) + lieS * 10.5
+            let base = projectHead3D(x: 0.0, y: crownY, z: -1.0, yawRad: yawRad, pitchRad: pitchRad).pt
+            let sway = sin(physics.time * 2.55) * 0.08 + sin(physics.time * 4.9 + 0.5) * 0.02
+            let stemRot = -0.14 + twitch * 1.4 + sway * 0.45 + musicBounce * 0.4
+            let leafRot = (id == "red-apple" ? 0.96 : 0.90) + foldOut * 0.38 + squashLag * 0.55 - twitch * 3.8 + sway + musicBounce
+            let leafLen: CGFloat = 35.0 * liftScale, leafHW: CGFloat = 14.5 * liftScale
+            let stemPath = CGMutablePath()
+            stemPath.move(to: CGPoint(x: -4.4, y: 5.0))
+            stemPath.addQuadCurve(to: CGPoint(x: -4.0, y: -19.5 * liftScale), control: CGPoint(x: -5.4, y: -8.0 * liftScale))
+            stemPath.addQuadCurve(to: CGPoint(x: 4.8, y: -19.0 * liftScale), control: CGPoint(x: 0.4, y: -22.5 * liftScale))
+            stemPath.addQuadCurve(to: CGPoint(x: 4.2, y: 5.0), control: CGPoint(x: 3.4, y: -7.0 * liftScale))
+            stemPath.closeSubpath()
+            let leafPath = livePlushOvalLeafPath(len: leafLen, hw: leafHW)
+
+            if outlineOnly {
+                guard whiteOutlineEnabled() else { return }
+                ctx.saveGState()
+                ctx.setStrokeColor(blackOutlineColor.cgColor)
+                ctx.setLineWidth(blackOutlineWidth * 2.0)
+                ctx.setLineJoin(.round)
+                ctx.saveGState()
+                ctx.translateBy(x: center.x + base.x, y: center.y + base.y)
+                ctx.rotate(by: stemRot)
+                ctx.addPath(stemPath); ctx.strokePath()
+                ctx.restoreGState()
+                ctx.saveGState()
+                ctx.translateBy(x: center.x + base.x + 3.0, y: center.y + base.y - 3.5)
+                ctx.rotate(by: leafRot)
+                ctx.addPath(leafPath); ctx.strokePath()
+                ctx.restoreGState()
+                ctx.restoreGState()
+                return
+            }
+            ctx.saveGState()
+            ctx.translateBy(x: center.x + base.x, y: center.y + base.y)
+            ctx.rotate(by: stemRot)
+            drawPlushStem(in: ctx, path: stemPath, pal: pal)
+            ctx.restoreGState()
+
+            ctx.saveGState()
+            ctx.translateBy(x: center.x + base.x + 3.0, y: center.y + base.y - 3.5)
+            ctx.rotate(by: leafRot)
+            drawThickPlushLeaf(in: ctx, path: leafPath, len: leafLen, hw: leafHW, pal: pal, drawCrease: true, dropShadow: true)
+            ctx.restoreGState()
+            return
+        }
+
+        // ---- Sweet Peach: visible round plush brown nub ON TOP of TWO pillowy lime-green horizontal leaves (`mojo_01.jpg`) ----
+        if id == "sweet-peach" {
+            let crownY: CGFloat = (-46.0 + scruff * 4.0) + lieS * 10.5
+            let base = projectHead3D(x: 0.0, y: crownY, z: -0.5, yawRad: yawRad, pitchRad: pitchRad).pt
+            let lSway = sin(physics.time * 2.65) * 0.075
+            let rSway = -sin(physics.time * 2.40 + 0.9) * 0.075
+            let lRot = -(1.28 + foldOut * 0.25 + squashLag * 0.4) + twitch * 3.5 + lSway - musicBounce * 0.8
+            let rRot = +(1.28 + foldOut * 0.25 + squashLag * 0.4) - twitch * 3.5 + rSway + musicBounce * 0.8
+            let leafLen: CGFloat = 31.0 * liftScale, leafHW: CGFloat = 13.0 * liftScale
+            let leafPath = livePlushOvalLeafPath(len: leafLen, hw: leafHW)
+            let nub = CGPath(roundedRect: CGRect(x: -6.2, y: -13.5 * liftScale, width: 12.4, height: 13.5 * liftScale),
+                             cornerWidth: 5.6, cornerHeight: 5.6, transform: nil)
+
+            if outlineOnly {
+                guard whiteOutlineEnabled() else { return }
+                ctx.saveGState()
+                ctx.setStrokeColor(blackOutlineColor.cgColor)
+                ctx.setLineWidth(blackOutlineWidth * 2.0)
+                ctx.setLineJoin(.round)
+                for (dx, rot) in [(-2.0, lRot), (2.0, rRot)] as [(CGFloat, CGFloat)] {
+                    ctx.saveGState()
+                    ctx.translateBy(x: center.x + base.x + dx, y: center.y + base.y + 4.0)
+                    ctx.rotate(by: rot)
+                    ctx.addPath(leafPath); ctx.strokePath()
+                    ctx.restoreGState()
+                }
+                ctx.saveGState()
+                ctx.translateBy(x: center.x + base.x, y: center.y + base.y - 4.5)
+                ctx.addPath(nub); ctx.strokePath()
+                ctx.restoreGState()
+                ctx.restoreGState()
+                return
+            }
+            for (dx, rot) in [(-2.0, lRot), (2.0, rRot)] as [(CGFloat, CGFloat)] {
+                ctx.saveGState()
+                ctx.translateBy(x: center.x + base.x + dx, y: center.y + base.y + 4.0)
+                ctx.rotate(by: rot)
+                drawThickPlushLeaf(in: ctx, path: leafPath, len: leafLen, hw: leafHW, pal: pal, drawCrease: false, dropShadow: true)
+                ctx.restoreGState()
+            }
+            // Round brown plush peach nub proudly perched ON TOP of the twin lime leaves (`mojo_01.jpg`!)
+            ctx.saveGState()
+            ctx.translateBy(x: center.x + base.x, y: center.y + base.y - 4.5)
+            drawPlushStem(in: ctx, path: nub, pal: pal)
+            ctx.restoreGState()
+            return
+        }
+
+        // ---- Shy Strawberry: upright plush stem + back side petals (front draping 3 petals draw IN FRONT of berry forehead in drawLiveMojoFace!) ----
+        if id == "shy-strawberry" {
+            let crownY: CGFloat = (-43.5 + scruff * 4.0) + lieS * 10.5
+            let base = projectHead3D(x: 0.0, y: crownY, z: 2.0, yawRad: yawRad * 0.72, pitchRad: pitchRad * 0.72).pt
+            let sway = sin(physics.time * 2.60) * 0.065
+            let stemRot = twitch * 2.2 + sway + musicBounce * 0.65
+            let flair = foldOut * 0.24 + squashLag * 0.35
+            let sidePetals: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [
+                (-3.0, -(1.32 - flair) + twitch * 2.6 + sway, 42.0 * liftScale, 14.2 * liftScale),
+                (3.0, (1.32 - flair) - twitch * 2.6 - sway, 42.0 * liftScale, 14.2 * liftScale)
+            ]
+            let stemPath = CGMutablePath()
+            stemPath.addRoundedRect(in: CGRect(x: -5.4, y: -19.5 * liftScale, width: 10.8, height: 21.5 * liftScale),
+                                    cornerWidth: 4.5, cornerHeight: 4.5)
+            if outlineOnly {
+                guard whiteOutlineEnabled() else { return }
+                ctx.saveGState()
+                ctx.setStrokeColor(blackOutlineColor.cgColor)
+                ctx.setLineWidth(blackOutlineWidth * 2.0)
+                ctx.setLineJoin(.round)
+                ctx.saveGState()
+                ctx.translateBy(x: center.x + base.x, y: center.y + base.y)
+                ctx.rotate(by: stemRot)
+                ctx.addPath(stemPath); ctx.strokePath()
+                ctx.restoreGState()
+                for (dx, rot, len, hw) in sidePetals {
+                    ctx.saveGState()
+                    ctx.translateBy(x: center.x + base.x + dx, y: center.y + base.y + 1.0)
+                    ctx.rotate(by: rot)
+                    ctx.addPath(livePlushOvalLeafPath(len: len, hw: hw)); ctx.strokePath()
+                    ctx.restoreGState()
+                }
+                ctx.restoreGState()
+                return
+            }
+            ctx.saveGState()
+            ctx.translateBy(x: center.x + base.x, y: center.y + base.y)
+            ctx.rotate(by: stemRot)
+            drawThickPlushLeaf(in: ctx, path: stemPath, len: 20.0 * liftScale, hw: 5.5, pal: pal, drawCrease: false, dropShadow: false)
+            ctx.restoreGState()
+            for (dx, rot, len, hw) in sidePetals {
+                ctx.saveGState()
+                ctx.translateBy(x: center.x + base.x + dx, y: center.y + base.y + 1.0)
+                ctx.rotate(by: rot)
+                drawThickPlushLeaf(in: ctx, path: livePlushOvalLeafPath(len: len, hw: hw), len: len, hw: hw, pal: pal, drawCrease: false, dropShadow: true)
+                ctx.restoreGState()
+            }
+            return
+        }
+
+        // ---- Banana Bro: chunky dark-brown plush crown stalk on the raised right banana peak (`mojo_01.jpg`) ----
+        if id == "banana-bro" {
+            let crownY: CGFloat = (-38.0 + scruff * 3.5) + lieS * 12.0
+            let base = projectHead3D(x: 42.0, y: crownY, z: 0.0, yawRad: yawRad * 0.5, pitchRad: pitchRad * 0.5).pt
+            let sway = sin(physics.time * 2.4) * 0.07
+            let rot = 0.28 + twitch * 2.6 + sway + musicBounce * 0.6
+            let stalk = CGMutablePath()
+            stalk.move(to: CGPoint(x: -10.5, y: 5.0))
+            stalk.addCurve(to: CGPoint(x: -11.5, y: -17.0 * liftScale), control1: CGPoint(x: -9.5, y: -5.0), control2: CGPoint(x: -13.0, y: -12.0))
+            stalk.addQuadCurve(to: CGPoint(x: 11.5, y: -17.0 * liftScale), control: CGPoint(x: 0.0, y: -23.0 * liftScale))
+            stalk.addCurve(to: CGPoint(x: 10.5, y: 5.0), control1: CGPoint(x: 13.0, y: -12.0), control2: CGPoint(x: 9.5, y: -5.0))
+            stalk.closeSubpath()
+            if outlineOnly {
+                guard whiteOutlineEnabled() else { return }
+                ctx.saveGState()
+                ctx.setStrokeColor(blackOutlineColor.cgColor)
+                ctx.setLineWidth(blackOutlineWidth * 2.0)
+                ctx.setLineJoin(.round)
+                ctx.translateBy(x: center.x + base.x, y: center.y + base.y)
+                ctx.rotate(by: rot)
+                ctx.addPath(stalk); ctx.strokePath()
+                ctx.restoreGState()
+                return
+            }
+            ctx.saveGState()
+            ctx.translateBy(x: center.x + base.x, y: center.y + base.y)
+            ctx.rotate(by: rot)
+            drawPlushStem(in: ctx, path: stalk, pal: pal)
+            ctx.restoreGState()
+            return
+        }
+
+        // ---- Cherry Twins: twin curved thick plush green stems meeting in Y-apex + single plush leaf fanning left (`mojo_01.jpg`) ----
+        if id == "cherry-twins" {
+            let crownY: CGFloat = (-17.0 - scruff * 6.0) + lieS * 11.0
+            let sway = sin(physics.time * 2.55) * 0.08 + musicBounce * 0.55
+            let apex = projectHead3D(x: 6.0 + sway * 14.0, y: crownY - 40.0 * liftScale, z: 0.0, yawRad: yawRad * 0.6, pitchRad: pitchRad * 0.6).pt
+            let lRoot = projectHead3D(x: -26.5, y: crownY + 2.0, z: 0.0, yawRad: yawRad * 0.5, pitchRad: pitchRad * 0.5).pt
+            let rRoot = projectHead3D(x: 26.5, y: crownY + 2.0, z: 0.0, yawRad: yawRad * 0.5, pitchRad: pitchRad * 0.5).pt
+            let stemW: CGFloat = 10.0 * liftScale
+            let lCurve = CGMutablePath()
+            lCurve.move(to: CGPoint(x: center.x + lRoot.x, y: center.y + lRoot.y))
+            lCurve.addQuadCurve(to: CGPoint(x: center.x + apex.x, y: center.y + apex.y),
+                                control: CGPoint(x: center.x + lRoot.x * 0.68, y: center.y + crownY - 24.0 * liftScale))
+            let rCurve = CGMutablePath()
+            rCurve.move(to: CGPoint(x: center.x + rRoot.x, y: center.y + rRoot.y))
+            rCurve.addQuadCurve(to: CGPoint(x: center.x + apex.x, y: center.y + apex.y),
+                                control: CGPoint(x: center.x + rRoot.x * 0.72, y: center.y + crownY - 24.0 * liftScale))
+            let lStem = lCurve.copy(strokingWithWidth: stemW, lineCap: .round, lineJoin: .round, miterLimit: 2)
+            let rStem = rCurve.copy(strokingWithWidth: stemW, lineCap: .round, lineJoin: .round, miterLimit: 2)
+            let leafLen: CGFloat = 31.0 * liftScale, leafHW: CGFloat = 12.2 * liftScale
+            let leafRot = -(1.12 + foldOut * 0.35 + squashLag * 0.45) + twitch * 3.8 + sway
+            let leafPath = livePlushOvalLeafPath(len: leafLen, hw: leafHW)
+            let capDot = CGPath(roundedRect: CGRect(x: center.x + apex.x - 7.5, y: center.y + apex.y - 6.5, width: 15.0, height: 11.5),
+                                cornerWidth: 5.0, cornerHeight: 5.0, transform: nil)
+            if outlineOnly {
+                guard whiteOutlineEnabled() else { return }
+                ctx.saveGState()
+                ctx.setStrokeColor(blackOutlineColor.cgColor)
+                ctx.setLineWidth(blackOutlineWidth * 2.0)
+                ctx.setLineJoin(.round)
+                ctx.addPath(lStem); ctx.strokePath()
+                ctx.addPath(rStem); ctx.strokePath()
+                ctx.addPath(capDot); ctx.strokePath()
+                ctx.saveGState()
+                ctx.translateBy(x: center.x + apex.x - 1.0, y: center.y + apex.y + 4.0)
+                ctx.rotate(by: leafRot)
+                ctx.addPath(leafPath); ctx.strokePath()
+                ctx.restoreGState()
+                ctx.restoreGState()
+                return
+            }
+            let greenPal = LiveMojoPalette(top: pal.leaf[0], mid: pal.leaf[1], bottom: pal.leaf[2], leaf: pal.leaf, blush: pal.blush, iris: pal.iris)
+            liveVelvet(in: ctx, path: lStem, pal: greenPal, shadow: false)
+            liveVelvet(in: ctx, path: rStem, pal: greenPal, shadow: false)
+            liveVelvet(in: ctx, path: capDot, pal: greenPal, shadow: false)
+            drawSoftPlushEdge(in: ctx, path: lStem, edgeCol: pal.leaf[2], rimWidth: 1.2)
+            drawSoftPlushEdge(in: ctx, path: rStem, edgeCol: pal.leaf[2], rimWidth: 1.2)
+            ctx.saveGState()
+            ctx.translateBy(x: center.x + apex.x - 1.0, y: center.y + apex.y + 4.0)
+            ctx.rotate(by: leafRot)
+            drawThickPlushLeaf(in: ctx, path: leafPath, len: leafLen, hw: leafHW, pal: pal, drawCrease: true, dropShadow: true)
+            ctx.restoreGState()
+            return
+        }
+
+        // ---- Little Chili: upright plush green chili stalk + puffy crimson ribbon bow (`mojo_12.jpg`, front scalloped calyx in drawLiveMojoFace!) ----
+        if id == "little-chili" {
+            let crownY: CGFloat = (-46.0 + scruff * 4.0) + lieS * 10.5
+            let base = projectHead3D(x: 0.0, y: crownY, z: 0.0, yawRad: yawRad * 0.72, pitchRad: pitchRad * 0.72).pt
+            let sway = sin(physics.time * 2.75) * 0.08
+            let rot = 0.08 + twitch * 2.8 + sway + musicBounce * 0.65
+            let stalk = CGMutablePath()
+            stalk.move(to: CGPoint(x: -5.0, y: 4.0))
+            stalk.addQuadCurve(to: CGPoint(x: -2.0, y: -23.0 * liftScale), control: CGPoint(x: -6.5, y: -10.0 * liftScale))
+            stalk.addQuadCurve(to: CGPoint(x: 9.0, y: -21.0 * liftScale), control: CGPoint(x: 4.0, y: -27.5 * liftScale))
+            stalk.addQuadCurve(to: CGPoint(x: 5.0, y: 4.0), control: CGPoint(x: 4.5, y: -9.0 * liftScale))
+            stalk.closeSubpath()
+            // Puffy red plush bow sitting playfully on the chili crown (exact detail from mojo_12.jpg!)
+            let bowL = livePlushOvalLeafPath(len: 20.0 * liftScale, hw: 10.5 * liftScale)
+            let bowR = livePlushOvalLeafPath(len: 20.0 * liftScale, hw: 10.5 * liftScale)
+            let knot = CGPath(ellipseIn: CGRect(x: -6.0, y: -15.5 * liftScale, width: 12.0, height: 11.0), transform: nil)
+            if outlineOnly {
+                guard whiteOutlineEnabled() else { return }
+                ctx.saveGState()
+                ctx.setStrokeColor(blackOutlineColor.cgColor)
+                ctx.setLineWidth(blackOutlineWidth * 2.0)
+                ctx.setLineJoin(.round)
+                ctx.translateBy(x: center.x + base.x, y: center.y + base.y)
+                ctx.rotate(by: rot)
+                ctx.addPath(stalk); ctx.strokePath()
+                ctx.saveGState(); ctx.translateBy(x: 4.0, y: -8.0 * liftScale); ctx.rotate(by: -0.95); ctx.addPath(bowL); ctx.strokePath(); ctx.restoreGState()
+                ctx.saveGState(); ctx.translateBy(x: 6.0, y: -8.0 * liftScale); ctx.rotate(by: 0.95); ctx.addPath(bowR); ctx.strokePath(); ctx.restoreGState()
+                ctx.addPath(knot); ctx.strokePath()
+                ctx.restoreGState()
+                return
+            }
+            ctx.saveGState()
+            ctx.translateBy(x: center.x + base.x, y: center.y + base.y)
+            ctx.rotate(by: rot)
+            drawThickPlushLeaf(in: ctx, path: stalk, len: 24.0 * liftScale, hw: 6.5, pal: pal, drawCrease: false, dropShadow: false)
+            let bowPal = LiveMojoPalette(top: liveColor(0xFF4452), mid: liveColor(0xDF1828), bottom: liveColor(0x9C0814),
+                                         leaf: [liveColor(0xFF4452), liveColor(0xDF1828), liveColor(0x9C0814)], blush: pal.blush, iris: pal.iris)
+            ctx.saveGState(); ctx.translateBy(x: 4.0, y: -8.0 * liftScale); ctx.rotate(by: -0.95)
+            drawThickPlushLeaf(in: ctx, path: bowL, len: 20.0 * liftScale, hw: 10.5 * liftScale, pal: bowPal, drawCrease: false, dropShadow: true)
+            ctx.restoreGState()
+            ctx.saveGState(); ctx.translateBy(x: 6.0, y: -8.0 * liftScale); ctx.rotate(by: 0.95)
+            drawThickPlushLeaf(in: ctx, path: bowR, len: 20.0 * liftScale, hw: 10.5 * liftScale, pal: bowPal, drawCrease: false, dropShadow: true)
+            ctx.restoreGState()
+            liveVelvet(in: ctx, path: knot, pal: bowPal, shadow: true)
+            ctx.restoreGState()
+            return
+        }
+
+        // ---- Bass Bro: black embroidered bass fretboard + 4 white strings + curved crimson headstock w/ 3 silver tuning pegs (`mojo_15.jpg`) ----
+        if id == "bass-bro" {
+            let bassScale: CGFloat = 1.0 - scruff * 0.25
+            let crownY: CGFloat = (-30.0 + scruff * 6.0) + lieS * 10.5
+            let base = projectHead3D(x: 0.0, y: crownY, z: -0.5, yawRad: yawRad * 0.55, pitchRad: pitchRad * 0.55).pt
+            let sway = sin(physics.time * 2.4) * 0.055 + musicBounce * 0.95
+            let rot = 0.04 + twitch * 2.4 + yawRad * 0.16 + sway
+            let neckH: CGFloat = 34.0 * bassScale
+            let neckPath = CGMutablePath()
+            neckPath.move(to: CGPoint(x: -10.5, y: 10.0))
+            neckPath.addLine(to: CGPoint(x: -7.8, y: -neckH))
+            neckPath.addLine(to: CGPoint(x: 7.8, y: -neckH))
+            neckPath.addLine(to: CGPoint(x: 10.5, y: 10.0))
+            neckPath.closeSubpath()
+            // Curved crimson bass headstock (`mojo_15.jpg`)
+            let hsY = -neckH
+            let headPath = CGMutablePath()
+            headPath.move(to: CGPoint(x: -8.2, y: hsY + 2.0))
+            headPath.addCurve(to: CGPoint(x: -12.0, y: hsY - 22.0 * bassScale),
+                              control1: CGPoint(x: -13.0, y: hsY - 5.0 * bassScale),
+                              control2: CGPoint(x: -14.5, y: hsY - 15.0 * bassScale))
+            headPath.addCurve(to: CGPoint(x: 9.5, y: hsY - 29.0 * bassScale),
+                              control1: CGPoint(x: -8.0, y: hsY - 31.0 * bassScale),
+                              control2: CGPoint(x: 4.5, y: hsY - 33.5 * bassScale))
+            headPath.addCurve(to: CGPoint(x: 12.0, y: hsY - 10.0 * bassScale),
+                              control1: CGPoint(x: 15.0, y: hsY - 25.0 * bassScale),
+                              control2: CGPoint(x: 15.5, y: hsY - 15.0 * bassScale))
+            headPath.addCurve(to: CGPoint(x: 8.2, y: hsY + 2.0),
+                              control1: CGPoint(x: 10.0, y: hsY - 5.0 * bassScale),
+                              control2: CGPoint(x: 9.0, y: hsY - 1.0 * bassScale))
+            headPath.closeSubpath()
+
+            if outlineOnly {
+                guard whiteOutlineEnabled() else { return }
+                ctx.saveGState()
+                ctx.setStrokeColor(blackOutlineColor.cgColor)
+                ctx.setLineWidth(blackOutlineWidth * 2.0)
+                ctx.setLineJoin(.round)
+                ctx.translateBy(x: center.x + base.x, y: center.y + base.y)
+                ctx.rotate(by: rot)
+                ctx.addPath(neckPath); ctx.strokePath()
+                ctx.addPath(headPath); ctx.strokePath()
+                ctx.restoreGState()
+                return
+            }
+            ctx.saveGState()
+            ctx.translateBy(x: center.x + base.x, y: center.y + base.y)
+            ctx.rotate(by: rot)
+            // Plush charcoal fretboard
+            let neckPal = LiveMojoPalette(top: pal.leaf[0], mid: pal.leaf[1], bottom: pal.leaf[2], leaf: pal.leaf, blush: pal.blush, iris: pal.iris)
+            liveVelvet(in: ctx, path: neckPath, pal: neckPal, shadow: false)
+            // Crisp embroidered white frets & 4 vertical bass strings
+            ctx.saveGState()
+            ctx.addPath(neckPath)
+            ctx.clip()
+            ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.78).cgColor)
+            ctx.setLineWidth(1.0)
+            for frac in [0.22, 0.50, 0.78] as [CGFloat] {
+                let fy = 6.0 - frac * (neckH + 4.0)
+                ctx.move(to: CGPoint(x: -11.0, y: fy)); ctx.addLine(to: CGPoint(x: 11.0, y: fy)); ctx.strokePath()
+            }
+            ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.68).cgColor)
+            ctx.setLineWidth(0.85)
+            for k in 0..<4 {
+                let t = (CGFloat(k) - 1.5) / 1.5
+                ctx.move(to: CGPoint(x: t * 6.2, y: 10.0))
+                ctx.addLine(to: CGPoint(x: t * 4.6, y: -neckH))
+                ctx.strokePath()
+            }
+            ctx.restoreGState()
+            // Plush crimson curved bass headstock + 3 metallic silver tuning pegs
+            liveVelvet(in: ctx, path: headPath, pal: pal, shadow: true)
+            drawSoftPlushEdge(in: ctx, path: headPath, edgeCol: pal.mid, rimWidth: 1.3)
+            for k in 0..<3 {
+                let py = hsY - (8.5 + CGFloat(k) * 7.8) * bassScale
+                let px: CGFloat = -2.0 + CGFloat(k) * 1.4
+                ctx.setFillColor(liveColor(0x464C56))
+                ctx.fillEllipse(in: CGRect(x: px - 3.3, y: py - 3.3, width: 6.6, height: 6.6))
+                ctx.setFillColor(liveColor(0xD4DAE4))
+                ctx.fillEllipse(in: CGRect(x: px - 2.3, y: py - 2.3, width: 4.6, height: 4.6))
+            }
+            ctx.restoreGState()
+            return
+        }
+
+        // ---- Pure Bunny: twin tall snowy-white plush bunny ears + signature mini STAYREAL carrot hairclip on left ear (`ref_0_00.jpg`) ----
+        if id == "pure-bunny" {
+            let crownY: CGFloat = (-42.0 + scruff * 4.0) + lieS * 10.5
+            let lBase = projectHead3D(x: -16.5, y: crownY + 2.0, z: -1.0, yawRad: yawRad, pitchRad: pitchRad).pt
+            let rBase = projectHead3D(x: 16.5, y: crownY + 2.0, z: -1.0, yawRad: yawRad, pitchRad: pitchRad).pt
+            let lSway = sin(physics.time * 2.65) * 0.075
+            let rSway = -sin(physics.time * 2.40 + 0.95) * 0.080
+            let lRot = -(0.22 + foldOut * 0.58 + squashLag * 0.55) + twitch * 4.2 + lSway - musicBounce
+            let rRot = +(0.22 + foldOut * 0.58 + squashLag * 0.55) - twitch * 4.0 + rSway + musicBounce
+            let earLen: CGFloat = 46.0 * liftScale * (1.0 - foldOut * 0.06)
+            let earHW: CGFloat = 12.2 * liftScale
+            let earPath = CGMutablePath()
+            earPath.move(to: CGPoint(x: -earHW * 0.72, y: 4.0))
+            earPath.addCurve(to: CGPoint(x: -earHW, y: -earLen * 0.62),
+                             control1: CGPoint(x: -earHW * 0.92, y: -earLen * 0.16),
+                             control2: CGPoint(x: -earHW * 1.06, y: -earLen * 0.40))
+            earPath.addCurve(to: CGPoint(x: 0.0, y: -earLen),
+                             control1: CGPoint(x: -earHW * 0.96, y: -earLen * 0.90),
+                             control2: CGPoint(x: -earHW * 0.52, y: -earLen))
+            earPath.addCurve(to: CGPoint(x: earHW, y: -earLen * 0.62),
+                             control1: CGPoint(x: earHW * 0.52, y: -earLen),
+                             control2: CGPoint(x: earHW * 0.96, y: -earLen * 0.90))
+            earPath.addCurve(to: CGPoint(x: earHW * 0.72, y: 4.0),
+                             control1: CGPoint(x: earHW * 1.06, y: -earLen * 0.40),
+                             control2: CGPoint(x: earHW * 0.92, y: -earLen * 0.16))
+            earPath.closeSubpath()
+
+            // Mini orange STAYREAL carrot hairclip pinned on the left bunny ear (`ref_0_00.jpg`!)
+            let clipCarrot = CGPath(ellipseIn: CGRect(x: -11.5, y: -6.5, width: 22.0, height: 13.5), transform: nil)
+
+            if outlineOnly {
+                guard whiteOutlineEnabled() else { return }
+                ctx.saveGState()
+                ctx.setStrokeColor(blackOutlineColor.cgColor)
+                ctx.setLineWidth(blackOutlineWidth * 2.0)
+                ctx.setLineJoin(.round)
+                for (b, rot) in [(lBase, lRot), (rBase, rRot)] as [(CGPoint, CGFloat)] {
+                    ctx.saveGState()
+                    ctx.translateBy(x: center.x + b.x, y: center.y + b.y)
+                    ctx.rotate(by: rot)
+                    ctx.addPath(earPath); ctx.strokePath()
+                    ctx.restoreGState()
+                }
+                // Include carrot clip in white outline
+                ctx.saveGState()
+                ctx.translateBy(x: center.x + lBase.x, y: center.y + lBase.y)
+                ctx.rotate(by: lRot)
+                ctx.translateBy(x: -5.5, y: -15.5 * liftScale)
+                ctx.rotate(by: -0.35)
+                ctx.addPath(clipCarrot); ctx.strokePath()
+                ctx.restoreGState()
+                ctx.restoreGState()
+                return
+            }
+
+            for (idx, item) in [(lBase, lRot), (rBase, rRot)].enumerated() {
+                ctx.saveGState()
+                ctx.translateBy(x: center.x + item.0.x, y: center.y + item.0.y)
+                ctx.rotate(by: item.1)
+                liveVelvet(in: ctx, path: earPath, pal: pal, shadow: false)
+                drawSoftPlushEdge(in: ctx, path: earPath, edgeCol: pal.bottom, rimWidth: 1.5)
+                // Pin signature mini orange STAYREAL Bubu carrot hairclip onto the left ear!
+                if idx == 0 {
+                    ctx.saveGState()
+                    ctx.translateBy(x: -5.5, y: -15.5 * liftScale)
+                    ctx.rotate(by: -0.35)
+                    let carrotPal = LiveMojoPalette(top: liveColor(0xFF9632), mid: liveColor(0xEE6E10), bottom: liveColor(0xC24804),
+                                                    leaf: [liveColor(0x5AC846), liveColor(0x2E9022), liveColor(0x185C12)], blush: pal.blush, iris: pal.iris)
+                    // 3 tiny green plush leaf puffs on the right end of the mini carrot
+                    for (dy, rotL) in [(-4.0, 0.65), (0.0, 1.55), (4.0, 2.35)] as [(CGFloat, CGFloat)] {
+                        ctx.saveGState()
+                        ctx.translateBy(x: 9.0, y: dy)
+                        ctx.rotate(by: rotL)
+                        let miniLeaf = livePlushOvalLeafPath(len: 8.5, hw: 3.4)
+                        drawThickPlushLeaf(in: ctx, path: miniLeaf, len: 8.5, hw: 3.4, pal: carrotPal, drawCrease: false, dropShadow: false)
+                        ctx.restoreGState()
+                    }
+                    liveVelvet(in: ctx, path: clipCarrot, pal: carrotPal, shadow: true)
+                    ctx.restoreGState()
+                }
+                ctx.restoreGState()
+            }
+            return
+        }
+
+        // ---- Bubu Orange & Bubu Blue (100% unchanged approved 3-wave scalloped radish leaves!) ----
+        let crownY: CGFloat = (-47.5 + scruff * 4.5) + lieS * 11.5
+        let bubuLiftScale: CGFloat = 1.0 - scruff * 0.22
+        let bubuSquashLag = (1.0 - physics.bodySquash.value) * 0.65
 
         struct LeafSpec {
             let base: CGPoint
@@ -1006,14 +2113,14 @@ extension CatRenderer {
         let midSway = sin(physics.time * 2.20 + 0.55) * 0.058
 
         // Natural asymmetric fan (left tilted slightly more, center upright, right broad & relaxed)
-        let leftRot = -(0.54 + foldOut * 0.52 + squashLag) + twitch * 4.5 + leftSway - musicBounce
-        let rightRot = +(0.45 + foldOut * 0.52 + squashLag) - twitch * 4.0 + rightSway + musicBounce
+        let leftRot = -(0.54 + foldOut * 0.52 + bubuSquashLag) + twitch * 4.5 + leftSway - musicBounce
+        let rightRot = +(0.45 + foldOut * 0.52 + bubuSquashLag) - twitch * 4.0 + rightSway + musicBounce
         let midRot = -0.04 + twitch * 2.2 + yawRad * 0.28 + midSway + musicBounce * 0.65
 
         // Gentle 5% trim from full STAYREAL plush crown while preserving pure round tops & varied widths
-        let leftLeaf = LeafSpec(base: leftBase, rot: leftRot, len: 47.5 * liftScale * (1.0 - foldOut * 0.07), hw: 11.6 * liftScale, variant: 0)
-        let midLeaf = LeafSpec(base: midBase, rot: midRot, len: 58.4 * liftScale * (1.0 - foldOut * 0.10), hw: 14.3 * liftScale, variant: 1)
-        let rightLeaf = LeafSpec(base: rightBase, rot: rightRot, len: 51.8 * liftScale * (1.0 - foldOut * 0.07), hw: 18.0 * liftScale, variant: 2)
+        let leftLeaf = LeafSpec(base: leftBase, rot: leftRot, len: 47.5 * bubuLiftScale * (1.0 - foldOut * 0.07), hw: 11.6 * bubuLiftScale, variant: 0)
+        let midLeaf = LeafSpec(base: midBase, rot: midRot, len: 58.4 * bubuLiftScale * (1.0 - foldOut * 0.10), hw: 14.3 * bubuLiftScale, variant: 1)
+        let rightLeaf = LeafSpec(base: rightBase, rot: rightRot, len: 51.8 * bubuLiftScale * (1.0 - foldOut * 0.07), hw: 18.0 * bubuLiftScale, variant: 2)
         let orderedLeaves: [LeafSpec] = yawRad < -0.25 ? [rightLeaf, midLeaf, leftLeaf] : [leftLeaf, midLeaf, rightLeaf]
 
         let stem = CGMutablePath()
@@ -1176,13 +2283,98 @@ extension CatRenderer {
         ctx.restoreGState()
     }
 
-    /// Full 3D expression face: two tall white embroidered eyes set close together + solid sky-blue irises +
-    /// thick `~` / `ω` mouth, driven by every physics expression channel.
+    /// Front-draping plush green calyx cap drawn IN FRONT of the berry/chili forehead (matches `mojo_13.jpg` & `mojo_12.jpg` 1:1!).
+    private static func drawLiveFrontCalyx(in ctx: CGContext, physics: CatPhysics, pal: LiveMojoPalette, isChili: Bool,
+                                           yawRad: CGFloat, pitchRad: CGFloat) {
+        let lieS = smoothstep(0.0, 1.0, max(0, min(1, physics.lieIntensity.value)))
+        let scruff = max(0.0, min(1.0, physics.scruffDrag.value))
+        let liftScale: CGFloat = 1.0 - scruff * 0.14
+        let crownY: CGFloat = (isChili ? -43.5 : -42.5) + scruff * 0.5 + lieS * 10.0
+        let base = projectHead3D(x: 0.0, y: crownY, z: 16.0, yawRad: yawRad * 0.72, pitchRad: pitchRad * 0.72).pt
+        let sway = sin(physics.time * 2.6) * 0.045
+        let petals: [(CGFloat, CGFloat, CGFloat, CGFloat, CGFloat, Bool)] = isChili ? [
+            (-16.0, 3.0, -2.35 + sway, 26.0 * liftScale, 11.5 * liftScale, false),
+            (16.0, 3.0, 2.35 - sway, 26.0 * liftScale, 11.5 * liftScale, false),
+            (0.0, 2.0, .pi + sway * 0.5, 25.0 * liftScale, 14.5 * liftScale, true)
+        ] : [
+            (-15.5, 3.5, -2.28 + sway, 31.0 * liftScale, 12.6 * liftScale, true),
+            (15.5, 3.5, 2.28 - sway, 31.0 * liftScale, 12.6 * liftScale, true),
+            (0.0, 3.0, .pi + sway * 0.4, 29.0 * liftScale, 15.2 * liftScale, true)
+        ]
+        for (dx, dy, rot, len, hw, crease) in petals {
+            ctx.saveGState()
+            ctx.translateBy(x: base.x + dx, y: base.y + dy)
+            ctx.rotate(by: rot)
+            drawThickPlushLeaf(in: ctx, path: livePlushOvalLeafPath(len: len, hw: hw), len: len, hw: hw, pal: pal, drawCrease: crease, dropShadow: true)
+            ctx.restoreGState()
+        }
+    }
+
+    /// Full 3D expression face: character-faithful default face + all 12+ dynamic physics expressions!
     static func drawLiveMojoFace(in ctx: CGContext, physics: CatPhysics, eyeTheme: EyeColorTheme, skin: SkinSpec,
                                  yawRad: CGFloat, pitchRad: CGFloat, scruffStartle: CGFloat, scruffWide: CGFloat, overrideSkinIris: Bool) {
         let pal = livePalette(skin)
-        // Raised slightly (`y: -5.5`) so eyes + mouth sit optically dead-centre on the round plush ball!
-        let face = projectHead3D(x: 0.0, y: -5.5, z: 24.0, yawRad: yawRad * 0.72, pitchRad: pitchRad * 0.78).pt
+        let id = skin.mojoId
+
+        // Front-draping plush calyx cap for Shy Strawberry & Little Chili (drawn in front of body, right above eyes!)
+        if id == "shy-strawberry" || id == "little-chili" {
+            drawLiveFrontCalyx(in: ctx, physics: physics, pal: pal, isChili: id == "little-chili", yawRad: yawRad, pitchRad: pitchRad)
+        }
+
+        // Cherry Twins: TWO synchronized live expressive faces, one on each snuggled cherry!
+        if id == "cherry-twins" {
+            let lieS = smoothstep(0.0, 1.0, max(0, min(1, physics.lieIntensity.value)))
+            let scruff = max(0.0, min(1, physics.scruffDrag.value))
+            let cy: CGFloat = (12.0 - scruff * 6.0) + lieS * 5.0
+            for side in [-1.0, 1.0] as [CGFloat] {
+                let cx: CGFloat = side * (26.5 - scruff * 2.5)
+                let fp = projectHead3D(x: cx, y: cy, z: 22.0, yawRad: yawRad * 0.65, pitchRad: pitchRad * 0.72).pt
+                ctx.saveGState()
+                ctx.translateBy(x: fp.x, y: fp.y)
+                ctx.scaleBy(x: 0.64 * max(0.42, cos(yawRad)), y: 0.64 * max(0.58, cos(pitchRad)))
+                drawLiveMojoFaceUnit(in: ctx, physics: physics, skin: skin, pal: pal,
+                                     scruffStartle: scruffStartle, scruffWide: scruffWide, isTwin: true, showAngerMark: side > 0)
+                ctx.restoreGState()
+            }
+            let _ = eyeTheme; let _ = overrideSkinIris
+            return
+        }
+
+        let faceX: CGFloat = (id == "banana-bro") ? 3.5 : 0.0
+        let faceY: CGFloat
+        let faceScale: CGFloat
+        switch id {
+        case "shy-strawberry": faceY = 5.5; faceScale = 0.96
+        case "watermelon-bro": faceY = -9.5; faceScale = 0.96
+        case "banana-bro": faceY = 7.5; faceScale = 0.84
+        case "little-chili": faceY = 2.0; faceScale = 0.94
+        case "bass-bro": faceY = -1.5; faceScale = 0.92
+        case "pure-bunny": faceY = -7.5; faceScale = 0.98
+        default: faceY = -5.5; faceScale = 1.0
+        }
+        let face = projectHead3D(x: faceX, y: faceY, z: 24.0, yawRad: yawRad * 0.72, pitchRad: pitchRad * 0.78).pt
+        ctx.saveGState()
+        ctx.translateBy(x: face.x, y: face.y)
+        ctx.scaleBy(x: faceScale * max(0.35, cos(yawRad)), y: faceScale * max(0.55, cos(pitchRad)))
+        drawLiveMojoFaceUnit(in: ctx, physics: physics, skin: skin, pal: pal,
+                             scruffStartle: scruffStartle, scruffWide: scruffWide, isTwin: false, showAngerMark: true)
+        ctx.restoreGState()
+        let _ = eyeTheme; let _ = overrideSkinIris
+    }
+
+    /// Core live expression unit (drawn once per single doll, or twice in sync for Cherry Twins!).
+    private static func drawLiveMojoFaceUnit(in ctx: CGContext, physics: CatPhysics, skin: SkinSpec, pal: LiveMojoPalette,
+                                             scruffStartle: CGFloat, scruffWide: CGFloat, isTwin: Bool, showAngerMark: Bool) {
+        let id = skin.mojoId
+        let isWatermelon = (id == "watermelon-bro")
+        let isStrawberry = (id == "shy-strawberry")
+        let isApple = (id == "red-apple" || id == "green-apple")
+        let isPeach = (id == "sweet-peach")
+        let isBanana = (id == "banana-bro")
+        let isChili = (id == "little-chili")
+        let isBass = (id == "bass-bro")
+        let isBunny = (id == "pure-bunny")
+
         let dizzy = max(0, min(1, max(physics.dizzyIntensity.value, physics.scruffDizzyIntensity.value)))
         let happy = physics.isHappyClosedEyes
         let squint = physics.isBlissfulSquint
@@ -1194,29 +2386,48 @@ extension CatRenderer {
         let password = physics.passwordFieldFocused
         let sleeping = physics.sleepiness >= 0.85
 
-        // Two signature STAYREAL Bubu expressions:
+        // Two signature STAYREAL expressions:
         // 1) Fierce gritted-teeth smirk (Image #1): triggers on fast-typing anger bursts!
         let fierceGrin = (anger > 0.25) && dizzy < 0.28 && !password && !sleeping && !happy && !squint && yawn < 0.05 && startle < 0.25
         // 2) Starry-eyed excited laughing/singing mouth (Image #2):
-        //    Triggers ONLY transiently on active cursor-chase hunting OR brief ~3.2s celebratory chorus bursts
-        //    every ~25s while music plays (`musicPhase` advances at 5.86 rad/s → 146.5 rad ≈ 25s) — NEVER locks the face permanently!
+        //    Triggers ONLY transiently on active cursor-chase hunting OR brief ~3.2s celebratory chorus bursts every ~25s while music plays!
         let musicCycle = abs(physics.musicPhase).truncatingRemainder(dividingBy: 146.5)
         let musicChorusBurst = (music > 0.55) && (musicCycle >= 0.8 && musicCycle <= 19.5)
         let starryExcited = ((physics.huntIntensity.value > 0.30) || musicChorusBurst)
             && !fierceGrin && dizzy < 0.28 && !password && !sleeping && !happy && !squint && yawn < 0.05 && startle < 0.25
 
-        ctx.saveGState()
-        ctx.translateBy(x: face.x, y: face.y)
-        ctx.scaleBy(x: max(0.35, cos(yawRad)), y: max(0.55, cos(pitchRad)))
-
-        // blush (brightens when happy or starry-excited; tucked snugly inside trimmer cheeks)
-        ctx.setFillColor(pal.blush)
-        ctx.fillEllipse(in: CGRect(x: -27.5, y: 7.0, width: 10.0, height: 5.6))
-        ctx.fillEllipse(in: CGRect(x: 17.5, y: 7.0, width: 10.0, height: 5.6))
-        if happy || squint || starryExcited {
-            ctx.setFillColor(NSColor.white.withAlphaComponent(0.35).cgColor)
-            ctx.fillEllipse(in: CGRect(x: -26.5, y: 7.5, width: 8.0, height: 4.6))
-            ctx.fillEllipse(in: CGRect(x: 18.5, y: 7.5, width: 8.0, height: 4.6))
+        // Per-character official STAYREAL plush cheek blush
+        if id == "red-apple" || isStrawberry || isPeach {
+            let count = isPeach ? 3 : 2
+            ctx.setStrokeColor(pal.blush)
+            ctx.setLineWidth(isPeach ? 1.7 : 2.1)
+            ctx.setLineCap(.round)
+            for side in [-1.0, 1.0] as [CGFloat] {
+                let bx: CGFloat = side * (isPeach ? 22.5 : 23.0)
+                for k in 0..<count {
+                    let dx = CGFloat(k - (count - 1) / 2) * (isPeach ? 3.4 : 4.2) + (count == 2 ? (k == 0 ? -1.8 : 1.8) : 0)
+                    ctx.move(to: CGPoint(x: bx + dx - 1.2 * side, y: 10.5))
+                    ctx.addLine(to: CGPoint(x: bx + dx + 1.5 * side, y: 5.5))
+                    ctx.strokePath()
+                }
+            }
+        } else if id == "green-apple" || isChili || isBunny {
+            // Bold round plush cheek ovals (`mojo_09.jpg` Green Apple orange, `mojo_12.jpg` Chili pink, `ref_0_00.jpg` Bunny rosy pink)
+            let bx: CGFloat = isBunny ? 26.0 : (isChili ? 24.5 : 23.0)
+            let bw: CGFloat = isChili ? 12.0 : 10.5
+            let bh: CGFloat = isChili ? 9.0 : 7.0
+            ctx.setFillColor(pal.blush)
+            ctx.fillEllipse(in: CGRect(x: -bx - bw * 0.5, y: 6.0, width: bw, height: bh))
+            ctx.fillEllipse(in: CGRect(x: bx - bw * 0.5, y: 6.0, width: bw, height: bh))
+        } else if !isWatermelon && !isBanana && !isBass {
+            ctx.setFillColor(pal.blush)
+            ctx.fillEllipse(in: CGRect(x: -27.5, y: 7.0, width: 10.0, height: 5.6))
+            ctx.fillEllipse(in: CGRect(x: 17.5, y: 7.0, width: 10.0, height: 5.6))
+            if happy || squint || starryExcited {
+                ctx.setFillColor(NSColor.white.withAlphaComponent(0.35).cgColor)
+                ctx.fillEllipse(in: CGRect(x: -26.5, y: 7.5, width: 8.0, height: 4.6))
+                ctx.fillEllipse(in: CGRect(x: 18.5, y: 7.5, width: 8.0, height: 4.6))
+            }
         }
 
         ctx.setLineCap(.round)
@@ -1224,66 +2435,50 @@ extension CatRenderer {
         let inkW: CGFloat = 4.2
 
         // ---- Mouth (y = +16.5, right under the eyes) ----
-        let mouthY: CGFloat = 16.5
+        let mouthY: CGFloat = isBunny ? 10.5 : 16.5
         if startle > 0.25 {
-            // startled little `o` (scruff-lifted)
             let r: CGFloat = 3.4 + startle * 1.6
             ctx.setFillColor(liveMojoInkCG)
             ctx.fillEllipse(in: CGRect(x: -r, y: mouthY - r * 1.15, width: r * 2, height: r * 2.3))
             ctx.setFillColor(liveColor(0xD9463F))
             ctx.fillEllipse(in: CGRect(x: -r * 0.5, y: mouthY + r * 0.15, width: r, height: r * 0.9))
         } else if starryExcited {
-            // Official STAYREAL Image #2: tall, deep asymmetric open joyful mouth with upward left flick + big pink heart-notched tongue!
             let beatOpen: CGFloat = 1.0 + (music > 0.38 ? sin(physics.musicPhase * 2.0) * 0.07 : 0.0)
             ctx.saveGState()
             ctx.translateBy(x: 0.0, y: mouthY + 4.8)
             ctx.scaleBy(x: 1.0, y: beatOpen)
             let mouth = CGMutablePath()
-            // Upper lip starts slightly lower on left, sweeps cleanly across; left wall straighter/steeper, right cheek fuller & rounder
             mouth.move(to: CGPoint(x: -13.2, y: -5.8))
             mouth.addQuadCurve(to: CGPoint(x: 11.2, y: -6.4), control: CGPoint(x: -1.0, y: -4.0))
             mouth.addCurve(to: CGPoint(x: 1.6, y: 17.5), control1: CGPoint(x: 17.8, y: 0.8), control2: CGPoint(x: 16.8, y: 16.8))
             mouth.addCurve(to: CGPoint(x: -13.2, y: -5.8), control1: CGPoint(x: -10.8, y: 18.2), control2: CGPoint(x: -12.2, y: 5.0))
             mouth.closeSubpath()
-            // Jet-black mouth interior
             ctx.setFillColor(liveMojoInkCG)
-            ctx.addPath(mouth)
-            ctx.fillPath()
-            // Large rosy-pink heart-notched tongue filling the lower-right 68%, leaving the iconic black crescent upper-left!
+            ctx.addPath(mouth); ctx.fillPath()
             ctx.saveGState()
-            ctx.addPath(mouth)
-            ctx.clip()
+            ctx.addPath(mouth); ctx.clip()
             let tongue = CGMutablePath()
             tongue.move(to: CGPoint(x: -10.5, y: 19.0))
-            // Left lobe rising smoothly into the unmistakable V/heart notch slightly left of centre
             tongue.addCurve(to: CGPoint(x: -1.4, y: 3.6), control1: CGPoint(x: -11.5, y: 4.5), control2: CGPoint(x: -5.5, y: -0.5))
-            // Right lobe rising taller & fuller across the right cheek of the mouth
             tongue.addCurve(to: CGPoint(x: 15.0, y: 17.0), control1: CGPoint(x: 3.5, y: -3.2), control2: CGPoint(x: 16.0, y: 0.0))
             tongue.closeSubpath()
             ctx.setFillColor(liveColor(0xE47D94))
-            ctx.addPath(tongue)
-            ctx.fillPath()
-            // Crisp dark embroidered line along the tongue's upper heart-notch edge
+            ctx.addPath(tongue); ctx.fillPath()
             ctx.setStrokeColor(liveMojoInkCG)
             ctx.setLineWidth(1.5)
-            ctx.addPath(tongue)
-            ctx.strokePath()
+            ctx.addPath(tongue); ctx.strokePath()
             ctx.restoreGState()
-            // Thick dark embroidered lip outline + signature upward smile flick on the left corner
             ctx.setStrokeColor(liveMojoInkCG)
             ctx.setLineWidth(3.0)
-            ctx.addPath(mouth)
-            ctx.strokePath()
+            ctx.addPath(mouth); ctx.strokePath()
             ctx.move(to: CGPoint(x: -16.8, y: -9.2))
             ctx.addQuadCurve(to: CGPoint(x: -12.6, y: -5.6), control: CGPoint(x: -15.6, y: -6.2))
             ctx.strokePath()
             ctx.restoreGState()
         } else if fierceGrin {
-            // Official STAYREAL Image #1: exact cheeky slanted wedge gritted-teeth smirk (narrower on left, taller/rounder on right, tilted up-right!)
             ctx.saveGState()
             ctx.translateBy(x: 1.5, y: mouthY + 1.5)
             let teeth = CGMutablePath()
-            // Narrow rounded left tip -> sweeps UPWARD to the right -> plump tall rounded right side -> smooth lower arc back left
             teeth.move(to: CGPoint(x: -11.2, y: 0.4))
             teeth.addQuadCurve(to: CGPoint(x: 10.6, y: -4.8), control: CGPoint(x: -0.2, y: -2.0))
             teeth.addCurve(to: CGPoint(x: 11.0, y: 5.4), control1: CGPoint(x: 13.8, y: -4.2), control2: CGPoint(x: 14.4, y: 3.8))
@@ -1291,26 +2486,20 @@ extension CatRenderer {
             teeth.addCurve(to: CGPoint(x: -11.2, y: 0.4), control1: CGPoint(x: -13.0, y: 4.0), control2: CGPoint(x: -13.2, y: 1.2))
             teeth.closeSubpath()
             ctx.setFillColor(NSColor.white.cgColor)
-            ctx.addPath(teeth)
-            ctx.fillPath()
-            // Clenched teeth bite line sweeping gently upward left-to-right across the center
+            ctx.addPath(teeth); ctx.fillPath()
             ctx.saveGState()
-            ctx.addPath(teeth)
-            ctx.clip()
+            ctx.addPath(teeth); ctx.clip()
             ctx.setStrokeColor(liveMojoInkCG)
             ctx.setLineWidth(1.8)
             ctx.move(to: CGPoint(x: -12.5, y: 2.6))
             ctx.addQuadCurve(to: CGPoint(x: 13.5, y: -0.4), control: CGPoint(x: 0.8, y: 1.8))
             ctx.strokePath()
             ctx.restoreGState()
-            // Bold crisp black embroidered outer border matching official STAYREAL plush!
             ctx.setStrokeColor(liveMojoInkCG)
             ctx.setLineWidth(3.1)
-            ctx.addPath(teeth)
-            ctx.strokePath()
+            ctx.addPath(teeth); ctx.strokePath()
             ctx.restoreGState()
         } else if yawn > 0.03 && !password && dizzy < 0.28 {
-            // big round yawn (y = +17.0): ink ring, deep mouth, small tongue — never touches the eyes
             let rr = 4.0 + yawn * 6.0
             let y = mouthY + 0.5 + yawn * 1.0
             ctx.setFillColor(liveMojoInkCG)
@@ -1325,12 +2514,78 @@ extension CatRenderer {
             ctx.move(to: CGPoint(x: -7.5, y: mouthY))
             ctx.addCurve(to: CGPoint(x: 7.5, y: mouthY), control1: CGPoint(x: -4.0, y: mouthY - 3.0), control2: CGPoint(x: 4.0, y: mouthY + 3.5))
             ctx.strokePath()
-        } else {
-            // signature thick round `ω` (±13.5)
-            let lift: CGFloat = (happy ? 1.5 : 0.0) + (squint ? 1.0 : 0.0) + (sleeping ? 0.5 : 0)
-            let spread = anger > 0.15 ? 0.80 : 1.0
+        } else if isWatermelon {
             ctx.setStrokeColor(liveMojoInkCG)
-            ctx.setLineWidth(inkW)
+            ctx.setLineWidth(3.3)
+            let my = mouthY - 1.5
+            ctx.move(to: CGPoint(x: -17.5, y: my + 2.5))
+            ctx.addQuadCurve(to: CGPoint(x: -8.8, y: my - 3.2), control: CGPoint(x: -13.2, y: my - 3.6))
+            ctx.addQuadCurve(to: CGPoint(x: 0.0, y: my + 3.0), control: CGPoint(x: -4.4, y: my + 3.4))
+            ctx.addQuadCurve(to: CGPoint(x: 8.8, y: my - 3.2), control: CGPoint(x: 4.4, y: my - 3.6))
+            ctx.addQuadCurve(to: CGPoint(x: 17.5, y: my + 2.5), control: CGPoint(x: 13.2, y: my + 3.4))
+            ctx.strokePath()
+        } else if isBanana {
+            // Official STAYREAL Banana Bro (`mojo_01.jpg` / `mojo_09.jpg`): wide cheeky crescent grin + glossy sky-blue drool drop!
+            ctx.setStrokeColor(liveMojoInkCG)
+            ctx.setLineWidth(3.5)
+            ctx.move(to: CGPoint(x: -15.5, y: mouthY - 4.0))
+            ctx.addQuadCurve(to: CGPoint(x: 16.5, y: mouthY - 6.0), control: CGPoint(x: 1.5, y: mouthY + 8.5))
+            ctx.strokePath()
+            // Playful sky-blue drool drop hanging from the crescent smile
+            let drop = CGMutablePath()
+            drop.move(to: CGPoint(x: -1.5, y: mouthY + 1.0))
+            drop.addCurve(to: CGPoint(x: -5.5, y: mouthY + 12.5), control1: CGPoint(x: 1.0, y: mouthY + 6.5), control2: CGPoint(x: -1.0, y: mouthY + 13.5))
+            drop.addCurve(to: CGPoint(x: -1.5, y: mouthY + 1.0), control1: CGPoint(x: -9.5, y: mouthY + 11.5), control2: CGPoint(x: -5.5, y: mouthY + 4.5))
+            drop.closeSubpath()
+            ctx.setFillColor(liveColor(0x46C8FF))
+            ctx.addPath(drop); ctx.fillPath()
+            ctx.setStrokeColor(liveMojoInkCG)
+            ctx.setLineWidth(1.8)
+            ctx.addPath(drop); ctx.strokePath()
+        } else if isChili {
+            // Official STAYREAL Little Chili (`mojo_12.jpg`): cheeky upturned smile with cute right cheek dimple hook!
+            ctx.setStrokeColor(liveMojoInkCG)
+            ctx.setLineWidth(3.6)
+            ctx.move(to: CGPoint(x: -10.5, y: mouthY - 2.0))
+            ctx.addQuadCurve(to: CGPoint(x: 8.5, y: mouthY - 1.5), control: CGPoint(x: -1.0, y: mouthY + 6.2))
+            ctx.strokePath()
+            ctx.move(to: CGPoint(x: 11.5, y: mouthY - 4.5))
+            ctx.addQuadCurve(to: CGPoint(x: 10.5, y: mouthY + 3.2), control: CGPoint(x: 6.5, y: mouthY - 0.8))
+            ctx.strokePath()
+        } else if isBass {
+            // Official STAYREAL Bass Bro (`mojo_15.jpg`): rockstar slanted grin with white tooth flash on right corner!
+            let smirk = CGMutablePath()
+            smirk.move(to: CGPoint(x: -11.5, y: mouthY + 2.5))
+            smirk.addQuadCurve(to: CGPoint(x: 12.0, y: mouthY - 4.8), control: CGPoint(x: 1.0, y: mouthY - 1.5))
+            smirk.addCurve(to: CGPoint(x: 11.2, y: mouthY + 3.2), control1: CGPoint(x: 14.2, y: mouthY - 3.0), control2: CGPoint(x: 14.0, y: mouthY + 2.2))
+            smirk.addQuadCurve(to: CGPoint(x: -11.5, y: mouthY + 2.5), control: CGPoint(x: 0.0, y: mouthY + 4.2))
+            smirk.closeSubpath()
+            ctx.setFillColor(NSColor.white.cgColor)
+            ctx.addPath(smirk); ctx.fillPath()
+            ctx.setStrokeColor(liveMojoInkCG)
+            ctx.setLineWidth(3.0)
+            ctx.addPath(smirk); ctx.strokePath()
+        } else if isApple || isStrawberry {
+            let lift: CGFloat = (happy ? 1.4 : 0.0) + (squint ? 1.0 : 0.0)
+            ctx.setStrokeColor(liveMojoInkCG)
+            ctx.setLineWidth(3.6)
+            ctx.move(to: CGPoint(x: -6.8, y: mouthY - 2.6 - lift))
+            ctx.addQuadCurve(to: CGPoint(x: 0.0, y: mouthY + 3.2 - lift), control: CGPoint(x: -3.2, y: mouthY + 2.4 - lift))
+            ctx.addQuadCurve(to: CGPoint(x: 6.8, y: mouthY - 2.6 - lift), control: CGPoint(x: 3.2, y: mouthY + 2.4 - lift))
+            ctx.strokePath()
+        } else if isPeach || isTwin {
+            let lift: CGFloat = (happy ? 1.4 : 0.0) + (squint ? 1.0 : 0.0)
+            ctx.setStrokeColor(liveMojoInkCG)
+            ctx.setLineWidth(isTwin ? 4.2 : 3.5)
+            ctx.move(to: CGPoint(x: -7.5, y: mouthY - 2.2 - lift))
+            ctx.addQuadCurve(to: CGPoint(x: 7.5, y: mouthY - 2.2 - lift), control: CGPoint(x: 0.0, y: mouthY + 6.4 - lift))
+            ctx.strokePath()
+        } else {
+            // signature thick round `ω` (±13.5 for Bubu, compact ±10.5 for Pure Bunny)
+            let lift: CGFloat = (happy ? 1.5 : 0.0) + (squint ? 1.0 : 0.0) + (sleeping ? 0.5 : 0)
+            let spread: CGFloat = (anger > 0.15 ? 0.80 : 1.0) * (isBunny ? 0.78 : 1.0)
+            ctx.setStrokeColor(liveMojoInkCG)
+            ctx.setLineWidth(isBunny ? 3.5 : inkW)
             ctx.move(to: CGPoint(x: -13.5 * spread, y: mouthY - 2.5 - lift))
             ctx.addCurve(to: CGPoint(x: 0, y: mouthY + 2.6 - lift),
                          control1: CGPoint(x: -12.0 * spread, y: mouthY + 6.0 - lift), control2: CGPoint(x: -4.0 * spread, y: mouthY + 6.6 - lift))
@@ -1339,13 +2594,17 @@ extension CatRenderer {
             ctx.strokePath()
         }
 
-        // ---- Eyes (centres x = ±11.2, y = -3; white rx 8.8 ry 13.8; iris rx 5.2 ry 8.8) ----
+        // ---- Eyes ----
         let open = 1.0 - max(0.0, min(1.0, physics.effectiveEyeClosure))
         let gaze = physics.eyeGaze.point
         let gazeX = max(-1.0, min(1.0, gaze.x)) * 2.4
         let gazeY = max(-1.0, min(1.0, gaze.y)) * 3.2
-        let grow = (hunt * 0.20 + startle * 0.12) // hunt / lifted: iris grows 1.2×
-        let whiteRX = 8.8 + grow * 2.0, whiteRY = 13.8 + grow * 2.0
+        let grow = (hunt * 0.20 + startle * 0.12)
+        let eyeSep: CGFloat = isBunny ? 16.5 : (isTwin ? 13.0 : 11.2)
+        let whiteRX = (isTwin ? 9.6 : 8.8) + grow * 2.0
+        let whiteRY = (isTwin ? 11.8 : 13.8) + grow * 2.0
+        let calmWinkRight = (isChili || isBass) && !starryExcited && !fierceGrin && startle < 0.25 && dizzy < 0.28 && !happy && !squint && !sleeping && !password && open > 0.25
+
         let closedArc: (CGFloat) -> Void = { x in
             ctx.saveGState()
             ctx.translateBy(x: x, y: -1.0)
@@ -1356,7 +2615,7 @@ extension CatRenderer {
             ctx.strokePath()
             ctx.restoreGState()
         }
-        for x in [-11.2, 11.2] as [CGFloat] {
+        for x in [-eyeSep, eyeSep] as [CGFloat] {
             if dizzy > 0.28 && !password {
                 ctx.saveGState()
                 ctx.translateBy(x: x, y: -3.0)
@@ -1382,7 +2641,6 @@ extension CatRenderer {
                 continue
             }
             if happy || squint {
-                // happy `^ ^`
                 ctx.saveGState()
                 ctx.translateBy(x: x, y: -3.0)
                 ctx.setStrokeColor(liveMojoInkCG)
@@ -1397,8 +2655,42 @@ extension CatRenderer {
                 closedArc(x)
                 continue
             }
+            // Official Little Chili (`mojo_12.jpg`) & Bass Bro (`mojo_15.jpg`) signature right-eye wink!
+            if calmWinkRight && x > 0 {
+                ctx.saveGState()
+                ctx.translateBy(x: x + 1.0, y: -2.0)
+                ctx.setStrokeColor(liveMojoInkCG)
+                ctx.setLineWidth(3.6)
+                if isBass {
+                    // Rockstar `<` angled wink (`mojo_15.jpg`)
+                    ctx.move(to: CGPoint(x: 7.5, y: -5.5))
+                    ctx.addQuadCurve(to: CGPoint(x: -6.5, y: 0.0), control: CGPoint(x: 0.0, y: -3.0))
+                    ctx.addQuadCurve(to: CGPoint(x: 7.5, y: 5.5), control: CGPoint(x: 0.0, y: 3.0))
+                } else {
+                    // Cute playful `⌒` wink (`mojo_12.jpg`)
+                    ctx.move(to: CGPoint(x: -7.8, y: 1.5))
+                    ctx.addQuadCurve(to: CGPoint(x: 8.2, y: 2.5), control: CGPoint(x: 0.2, y: -7.2))
+                }
+                ctx.strokePath()
+                ctx.restoreGState()
+                continue
+            }
+            // Pure Bunny calm eyes (`ref_0_00.jpg`): wide-set solid glossy jet-black vertical ovals directly on snowy-white fur!
+            if isBunny && !starryExcited {
+                let bx = x + gazeX * 0.85, by = -3.0 + gazeY * 0.85
+                let bRx: CGFloat = 6.2 + grow * 1.4, bRy: CGFloat = 9.4 + grow * 1.6
+                let bEye = CGRect(x: bx - bRx, y: by - bRy, width: bRx * 2, height: bRy * 2)
+                ctx.setFillColor(liveMojoInkCG)
+                ctx.fillEllipse(in: bEye)
+                ctx.setFillColor(NSColor.white.withAlphaComponent(0.92).cgColor)
+                ctx.fillEllipse(in: CGRect(x: bx - bRx * 0.45, y: by - bRy * 0.56, width: 3.2, height: 4.0))
+                if open < 0.98 {
+                    liveEyelid(in: ctx, eye: bEye, open: open, pal: pal)
+                }
+                continue
+            }
+
             let eye = CGRect(x: x - whiteRX, y: -3.0 - whiteRY, width: whiteRX * 2, height: whiteRY * 2)
-            // white embroidered oval, no ink frame — only a faint soft edge
             ctx.saveGState()
             ctx.setShadow(offset: CGSize(width: 0, height: 0.8), blur: 1.4, color: NSColor.black.withAlphaComponent(0.22).cgColor)
             ctx.setFillColor(NSColor.white.cgColor)
@@ -1407,22 +2699,21 @@ extension CatRenderer {
             ctx.saveGState()
             ctx.addPath(CGPath(ellipseIn: eye, transform: nil))
             ctx.clip()
-            // solid sky-blue iris centred inside THIS eye (`x`, `-3.0`) + cursor gaze offset
-            let irisRX = (5.2 + grow * 2.2), irisRY = (8.8 + grow * 2.8)
+            let irisRX = ((isTwin ? 6.2 : 5.2) + grow * 2.2), irisRY = ((isTwin ? 7.8 : 8.8) + grow * 2.8)
             let irisCX = x + gazeX, irisCY = -3.0 + gazeY
             let iris = CGRect(x: irisCX - irisRX, y: irisCY - irisRY, width: irisRX * 2, height: irisRY * 2)
-            if let g = liveGrad([pal.iris[0], pal.iris[1]], [0.0, 1.0]) {
+            let irisCols: [CGColor] = starryExcited ? [liveColor(0x1D8DF2), liveColor(0x0857B8)] : [pal.iris[0], pal.iris[1]]
+            if let g = liveGrad(irisCols, [0.0, 1.0]) {
                 ctx.saveGState()
                 ctx.addPath(CGPath(ellipseIn: iris, transform: nil))
                 ctx.clip()
                 ctx.drawLinearGradient(g, start: CGPoint(x: irisCX, y: iris.minY), end: CGPoint(x: irisCX, y: iris.maxY), options: [])
                 ctx.restoreGState()
             }
-            ctx.setStrokeColor(liveAlpha(pal.iris[1], 0.55))
+            ctx.setStrokeColor(liveAlpha(irisCols[1], 0.55))
             ctx.setLineWidth(0.6)
             ctx.strokeEllipse(in: iris)
             if starryExcited {
-                // Official STAYREAL Image #2: bold chunky golden 4-point sparkle star filling the cobalt-blue iris!
                 let starPulse: CGFloat = 1.0 + sin(physics.time * 6.5 + (x < 0 ? 0.0 : 0.6)) * 0.08
                 let starRx = irisRX * 1.00 * starPulse
                 let starRy = irisRY * 0.92 * starPulse
@@ -1435,14 +2726,11 @@ extension CatRenderer {
                 }
                 star.closeSubpath()
                 ctx.setFillColor(liveColor(0xF5D61E))
-                ctx.addPath(star)
-                ctx.fillPath()
+                ctx.addPath(star); ctx.fillPath()
                 ctx.setStrokeColor(liveColor(0xC89400, 0.85))
                 ctx.setLineWidth(0.85)
-                ctx.addPath(star)
-                ctx.strokePath()
+                ctx.addPath(star); ctx.strokePath()
             } else {
-                // one soft white highlight (upper left of THIS iris)
                 let hs: CGFloat = 3.0 + grow * 1.2
                 if let g = CGGradient(colorsSpace: rgbColorSpace,
                                       colors: [NSColor.white.cgColor, NSColor.white.withAlphaComponent(0.0).cgColor] as CFArray, locations: [0.0, 1.0]) {
@@ -1450,20 +2738,17 @@ extension CatRenderer {
                     ctx.drawRadialGradient(g, startCenter: hc, startRadius: 0, endCenter: hc, endRadius: hs, options: [])
                 }
             }
-            // half-blink: same-colour plush eyelid pulled down inside the white (never squash the eyeball)
-            if open < 0.98 {
-                liveEyelid(in: ctx, eye: eye, open: open, pal: pal)
+            let effectiveOpen: CGFloat = (isWatermelon && !starryExcited && startle < 0.25 && anger < 0.20) ? min(open, 0.58) : open
+            if effectiveOpen < 0.98 {
+                liveEyelid(in: ctx, eye: eye, open: effectiveOpen, pal: pal)
             }
             ctx.restoreGState()
-            // embroidery edge
             ctx.setStrokeColor(NSColor.black.withAlphaComponent(0.16).cgColor)
             ctx.setLineWidth(0.7)
             ctx.strokeEllipse(in: eye)
         }
 
         // ---- Brows ----
-        // Blue Bubu: signature cute slanted stubborn brows in calm idle/typing, hiding cleanly during starry/happy/sleep/startle/yawn
-        // so EVERY expression reads clearly; both Bubus drop the full angled brow-hood slice when fast-typing angry (`anger > 0.20`)!
         let hideStubborn = starryExcited || happy || squint || sleeping || yawn > 0.12 || startle > 0.25
         let showStubborn = pal.stubbornBrows && !hideStubborn
         let angryBrows = anger > 0.15 ? min(1, (anger - 0.15) / 0.5) : 0.0
@@ -1471,16 +2756,14 @@ extension CatRenderer {
             let fierce = angryBrows
             let alpha: CGFloat = showStubborn ? 1.0 : angryBrows
             let raise: CGFloat = (1.0 - alpha) * 3.0
-            for x in [-11.2, 11.2] as [CGFloat] {
+            for x in [-eyeSep, eyeSep] as [CGFloat] {
                 let sign: CGFloat = x < 0 ? -1.0 : 1.0
-                // Calm Blue Bubu stubborn brows sit cleanly above the eyes; fierce anger drops & slants them hard across the upper eye!
                 let calmLift: CGFloat = (showStubborn && fierce <= 0.20) ? -2.2 : 0.0
                 let outer = CGPoint(x: x + sign * 10.0, y: -15.6 - fierce * 1.4 + raise + calmLift)
                 let inner = CGPoint(x: x - sign * 7.8, y: -11.4 + fierce * 4.8 + raise * 1.2 + calmLift * 0.7)
                 let ctrl = CGPoint(x: x + sign * 1.2, y: (outer.y + inner.y) * 0.5)
                 ctx.saveGState()
                 if alpha < 1 { ctx.setAlpha(alpha) }
-                // Only slice the upper eye with the plush brow-hood when actively angry (`fierce > 0.20`) so idle/starry Blue Bubu stays expressive!
                 if fierce > 0.20 {
                     let hood = CGMutablePath()
                     hood.move(to: CGPoint(x: outer.x, y: outer.y - 10.0))
@@ -1502,7 +2785,7 @@ extension CatRenderer {
         }
 
         // ---- 💢 anger mark (upper right): white sticker backing + bright red cross ----
-        let angerShow = max(anger - 0.15, 0.0) / 0.85
+        let angerShow = showAngerMark ? max(anger - 0.15, 0.0) / 0.85 : 0.0
         if angerShow > 0.01 {
             let pulse = 0.75 + 0.25 * sin(physics.time * 11.0)
             ctx.saveGState()
@@ -1527,8 +2810,6 @@ extension CatRenderer {
             ctx.strokePath()
             ctx.restoreGState()
         }
-        let _ = eyeTheme; let _ = overrideSkinIris
-        ctx.restoreGState()
     }
 
     // MARK: Arms
@@ -1540,14 +2821,14 @@ extension CatRenderer {
         let bb = arm.boundingBox
         ctx.saveGState()
         ctx.setShadow(offset: CGSize(width: 0, height: 2.0), blur: 4.0, color: NSColor.black.withAlphaComponent(0.18).cgColor)
-        ctx.setFillColor(pal.mid)
+        ctx.setFillColor(pal.armMid)
         ctx.addPath(arm)
         ctx.fillPath()
         ctx.restoreGState()
         ctx.saveGState()
         ctx.addPath(arm)
         ctx.clip()
-        if let g = liveGrad([pal.top, pal.mid, pal.bottom], [0.0, 0.58, 1.0]) {
+        if let g = liveGrad([pal.armTop, pal.armMid, pal.armBottom], [0.0, 0.58, 1.0]) {
             ctx.drawLinearGradient(g, start: CGPoint(x: bb.minX, y: bb.minY), end: CGPoint(x: bb.maxX, y: bb.maxY), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
         }
         // same plush wool fleece grain locked to the arm's moving shoulder (moves 100% with the arm!)
@@ -1560,7 +2841,7 @@ extension CatRenderer {
             let i0 = Int(CGFloat(inner.count - 1) * 0.40)
             crease.move(to: inner[i0])
             for i in (i0 + 1)..<inner.count { crease.addLine(to: inner[i]) }
-            ctx.setStrokeColor(liveAlpha(pal.bottom, 0.34))
+            ctx.setStrokeColor(liveAlpha(pal.armBottom, 0.34))
             ctx.setLineWidth(1.5)
             ctx.setLineCap(.round)
             ctx.setLineJoin(.round)
@@ -1574,10 +2855,10 @@ extension CatRenderer {
         ctx.saveGState()
         ctx.addPath(CGPath(ellipseIn: paw, transform: nil))
         ctx.clip()
-        ctx.setFillColor(pal.bottom)
+        ctx.setFillColor(pal.armBottom)
         ctx.fill(paw)
         if let g = CGGradient(colorsSpace: rgbColorSpace,
-                              colors: [pal.top, pal.top, pal.mid, pal.bottom] as CFArray,
+                              colors: [pal.armTop, pal.armTop, pal.armMid, pal.armBottom] as CFArray,
                               locations: [0.0, 0.25, 0.68, 1.0]) {
             let pc = CGPoint(x: paw.midX, y: paw.midY)
             ctx.drawRadialGradient(g, startCenter: CGPoint(x: pc.x - paw.width * 0.14, y: pc.y - paw.height * 0.18),
@@ -1587,12 +2868,12 @@ extension CatRenderer {
         ctx.restoreGState()
         // paw edge: a soft darker rim only (no ink)
         ctx.saveGState()
-        ctx.setStrokeColor(liveAlpha(pal.bottom, 0.42))
+        ctx.setStrokeColor(liveAlpha(pal.armBottom, 0.42))
         ctx.setLineWidth(1.0)
         ctx.strokeEllipse(in: pawIn)
         // two tiny toe creases
         ctx.setLineWidth(0.9)
-        ctx.setStrokeColor(liveAlpha(pal.bottom, 0.55))
+        ctx.setStrokeColor(liveAlpha(pal.armBottom, 0.55))
         for side in [-1.0, 1.0] as [CGFloat] {
             ctx.move(to: CGPoint(x: paw.midX + side * paw.width * 0.16, y: paw.maxY - paw.height * 0.30))
             ctx.addLine(to: CGPoint(x: paw.midX + side * paw.width * 0.16, y: paw.maxY - paw.height * 0.12))
@@ -1604,9 +2885,58 @@ extension CatRenderer {
 
     // MARK: Scruff lift
 
-    /// Pure smooth plump fluffy oval ball when lifted by the leaves — Bubu's essence is a fuzzy round plush ball
-    /// gently stretched vertically by gravity (soft micro-fur perimeter, zero waist pinch, zero flat bottom shelf).
-    static func liveMojoScruffPath(head: CGPoint, rumpX: CGFloat, bottomY: CGFloat, hipLagX: CGFloat, startle: CGFloat) -> CGPath {
+    /// Character-tailored smooth plump fluffy scruff-lifted body (zero ghost cat tail or flat cutoff).
+    static func liveMojoScruffPath(head: CGPoint, rumpX: CGFloat, bottomY: CGFloat, hipLagX: CGFloat, startle: CGFloat,
+                                   skin: SkinSpec) -> CGPath {
+        let id = skin.mojoId
+        if id == "watermelon-bro" {
+            let top = head.y - 37.0
+            let bot = min(bottomY, head.y + 52.0)
+            let w = 55.0 - startle * 1.5
+            let raw = liveWatermelonPath(topY: top, bottomY: bot, w: w, lieS: 0)
+            var tx = CGAffineTransform(translationX: head.x + (rumpX - head.x) * 0.20, y: 0)
+            return raw.copy(using: &tx) ?? raw
+        }
+        if id == "banana-bro" {
+            let top = head.y - 38.0
+            let bot = min(bottomY, head.y + 54.0)
+            let w = 56.0 - startle * 1.5
+            let raw = liveBananaPath(topY: top, bottomY: bot, w: w, lieS: 0)
+            var tx = CGAffineTransform(translationX: head.x + (rumpX - head.x) * 0.20, y: 0)
+            return raw.copy(using: &tx) ?? raw
+        }
+        if id == "cherry-twins" {
+            let top = head.y - 26.0
+            let bot = min(bottomY, head.y + 46.0)
+            let twins = liveCherryTwinPaths(topY: top, bottomY: bot, w: 54.0, lieS: 0)
+            let combined = CGMutablePath()
+            let tx = CGAffineTransform(translationX: head.x + (rumpX - head.x) * 0.20, y: 0)
+            combined.addPath(twins.left, transform: tx)
+            combined.addPath(twins.right, transform: tx)
+            return combined
+        }
+        if id == "bass-bro" {
+            let top = head.y - 40.0
+            let bot = min(bottomY, head.y + 58.0)
+            let raw = liveBassBodyPath(topY: top, bottomY: bot, w: 49.0 - startle * 1.2, lieS: 0)
+            var tx = CGAffineTransform(translationX: head.x + (rumpX - head.x) * 0.20, y: 0)
+            return raw.copy(using: &tx) ?? raw
+        }
+        if id == "little-chili" {
+            let top = head.y - 43.0
+            let bot = min(bottomY, head.y + 62.0)
+            let raw = liveChiliPath(topY: top, bottomY: bot, w: 44.0 - startle * 1.2, lieS: 0)
+            var tx = CGAffineTransform(translationX: head.x + (rumpX - head.x) * 0.22, y: 0)
+            return raw.copy(using: &tx) ?? raw
+        }
+        if id == "shy-strawberry" {
+            let top = head.y - 42.0
+            let bot = min(bottomY, head.y + 59.0)
+            let w = 47.0 - startle * 1.5
+            let raw = liveStrawberryPath(topY: top, bottomY: bot, w: w, lieS: 0)
+            var tx = CGAffineTransform(translationX: head.x + (rumpX - head.x) * 0.22, y: 0)
+            return raw.copy(using: &tx) ?? raw
+        }
         let top = head.y - 43.5
         let bot = min(bottomY, head.y + 60.0)
         let rx = 46.5 - startle * 1.5
@@ -1642,14 +2972,61 @@ extension CatRenderer {
         let pitchRad = physics.headPitch.value * KuroRig.pitchPerUnit
         let surfProj = projectHead3D(x: 0.0, y: 0.0, z: 32.0, yawRad: yawRad * 0.72, pitchRad: pitchRad * 0.78).pt
         let pal = livePalette(skin)
+        let id = skin.mojoId
         ctx.saveGState()
         ctx.translateBy(x: head.x, y: head.y)
         ctx.rotate(by: physics.headTilt.value * 0.35)
         ctx.translateBy(x: -head.x, y: -head.y)
-        liveVelvet(in: ctx, path: path, pal: pal, shadow: false,
-                   surfaceOffset: surfProj, surfaceScaleX: max(0.72, cos(yawRad * 0.65)),
-                   surfaceScaleY: max(0.78, cos(pitchRad * 0.55)))
-        drawSoftPlushEdge(in: ctx, path: path, edgeCol: pal.mid, rimWidth: 1.5)
+        let bb = path.boundingBox
+        if id == "watermelon-bro" {
+            ctx.saveGState()
+            ctx.translateBy(x: bb.midX, y: 0)
+            let localPath = liveWatermelonPath(topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0)
+            drawLiveWatermelonInterior(in: ctx, path: localPath, topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0,
+                                       pal: pal, surfOffset: surfProj, surfScaleX: max(0.72, cos(yawRad * 0.65)),
+                                       surfScaleY: max(0.78, cos(pitchRad * 0.55)))
+            drawSoftPlushEdge(in: ctx, path: localPath, edgeCol: pal.leaf[1], rimWidth: 1.5)
+            ctx.restoreGState()
+        } else if id == "cherry-twins" {
+            ctx.saveGState()
+            ctx.translateBy(x: bb.midX, y: 0)
+            let twins = liveCherryTwinPaths(topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0)
+            liveVelvet(in: ctx, path: twins.left, pal: pal, shadow: false, surfaceOffset: surfProj)
+            drawSoftPlushEdge(in: ctx, path: twins.left, edgeCol: pal.mid, rimWidth: 1.4)
+            liveVelvet(in: ctx, path: twins.right, pal: pal, shadow: false, surfaceOffset: surfProj)
+            drawSoftPlushEdge(in: ctx, path: twins.right, edgeCol: pal.mid, rimWidth: 1.4)
+            ctx.restoreGState()
+        } else {
+            liveVelvet(in: ctx, path: path, pal: pal, shadow: false,
+                       surfaceOffset: surfProj, surfaceScaleX: max(0.72, cos(yawRad * 0.65)),
+                       surfaceScaleY: max(0.78, cos(pitchRad * 0.55)))
+            if id == "shy-strawberry" {
+                ctx.saveGState()
+                ctx.translateBy(x: bb.midX, y: 0)
+                let localPath = liveStrawberryPath(topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0)
+                drawLiveStrawberrySeeds(in: ctx, path: localPath, topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, surfOffset: surfProj)
+                ctx.restoreGState()
+            } else if id == "banana-bro" {
+                ctx.saveGState()
+                ctx.addPath(path); ctx.clip()
+                let tipPatch = CGPath(ellipseIn: CGRect(x: bb.minX - 6.0, y: bb.minY + bb.height * 0.12, width: 17.5, height: 15.0), transform: nil)
+                drawPlushStem(in: ctx, path: tipPatch, pal: pal)
+                ctx.restoreGState()
+            } else if id == "bass-bro" {
+                ctx.saveGState()
+                ctx.translateBy(x: bb.midX, y: 0)
+                let localPath = liveBassBodyPath(topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0)
+                drawLiveBassDetails(in: ctx, path: localPath, topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, surfOffset: surfProj)
+                ctx.restoreGState()
+            } else if id == "pure-bunny" {
+                ctx.saveGState()
+                ctx.translateBy(x: bb.midX, y: 0)
+                let localPath = liveBallPath(topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0)
+                drawLiveBunnyOveralls(in: ctx, path: localPath, topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, surfOffset: surfProj)
+                ctx.restoreGState()
+            }
+            drawSoftPlushEdge(in: ctx, path: path, edgeCol: id == "pure-bunny" ? pal.bottom : pal.mid, rimWidth: 1.5)
+        }
         ctx.restoreGState()
     }
 

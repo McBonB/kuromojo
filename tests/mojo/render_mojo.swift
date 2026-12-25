@@ -219,10 +219,12 @@ for img in cells { check(nonBackgroundPixels(img) > 4000, "character panel drew 
 
 // 4. Live 2.5D Bubu pair on the standard-cat engine: 12 expressions / poses → _tmp/mojo-verify/live-bubu-expressions.png
 let blue = SkinSpec.builtInMojo("bubu-blue")
-check(bubu.isLiveMojo && blue.isLiveMojo, "bubu-orange / bubu-blue are live MOJO")
-check(SkinSpec.builtInMojo("banana-bro").isLiveMojo == false, "other MOJO stay on the sprite rig")
-check(!bubu.usesDouniDesk && bubu.supportsSkinSwap && bubu.supportsGamepad, "live Bubu keeps skin-swap + gamepad, leaves the Douni desk")
-check(SkinSpec.builtInMojo("banana-bro").usesDouniDesk && !SkinSpec.builtInMojo("banana-bro").supportsSkinSwap, "sprite MOJO keep the Douni desk rules")
+let fruitIds = ["red-apple", "green-apple", "sweet-peach", "shy-strawberry", "watermelon-bro"]
+let sculptedIds = ["banana-bro", "cherry-twins", "little-chili", "bass-bro", "pure-bunny"]
+for info in MojoAtlas.characters {
+    let s = SkinSpec.builtInMojo(info.id)
+    check(s.isLiveMojo && !s.usesDouniDesk && s.supportsSkinSwap && s.supportsGamepad, "\(info.id) rides the live 2.5D plush engine")
+}
 
 /// Drives the standard-cat springs (not the Douni raise channels) for one live pose.
 func live(_ skin: SkinSpec, time: CGFloat = 1.7, yaw: CGFloat = 0, pitch: CGFloat = 0, gaze: CGPoint = .zero,
@@ -303,6 +305,59 @@ let blueImgs = blueCells.map { cell -> CGImage in
 for (i, img) in blueImgs.enumerated() { check(nonBackgroundPixels(img) > 4000, "blue live cell \(i + 1) drew content") }
 let blueSheet = sheet(cells: blueImgs, cols: 4, labels: blueCells.map { $0.0 })
 _ = write(blueSheet, "live-blue-bubu-expressions.png")
+
+// 6. Wave A: 5 Fruit MOJO dolls × 4 poses (Idle / Starry+Music / Fierce / Scruff) → _tmp/mojo-verify/live-fruits5.png
+var fruitImgs: [CGImage] = []
+var fruitLabels: [String] = []
+let fruitPoseBuilders: [(String, (SkinSpec) -> CatPhysics)] = [
+    ("idle", { s in live(s, time: 1.5, yaw: 0.25, gaze: CGPoint(x: 0.3, y: 0.1)) }),
+    ("starry + lightstick", { s in live(s, time: 3.1, pitch: -0.2, gaze: CGPoint(x: 0.2, y: -0.2), music: 1.0, musicPhase: 1.2) }),
+    ("fierce typing", { s in live(s, time: 2.2, anger: 1.0, typing: true) }),
+    ("scruff lift", { s in live(s, time: 4.1, scruff: 1.0, swing: 0.25, typing: true) }),
+]
+for (poseName, builder) in fruitPoseBuilders {
+    for fid in fruitIds {
+        let s = SkinSpec.builtInMojo(fid)
+        let info = MojoAtlas.resolvedCharacter(for: fid)
+        RenderSettings.shared.overrideSkin = s
+        let img = render(builder(s))
+        check(nonBackgroundPixels(img) > 4000, "fruit \(fid) \(poseName) drew content")
+        fruitImgs.append(img)
+        fruitLabels.append("\(info.nameZh) · \(poseName)")
+    }
+}
+let fruitsSheet = sheet(cells: fruitImgs, cols: 5, labels: fruitLabels)
+_ = write(fruitsSheet, "live-fruits5.png")
+
+// 7. Wave B: 5 Sculpted MOJO dolls × 4 poses → _tmp/mojo-verify/live-sculpted5.png
+var sculptedImgs: [CGImage] = []
+var sculptedLabels: [String] = []
+for (poseName, builder) in fruitPoseBuilders {
+    for sid in sculptedIds {
+        let s = SkinSpec.builtInMojo(sid)
+        let info = MojoAtlas.resolvedCharacter(for: sid)
+        RenderSettings.shared.overrideSkin = s
+        let img = render(builder(s))
+        check(nonBackgroundPixels(img) > 4000, "sculpted \(sid) \(poseName) drew content")
+        sculptedImgs.append(img)
+        sculptedLabels.append("\(info.nameZh) · \(poseName)")
+    }
+}
+let sculptedSheet = sheet(cells: sculptedImgs, cols: 5, labels: sculptedLabels)
+_ = write(sculptedSheet, "live-sculpted5.png")
+
+// 8. Complete 12-member live 2.5D STAYREAL MOJO FAMILY roster sheet (4×3) → _tmp/mojo-verify/live-all12-roster.png
+var rosterImgs: [CGImage] = []
+var rosterLabels: [String] = []
+for (idx, info) in MojoAtlas.characters.enumerated() {
+    let s = SkinSpec.builtInMojo(info.id)
+    RenderSettings.shared.overrideSkin = s
+    let p = live(s, time: 1.5 + CGFloat(idx) * 0.25, yaw: (idx % 2 == 0 ? 0.22 : -0.22), gaze: CGPoint(x: idx % 2 == 0 ? 0.25 : -0.25, y: 0.08))
+    rosterImgs.append(render(p))
+    rosterLabels.append("\(info.nameZh) · \(info.nameEn)")
+}
+let rosterSheet = sheet(cells: rosterImgs, cols: 4, labels: rosterLabels)
+_ = write(rosterSheet, "live-all12-roster.png")
 
 if failures != 0 { print("\(failures) check(s) failed"); exit(1) }
 print("PASS: MOJO renderer — \(bubuUrl.path) (\(bubuImg.width)x\(bubuImg.height)), \(allUrl.path) (\(allImg.width)x\(allImg.height))")
