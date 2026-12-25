@@ -247,8 +247,8 @@ enum CatRenderer {
         let headCenter = CGPoint(x: cx + physics.bodyTilt.value * 42, y: 124 + headLift + physics.headOffsetY.value + breath + liveDrop)
 
         // Head hit ellipse (strictly on the cat's head — never overlaps keyboard); follows head size + cheeks.
-        let hdx = (p.x - headCenter.x) / ((skin.isLiveMojo ? 58.0 : 44.0 * shape.cheekFullness) * shape.headScale)
-        let hdy = (p.y - headCenter.y) / ((skin.isLiveMojo ? 48.0 : 38.0) * shape.headScale)
+        let hdx = (p.x - headCenter.x) / ((skin.isLiveMojo ? 52.0 : 44.0 * shape.cheekFullness) * shape.headScale)
+        let hdy = (p.y - headCenter.y) / ((skin.isLiveMojo ? 47.0 : 38.0) * shape.headScale)
         if hdx * hdx + hdy * hdy <= 1.0 {
             return .head
         }
@@ -310,8 +310,8 @@ enum CatRenderer {
         let headLift: CGFloat = build(skin).headLift
         let liveDrop: CGFloat = skin.isLiveMojo ? 54.0 : 0.0
         let headCenter = CGPoint(x: cx + physics.bodyTilt.value * 42, y: 124 + headLift + physics.headOffsetY.value + breath + liveDrop)
-        if hypot((p.x - headCenter.x) / ((skin.isLiveMojo ? 58.0 : 44.0 * shape.cheekFullness) * shape.headScale),
-                 (p.y - headCenter.y) / ((skin.isLiveMojo ? 48.0 : 38.0) * shape.headScale)) <= 1.0 {
+        if hypot((p.x - headCenter.x) / ((skin.isLiveMojo ? 52.0 : 44.0 * shape.cheekFullness) * shape.headScale),
+                 (p.y - headCenter.y) / ((skin.isLiveMojo ? 47.0 : 38.0) * shape.headScale)) <= 1.0 {
             return "head"
         }
         // Check keyboard/mouse deck BEFORE body bottom overlap so hovering keys/mouse is classified accurately
@@ -5753,9 +5753,9 @@ enum CatRenderer {
         let armSp = skin.shape.armSpacing
         let armLen = skin.shape.armLength
         let armRY = skin.shape.armRootY
-        // Live Bubu: short chubby arms sprout inside the lower sides of the ball (≈ ±40, y ≈ 200) and rest on the
+        // Live Bubu: short chubby arms sprout inside the lower sides of the trimmer ball (≈ ±35.5, y ≈ 200) and rest on the
         // keyboard's back edge — zero floating gap between ball and shoulders.
-        let shX: CGFloat = skin.isLiveMojo ? 40.0 * bw : bd.shoulderX * bw * armSp
+        let shX: CGFloat = skin.isLiveMojo ? 35.5 * bw : bd.shoulderX * bw * armSp
         let approved = !skin.colorpoint && skin.palette.belly != nil && skin.palette.belly == skin.palette.legs && !skin.idleLegsTinted && !skin.marks.isEmpty
         let shoulderDepth: CGFloat = max(16.0, (approved ? 43.0 : 49.0) - armRY)
         let liveShoulderY: CGFloat = seatY - 26.0 + lieS * 10.0
@@ -5777,7 +5777,7 @@ enum CatRenderer {
         // Align idle sitting forearm root with typing shoulder(±shX) when awake; keep inward/downward tuck during sleep.
         let leftIdleTop = CGPoint(x: leftShoulder.x + lieS * 5.0, y: leftShoulder.y + lieS * 16.0)
         let rightIdleTop = CGPoint(x: rightShoulder.x - lieS * 5.0, y: rightShoulder.y + lieS * 16.0)
-        let idleBotX: CGFloat = (skin.isLiveMojo ? 31.0 : bd.idleBotX * bw * armSp) - lieS * 4.5
+        let idleBotX: CGFloat = (skin.isLiveMojo ? 28.0 : bd.idleBotX * bw * armSp) - lieS * 4.5
         let idleBotY: CGFloat = skin.isLiveMojo
             ? seatY + 4.0 + lieS * 6.0
             : max(max(leftIdleTop.y, rightIdleTop.y) + 14.0, (seatY + 12.0 + (armLen - 1.0) * 16.0) + lieS * 12.0)

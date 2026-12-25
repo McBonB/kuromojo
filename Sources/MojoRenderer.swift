@@ -858,9 +858,10 @@ extension CatRenderer {
         let sx = (1.0 + (1.0 - squash) * KuroRig.squashWiden) * (1.0 + lieS * 0.08)
         let breath = physics.breathingOffset * (1.0 - lieS)
         let hs = skin.shape.headScale
-        let w = 57.5 * hs * (1.0 + lieS * 0.09) / sx
-        let ballH = (99.0 - lieS * 23.0) * hs
-        let topY = ((head.y - seatY) - (50.0 - lieS * 11.0) * hs + breath * 0.5) / max(0.3, sy)
+        // Trimmer, neat cotton-stuffed STAYREAL radish ball (≈102 × 95, W:H ≈ 1.07) — plump without looking bloated!
+        let w = 51.0 * hs * (1.0 + lieS * 0.09) / sx
+        let ballH = (95.0 - lieS * 22.0) * hs
+        let topY = ((head.y - seatY) - (48.0 - lieS * 10.5) * hs + breath * 0.5) / max(0.3, sy)
         let botY = topY + ballH / max(0.3, sy)
         let path = liveBallPath(topY: topY, bottomY: botY, w: w, lieS: lieS)
 
@@ -944,7 +945,7 @@ extension CatRenderer {
         let lieS = smoothstep(0.0, 1.0, max(0, min(1, physics.lieIntensity.value)))
         let scruff = max(0.0, min(1.0, physics.scruffDrag.value))
         let liftScale: CGFloat = 1.0 - scruff * 0.22
-        let crownY: CGFloat = (-49.5 + scruff * 4.5) + lieS * 12.0
+        let crownY: CGFloat = (-47.5 + scruff * 4.5) + lieS * 11.5
         let foldOut = max(0.0, min(1.2, fold))
         let musicBounce = sin(physics.musicPhase * 2.0) * 0.14 * max(0, min(1, physics.musicIntensity))
         let squashLag = (1.0 - physics.bodySquash.value) * 0.65
@@ -971,10 +972,10 @@ extension CatRenderer {
         let rightRot = +(0.78 + foldOut * 0.54 + squashLag) - twitch * 4.0 + rightSway + musicBounce
         let midRot = 0.04 + twitch * 2.2 + yawRad * 0.28 + midSway + musicBounce * 0.65
 
-        // Three distinct organic proportions (left slightly lower/chubbier, center tallest, right slightly taller/perkier)
-        let leftLeaf = LeafSpec(base: leftBase, rot: leftRot, len: 50.0 * liftScale * (1.0 - foldOut * 0.07), hw: 17.8 * liftScale, variant: 0)
-        let rightLeaf = LeafSpec(base: rightBase, rot: rightRot, len: 54.0 * liftScale * (1.0 - foldOut * 0.07), hw: 16.8 * liftScale, variant: 2)
-        let midLeaf = LeafSpec(base: midBase, rot: midRot, len: 59.0 * liftScale * (1.0 - foldOut * 0.11), hw: 19.2 * liftScale, variant: 1)
+        // Three distinct organic proportions balanced for the trimmer plush ball
+        let leftLeaf = LeafSpec(base: leftBase, rot: leftRot, len: 48.0 * liftScale * (1.0 - foldOut * 0.07), hw: 16.6 * liftScale, variant: 0)
+        let rightLeaf = LeafSpec(base: rightBase, rot: rightRot, len: 52.0 * liftScale * (1.0 - foldOut * 0.07), hw: 15.8 * liftScale, variant: 2)
+        let midLeaf = LeafSpec(base: midBase, rot: midRot, len: 57.0 * liftScale * (1.0 - foldOut * 0.11), hw: 18.0 * liftScale, variant: 1)
         let orderedLeaves: [LeafSpec] = yawRad >= 0 ? [rightLeaf, leftLeaf, midLeaf] : [leftLeaf, rightLeaf, midLeaf]
 
         let stem = CGMutablePath()
@@ -1104,14 +1105,14 @@ extension CatRenderer {
         ctx.translateBy(x: face.x, y: face.y)
         ctx.scaleBy(x: max(0.35, cos(yawRad)), y: max(0.55, cos(pitchRad)))
 
-        // blush (brightens when happy or starry-excited)
+        // blush (brightens when happy or starry-excited; tucked snugly inside trimmer cheeks)
         ctx.setFillColor(pal.blush)
-        ctx.fillEllipse(in: CGRect(x: -30.0, y: 7.0, width: 11.0, height: 6.0))
-        ctx.fillEllipse(in: CGRect(x: 19.0, y: 7.0, width: 11.0, height: 6.0))
+        ctx.fillEllipse(in: CGRect(x: -27.5, y: 7.0, width: 10.0, height: 5.6))
+        ctx.fillEllipse(in: CGRect(x: 17.5, y: 7.0, width: 10.0, height: 5.6))
         if happy || squint || starryExcited {
             ctx.setFillColor(NSColor.white.withAlphaComponent(0.35).cgColor)
-            ctx.fillEllipse(in: CGRect(x: -29.0, y: 7.5, width: 9.0, height: 5.0))
-            ctx.fillEllipse(in: CGRect(x: 20.0, y: 7.5, width: 9.0, height: 5.0))
+            ctx.fillEllipse(in: CGRect(x: -26.5, y: 7.5, width: 8.0, height: 4.6))
+            ctx.fillEllipse(in: CGRect(x: 18.5, y: 7.5, width: 8.0, height: 4.6))
         }
 
         ctx.setLineCap(.round)
@@ -1128,74 +1129,79 @@ extension CatRenderer {
             ctx.setFillColor(liveColor(0xD9463F))
             ctx.fillEllipse(in: CGRect(x: -r * 0.5, y: mouthY + r * 0.15, width: r, height: r * 0.9))
         } else if starryExcited {
-            // Official STAYREAL Image #2: big excited tilted open mouth with rosy heart-notched pink tongue!
-            let beatOpen: CGFloat = 1.0 + (music > 0.38 ? sin(physics.musicPhase * 2.0) * 0.08 : 0.0)
+            // Official STAYREAL Image #2: tall, deep asymmetric open joyful mouth with upward left flick + big pink heart-notched tongue!
+            let beatOpen: CGFloat = 1.0 + (music > 0.38 ? sin(physics.musicPhase * 2.0) * 0.07 : 0.0)
             ctx.saveGState()
-            ctx.translateBy(x: 0.0, y: mouthY + 2.5)
-            ctx.rotate(by: -0.06)
+            ctx.translateBy(x: 0.0, y: mouthY + 4.8)
             ctx.scaleBy(x: 1.0, y: beatOpen)
             let mouth = CGMutablePath()
-            mouth.move(to: CGPoint(x: -13.5, y: -5.5))
-            mouth.addQuadCurve(to: CGPoint(x: 12.5, y: -6.0), control: CGPoint(x: -0.5, y: -3.2))
-            mouth.addCurve(to: CGPoint(x: 1.5, y: 12.5), control1: CGPoint(x: 15.5, y: 2.5), control2: CGPoint(x: 11.5, y: 12.0))
-            mouth.addCurve(to: CGPoint(x: -13.5, y: -5.5), control1: CGPoint(x: -9.5, y: 13.0), control2: CGPoint(x: -13.0, y: 2.0))
+            // Upper lip starts slightly lower on left, sweeps cleanly across; left wall straighter/steeper, right cheek fuller & rounder
+            mouth.move(to: CGPoint(x: -13.2, y: -5.8))
+            mouth.addQuadCurve(to: CGPoint(x: 11.2, y: -6.4), control: CGPoint(x: -1.0, y: -4.0))
+            mouth.addCurve(to: CGPoint(x: 1.6, y: 17.5), control1: CGPoint(x: 17.8, y: 0.8), control2: CGPoint(x: 16.8, y: 16.8))
+            mouth.addCurve(to: CGPoint(x: -13.2, y: -5.8), control1: CGPoint(x: -10.8, y: 18.2), control2: CGPoint(x: -12.2, y: 5.0))
             mouth.closeSubpath()
-            // Deep black mouth cavity
+            // Jet-black mouth interior
             ctx.setFillColor(liveMojoInkCG)
             ctx.addPath(mouth)
             ctx.fillPath()
-            // Big cute rosy-pink heart-notched tongue clipped inside
+            // Large rosy-pink heart-notched tongue filling the lower-right 68%, leaving the iconic black crescent upper-left!
             ctx.saveGState()
             ctx.addPath(mouth)
             ctx.clip()
             let tongue = CGMutablePath()
-            tongue.move(to: CGPoint(x: -8.5, y: 13.0))
-            tongue.addCurve(to: CGPoint(x: 0.0, y: 1.5), control1: CGPoint(x: -9.5, y: 2.0), control2: CGPoint(x: -3.5, y: -1.5))
-            tongue.addCurve(to: CGPoint(x: 9.5, y: 13.0), control1: CGPoint(x: 4.5, y: -2.0), control2: CGPoint(x: 10.5, y: 2.5))
+            tongue.move(to: CGPoint(x: -10.5, y: 19.0))
+            // Left lobe rising smoothly into the unmistakable V/heart notch slightly left of centre
+            tongue.addCurve(to: CGPoint(x: -1.4, y: 3.6), control1: CGPoint(x: -11.5, y: 4.5), control2: CGPoint(x: -5.5, y: -0.5))
+            // Right lobe rising taller & fuller across the right cheek of the mouth
+            tongue.addCurve(to: CGPoint(x: 15.0, y: 17.0), control1: CGPoint(x: 3.5, y: -3.2), control2: CGPoint(x: 16.0, y: 0.0))
             tongue.closeSubpath()
-            ctx.setFillColor(liveColor(0xE87C94))
+            ctx.setFillColor(liveColor(0xE47D94))
             ctx.addPath(tongue)
             ctx.fillPath()
-            // Soft lighter pink tongue sheen
-            ctx.setFillColor(liveColor(0xF6A8BA, 0.55))
-            ctx.fillEllipse(in: CGRect(x: -4.2, y: 2.0, width: 8.4, height: 4.2))
-            ctx.restoreGState()
-            // Crisp dark embroidered lip rim + playful left-corner flick
+            // Crisp dark embroidered line along the tongue's upper heart-notch edge
             ctx.setStrokeColor(liveMojoInkCG)
-            ctx.setLineWidth(2.8)
+            ctx.setLineWidth(1.5)
+            ctx.addPath(tongue)
+            ctx.strokePath()
+            ctx.restoreGState()
+            // Thick dark embroidered lip outline + signature upward smile flick on the left corner
+            ctx.setStrokeColor(liveMojoInkCG)
+            ctx.setLineWidth(3.0)
             ctx.addPath(mouth)
             ctx.strokePath()
-            ctx.move(to: CGPoint(x: -16.2, y: -7.0))
-            ctx.addQuadCurve(to: CGPoint(x: -12.5, y: -5.2), control: CGPoint(x: -14.5, y: -5.0))
+            ctx.move(to: CGPoint(x: -16.8, y: -9.2))
+            ctx.addQuadCurve(to: CGPoint(x: -12.6, y: -5.6), control: CGPoint(x: -15.6, y: -6.2))
             ctx.strokePath()
             ctx.restoreGState()
         } else if fierceGrin {
-            // Official STAYREAL Image #1: fierce stubborn gritted white teeth smirk!
+            // Official STAYREAL Image #1: exact cheeky slanted wedge gritted-teeth smirk (narrower on left, taller/rounder on right, tilted up-right!)
             ctx.saveGState()
-            ctx.translateBy(x: 1.5, y: mouthY + 0.5)
-            ctx.rotate(by: -0.08)
+            ctx.translateBy(x: 1.5, y: mouthY + 1.5)
             let teeth = CGMutablePath()
-            teeth.move(to: CGPoint(x: -10.5, y: -1.5))
-            teeth.addQuadCurve(to: CGPoint(x: 11.0, y: -4.2), control: CGPoint(x: 0.5, y: -2.6))
-            teeth.addCurve(to: CGPoint(x: 10.2, y: 4.8), control1: CGPoint(x: 13.5, y: -2.8), control2: CGPoint(x: 13.2, y: 3.4))
-            teeth.addQuadCurve(to: CGPoint(x: -9.2, y: 4.5), control: CGPoint(x: 0.5, y: 6.2))
-            teeth.addCurve(to: CGPoint(x: -10.5, y: -1.5), control1: CGPoint(x: -12.2, y: 3.6), control2: CGPoint(x: -12.6, y: -0.6))
+            // Narrow rounded left tip -> sweeps UPWARD to the right -> plump tall rounded right side -> smooth lower arc back left
+            teeth.move(to: CGPoint(x: -11.2, y: 0.4))
+            teeth.addQuadCurve(to: CGPoint(x: 10.6, y: -4.8), control: CGPoint(x: -0.2, y: -2.0))
+            teeth.addCurve(to: CGPoint(x: 11.0, y: 5.4), control1: CGPoint(x: 13.8, y: -4.2), control2: CGPoint(x: 14.4, y: 3.8))
+            teeth.addQuadCurve(to: CGPoint(x: -10.8, y: 4.8), control: CGPoint(x: 0.2, y: 7.4))
+            teeth.addCurve(to: CGPoint(x: -11.2, y: 0.4), control1: CGPoint(x: -13.0, y: 4.0), control2: CGPoint(x: -13.2, y: 1.2))
             teeth.closeSubpath()
             ctx.setFillColor(NSColor.white.cgColor)
             ctx.addPath(teeth)
             ctx.fillPath()
-            // Clenched bite line across the middle of the teeth
+            // Clenched teeth bite line sweeping gently upward left-to-right across the center
             ctx.saveGState()
             ctx.addPath(teeth)
             ctx.clip()
             ctx.setStrokeColor(liveMojoInkCG)
-            ctx.setLineWidth(1.5)
-            ctx.move(to: CGPoint(x: -11.5, y: 1.6))
-            ctx.addQuadCurve(to: CGPoint(x: 12.0, y: 0.2), control: CGPoint(x: 0.5, y: 1.8))
+            ctx.setLineWidth(1.8)
+            ctx.move(to: CGPoint(x: -12.5, y: 2.6))
+            ctx.addQuadCurve(to: CGPoint(x: 13.5, y: -0.4), control: CGPoint(x: 0.8, y: 1.8))
             ctx.strokePath()
             ctx.restoreGState()
+            // Bold crisp black embroidered outer border matching official STAYREAL plush!
             ctx.setStrokeColor(liveMojoInkCG)
-            ctx.setLineWidth(2.6)
+            ctx.setLineWidth(3.1)
             ctx.addPath(teeth)
             ctx.strokePath()
             ctx.restoreGState()
@@ -1312,23 +1318,23 @@ extension CatRenderer {
             ctx.setLineWidth(0.6)
             ctx.strokeEllipse(in: iris)
             if starryExcited {
-                // Official STAYREAL Image #2: bright golden 4-point sparkle star inside the cobalt-blue iris!
-                let starPulse: CGFloat = 1.0 + sin(physics.time * 6.5 + (x < 0 ? 0.0 : 0.6)) * 0.09
-                let starRx = irisRX * 0.96 * starPulse
-                let starRy = irisRY * 0.88 * starPulse
+                // Official STAYREAL Image #2: bold chunky golden 4-point sparkle star filling the cobalt-blue iris!
+                let starPulse: CGFloat = 1.0 + sin(physics.time * 6.5 + (x < 0 ? 0.0 : 0.6)) * 0.08
+                let starRx = irisRX * 1.00 * starPulse
+                let starRy = irisRY * 0.92 * starPulse
                 let star = CGMutablePath()
                 for k in 0..<8 {
                     let ang = CGFloat(k) * (.pi / 4.0) - .pi / 2.0
-                    let rMul: CGFloat = (k % 2 == 0) ? 1.0 : 0.34
+                    let rMul: CGFloat = (k % 2 == 0) ? 1.0 : 0.40
                     let pt = CGPoint(x: irisCX + cos(ang) * starRx * rMul, y: irisCY + sin(ang) * starRy * rMul)
                     if k == 0 { star.move(to: pt) } else { star.addLine(to: pt) }
                 }
                 star.closeSubpath()
-                ctx.setFillColor(liveColor(0xFFE12E))
+                ctx.setFillColor(liveColor(0xF5D61E))
                 ctx.addPath(star)
                 ctx.fillPath()
-                ctx.setStrokeColor(liveColor(0xD89E00, 0.75))
-                ctx.setLineWidth(0.75)
+                ctx.setStrokeColor(liveColor(0xC89400, 0.85))
+                ctx.setLineWidth(0.85)
                 ctx.addPath(star)
                 ctx.strokePath()
             } else {
@@ -1362,16 +1368,16 @@ extension CatRenderer {
             let raise: CGFloat = (1.0 - alpha) * 3.0 + relax * 2.5
             for x in [-11.2, 11.2] as [CGFloat] {
                 let sign: CGFloat = x < 0 ? -1.0 : 1.0
-                let outer = CGPoint(x: x + sign * 9.5, y: -17.0 - fierce * 1.0 + raise)
-                let inner = CGPoint(x: x - sign * 7.0, y: -12.8 + fierce * 4.2 + raise * 1.2)
-                let ctrl = CGPoint(x: x + sign * 1.5, y: (outer.y + inner.y) * 0.5 - 0.5 + relax * 1.5)
+                let outer = CGPoint(x: x + sign * 10.0, y: -15.6 - fierce * 1.4 + raise)
+                let inner = CGPoint(x: x - sign * 7.8, y: -11.4 + fierce * 4.8 + raise * 1.2)
+                let ctrl = CGPoint(x: x + sign * 1.2, y: (outer.y + inner.y) * 0.5 + relax * 1.4)
                 ctx.saveGState()
                 if alpha < 1 { ctx.setAlpha(alpha) }
-                // Plush brow-hood wedge cleanly slicing the upper slant of the white eye (just like official Image #1!)
+                // Plush brow-hood wedge cleanly slicing the upper diagonal of the white eye (just like official Image #1!)
                 if fierce > 0.20 || pal.stubbornBrows {
                     let hood = CGMutablePath()
-                    hood.move(to: CGPoint(x: outer.x, y: outer.y - 8.5))
-                    hood.addLine(to: CGPoint(x: inner.x, y: inner.y - 10.0))
+                    hood.move(to: CGPoint(x: outer.x, y: outer.y - 10.0))
+                    hood.addLine(to: CGPoint(x: inner.x, y: inner.y - 12.0))
                     hood.addLine(to: inner)
                     hood.addQuadCurve(to: outer, control: ctrl)
                     hood.closeSubpath()
@@ -1380,7 +1386,7 @@ extension CatRenderer {
                     ctx.fillPath()
                 }
                 ctx.setStrokeColor(liveMojoInkCG)
-                ctx.setLineWidth(3.4 + fierce * 0.6)
+                ctx.setLineWidth(3.5 + fierce * 0.7)
                 ctx.move(to: outer)
                 ctx.addQuadCurve(to: inner, control: ctrl)
                 ctx.strokePath()
@@ -1393,7 +1399,7 @@ extension CatRenderer {
         if angerShow > 0.01 {
             let pulse = 0.75 + 0.25 * sin(physics.time * 11.0)
             ctx.saveGState()
-            ctx.translateBy(x: 34.0, y: -30.0)
+            ctx.translateBy(x: 31.0, y: -29.0)
             ctx.scaleBy(x: angerShow, y: angerShow)
             ctx.setLineCap(.round)
             let mark = CGMutablePath()
@@ -1494,9 +1500,9 @@ extension CatRenderer {
     /// Pure smooth plump fluffy oval ball when lifted by the leaves — Bubu's essence is a fuzzy round plush ball
     /// gently stretched vertically by gravity (soft micro-fur perimeter, zero waist pinch, zero flat bottom shelf).
     static func liveMojoScruffPath(head: CGPoint, rumpX: CGFloat, bottomY: CGFloat, hipLagX: CGFloat, startle: CGFloat) -> CGPath {
-        let top = head.y - 45.0
-        let bot = min(bottomY, head.y + 62.0)
-        let rx = 52.0 - startle * 1.5
+        let top = head.y - 43.5
+        let bot = min(bottomY, head.y + 60.0)
+        let rx = 46.5 - startle * 1.5
         let midY = (top + bot) * 0.5
         let ry = (bot - top) * 0.5
         let lag = (rumpX - head.x) * 0.35 + hipLagX * 0.10
@@ -1568,8 +1574,8 @@ extension CatRenderer {
         let beat = 0.5 + 0.5 * sin(phase * 2.0)
         let glowColor = liveLightstickColor(skin: skin, physics: physics)
 
-        // Position cleanly to the right of the round ball so it never covers Bubu's cheek or paw
-        let hand = CGPoint(x: center.x + 74.0, y: center.y + 46.0)
+        // Position cleanly to the right of the trimmer round ball so it never covers Bubu's cheek or paw
+        let hand = CGPoint(x: center.x + 68.0, y: center.y + 46.0)
         let sway = 0.24 + sin(phase * 1.15) * 0.32 * pop
         let targetH: CGFloat = 94.0
         let k = targetH / max(1.0, CGFloat(stickImg.height))
