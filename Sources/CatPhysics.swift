@@ -1099,6 +1099,7 @@ final class CatPhysics {
     }
     private(set) var musicIntensity: CGFloat = 0 // 0 = no headphones, 1 = wearing headphones & vibing
     private(set) var musicPhase: CGFloat = 0     // continuous beat phase (~112 BPM)
+    private(set) var shrimpUncoil: CGFloat = 0   // 0 = curled C-shrimp, 1 = fluidly uncoiled prawn tail slapping keys!
     private(set) var yawnAmount: CGFloat = 0 // 0 = closed, 1 = peak wide yawn before sleep
     private var yawnTimer: CGFloat = 0
     private(set) var isYawning = false
@@ -2104,6 +2105,12 @@ final class CatPhysics {
         earFold.target = max(max(petHeadIntensity * 0.7, petBodyIntensity * 0.45), pluginEarFold) + sleepiness * 0.25 * (1.0 - classicSleepBlend) - hunt * 0.18
             + scruff * 0.35 + anger * 0.45 + dizzy * 0.35
         earTwitch.target = 0
+
+        // Golden Shrimp smooth continuous uncoil spring (fast snappy whip down when typing, silky recoil back to C!)
+        let shrimpWantUncoil: CGFloat = (dizzyIntensity.value < 0.35 && pluginFrontPawCoverProgress < 0.01 && scruffDrag.value < 0.25 && (leftPawTyping || rightPawTyping || leftPawOnMouse || abs(kbImpactY.value) > 0.35)) ? 1.0 : 0.0
+        let shrimpRate: CGFloat = shrimpWantUncoil > shrimpUncoil ? 22.0 : 11.0
+        shrimpUncoil += (shrimpWantUncoil - shrimpUncoil) * min(1.0, dt * shrimpRate)
+        if abs(shrimpWantUncoil - shrimpUncoil) < 0.004 { shrimpUncoil = shrimpWantUncoil }
 
         // Smooth privacy / shy eye-covering paws: triggers automatically on macOS password fields OR privacy plugins!
         let wantCoverPaws = (passwordFieldFocused && !(pluginPrivacyCover && pluginPrivacyStyle == 3))

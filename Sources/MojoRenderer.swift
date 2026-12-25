@@ -671,6 +671,13 @@ extension CatRenderer {
                                    leaf: [liveColor(0x28262C), liveColor(0x17161A), liveColor(0x0B0A0E)],
                                    blush: liveColor(0xFF6B86, 0.38),
                                    iris: [liveColor(0x168BF6), liveColor(0x095BC4)])
+        case "golden-shrimp":
+            // Official STAYREAL plush Golden Shrimp (Images #6 & #7): rich golden-yellow coral fleece body,
+            // coral-red heart tail fin (`leaf`), glossy jet-black embroidered irises.
+            return LiveMojoPalette(top: liveColor(0xFFE03E), mid: liveColor(0xFFC416), bottom: liveColor(0xE29606),
+                                   leaf: [liveColor(0xFA4C3A), liveColor(0xDE2618), liveColor(0xA4120A)],
+                                   blush: liveColor(0xFF8832, 0.42),
+                                   iris: [liveColor(0x1E1C1E), liveColor(0x0B0A0C)])
         case "pure-bunny":
             // Official STAYREAL Park Pure Bunny (ref_0_00.jpg): snowy cream plush white with soft cool-grey volume, denim overalls, rosy cheeks.
             return LiveMojoPalette(top: liveColor(0xFFFFFF), mid: liveColor(0xEFF2F7), bottom: liveColor(0xCBD4E2),
@@ -1500,6 +1507,235 @@ extension CatRenderer {
         ctx.restoreGState()
     }
 
+    /// Computes Golden Shrimp's smooth continuous tail uncoil state (`0 = curled C-shrimp`, `1 = fluidly uncoiled prawn tail slapping keys!`).
+    /// Head stays upright & steady on the left while the plump segmented shrimp body smoothly uncurls at 60fps!
+    static func goldenShrimpTailUncoil(physics: CatPhysics, w: CGFloat, topY: CGFloat, bottomY: CGFloat)
+        -> (u: CGFloat, tipCenter: CGPoint, tipAngle: CGFloat, innerTip: CGPoint, outerTip: CGPoint) {
+        let h = bottomY - topY
+        let dizzy = physics.dizzyIntensity.value
+        let coverP = physics.pluginFrontPawCoverProgress
+        let scruff = physics.scruffDrag.value
+        let typingNow = (dizzy < 0.35 && coverP < 0.01 && scruff < 0.25)
+            && (physics.leftPawTyping || physics.rightPawTyping || physics.leftPawOnMouse || abs(physics.kbImpactY.value) > 0.35)
+        let rawU: CGFloat = (dizzy < 0.35 && coverP < 0.01 && scruff < 0.25)
+            ? max(physics.shrimpUncoil, typingNow ? 1.0 : 0.0)
+            : 0.0
+        let u = rawU * rawU * (3.0 - 2.0 * rawU)
+
+        // Rest C-curve tail neck (exact STAYREAL Image #6 & #7)
+        let rIn = CGPoint(x: w * 0.24, y: topY + h * 0.28)
+        let rOut = CGPoint(x: w * 0.65, y: topY + h * 0.18)
+        let rCenter = CGPoint(x: (rIn.x + rOut.x) * 0.5, y: (rIn.y + rOut.y) * 0.5)
+        let rAngle: CGFloat = -1.72 // pointing up-slightly-left (fin rot = rAngle + pi/2 = -0.15)
+        if u < 0.005 {
+            return (0, rCenter, rAngle, rIn, rOut)
+        }
+
+        // Fast lively shrimp tail whip when typing: plump gracefully arched tail uncurls onto the pressed keycap!
+        let targetPt = physics.rightPawTyping ? physics.rightPaw.point
+            : ((physics.leftPawTyping || physics.leftPawOnMouse) ? physics.leftPaw.point : CGPoint(x: 220.0, y: 244.0))
+        let keyBiasX = max(-14.0, min(22.0, (targetPt.x - 208.0) * 0.40))
+        let fastWhip = sin(physics.time * 28.0) * 3.0 * u
+        let sCenter = CGPoint(x: w * 0.78 + keyBiasX, y: bottomY - 3.0 + fastWhip * 0.4)
+        let sAngle: CGFloat = 0.56 + (keyBiasX * -0.006) + fastWhip * 0.020 // graceful downward arch onto keyboard!
+        let halfW: CGFloat = w * 0.235 // stays plump & fleshy like a real plush shrimp (zero skinny stick!)
+
+        // Smoothly sweep tail tip along a natural circular arc from curled-UP (`rAngle`) to arched-DOWN-RIGHT (`sAngle`)!
+        let ang = rAngle + (sAngle - rAngle) * u
+        let curCenter = CGPoint(x: rCenter.x + (sCenter.x - rCenter.x) * u + sin(u * .pi) * w * 0.24,
+                                y: rCenter.y + (sCenter.y - rCenter.y) * u - sin(u * .pi) * h * 0.04)
+        let curHalfW = (w * 0.21) + (halfW - w * 0.21) * u
+        let nx = sin(ang), ny = -cos(ang)
+        let curIn = CGPoint(x: curCenter.x + nx * curHalfW, y: curCenter.y + ny * curHalfW)
+        let curOut = CGPoint(x: curCenter.x - nx * curHalfW, y: curCenter.y - ny * curHalfW)
+        return (u, curCenter, ang, curIn, curOut)
+    }
+
+    /// Official STAYREAL plush Golden Shrimp body (Images #6 & #7):
+    /// - At rest (`u = 0`): plump curled C-shaped shrimp with upright left head, cozy U-hollow, and ascending right tail.
+    /// - When typing (`u -> 1`): ONE continuous, plump, C1-smooth prawn arch flows seamlessly from the steady upright left head
+    ///   out along the uncurling tail — ZERO sharp L-kink or skinny stick!
+    private static func liveGoldenShrimpPath(topY: CGFloat, bottomY: CGFloat, w: CGFloat, lieS: CGFloat,
+                                             uncoil u: CGFloat = 0,
+                                             tipIn: CGPoint? = nil, tipOut: CGPoint? = nil) -> CGPath {
+        let h = bottomY - topY
+        func mix(_ a: CGPoint, _ b: CGPoint, _ t: CGFloat) -> CGPoint {
+            CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
+        }
+        let p = CGMutablePath()
+        // Start at top-center of left butter-cream head dome (ALWAYS steady & upright!)
+        p.move(to: CGPoint(x: -w * 0.42, y: topY))
+
+        if u < 0.005 {
+            // Exact STAYREAL resting C-shrimp silhouette (Images #6 & #7) with a PURE circular-elliptical outer U-arc
+            // (exact horizontal/vertical Bezier tangents = ZERO flat bottom, ZERO corner bumps!)
+            p.addCurve(to: CGPoint(x: w * 0.05, y: topY + h * 0.30),
+                       control1: CGPoint(x: -w * 0.06, y: topY + h * 0.01),
+                       control2: CGPoint(x: w * 0.09, y: topY + h * 0.14))
+            p.addCurve(to: CGPoint(x: -w * 0.01, y: topY + h * 0.55),
+                       control1: CGPoint(x: w * 0.03, y: topY + h * 0.42),
+                       control2: CGPoint(x: -w * 0.02, y: topY + h * 0.48))
+            p.addCurve(to: CGPoint(x: w * 0.25, y: topY + h * 0.53),
+                       control1: CGPoint(x: w * 0.01, y: topY + h * 0.65),
+                       control2: CGPoint(x: w * 0.22, y: topY + h * 0.65))
+            p.addCurve(to: CGPoint(x: w * 0.24, y: topY + h * 0.28),
+                       control1: CGPoint(x: w * 0.29, y: topY + h * 0.44),
+                       control2: CGPoint(x: w * 0.28, y: topY + h * 0.35))
+            p.addCurve(to: CGPoint(x: w * 0.65, y: topY + h * 0.18),
+                       control1: CGPoint(x: w * 0.38, y: topY + h * 0.22),
+                       control2: CGPoint(x: w * 0.54, y: topY + h * 0.18))
+            // Smooth upper-right tail entry into the pure circular outer equator at (+w*0.97, midY)
+            let eqY = topY + h * (0.49 + lieS * 0.03)
+            let drop = bottomY - eqY
+            p.addCurve(to: CGPoint(x: w * 0.97, y: eqY),
+                       control1: CGPoint(x: w * 0.85, y: topY + h * 0.23),
+                       control2: CGPoint(x: w * 0.97, y: eqY - drop * 0.34))
+            // RIGHT QUADRANT of pure circular-elliptical U-belly (C2-smooth, kappa = 0.552!)
+            p.addCurve(to: CGPoint(x: 0.0, y: bottomY),
+                       control1: CGPoint(x: w * 0.97, y: eqY + drop * 0.56),
+                       control2: CGPoint(x: w * 0.54, y: bottomY))
+            // LEFT QUADRANT of pure circular-elliptical U-belly (exact mirror tangent at bottomY!)
+            p.addCurve(to: CGPoint(x: -w * 0.97, y: eqY),
+                       control1: CGPoint(x: -w * 0.54, y: bottomY),
+                       control2: CGPoint(x: -w * 0.97, y: eqY + drop * 0.56))
+            // Smooth left cheek rising cleanly into the butter-cream crown (vertical tangent preserved!)
+            p.addCurve(to: CGPoint(x: -w * 0.42, y: topY),
+                       control1: CGPoint(x: -w * 0.97, y: topY + h * 0.20),
+                       control2: CGPoint(x: -w * 0.76, y: topY - h * 0.01))
+        } else {
+            let sIn = tipIn ?? CGPoint(x: w * 0.86, y: bottomY - 16.0)
+            let sOut = tipOut ?? CGPoint(x: w * 0.68, y: bottomY + 8.0)
+            // Upper-right crown -> smooth plump waist transition (zero L-elbow!)
+            let crownEnd = mix(CGPoint(x: w * 0.05, y: topY + h * 0.30),
+                               CGPoint(x: w * 0.14, y: topY + h * 0.36), u)
+            p.addCurve(to: crownEnd,
+                       control1: CGPoint(x: -w * 0.04, y: topY + h * 0.01),
+                       control2: mix(CGPoint(x: w * 0.09, y: topY + h * 0.14),
+                                     CGPoint(x: w * 0.11, y: topY + h * 0.16), u))
+            // Single silky C1-continuous dorsal prawn sweep right into `sIn`
+            let dorsalC1 = mix(CGPoint(x: w * 0.02, y: topY + h * 0.62),
+                               CGPoint(x: w * 0.26, y: topY + h * 0.58), u)
+            let dorsalC2 = mix(CGPoint(x: w * 0.28, y: topY + h * 0.52),
+                               CGPoint(x: sIn.x - w * 0.24, y: sIn.y - h * 0.14), u)
+            p.addCurve(to: sIn, control1: dorsalC1, control2: dorsalC2)
+            // Soft rounded tail-socket seam
+            p.addLine(to: sOut)
+            // ONE continuous, razor-smooth bottom arc from `sOut` -> belly nadir -> left cheek (exact collinear tangent!)
+            let nadir = CGPoint(x: -w * 0.12, y: bottomY + 1.5)
+            let eqY = topY + h * 0.48
+            let drop = nadir.y - eqY
+            p.addCurve(to: nadir,
+                       control1: CGPoint(x: sOut.x - w * 0.34, y: sOut.y + h * 0.03),
+                       control2: CGPoint(x: nadir.x + w * 0.38, y: nadir.y + 1.0))
+            p.addCurve(to: CGPoint(x: -w * 0.97, y: eqY),
+                       control1: CGPoint(x: nadir.x - w * 0.48, y: nadir.y - 1.2),
+                       control2: CGPoint(x: -w * 0.97, y: eqY + drop * 0.56))
+            p.addCurve(to: CGPoint(x: -w * 0.42, y: topY),
+                       control1: CGPoint(x: -w * 0.97, y: topY + h * 0.20),
+                       control2: CGPoint(x: -w * 0.76, y: topY - h * 0.01))
+        }
+        p.closeSubpath()
+        return p
+    }
+
+    /// Official STAYREAL Golden Shrimp surface details (Images #6 & #7):
+    /// 5 bold tangerine-orange tapered shrimp stripes (flowing organically along the arched tail when typing!) + fluffy butter-cream hair cap!
+    private static func drawLiveGoldenShrimpDetails(in ctx: CGContext, path: CGPath, topY: CGFloat, bottomY: CGFloat,
+                                                    w: CGFloat, surfOffset: CGPoint, uncoil u: CGFloat = 0,
+                                                    tipCenter: CGPoint? = nil, tipAngle: CGFloat = 0.56) {
+        let h = bottomY - topY
+        let ox = surfOffset.x * 0.45
+        let oy = surfOffset.y * 0.35
+        ctx.saveGState()
+        ctx.addPath(path)
+        ctx.clip()
+
+        // 1. Five bold tangerine-orange tapered plush shrimp stripes radiating from the outer curve (Images #6 & #7!)
+        let stripePal = LiveMojoPalette(top: liveColor(0xFD8D20), mid: liveColor(0xF27210), bottom: liveColor(0xCC5004),
+                                        leaf: [], blush: liveColor(0x000000, 0), iris: [])
+        func drawStripe(_ a: CGPoint, _ b: CGPoint, _ tip: CGPoint) {
+            let sp = CGMutablePath()
+            sp.move(to: a)
+            sp.addLine(to: b)
+            sp.addQuadCurve(to: tip, control: CGPoint(x: (b.x + tip.x) * 0.5 + (tip.y - b.y) * 0.06,
+                                                      y: (b.y + tip.y) * 0.5 - (tip.x - b.x) * 0.06))
+            sp.addQuadCurve(to: a, control: CGPoint(x: (a.x + tip.x) * 0.5 - (tip.y - a.y) * 0.06,
+                                                    y: (a.y + tip.y) * 0.5 + (tip.x - a.x) * 0.06))
+            sp.closeSubpath()
+            liveVelvet(in: ctx, path: sp, pal: stripePal, shadow: false, surfaceOffset: surfOffset)
+        }
+        // Stripe 1: lower-left cheek right below smile (steady with head)
+        drawStripe(CGPoint(x: -w * 1.06 + ox, y: topY + h * 0.59 + oy),
+                   CGPoint(x: -w * 0.90 + ox, y: topY + h * 0.80 + oy),
+                   CGPoint(x: -w * 0.32 + ox, y: topY + h * 0.65 + oy))
+        // Stripe 2: bottom-left curve (steady with head)
+        drawStripe(CGPoint(x: -w * 0.62 + ox, y: bottomY + 6.0 + oy),
+                   CGPoint(x: -w * 0.24 + ox, y: bottomY + 6.0 + oy),
+                   CGPoint(x: -w * 0.08 + ox, y: topY + h * 0.71 + oy))
+        if u > 0.35, let tc = tipCenter {
+            // Stripes 3, 4, 5 wrap naturally perpendicular to the curved prawn spine (fanning smoothly along the arched tail!)
+            let p0 = CGPoint(x: -w * 0.06, y: bottomY - h * 0.16)
+            let p1 = CGPoint(x: (p0.x + tc.x) * 0.52, y: (p0.y + tc.y) * 0.50 - h * 0.06)
+            for (idx, frac) in [0.22, 0.54, 0.84].enumerated() {
+                let t = CGFloat(frac)
+                let omt = 1.0 - t
+                let cx = omt * omt * p0.x + 2 * omt * t * p1.x + t * t * tc.x + ox * 0.4
+                let cy = omt * omt * p0.y + 2 * omt * t * p1.y + t * t * tc.y + oy * 0.4
+                let tx = 2 * omt * (p1.x - p0.x) + 2 * t * (tc.x - p1.x)
+                let ty = 2 * omt * (p1.y - p0.y) + 2 * t * (tc.y - p1.y)
+                let len = max(1.0, hypot(tx, ty))
+                let ux = tx / len, uy = ty / len
+                // Outward ventral normal (`down-left`) and inward dorsal normal (`up-right`)
+                let nx = -uy, ny = ux
+                let hw: CGFloat = (idx == 0) ? 9.5 : (idx == 1 ? 8.8 : 7.5)
+                let outDist: CGFloat = 24.0
+                let inDist: CGFloat = (idx == 2) ? 10.5 : 13.5
+                drawStripe(CGPoint(x: cx + nx * outDist - ux * hw, y: cy + ny * outDist - uy * hw),
+                           CGPoint(x: cx + nx * outDist + ux * hw, y: cy + ny * outDist + uy * hw),
+                           CGPoint(x: cx - nx * inDist, y: cy - ny * inDist))
+            }
+            let _ = tipAngle
+        } else {
+            // Stripe 3: bottom-center upright wedge
+            drawStripe(CGPoint(x: -w * 0.02 + ox, y: bottomY + 6.0 + oy),
+                       CGPoint(x: w * 0.34 + ox, y: bottomY + 6.0 + oy),
+                       CGPoint(x: w * 0.14 + ox, y: topY + h * 0.68 + oy))
+            // Stripe 4: lower-right diagonal wedge
+            drawStripe(CGPoint(x: w * 0.62 + ox, y: topY + h * 0.96 + oy),
+                       CGPoint(x: w * 0.96 + ox, y: topY + h * 0.70 + oy),
+                       CGPoint(x: w * 0.30 + ox, y: topY + h * 0.63 + oy))
+            // Stripe 5: right ascending tail horizontal wedge
+            drawStripe(CGPoint(x: w * 1.06 + ox, y: topY + h * 0.57 + oy),
+                       CGPoint(x: w * 1.02 + ox, y: topY + h * 0.38 + oy),
+                       CGPoint(x: w * 0.32 + ox, y: topY + h * 0.46 + oy))
+        }
+
+        // 2. Fluffy pale-butter-cream wavy hair / tempura batter cap swooping diagonally over the left forehead (Images #6 & #7!)
+        let cap = CGMutablePath()
+        cap.move(to: CGPoint(x: -w * 1.10 + ox, y: topY - 10.0))
+        cap.addLine(to: CGPoint(x: w * 0.22 + ox, y: topY - 10.0))
+        cap.addLine(to: CGPoint(x: w * 0.16 + ox, y: topY + h * 0.55 + oy))
+        // Wavy scalloped forehead hairline sweeping up-left across the right cheek, cresting over the left eye!
+        cap.addCurve(to: CGPoint(x: -w * 0.28 + ox, y: topY + h * 0.34 + oy),
+                     control1: CGPoint(x: -w * 0.04 + ox, y: topY + h * 0.50 + oy),
+                     control2: CGPoint(x: -w * 0.12 + ox, y: topY + h * 0.34 + oy))
+        cap.addCurve(to: CGPoint(x: -w * 0.64 + ox, y: topY + h * 0.21 + oy),
+                     control1: CGPoint(x: -w * 0.44 + ox, y: topY + h * 0.34 + oy),
+                     control2: CGPoint(x: -w * 0.50 + ox, y: topY + h * 0.20 + oy))
+        cap.addCurve(to: CGPoint(x: -w * 1.08 + ox, y: topY + h * 0.35 + oy),
+                     control1: CGPoint(x: -w * 0.80 + ox, y: topY + h * 0.22 + oy),
+                     control2: CGPoint(x: -w * 0.94 + ox, y: topY + h * 0.31 + oy))
+        cap.closeSubpath()
+
+        let creamPal = LiveMojoPalette(top: liveColor(0xFFF3AC), mid: liveColor(0xFBE486), bottom: liveColor(0xE6C35A),
+                                       leaf: [], blush: liveColor(0x000000, 0), iris: [])
+        ctx.saveGState()
+        ctx.setShadow(offset: CGSize(width: 0, height: 1.4), blur: 2.2, color: liveColor(0xC88A08, 0.28))
+        liveVelvet(in: ctx, path: cap, pal: creamPal, shadow: false, surfaceOffset: surfOffset)
+        ctx.restoreGState()
+        ctx.restoreGState()
+    }
+
     /// Official STAYREAL Park Pure Bunny (`ref_0_00.jpg`): royal-blue plush denim overalls bib & twin sunny-yellow buttons at lower belly.
     private static func drawLiveBunnyOveralls(in ctx: CGContext, path: CGPath, topY: CGFloat, bottomY: CGFloat, w: CGFloat, surfOffset: CGPoint) {
         let h = bottomY - topY
@@ -1570,6 +1806,8 @@ extension CatRenderer {
             baseW = 49.0; baseH = 98.0; topDrop = 48.0
         case "bass-bro":
             baseW = 50.0; baseH = 96.0; topDrop = 47.0
+        case "golden-shrimp":
+            baseW = 58.5; baseH = 95.0; topDrop = 47.0
         case "pure-bunny":
             baseW = 50.5; baseH = 93.0; topDrop = 46.5
         default:
@@ -1639,6 +1877,10 @@ extension CatRenderer {
             path = liveAcousticGuitarPath(topY: topY, bottomY: botY, w: w, lieS: lieS)
         case "bass-bro":
             path = liveBassBodyPath(topY: topY, bottomY: botY, w: w, lieS: lieS)
+        case "golden-shrimp":
+            let st = goldenShrimpTailUncoil(physics: physics, w: w, topY: topY, bottomY: botY)
+            path = liveGoldenShrimpPath(topY: topY, bottomY: botY, w: w, lieS: lieS,
+                                        uncoil: st.u, tipIn: st.innerTip, tipOut: st.outerTip)
         default:
             path = liveBallPath(topY: topY, bottomY: botY, w: w, lieS: lieS)
         }
@@ -1682,6 +1924,10 @@ extension CatRenderer {
                     ctx.restoreGState()
                 } else if id == "bass-bro" {
                     drawLiveBassDetails(in: ctx, path: path, topY: topY, bottomY: botY, w: w, surfOffset: surfOffset)
+                } else if id == "golden-shrimp" {
+                    let st = goldenShrimpTailUncoil(physics: physics, w: w, topY: topY, bottomY: botY)
+                    drawLiveGoldenShrimpDetails(in: ctx, path: path, topY: topY, bottomY: botY, w: w, surfOffset: surfOffset,
+                                                uncoil: st.u, tipCenter: st.tipCenter, tipAngle: st.tipAngle)
                 } else if id == "pure-bunny" {
                     drawLiveBunnyOveralls(in: ctx, path: path, topY: topY, bottomY: botY, w: w, surfOffset: surfOffset)
                 }
@@ -2356,6 +2602,27 @@ extension CatRenderer {
             return
         }
 
+        // ---- Golden Shrimp: intact plump heart-shaped coral-red plush tail fin w/ 3 dark crimson embroidered pill marks (Images #6 & #7) ----
+        // At rest: perched upright on the curled C-shrimp tail.
+        // When typing: follows the straightened shrimp body right down onto the keyboard to slap keys fast!
+        if id == "golden-shrimp" {
+            let tailScale: CGFloat = (1.0 - scruff * 0.16) * 1.12
+            let st = goldenShrimpTailUncoil(physics: physics, w: 58.5, topY: -45.0, bottomY: 45.0)
+            if st.u > 0.005 {
+                let finOrigin = CGPoint(x: center.x + st.tipCenter.x, y: center.y + st.tipCenter.y)
+                let finRot = st.tipAngle + .pi * 0.5
+                drawGoldenShrimpHeartFin(in: ctx, origin: finOrigin, rot: finRot, scale: tailScale, pal: pal, outlineOnly: outlineOnly)
+            } else {
+                let tailY: CGFloat = (-27.0 + scruff * 4.0) + lieS * 9.5
+                let base = projectHead3D(x: 23.0, y: tailY, z: -1.5, yawRad: yawRad * 0.60, pitchRad: pitchRad * 0.60).pt
+                let sway = sin(physics.time * 2.55) * 0.085 + sin(physics.time * 4.9) * 0.022
+                let rot = -0.15 + twitch * 3.2 + yawRad * 0.18 + sway + musicBounce * 1.15
+                drawGoldenShrimpHeartFin(in: ctx, origin: CGPoint(x: center.x + base.x, y: center.y + base.y),
+                                         rot: rot, scale: tailScale, pal: pal, outlineOnly: outlineOnly)
+            }
+            return
+        }
+
         // ---- Pure Bunny: twin tall snowy-white plush bunny ears + signature mini STAYREAL carrot hairclip on left ear (`ref_0_00.jpg`) ----
         if id == "pure-bunny" {
             let crownY: CGFloat = (-42.0 + scruff * 4.0) + lieS * 10.5
@@ -2662,6 +2929,87 @@ extension CatRenderer {
         }
     }
 
+    /// Reusable plump coral-red plush heart tail fin for Golden Shrimp (resting perch OR active tail-as-hand!).
+    private static func drawGoldenShrimpHeartFin(in ctx: CGContext, origin: CGPoint, rot: CGFloat, scale s: CGFloat,
+                                                 pal: LiveMojoPalette, outlineOnly: Bool) {
+        let heart = CGMutablePath()
+        heart.move(to: CGPoint(x: 0.0, y: 12.0 * s))
+        heart.addCurve(to: CGPoint(x: -24.5 * s, y: -10.0 * s),
+                       control1: CGPoint(x: -14.0 * s, y: 7.0 * s),
+                       control2: CGPoint(x: -27.5 * s, y: 1.0 * s))
+        heart.addCurve(to: CGPoint(x: -11.0 * s, y: -26.5 * s),
+                       control1: CGPoint(x: -22.5 * s, y: -21.0 * s),
+                       control2: CGPoint(x: -17.5 * s, y: -27.5 * s))
+        heart.addCurve(to: CGPoint(x: 0.0, y: -17.0 * s),
+                       control1: CGPoint(x: -4.5 * s, y: -25.5 * s),
+                       control2: CGPoint(x: -2.0 * s, y: -20.5 * s))
+        heart.addCurve(to: CGPoint(x: 14.5 * s, y: -28.0 * s),
+                       control1: CGPoint(x: 2.5 * s, y: -21.5 * s),
+                       control2: CGPoint(x: 7.5 * s, y: -28.5 * s))
+        heart.addCurve(to: CGPoint(x: 24.5 * s, y: -9.5 * s),
+                       control1: CGPoint(x: 22.5 * s, y: -27.5 * s),
+                       control2: CGPoint(x: 27.5 * s, y: -19.5 * s))
+        heart.addCurve(to: CGPoint(x: 0.0, y: 12.0 * s),
+                       control1: CGPoint(x: 21.5 * s, y: 2.0 * s),
+                       control2: CGPoint(x: 11.0 * s, y: 8.5 * s))
+        heart.closeSubpath()
+
+        if outlineOnly {
+            guard whiteOutlineEnabled() else { return }
+            ctx.saveGState()
+            ctx.setStrokeColor(blackOutlineColor.cgColor)
+            ctx.setLineWidth(blackOutlineWidth * 2.0)
+            ctx.setLineJoin(.round)
+            ctx.translateBy(x: origin.x, y: origin.y)
+            ctx.rotate(by: rot)
+            ctx.addPath(heart); ctx.strokePath()
+            ctx.restoreGState()
+            return
+        }
+        ctx.saveGState()
+        ctx.translateBy(x: origin.x, y: origin.y)
+        ctx.rotate(by: rot)
+        let tailPal = LiveMojoPalette(top: pal.leaf[0], mid: pal.leaf[1], bottom: pal.leaf[2], leaf: pal.leaf, blush: pal.blush, iris: pal.iris)
+        liveVelvet(in: ctx, path: heart, pal: tailPal, shadow: true)
+        drawSoftPlushEdge(in: ctx, path: heart, edgeCol: pal.leaf[2], rimWidth: 1.4)
+        let pills: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [
+            (-9.5 * s, -7.0 * s, -0.46, 10.5 * s),
+            (0.5 * s, -9.5 * s, -0.14, 9.2 * s),
+            (10.0 * s, -10.5 * s, 0.24, 11.2 * s)
+        ]
+        ctx.setFillColor(liveColor(0x8E0C0C, 0.90))
+        for (px, py, ang, len) in pills {
+            ctx.saveGState()
+            ctx.translateBy(x: px, y: py)
+            ctx.rotate(by: ang)
+            let pill = CGPath(roundedRect: CGRect(x: -2.0 * s, y: -len * 0.5, width: 4.0 * s, height: len),
+                              cornerWidth: 2.0 * s, cornerHeight: 2.0 * s, transform: nil)
+            ctx.addPath(pill); ctx.fillPath()
+            ctx.restoreGState()
+        }
+        ctx.restoreGState()
+    }
+
+    /// Subtle whole-body transform for Golden Shrimp:
+    /// - Typing: head stays upright & steady on the left (only a tiny lively bounce) while the segmented body
+    ///   uncoils / straightens its tail out onto the keyboard to slap keys fast!
+    /// - Shy password cover: ducks gently down behind the keyboard edge, eyes tightly shut!
+    static func goldenShrimpBodyMotion(physics: CatPhysics, headCenter: CGPoint) -> (angle: CGFloat, dx: CGFloat, dy: CGFloat) {
+        if physics.dizzyIntensity.value >= 0.35 { return (0, 0, 0) }
+        let coverP = max(0, min(1, physics.pluginFrontPawCoverProgress))
+        if coverP > 0.001 {
+            let t = coverP * coverP * (3.0 - 2.0 * coverP)
+            return (angle: -0.22 * t, dx: -3.0 * t, dy: 22.0 * t)
+        }
+        let typing = physics.leftPawTyping || physics.rightPawTyping || physics.leftPawOnMouse
+            || abs(physics.kbImpactY.value) > 0.35
+        if typing {
+            let bounce = sin(physics.time * 28.0) * 1.8
+            return (angle: 0.04, dx: -8.0, dy: 5.0 + bounce)
+        }
+        return (0, 0, 0)
+    }
+
     /// Head-space `(hx, hy)` eye cover paw goals for each live MOJO character so shy password paws
     /// always land squarely over that character's actual eyes (not above them on guitar/strawberry/banana!).
     static func liveMojoCoverEyeGoals(skin: SkinSpec) -> (CGPoint, CGPoint) {
@@ -2671,7 +3019,7 @@ extension CatRenderer {
         case "bass-bro":
             return (CGPoint(x: -9.5, y: -3.5), CGPoint(x: 12.5, y: -3.5))
         case "golden-shrimp":
-            return (CGPoint(x: -24.0, y: 1.5), CGPoint(x: -7.5, y: 1.5))
+            return (CGPoint(x: -35.0, y: -4.0), CGPoint(x: -17.0, y: -4.0))
         case "banana-bro":
             return (CGPoint(x: -5.5, y: 4.5), CGPoint(x: 12.5, y: 4.5))
         case "shy-strawberry":
@@ -2715,7 +3063,7 @@ extension CatRenderer {
             return
         }
 
-        let faceX: CGFloat = (id == "banana-bro") ? 3.5 : (id == "bass-bro" ? 1.5 : 0.0)
+        let faceX: CGFloat = (id == "banana-bro") ? 3.5 : (id == "bass-bro" ? 1.5 : (id == "golden-shrimp" ? -26.0 : 0.0))
         let faceY: CGFloat
         let faceScale: CGFloat
         switch id {
@@ -2725,12 +3073,16 @@ extension CatRenderer {
         case "little-chili": faceY = 2.0; faceScale = 0.94
         case "acoustic-guitar": faceY = 10.2; faceScale = 0.87
         case "bass-bro": faceY = -1.2; faceScale = 0.90
+        case "golden-shrimp": faceY = -1.5; faceScale = 0.83
         case "pure-bunny": faceY = -7.5; faceScale = 0.98
         default: faceY = -5.5; faceScale = 1.0
         }
         let face = projectHead3D(x: faceX, y: faceY, z: 24.0, yawRad: yawRad * 0.72, pitchRad: pitchRad * 0.78).pt
         ctx.saveGState()
         ctx.translateBy(x: face.x, y: face.y)
+        if id == "golden-shrimp" {
+            ctx.rotate(by: 0.07)
+        }
         ctx.scaleBy(x: faceScale * max(0.35, cos(yawRad)), y: faceScale * max(0.55, cos(pitchRad)))
         drawLiveMojoFaceUnit(in: ctx, physics: physics, skin: skin, pal: pal,
                              scruffStartle: scruffStartle, scruffWide: scruffWide, isTwin: false, showAngerMark: true)
@@ -2750,6 +3102,7 @@ extension CatRenderer {
         let isChili = (id == "little-chili")
         let isBass = (id == "bass-bro")
         let isGuitar = (id == "acoustic-guitar")
+        let isShrimp = (id == "golden-shrimp")
         let isBunny = (id == "pure-bunny")
 
         let dizzy = max(0, min(1, max(physics.dizzyIntensity.value, physics.scruffDizzyIntensity.value)))
@@ -2977,6 +3330,15 @@ extension CatRenderer {
             ctx.addQuadCurve(to: CGPoint(x: 0.0, y: mouthY + 3.2 - lift), control: CGPoint(x: -3.2, y: mouthY + 2.4 - lift))
             ctx.addQuadCurve(to: CGPoint(x: 6.8, y: mouthY - 2.6 - lift), control: CGPoint(x: 3.2, y: mouthY + 2.4 - lift))
             ctx.strokePath()
+        } else if isShrimp {
+            // Official STAYREAL Golden Shrimp (Images #6 & #7): cute compact rounded thick black `u` smile!
+            let lift: CGFloat = (happy ? 1.2 : 0.0) + (squint ? 0.8 : 0.0)
+            let my = mouthY - 3.6 - lift
+            ctx.setStrokeColor(liveMojoInkCG)
+            ctx.setLineWidth(4.0)
+            ctx.move(to: CGPoint(x: -5.8, y: my - 1.2))
+            ctx.addQuadCurve(to: CGPoint(x: 5.8, y: my - 1.2), control: CGPoint(x: 0.0, y: my + 7.2))
+            ctx.strokePath()
         } else if isPeach || isTwin {
             let lift: CGFloat = (happy ? 1.4 : 0.0) + (squint ? 1.0 : 0.0)
             ctx.setStrokeColor(liveMojoInkCG)
@@ -3004,9 +3366,9 @@ extension CatRenderer {
         let gazeX = max(-1.0, min(1.0, gaze.x)) * 2.4
         let gazeY = max(-1.0, min(1.0, gaze.y)) * 3.2
         let grow = (hunt * 0.20 + startle * 0.12)
-        let eyeSep: CGFloat = isBunny ? 16.5 : (isTwin ? 13.0 : (isBass ? 12.4 : 11.2))
-        let whiteRX = (isGuitar ? 9.8 : (isBass ? 10.2 : (isTwin ? 9.6 : 8.8))) + grow * 2.0
-        let whiteRY = (isGuitar ? 13.0 : (isBass ? 14.4 : (isTwin ? 11.8 : 13.8))) + grow * 2.0
+        let eyeSep: CGFloat = isBunny ? 16.5 : (isTwin ? 13.0 : (isBass ? 12.4 : (isShrimp ? 12.2 : 11.2)))
+        let whiteRX = (isGuitar ? 9.8 : (isBass ? 10.2 : (isShrimp ? 9.6 : (isTwin ? 9.6 : 8.8)))) + grow * 2.0
+        let whiteRY = (isGuitar ? 13.0 : (isBass ? 14.4 : (isShrimp ? 12.8 : (isTwin ? 11.8 : 13.8)))) + grow * 2.0
         let calmWinkRight = (isChili || isBass) && !starryExcited && !fierceGrin && startle < 0.25 && dizzy < 0.28 && !happy && !squint && !sleeping && !password && open > 0.25
 
         let closedArc: (CGFloat) -> Void = { x in
@@ -3111,7 +3473,7 @@ extension CatRenderer {
             ctx.saveGState()
             ctx.addPath(CGPath(ellipseIn: eye, transform: nil))
             ctx.clip()
-            let irisRX = ((isGuitar ? 7.4 : (isBass ? 7.2 : (isTwin ? 6.2 : 5.2))) + grow * 2.2), irisRY = ((isGuitar ? 10.4 : (isBass ? 11.2 : (isTwin ? 7.8 : 8.8))) + grow * 2.8)
+            let irisRX = ((isGuitar ? 7.4 : (isBass ? 7.2 : (isShrimp ? 6.8 : (isTwin ? 6.2 : 5.2)))) + grow * 2.2), irisRY = ((isGuitar ? 10.4 : (isBass ? 11.2 : (isShrimp ? 9.8 : (isTwin ? 7.8 : 8.8)))) + grow * 2.8)
             let irisCX = x + gazeX, irisCY = -3.0 + gazeY
             let iris = CGRect(x: irisCX - irisRX, y: irisCY - irisRY, width: irisRX * 2, height: irisRY * 2)
             let irisCols: [CGColor] = starryExcited ? [liveColor(0x1D8DF2), liveColor(0x0857B8)] : [pal.iris[0], pal.iris[1]]
@@ -3341,6 +3703,13 @@ extension CatRenderer {
             var tx = CGAffineTransform(translationX: head.x + (rumpX - head.x) * 0.20, y: 0)
             return raw.copy(using: &tx) ?? raw
         }
+        if id == "golden-shrimp" {
+            let top = head.y - 44.0
+            let bot = min(bottomY, head.y + 50.0)
+            let raw = liveGoldenShrimpPath(topY: top, bottomY: bot, w: 56.0 - startle * 1.4, lieS: 0)
+            var tx = CGAffineTransform(translationX: head.x + (rumpX - head.x) * 0.20, y: 0)
+            return raw.copy(using: &tx) ?? raw
+        }
         if id == "little-chili" {
             let top = head.y - 43.0
             let bot = min(bottomY, head.y + 62.0)
@@ -3445,6 +3814,12 @@ extension CatRenderer {
                 ctx.translateBy(x: bb.midX, y: 0)
                 let localPath = liveBassBodyPath(topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0)
                 drawLiveBassDetails(in: ctx, path: localPath, topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, surfOffset: surfProj)
+                ctx.restoreGState()
+            } else if id == "golden-shrimp" {
+                ctx.saveGState()
+                ctx.translateBy(x: bb.midX, y: 0)
+                let localPath = liveGoldenShrimpPath(topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0)
+                drawLiveGoldenShrimpDetails(in: ctx, path: localPath, topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, surfOffset: surfProj)
                 ctx.restoreGState()
             } else if id == "pure-bunny" {
                 ctx.saveGState()

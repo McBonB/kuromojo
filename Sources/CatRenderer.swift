@@ -970,6 +970,14 @@ enum CatRenderer {
             ctx.translateBy(x: seatX + fallShiftX, y: seatY + fallShiftY)
             ctx.rotate(by: fallAngle)
             ctx.translateBy(x: -seatX, y: -seatY)
+        } else if skin.isLiveMojo && skin.mojoId == "golden-shrimp" {
+            // Whole-body natural shrimp rock: entire curled shrimp rotates together as ONE intact plush body!
+            let sm = goldenShrimpBodyMotion(physics: physics, headCenter: localHeadCenter)
+            if abs(sm.angle) > 0.001 || abs(sm.dx) > 0.01 || abs(sm.dy) > 0.01 {
+                ctx.translateBy(x: localHeadCenter.x + sm.dx, y: localHeadCenter.y + sm.dy)
+                ctx.rotate(by: sm.angle)
+                ctx.translateBy(x: -localHeadCenter.x, y: -localHeadCenter.y)
+            }
         }
 
         let showWhiteOutline = whiteOutline
@@ -5761,9 +5769,29 @@ enum CatRenderer {
         let armRY = skin.shape.armRootY
         // Live Bubu: short chubby arms sprout inside the lower sides of the trimmer ball (≈ ±35.5, y ≈ 200) and rest on the
         // keyboard's back edge — zero floating gap between ball and shoulders.
-        // Bass Bro: sit arms slightly further outward along the lower bout flanks so the pickup & pickguard stay unobstructed!
-        let isWideMojoBody = skin.isLiveMojo && skin.mojoId == "bass-bro"
-        let shX: CGFloat = skin.isLiveMojo ? (isWideMojoBody ? 44.5 : 35.5) * bw : bd.shoulderX * bw * armSp
+        // Golden Shrimp rocks its ENTIRE intact curled body so its heart tail taps keys (zero cat arms, zero broken tail!)
+        if skin.isLiveMojo && skin.mojoId == "golden-shrimp" {
+            return
+        }
+
+        // Per-character arm width tuning for wide silhouettes:
+        // - Bass Bro: flank the lower bout so pickup & pickguard stay unobstructed
+        // - Golden Shrimp: sit arms cleanly along the wide outer C-curve flanks so the 5 orange shrimp stripes shine!
+        let liveShX: CGFloat
+        let liveIdleBotX: CGFloat
+        if skin.isLiveMojo {
+            switch skin.mojoId {
+            case "bass-bro":
+                liveShX = 44.5; liveIdleBotX = 38.5
+            case "golden-shrimp":
+                liveShX = 52.0; liveIdleBotX = 45.5
+            default:
+                liveShX = 35.5; liveIdleBotX = 28.0
+            }
+        } else {
+            liveShX = 35.5; liveIdleBotX = 28.0
+        }
+        let shX: CGFloat = skin.isLiveMojo ? liveShX * bw : bd.shoulderX * bw * armSp
         let approved = !skin.colorpoint && skin.palette.belly != nil && skin.palette.belly == skin.palette.legs && !skin.idleLegsTinted && !skin.marks.isEmpty
         let shoulderDepth: CGFloat = max(16.0, (approved ? 43.0 : 49.0) - armRY)
         let liveShoulderY: CGFloat = seatY - 26.0 + lieS * 10.0
@@ -5785,7 +5813,7 @@ enum CatRenderer {
         // Align idle sitting forearm root with typing shoulder(±shX) when awake; keep inward/downward tuck during sleep.
         let leftIdleTop = CGPoint(x: leftShoulder.x + lieS * 5.0, y: leftShoulder.y + lieS * 16.0)
         let rightIdleTop = CGPoint(x: rightShoulder.x - lieS * 5.0, y: rightShoulder.y + lieS * 16.0)
-        let idleBotX: CGFloat = (skin.isLiveMojo ? (isWideMojoBody ? 38.5 : 28.0) : bd.idleBotX * bw * armSp) - lieS * 4.5
+        let idleBotX: CGFloat = (skin.isLiveMojo ? liveIdleBotX : bd.idleBotX * bw * armSp) - lieS * 4.5
         let idleBotY: CGFloat = skin.isLiveMojo
             ? seatY + 4.0 + lieS * 6.0
             : max(max(leftIdleTop.y, rightIdleTop.y) + 14.0, (seatY + 12.0 + (armLen - 1.0) * 16.0) + lieS * 12.0)
@@ -9693,7 +9721,8 @@ enum CatRenderer {
         keyboardMarquee: Bool = CatSettings.shared.showsKeyboardMarquee,
         overrideSkinIris: Bool = false
     ) {
-        let carry = smoothstep(0.0, 0.90, lift)
+        let isShrimpNoArms = skin.isLiveMojo && skin.mojoId == "golden-shrimp"
+        let carry = isShrimpNoArms ? 0.0 : smoothstep(0.0, 0.90, lift)
         let liftS = smoothstep(0.0, 1.0, lift)
         let startle: CGFloat
         if physics.isScruffDragging {
@@ -9889,8 +9918,8 @@ enum CatRenderer {
 
         let shoulderY = headCenter.y + (isLive ? 36.0 : 42.0) * hs
         // Tuck front-arm roots cleanly INSIDE the torso silhouette so shoulders NEVER bulge outside the body!
-        let wideMojoScruff = isLive && skin.mojoId == "bass-bro"
-        let shoulderInX = max(12.0 * hs, min(neckHalfW * 0.72, waistHalfW * 0.56)) + (wideMojoScruff ? 9.5 : 0.0)
+        let wideMojoExtraX: CGFloat = isLive ? (skin.mojoId == "golden-shrimp" ? 15.0 : (skin.mojoId == "bass-bro" ? 9.5 : 0.0)) : 0.0
+        let shoulderInX = max(12.0 * hs, min(neckHalfW * 0.72, waistHalfW * 0.56)) + wideMojoExtraX
         let armLen: CGFloat = isLive ? 38.0 : 56.0
         let frontW0: CGFloat = isLive ? 15.6 : 13.6
         let frontW1: CGFloat = isLive ? 14.4 : 12.4
@@ -10174,7 +10203,8 @@ enum CatRenderer {
                 ctx.strokePath()
             }
             ctx.setLineWidth(whiteRimW)
-            for l in (isLive ? [frontLeftLimb, frontRightLimb] : [backLeftLimb, backRightLimb, frontLeftLimb, frontRightLimb]) {
+            let scruffOutlineLimbs: [DragLimb] = isShrimpNoArms ? [] : (isLive ? [frontLeftLimb, frontRightLimb] : [backLeftLimb, backRightLimb, frontLeftLimb, frontRightLimb])
+            for l in scruffOutlineLimbs {
                 ctx.addPath(limbGeo(l).rim)
                 ctx.strokePath()
             }
@@ -10628,8 +10658,10 @@ enum CatRenderer {
             ctx.setAlpha(catLayerAlpha)
             ctx.beginTransparencyLayer(auxiliaryInfo: nil)
         }
-        drawDragLimb(frontLeftLimb)
-        drawDragLimb(frontRightLimb)
+        if !isShrimpNoArms {
+            drawDragLimb(frontLeftLimb)
+            drawDragLimb(frontRightLimb)
+        }
 
         // 7. Skin stickers / decorations stay anchored cleanly to the lifted cat's head and neck!
         if !skin.decorations.isEmpty {
