@@ -927,45 +927,47 @@ extension CatRenderer {
         p.move(to: CGPoint(x: -hw * 0.19, y: 1.8))
         p.addQuadCurve(to: CGPoint(x: hw * 0.19, y: 1.8), control: CGPoint(x: 0, y: 3.2))
 
-        // ---- RIGHT EDGE going UP: stalk -> Wave 1 -> pinch 1 -> Wave 2 -> pinch 2 -> Wave 3 dome ----
-        p.addCurve(to: pt(rW1, 0.34 + rYShift),
-                   control1: pt(0.28, 0.12),
-                   control2: pt(rW1, 0.20 + rYShift))
-        p.addCurve(to: pt(rW1 * 0.77, 0.48 + rYShift),
-                   control1: pt(rW1, 0.43 + rYShift),
-                   control2: pt(rW1 * 0.77, 0.43 + rYShift))
-        p.addCurve(to: pt(rW2, 0.63 + rYShift),
-                   control1: pt(rW1 * 0.77, 0.53 + rYShift),
-                   control2: pt(rW2, 0.52 + rYShift))
-        p.addCurve(to: pt(rW2 * 0.75, 0.77 + rYShift),
-                   control1: pt(rW2, 0.72 + rYShift),
-                   control2: pt(rW2 * 0.75, 0.72 + rYShift))
-        p.addCurve(to: pt(rW3, 0.90),
-                   control1: pt(rW2 * 0.75, 0.82 + rYShift),
-                   control2: pt(rW3 * 1.05, 0.83))
-        p.addCurve(to: CGPoint(x: topShift + bend * hw * 0.45, y: -len),
-                   control1: pt(rW3 * 0.96, 0.97),
-                   control2: CGPoint(x: topShift + bend * hw * 0.45 + hw * 0.56, y: -len))
+        // ---- RIGHT EDGE going UP: stalk -> Wave 1 -> pinch 1 -> Wave 2 -> pinch 2 -> round semicircular Wave 3 dome ----
+        p.addCurve(to: pt(rW1, 0.31 + rYShift),
+                   control1: pt(0.28, 0.11),
+                   control2: pt(rW1, 0.18 + rYShift))
+        p.addCurve(to: pt(rW1 * 0.77, 0.44 + rYShift),
+                   control1: pt(rW1, 0.40 + rYShift),
+                   control2: pt(rW1 * 0.77, 0.39 + rYShift))
+        p.addCurve(to: pt(rW2, 0.59 + rYShift),
+                   control1: pt(rW1 * 0.77, 0.49 + rYShift),
+                   control2: pt(rW2, 0.48 + rYShift))
+        p.addCurve(to: pt(rW2 * 0.75, 0.72 + rYShift),
+                   control1: pt(rW2, 0.67 + rYShift),
+                   control2: pt(rW2 * 0.75, 0.67 + rYShift))
+        // Pure plump semicircular top dome (starts at 0.83 with circle-arc Bezier kappa ≈ 0.55 — zero flat roof!)
+        let apexX = topShift + bend * hw * 0.45
+        p.addCurve(to: pt(rW3 * 0.88, 0.83),
+                   control1: pt(rW2 * 0.75, 0.77 + rYShift),
+                   control2: pt(rW3 * 0.90, 0.77))
+        p.addCurve(to: CGPoint(x: apexX, y: -len),
+                   control1: pt(rW3 * 0.88, 0.935),
+                   control2: CGPoint(x: apexX + hw * rW3 * 0.46, y: -len))
 
-        // ---- LEFT EDGE going DOWN: Wave 3 dome -> pinch 2 -> Wave 2 -> pinch 1 -> Wave 1 -> stalk ----
-        p.addCurve(to: pt(-lW3, 0.90 + lYShift * 0.5),
-                   control1: CGPoint(x: topShift + bend * hw * 0.45 - hw * 0.56, y: -len),
-                   control2: pt(-lW3 * 0.96, 0.97 + lYShift * 0.4))
-        p.addCurve(to: pt(-lW2 * 0.74, 0.76 + lYShift),
-                   control1: pt(-lW3 * 1.05, 0.83 + lYShift),
-                   control2: pt(-lW2 * 0.74, 0.81 + lYShift))
-        p.addCurve(to: pt(-lW2, 0.61 + lYShift),
-                   control1: pt(-lW2 * 0.74, 0.71 + lYShift),
-                   control2: pt(-lW2, 0.70 + lYShift))
-        p.addCurve(to: pt(-lW1 * 0.76, 0.46 + lYShift),
-                   control1: pt(-lW2, 0.51 + lYShift),
-                   control2: pt(-lW1 * 0.76, 0.51 + lYShift))
-        p.addCurve(to: pt(-lW1, 0.32 + lYShift),
-                   control1: pt(-lW1 * 0.76, 0.41 + lYShift),
-                   control2: pt(-lW1, 0.40 + lYShift))
+        // ---- LEFT EDGE going DOWN: round semicircular Wave 3 dome -> pinch 2 -> Wave 2 -> pinch 1 -> Wave 1 -> stalk ----
+        p.addCurve(to: pt(-lW3 * 0.88, 0.83 + lYShift * 0.4),
+                   control1: CGPoint(x: apexX - hw * lW3 * 0.46, y: -len),
+                   control2: pt(-lW3 * 0.88, 0.935 + lYShift * 0.3))
+        p.addCurve(to: pt(-lW2 * 0.74, 0.71 + lYShift),
+                   control1: pt(-lW3 * 0.90, 0.77 + lYShift * 0.5),
+                   control2: pt(-lW2 * 0.74, 0.76 + lYShift))
+        p.addCurve(to: pt(-lW2, 0.57 + lYShift),
+                   control1: pt(-lW2 * 0.74, 0.66 + lYShift),
+                   control2: pt(-lW2, 0.66 + lYShift))
+        p.addCurve(to: pt(-lW1 * 0.76, 0.42 + lYShift),
+                   control1: pt(-lW2, 0.47 + lYShift),
+                   control2: pt(-lW1 * 0.76, 0.47 + lYShift))
+        p.addCurve(to: pt(-lW1, 0.29 + lYShift),
+                   control1: pt(-lW1 * 0.76, 0.37 + lYShift),
+                   control2: pt(-lW1, 0.37 + lYShift))
         p.addCurve(to: CGPoint(x: -hw * 0.19, y: 1.8),
-                   control1: pt(-lW1, 0.19 + lYShift),
-                   control2: pt(-0.28, 0.12))
+                   control1: pt(-lW1, 0.17 + lYShift),
+                   control2: pt(-0.28, 0.11))
         p.closeSubpath()
         return p
     }
@@ -1008,14 +1010,14 @@ extension CatRenderer {
         let rightRot = +(0.45 + foldOut * 0.52 + squashLag) - twitch * 4.0 + rightSway + musicBounce
         let midRot = -0.04 + twitch * 2.2 + yawRad * 0.28 + midSway + musicBounce * 0.65
 
-        // Clearly varied widths & heights: slim left (12.2 × 50) / tall medium center (15.0 × 61.5) / broad chubby right (19.0 × 54.5)
-        let leftLeaf = LeafSpec(base: leftBase, rot: leftRot, len: 50.0 * liftScale * (1.0 - foldOut * 0.07), hw: 12.2 * liftScale, variant: 0)
-        let midLeaf = LeafSpec(base: midBase, rot: midRot, len: 61.5 * liftScale * (1.0 - foldOut * 0.10), hw: 15.0 * liftScale, variant: 1)
-        let rightLeaf = LeafSpec(base: rightBase, rot: rightRot, len: 54.5 * liftScale * (1.0 - foldOut * 0.07), hw: 19.0 * liftScale, variant: 2)
+        // Balanced compact STAYREAL crown (~17% smaller so it never dwarfs the ball) with clearly varied widths!
+        let leftLeaf = LeafSpec(base: leftBase, rot: leftRot, len: 42.0 * liftScale * (1.0 - foldOut * 0.07), hw: 10.4 * liftScale, variant: 0)
+        let midLeaf = LeafSpec(base: midBase, rot: midRot, len: 50.5 * liftScale * (1.0 - foldOut * 0.10), hw: 12.6 * liftScale, variant: 1)
+        let rightLeaf = LeafSpec(base: rightBase, rot: rightRot, len: 45.5 * liftScale * (1.0 - foldOut * 0.07), hw: 15.6 * liftScale, variant: 2)
         let orderedLeaves: [LeafSpec] = yawRad < -0.25 ? [rightLeaf, midLeaf, leftLeaf] : [leftLeaf, midLeaf, rightLeaf]
 
         let stem = CGMutablePath()
-        stem.addRoundedRect(in: CGRect(x: -5.6, y: -9.5, width: 11.2, height: 11.5), cornerWidth: 3.4, cornerHeight: 3.4)
+        stem.addRoundedRect(in: CGRect(x: -4.6, y: -8.0, width: 9.2, height: 9.6), cornerWidth: 3.0, cornerHeight: 3.0)
 
         if outlineOnly {
             guard whiteOutlineEnabled() else { return }
