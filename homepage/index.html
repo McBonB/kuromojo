@@ -420,17 +420,18 @@
     }
 
     .stage-moods {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      justify-content: center;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
       margin-top: 6px;
     }
     .mood-pill {
-      padding: 5px 10px;
+      padding: 6px 6px;
       border-radius: 999px;
       font-size: 11.5px;
       font-weight: 750;
+      text-align: center;
+      white-space: nowrap;
       background: var(--surface);
       border: 1.5px solid var(--line-soft);
       color: var(--muted);
@@ -892,12 +893,13 @@
             <button class="chip-btn" id="petDockBackBtn" type="button" data-i18n="dockBack">↩ 收回主舞台</button>
           </div>
         </div>
-        <div class="stage-hint-bar" data-i18n="stageHint">直接敲键盘 · 移鼠标追视线 · 抚摸脑袋 ^ ^ · 按住玩偶拎起晃动</div>
+        <div class="stage-hint-bar" data-i18n="stageHint">直接敲键盘 · 移鼠标追视线 · 狂甩鼠标晕倒 @ @ · 摸头 ^ ^ · 按住拎起</div>
         <div class="stage-moods" id="heroMoods">
           <button class="mood-pill" type="button" data-pet-pose="typing" aria-pressed="false" data-i18n="mTyping">自动打字</button>
           <button class="mood-pill" type="button" data-pet-pose="petHead" aria-pressed="false" data-i18n="mHappy">摸头 ^ ^</button>
           <button class="mood-pill" type="button" data-pet-pose="music" aria-pressed="false" data-i18n="mStarry">蓝海荧光棒</button>
           <button class="mood-pill" type="button" data-pet-pose="fierce" aria-pressed="false" data-i18n="mFierce">狂打咬牙 💢</button>
+          <button class="mood-pill" type="button" data-pet-pose="dizzy" aria-pressed="false" data-i18n="mDizzy">晕倒 @ @</button>
           <button class="mood-pill" type="button" data-pet-pose="drag" aria-pressed="false" data-i18n="mScruff">拎起 o</button>
           <button class="mood-pill" type="button" data-pet-pose="sleep" aria-pressed="false" data-i18n="mSleep">趴睡 ︶ ︶</button>
           <button class="mood-pill" type="button" data-pet-pose="gamepad" aria-pressed="false" data-i18n="mPad">手柄</button>
@@ -1132,12 +1134,12 @@
         heroCopy: "Fork 自开源 KuroCat 原生 2.5D 物理引擎——全员 12 位珊瑚绒毛绒玩偶，实时敲击 3D 机械键盘、2.5D 扭头追光标、12+ 活体动态表情，放歌时亮起五月天蓝海荧光棒陪你敲代码。",
         ctaDl: "⬇ 下载桌面端 (Releases)", ctaRoster: "🎁 打开 12 位盲盒墙",
         meta1: "macOS / Windows / Linux", meta2: "MIT 开源 · 零广告零联网", meta3: "兼容 .kurocat / .kurokb / 插件",
-        stageHint: "直接敲键盘 · 移鼠标追视线 · 抚摸脑袋 ^ ^ · 按住玩偶拎起晃动",
+        stageHint: "直接敲键盘 · 移鼠标追视线 · 狂甩鼠标晕倒 @ @ · 摸头 ^ ^ · 按住拎起",
         floatBtn: "放到网页角落", floatBtnDock: "收回主舞台",
         undockedMsg: "玩偶正在网页右下角陪你逛页面 ✦",
         dockBack: "↩ 收回主舞台", floatNext: "换只玩偶", dockBackShort: "收回",
         mTyping: "自动打字", mHappy: "摸头 ^ ^", mStarry: "蓝海荧光棒", mFierce: "狂打咬牙 💢",
-        mScruff: "拎起 o", mSleep: "趴睡 ︶ ︶", mPad: "手柄",
+        mDizzy: "晕倒 @ @", mScruff: "拎起 o", mSleep: "趴睡 ︶ ︶", mPad: "手柄",
         mTryLive: "🎮 放到舞台实时试玩",
         momTitle: "不是贴图换皮，每只都会眨眼、甩叶、挥荧光棒",
         momSub: "3D 锁锚珊瑚绒纹理随转头同步流动，原版 3D 机械键盘 / 鼠标 / 触控板 / 数位板 / 手柄 / OBS 透明直播全部保留。",
@@ -1176,12 +1178,12 @@
         heroCopy: "An unofficial non-commercial fork of KuroCat's native 2.5D physics engine — all 12 STAYREAL MOJO FAMILY coral-fleece plush dolls typing on a 3D mechanical keyboard with Mayday concert lightsticks.",
         ctaDl: "⬇ Download (Releases)", ctaRoster: "🎁 Open 12-Doll Shelf",
         meta1: "macOS / Windows / Linux", meta2: "MIT Open Source · 100% Local", meta3: "Full .kurocat / .kurokb / Plugins",
-        stageHint: "Type real keys · Move mouse to track · Stroke head ^ ^ · Drag to lift",
+        stageHint: "Type real keys · Move mouse · Shake fast to faint @ @ · Pet ^ ^ · Drag to lift",
         floatBtn: "Float on Page", floatBtnDock: "Dock Back",
         undockedMsg: "Your MOJO plush is floating in the corner ✦",
         dockBack: "↩ Dock Back", floatNext: "Next Doll", dockBackShort: "Dock",
         mTyping: "Auto Type", mHappy: "Pet ^ ^", mStarry: "Lightstick", mFierce: "Fierce 💢",
-        mScruff: "Lift o", mSleep: "Nap ︶ ︶", mPad: "Gamepad",
+        mDizzy: "Dizzy @ @", mScruff: "Lift o", mSleep: "Nap ︶ ︶", mPad: "Gamepad",
         mTryLive: "🎮 Try Live on Stage",
         momTitle: "Not Flat Reskins — Living 2.5D Coral-Fleece Plush",
         momSub: "3D-locked wool-fleece nap moves with every head turn and leaf flick, keeping full 3D keyboard, mouse, tablet, gamepad, and OBS capture.",
@@ -1234,13 +1236,13 @@
       const d = dollById(heroDollId);
       const poseNamesZh = {
         idle: "LIVE 实时互动", typing: "自动打字", petHead: "摸头 ^ ^",
-        music: "蓝海荧光棒应援", fierce: "狂打咬牙 💢", drag: "拎起惊吓 o",
-        sleep: "趴键盘打盹 ︶ ︶", gamepad: "游戏手柄模式"
+        music: "蓝海荧光棒应援", fierce: "狂打咬牙 💢", dizzy: "天旋地转晕倒 @ @",
+        drag: "拎起惊吓 o", sleep: "趴键盘打盹 ︶ ︶", gamepad: "游戏手柄模式"
       };
       const poseNamesEn = {
         idle: "LIVE Interactive", typing: "Auto Typing", petHead: "Happy Pet ^ ^",
-        music: "Blue-Sea Lightstick", fierce: "Fierce Grin 💢", drag: "Scruff Lift o",
-        sleep: "Cozy Nap ︶ ︶", gamepad: "Gamepad Mode"
+        music: "Blue-Sea Lightstick", fierce: "Fierce Grin 💢", dizzy: "Dizzy Collapse @ @",
+        drag: "Scruff Lift o", sleep: "Cozy Nap ︶ ︶", gamepad: "Gamepad Mode"
       };
       const name = lang === "zh" ? d.zh : d.en;
       const pName = lang === "zh" ? (poseNamesZh[heroPose] || "LIVE") : (poseNamesEn[heroPose] || "LIVE");

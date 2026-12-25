@@ -2120,6 +2120,38 @@
     }
   }
 
+  // ---- Orbiting Dizzy Halo Stars (matches desktop CatRenderer.swift 1:1!) ----
+  function drawDizzyStars(ctx, worldHeadX, worldHeadY, state, dizzy, dizzyFall) {
+    if (dizzy < 0.12) return;
+    var dAlpha = Math.min(1, (dizzy - 0.10) / 0.22);
+    var starLift = 42 + dizzyFall * 10;
+    var ph = state.dizzyPhase || 0;
+    ctx.save();
+    ctx.translate(worldHeadX, worldHeadY - starLift);
+    // Subtle tilted halo ring
+    ctx.strokeStyle = 'rgba(255,214,46,' + (0.42 * dAlpha).toFixed(2) + ')';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 27, 8, -0.08, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // 3 orbiting bright golden stars with crisp dark/white outline
+    for (var i = 0; i < 3; i++) {
+      var a = ph * 0.85 + i * ((Math.PI * 2) / 3);
+      var sx = Math.cos(a) * 27;
+      var sy = Math.sin(a) * 8;
+      var depth = 0.78 + 0.28 * ((Math.sin(a) + 1) * 0.5);
+      var sz = 6.2 * depth;
+      ctx.save();
+      ctx.globalAlpha = dAlpha * (0.7 + 0.3 * depth);
+      drawStar4(ctx, sx, sy, sz + 1.8, '#FFFFFF', a * 1.2);
+      drawStar4(ctx, sx, sy, sz, '#FFD426', a * 1.2);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   // ---- Main Entry Point: drawMojoLiveScene(ctx, dollId, state, opts) ----
   function drawMojoLiveScene(ctx, dollId, state, opts) {
     var options = opts || {};
@@ -2154,7 +2186,12 @@
     var lie = clamp(state.lieIntensity || 0, 0, 1);
     var lieS = lie * lie * (3 - 2 * lie);
     var dizzy = clamp(state.dizzyIntensity || 0, 0, 1);
-    var wobble = Math.sin(t * 10) * 0.15 * dizzy;
+    var dizzyFallRaw = clamp((dizzy - 0.38) / 0.55, 0, 1);
+    var dizzyFall = dizzyFallRaw * dizzyFallRaw * (3 - 2 * dizzyFallRaw);
+    var preWobble = clamp((dizzy - 0.08) / 0.30, 0, 1) * (1 - dizzyFall);
+    var fallAngle = -dizzyFall * 1.44 + Math.sin(t * 9.5) * 0.16 * preWobble;
+    var fallShiftX = dizzyFall * 46.0;
+    var fallShiftY = dizzyFall * 16.0;
 
     var seatX = SEAT_ANCHOR.x + (state.bodyShiftX || 0);
     var seatY = SEAT_ANCHOR.y + lieS * 10;
@@ -2172,9 +2209,9 @@
     }
 
     ctx.save();
-    if (Math.abs(wobble) > 0.001) {
-      ctx.translate(seatX, seatY);
-      ctx.rotate(wobble);
+    if (Math.abs(fallAngle) > 0.001 || Math.abs(fallShiftX) > 0.1 || Math.abs(fallShiftY) > 0.1) {
+      ctx.translate(seatX + fallShiftX, seatY + fallShiftY);
+      ctx.rotate(fallAngle);
       ctx.translate(-seatX, -seatY);
     }
 
@@ -2197,6 +2234,13 @@
     drawSleepZzz(ctx, head, state);
 
     ctx.restore();
+    // Draw orbiting dizzy stars in world space right above the collapsed head!
+    if (dizzy > 0.12) {
+      var relX = head.x - seatX, relY = head.y - seatY;
+      var wHeadX = seatX + fallShiftX + relX * Math.cos(fallAngle) - relY * Math.sin(fallAngle);
+      var wHeadY = seatY + fallShiftY + relX * Math.sin(fallAngle) + relY * Math.cos(fallAngle);
+      drawDizzyStars(ctx, wHeadX, wHeadY, state, dizzy, dizzyFall);
+    }
     drawSparklesAndBadges(ctx, state);
     ctx.restore();
   }

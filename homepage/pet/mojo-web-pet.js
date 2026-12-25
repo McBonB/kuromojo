@@ -224,8 +224,8 @@
         var dist = Math.hypot(e.clientX - live.prevClientX, e.clientY - live.prevClientY);
         var dtSec = Math.max(0.008, (now - live.prevMoveTime) / 1000);
         var speed = dist / dtSec;
-        if (speed > 1350) {
-          live.shakeEnergy = clamp(live.shakeEnergy + (speed - 1100) / 3400, 0, 1);
+        if (speed > 1050) {
+          live.shakeEnergy = clamp(live.shakeEnergy + (speed - 850) / 2200, 0, 1);
           live.lastActivity = now;
         }
       }
@@ -262,7 +262,7 @@
       return;
     }
 
-    if (e.target === canvas) {
+    if (e.target === canvas && live.shakeEnergy < 0.35 && (state.dizzyIntensity || 0) < 0.20) {
       var pos = clientToCanvasPos(e.clientX, e.clientY);
       var hit = MR.hitTest(pos, state);
       if (hit === 'head') {
@@ -458,6 +458,11 @@
         KR.stepGamepad(state, demoGamepadInput(dt), demoPad.layout || 1, dt);
         tYaw = (state.gamepad.x || 0) * 0.36;
         tPitch = 0.22 + (state.gamepad.y || 0) * 0.20;
+      } else if (forcedPose === 'dizzy') {
+        effectivePose = 'dizzy';
+        tYaw = 0; tPitch = 0.15; tEarFold = 0.45;
+        state.leftPawActive = false; state.rightPawActive = false;
+        state.dizzyIntensity = Math.min(1, (state.dizzyIntensity || 0) + dt * 2.8);
       } else if (forcedPose === 'sleep') {
         effectivePose = 'sleep';
         tSleep = 1; tPitch = 0.35; tHeadY = 6; tEarFold = 0.35;
@@ -521,7 +526,12 @@
       var musicNod = Math.abs(Math.sin(state.musicPhase || 0)) * 0.14 * rhythm;
       var musicSway = Math.sin((state.musicPhase || 0) * 0.5) * 0.068 * rhythm;
 
+      state.huntLocked = true;
       state.shakeHunt = live.shakeEnergy;
+      // Make rapid mouse shaking trigger dizzy smoothly (~1.8s of vigorous shaking)
+      if (!isDraggingNow && live.shakeEnergy > 0.42 && (state._dizzyTimer || 0) <= 0) {
+        state._fastMouseDuration = (state._fastMouseDuration || 0) + dt * 1.1;
+      }
       var k = Math.min(1, dt * 9);
       var lerp = function (a, b) { return a + (b - a) * k; };
       spring('headYaw', clamp(tYaw, -1, 1), dt, 105, 15.5);
