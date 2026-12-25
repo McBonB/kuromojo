@@ -584,16 +584,16 @@ extension CatRenderer {
 
     private static func livePalette(_ skin: SkinSpec) -> LiveMojoPalette {
         if skin.mojoId == "bubu-blue" {
-            // Soft bright periwinkle royal blue of mojo_16.jpg, deep navy crown leaves.
-            return LiveMojoPalette(top: liveColor(0x6584EE), mid: liveColor(0x4160D6), bottom: liveColor(0x263FA6),
-                                   leaf: [liveColor(0x2A3D78), liveColor(0x1A2A5A), liveColor(0x0F1A3A)],
-                                   blush: liveColor(0x8FA6FF, 0.45),
-                                   iris: [liveColor(0x3BB6FF), liveColor(0x1278DC)], stubbornBrows: true)
+            // Deep saturated STAYREAL royal cobalt blue, midnight navy crown leaves.
+            return LiveMojoPalette(top: liveColor(0x3E5ED4), mid: liveColor(0x2442B5), bottom: liveColor(0x142A82),
+                                   leaf: [liveColor(0x203160), liveColor(0x121E42), liveColor(0x0A1129)],
+                                   blush: liveColor(0x6D86F0, 0.40),
+                                   iris: [liveColor(0x26A4FF), liveColor(0x0966CC)], stubbornBrows: true)
         }
-        return LiveMojoPalette(top: liveColor(0xFFA040), mid: liveColor(0xF97B1F), bottom: liveColor(0xDC5C0E),
-                               leaf: [liveColor(0xA9E355), liveColor(0x6FBE2E), liveColor(0x4E941D)],
-                               blush: liveColor(0xFF7F8A, 0.62),
-                               iris: [liveColor(0x2496F7), liveColor(0x0A62C8)], stubbornBrows: false)
+        return LiveMojoPalette(top: liveColor(0xFF8822), mid: liveColor(0xE86209), bottom: liveColor(0xBA4203),
+                               leaf: [liveColor(0x8ED438), liveColor(0x56A81A), liveColor(0x37780E)],
+                               blush: liveColor(0xFF6B78, 0.56),
+                               iris: [liveColor(0x1D8DF2), liveColor(0x0857B8)], stubbornBrows: false)
     }
 
     private static func liveGrad(_ colors: [CGColor], _ locs: [CGFloat]) -> CGGradient? {
@@ -622,16 +622,16 @@ extension CatRenderer {
         if let g = liveGrad([pal.top, pal.mid, pal.bottom], [0.0, 0.50, 1.0]) {
             ctx.drawLinearGradient(g, start: CGPoint(x: bb.minX + bb.width * 0.18, y: bb.minY), end: CGPoint(x: bb.maxX, y: bb.maxY), options: [])
         }
-        // warm fuzzy highlight (top-left)
+        // warm fuzzy highlight (top-left) — restrained so rich plush colour stays deep
         let hl = CGPoint(x: bb.minX + bb.width * 0.33, y: bb.minY + bb.height * 0.26)
         if let g = CGGradient(colorsSpace: rgbColorSpace,
-                              colors: [NSColor.white.withAlphaComponent(0.50).cgColor, NSColor.white.withAlphaComponent(0.0).cgColor] as CFArray,
+                              colors: [NSColor.white.withAlphaComponent(0.28).cgColor, NSColor.white.withAlphaComponent(0.0).cgColor] as CFArray,
                               locations: [0.0, 1.0]) {
             ctx.saveGState()
             ctx.translateBy(x: hl.x, y: hl.y)
             ctx.scaleBy(x: 1.0, y: 0.72)
             ctx.translateBy(x: -hl.x, y: -hl.y)
-            ctx.drawRadialGradient(g, startCenter: hl, startRadius: 0, endCenter: hl, endRadius: bb.width * 0.42, options: [])
+            ctx.drawRadialGradient(g, startCenter: hl, startRadius: 0, endCenter: hl, endRadius: bb.width * 0.40, options: [])
             ctx.restoreGState()
         }
         // soft volume shadow (lower right)
@@ -646,7 +646,7 @@ extension CatRenderer {
             ctx.restoreGState()
         }
         // warm floor bounce along the bottom hem
-        if let g = liveGrad([NSColor.white.withAlphaComponent(0.0).cgColor, NSColor(calibratedRed: 1.0, green: 0.86, blue: 0.70, alpha: 0.22).cgColor], [0.0, 1.0]) {
+        if let g = liveGrad([NSColor.white.withAlphaComponent(0.0).cgColor, NSColor(calibratedRed: 1.0, green: 0.86, blue: 0.70, alpha: 0.10).cgColor], [0.0, 1.0]) {
             ctx.drawLinearGradient(g, start: CGPoint(x: bb.midX, y: bb.maxY - bb.height * 0.30), end: CGPoint(x: bb.midX, y: bb.maxY), options: [])
         }
         // inner edge darkening (reads as rounded fabric instead of a flat cut-out)
@@ -980,24 +980,25 @@ extension CatRenderer {
             ctx.saveGState()
             ctx.addPath(CGPath(ellipseIn: eye, transform: nil))
             ctx.clip()
-            // solid sky-blue iris, no needle pupil
-            let irisRX = (5.2 + grow * 2.4), irisRY = (8.8 + grow * 3.0)
-            let iris = CGRect(x: gazeX - irisRX, y: gazeY - irisRY, width: irisRX * 2, height: irisRY * 2)
+            // solid sky-blue iris centred inside THIS eye (`x`, `-3.0`) + cursor gaze offset
+            let irisRX = (5.2 + grow * 2.2), irisRY = (8.8 + grow * 2.8)
+            let irisCX = x + gazeX, irisCY = -3.0 + gazeY
+            let iris = CGRect(x: irisCX - irisRX, y: irisCY - irisRY, width: irisRX * 2, height: irisRY * 2)
             if let g = liveGrad([pal.iris[0], pal.iris[1]], [0.0, 1.0]) {
                 ctx.saveGState()
                 ctx.addPath(CGPath(ellipseIn: iris, transform: nil))
                 ctx.clip()
-                ctx.drawLinearGradient(g, start: CGPoint(x: 0, y: iris.minY), end: CGPoint(x: 0, y: iris.maxY), options: [])
+                ctx.drawLinearGradient(g, start: CGPoint(x: irisCX, y: iris.minY), end: CGPoint(x: irisCX, y: iris.maxY), options: [])
                 ctx.restoreGState()
             }
             ctx.setStrokeColor(liveAlpha(pal.iris[1], 0.55))
             ctx.setLineWidth(0.6)
             ctx.strokeEllipse(in: iris)
-            // one soft white highlight (upper left)
+            // one soft white highlight (upper left of THIS iris)
             let hs: CGFloat = 3.0 + grow * 1.2
             if let g = CGGradient(colorsSpace: rgbColorSpace,
                                   colors: [NSColor.white.cgColor, NSColor.white.withAlphaComponent(0.0).cgColor] as CFArray, locations: [0.0, 1.0]) {
-                let hc = CGPoint(x: gazeX - irisRX * 0.38, y: gazeY - irisRY * 0.42)
+                let hc = CGPoint(x: irisCX - irisRX * 0.38, y: irisCY - irisRY * 0.42)
                 ctx.drawRadialGradient(g, startCenter: hc, startRadius: 0, endCenter: hc, endRadius: hs, options: [])
             }
             // half-blink: same-colour plush eyelid pulled down inside the white (never squash the eyeball)
