@@ -10113,7 +10113,7 @@ enum CatRenderer {
 
         // Pass 0 (ALL skins, when whiteOutline is enabled): unified sticker-style outer white silhouette rim painted FIRST
         if CatSettings.shared.whiteOutline {
-            let extraOutlineW: CGFloat = (pal.outline != nil) ? 2.0 : 0.0
+            let extraOutlineW: CGFloat = (pal.outline != nil && !isLive) ? 2.0 : 0.0
             let whiteRimW = blackOutlineWidth * 2.0 + extraOutlineW
             ctx.saveGState()
             ctx.setStrokeColor(blackOutlineColor.cgColor)
