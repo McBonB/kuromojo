@@ -1010,14 +1010,14 @@ extension CatRenderer {
         let rightRot = +(0.45 + foldOut * 0.52 + squashLag) - twitch * 4.0 + rightSway + musicBounce
         let midRot = -0.04 + twitch * 2.2 + yawRad * 0.28 + midSway + musicBounce * 0.65
 
-        // Balanced compact STAYREAL crown (~17% smaller so it never dwarfs the ball) with clearly varied widths!
-        let leftLeaf = LeafSpec(base: leftBase, rot: leftRot, len: 42.0 * liftScale * (1.0 - foldOut * 0.07), hw: 10.4 * liftScale, variant: 0)
-        let midLeaf = LeafSpec(base: midBase, rot: midRot, len: 50.5 * liftScale * (1.0 - foldOut * 0.10), hw: 12.6 * liftScale, variant: 1)
-        let rightLeaf = LeafSpec(base: rightBase, rot: rightRot, len: 45.5 * liftScale * (1.0 - foldOut * 0.07), hw: 15.6 * liftScale, variant: 2)
+        // Gentle 5% trim from full STAYREAL plush crown while preserving pure round tops & varied widths
+        let leftLeaf = LeafSpec(base: leftBase, rot: leftRot, len: 47.5 * liftScale * (1.0 - foldOut * 0.07), hw: 11.6 * liftScale, variant: 0)
+        let midLeaf = LeafSpec(base: midBase, rot: midRot, len: 58.4 * liftScale * (1.0 - foldOut * 0.10), hw: 14.3 * liftScale, variant: 1)
+        let rightLeaf = LeafSpec(base: rightBase, rot: rightRot, len: 51.8 * liftScale * (1.0 - foldOut * 0.07), hw: 18.0 * liftScale, variant: 2)
         let orderedLeaves: [LeafSpec] = yawRad < -0.25 ? [rightLeaf, midLeaf, leftLeaf] : [leftLeaf, midLeaf, rightLeaf]
 
         let stem = CGMutablePath()
-        stem.addRoundedRect(in: CGRect(x: -4.6, y: -8.0, width: 9.2, height: 9.6), cornerWidth: 3.0, cornerHeight: 3.0)
+        stem.addRoundedRect(in: CGRect(x: -5.3, y: -9.0, width: 10.6, height: 10.9), cornerWidth: 3.2, cornerHeight: 3.2)
 
         if outlineOnly {
             guard whiteOutlineEnabled() else { return }
