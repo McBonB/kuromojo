@@ -2376,24 +2376,25 @@ extension CatRenderer {
         let isBunny = (id == "pure-bunny")
 
         let dizzy = max(0, min(1, max(physics.dizzyIntensity.value, physics.scruffDizzyIntensity.value)))
-        let happy = physics.isHappyClosedEyes
-        let squint = physics.isBlissfulSquint
+        let password = physics.passwordFieldFocused || (physics.pluginPrivacyCover && physics.pluginPrivacyStyle != 2)
+        let happy = physics.isHappyClosedEyes && !password
+        let squint = physics.isBlissfulSquint && !password
         let hunt = max(0, min(1, max(physics.huntIntensity.value, scruffWide * 0.94)))
         let anger = max(0, min(1, physics.angerIntensity.value))
         let startle = max(scruffStartle, scruffWide)
         let yawn = max(0, min(1, physics.yawnAmount))
         let music = max(0, min(1, physics.musicIntensity))
-        let password = physics.passwordFieldFocused
         let sleeping = physics.sleepiness >= 0.85
 
         // Two signature STAYREAL expressions:
         // 1) Fierce gritted-teeth smirk (Image #1): triggers on fast-typing anger bursts!
         let fierceGrin = (anger > 0.25) && dizzy < 0.28 && !password && !sleeping && !happy && !squint && yawn < 0.05 && startle < 0.25
         // 2) Starry-eyed excited laughing/singing mouth (Image #2):
-        //    Triggers ONLY transiently on active cursor-chase hunting OR brief ~3.2s celebratory chorus bursts every ~25s while music plays!
+        //    Normal hunting (0.2..0.78 or alwaysHunt) dilates irises into big shiny boba eyes;
+        //    starryExcited triggers on peak mouse-chase excitement (>0.78) OR brief ~3.2s chorus bursts while music plays!
         let musicCycle = abs(physics.musicPhase).truncatingRemainder(dividingBy: 146.5)
         let musicChorusBurst = (music > 0.55) && (musicCycle >= 0.8 && musicCycle <= 19.5)
-        let starryExcited = ((physics.huntIntensity.value > 0.30) || musicChorusBurst)
+        let starryExcited = ((!physics.isAlwaysHuntMode && physics.huntIntensity.value > 0.78) || musicChorusBurst)
             && !fierceGrin && dizzy < 0.28 && !password && !sleeping && !happy && !squint && yawn < 0.05 && startle < 0.25
 
         // Per-character official STAYREAL plush cheek blush
@@ -2420,9 +2421,12 @@ extension CatRenderer {
             ctx.fillEllipse(in: CGRect(x: -bx - bw * 0.5, y: 6.0, width: bw, height: bh))
             ctx.fillEllipse(in: CGRect(x: bx - bw * 0.5, y: 6.0, width: bw, height: bh))
         } else if !isWatermelon && !isBanana && !isBass {
-            ctx.setFillColor(pal.blush)
-            ctx.fillEllipse(in: CGRect(x: -27.5, y: 7.0, width: 10.0, height: 5.6))
-            ctx.fillEllipse(in: CGRect(x: 17.5, y: 7.0, width: 10.0, height: 5.6))
+            let blushCol = password ? liveAlpha(pal.blush, 0.90) : pal.blush
+            let bw: CGFloat = password ? 13.0 : 10.0
+            let bh: CGFloat = password ? 7.2 : 5.6
+            ctx.setFillColor(blushCol)
+            ctx.fillEllipse(in: CGRect(x: -22.5 - bw * 0.5, y: 9.8 - bh * 0.5, width: bw, height: bh))
+            ctx.fillEllipse(in: CGRect(x: 22.5 - bw * 0.5, y: 9.8 - bh * 0.5, width: bw, height: bh))
             if happy || squint || starryExcited {
                 ctx.setFillColor(NSColor.white.withAlphaComponent(0.35).cgColor)
                 ctx.fillEllipse(in: CGRect(x: -26.5, y: 7.5, width: 8.0, height: 4.6))

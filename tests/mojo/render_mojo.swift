@@ -246,6 +246,7 @@ func live(_ skin: SkinSpec, time: CGFloat = 1.7, yaw: CGFloat = 0, pitch: CGFloa
     p.lieIntensity.value = lie; p.lieIntensity.target = lie
     p.yawnAmount = yawn
     p.pluginFrontPawCoverProgress = cover
+    if cover > 0.5 { p.passwordFieldFocused = true }
     p.musicIntensity = music; p.musicPhase = musicPhase
     p.scruffDrag.value = scruff; p.scruffDrag.target = scruff; p.scruffSwing.value = swing
     if typing {

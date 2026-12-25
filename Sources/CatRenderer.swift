@@ -247,9 +247,13 @@ enum CatRenderer {
         let headCenter = CGPoint(x: cx + physics.bodyTilt.value * 42, y: 124 + headLift + physics.headOffsetY.value + breath + liveDrop)
 
         // Head hit ellipse (strictly on the cat's head — never overlaps keyboard); follows head size + cheeks.
+        // Live MOJO plush balls: upper half (p.y <= headCenter.y + 10) -> .head (happy ^ ^), lower belly -> .body (blissful squint!).
         let hdx = (p.x - headCenter.x) / ((skin.isLiveMojo ? 52.0 : 44.0 * shape.cheekFullness) * shape.headScale)
         let hdy = (p.y - headCenter.y) / ((skin.isLiveMojo ? 47.0 : 38.0) * shape.headScale)
         if hdx * hdx + hdy * hdy <= 1.0 {
+            if skin.isLiveMojo && p.y > headCenter.y + 10.0 {
+                return .body
+            }
             return .head
         }
 
@@ -312,7 +316,7 @@ enum CatRenderer {
         let headCenter = CGPoint(x: cx + physics.bodyTilt.value * 42, y: 124 + headLift + physics.headOffsetY.value + breath + liveDrop)
         if hypot((p.x - headCenter.x) / ((skin.isLiveMojo ? 52.0 : 44.0 * shape.cheekFullness) * shape.headScale),
                  (p.y - headCenter.y) / ((skin.isLiveMojo ? 47.0 : 38.0) * shape.headScale)) <= 1.0 {
-            return "head"
+            return (skin.isLiveMojo && p.y > headCenter.y + 10.0) ? "body" : "head"
         }
         // Check keyboard/mouse deck BEFORE body bottom overlap so hovering keys/mouse is classified accurately
         let kbRect = CGRect(x: 58, y: 232, width: 236, height: 64)
@@ -943,7 +947,9 @@ enum CatRenderer {
         let dizzyFallRaw = max(0, min(1, (dizzy - 0.50) / 0.50))
         let dizzyFall = dizzyFallRaw * dizzyFallRaw * (3.0 - 2.0 * dizzyFallRaw)
         let preWobble = max(0, min(1, (dizzy - 0.12) / 0.38)) * (1.0 - dizzyFall)
-        let seatX = CatPhysics.seatAnchor.x + physics.bodyShiftX.value
+        let anger = max(0, min(1, physics.angerIntensity.value))
+        let angerShakeX: CGFloat = (skin.isLiveMojo && anger > 0.12 && dizzy < 0.20) ? sin(physics.time * 46.0) * 2.2 * anger : 0.0
+        let seatX = CatPhysics.seatAnchor.x + physics.bodyShiftX.value + angerShakeX
         let seatY = CatPhysics.seatAnchor.y - scruff * 22.0 + lieS * 10.0
 
         // Rigid-body wobble (pre-dizzy) -> natural sideways collapse onto the keyboard (dizzy >= 0.5)
@@ -955,7 +961,7 @@ enum CatRenderer {
             ? (standardBuild.headLift - build(skin).headLift) * lieS : 0
         // Live Bubu: the ball centre drops snugly onto the keyboard's back edge (awake ≈ y 180, napping pillow ≈ y 201).
         let liveHeadDrop: CGFloat = skin.isLiveMojo ? (54.0 * (1.0 - lieS * 0.72)) : 0.0
-        let localHeadCenter = CGPoint(x: baseHead.x - lieS * 4.0, y: baseHead.y + lieS * 60.0 + sharedSleepHead + liveHeadDrop)
+        let localHeadCenter = CGPoint(x: baseHead.x + angerShakeX - lieS * 4.0, y: baseHead.y + lieS * 60.0 + sharedSleepHead + liveHeadDrop)
         let holdingGamepad = skin.supportsGamepad && physics.holdsGamepad
         let tailInFront = !holdingGamepad && (physics.tailTyping.value > 0.05 || lieS >= 0.45)
 
@@ -5784,10 +5790,12 @@ enum CatRenderer {
         let idleAlpha: CGFloat = 1.0 - smoothstep(0.48, 0.78, lieS)
         let elbowFlare = (armLen - 1.0) * 18.0
 
-        // Unified 2-forepaw solver for plugin privacy-cover / shy-peek (never 4 paws!)
+        // Unified 2-forepaw solver for password privacy-cover / shy-peek (never 4 paws!)
         let coverP = max(0, min(1, physics.pluginFrontPawCoverProgress))
         if coverP > 0.001 && !gamepad {
             if !outlineOnly && !overlayPass { return }
+            // Live MOJO plush: omit stark white outline cutting across the doll's own cheeks when covering eyes
+            if outlineOnly && skin.isLiveMojo { return }
             let t = coverP * coverP * (3.0 - 2.0 * coverP)
             let hs = skin.shape.headScale
             let hc = headCenter ?? CGPoint(
@@ -5806,9 +5814,9 @@ enum CatRenderer {
                                y: hc.y + sxH * headSin + syH * headCos)
             }
             let isPeek = (physics.pluginPrivacyStyle == 2)
-            // Live Bubu: face sits optically centred (`y: -5.5`); both chubby paws land right over the big eyes.
-            let lEyeGoal = skin.isLiveMojo ? toHeadWorld(-12.5, -10.5, 27.5) : toHeadWorld(-16.8, -1.8, 27.5)
-            let rEyeGoal = skin.isLiveMojo ? toHeadWorld(12.5, -10.5, 27.5) : (isPeek ? toHeadWorld(21.5, 16.5, 27.5) : toHeadWorld(16.8, -1.8, 27.5))
+            // Live MOJO: face sits optically centred (`y: -5.5`); both chubby paws land right over the closed eyes.
+            let lEyeGoal = skin.isLiveMojo ? toHeadWorld(-13.5, -13.5, 27.5) : toHeadWorld(-16.8, -1.8, 27.5)
+            let rEyeGoal = skin.isLiveMojo ? toHeadWorld(13.5, -13.5, 27.5) : (isPeek ? toHeadWorld(21.5, 16.5, 27.5) : toHeadWorld(16.8, -1.8, 27.5))
             let lStart = CGPoint(x: seatX - idleBotX, y: idleBotY)
             let rStart = CGPoint(x: seatX + idleBotX, y: idleBotY)
             let arc = sin(t * .pi) * 13.5
@@ -5818,11 +5826,11 @@ enum CatRenderer {
                                y: (leftShoulder.y + lCur.y) * 0.5 + 8.0 * t)
             let rMid = CGPoint(x: (rightShoulder.x + rCur.x) * 0.5 + (11.0 + 7.0 * t) + elbowFlare * 0.45,
                                y: (rightShoulder.y + rCur.y) * 0.5 + 8.0 * t)
-            let targetCoverW = max(bd.limbEndW * 1.76, 25.2 * hs)
+            let targetCoverW = skin.isLiveMojo ? (16.5 * hs) : max(bd.limbEndW * 1.76, 25.2 * hs)
             let endW = bd.limbEndW + (targetCoverW - bd.limbEndW) * t
             drawLimb(in: ctx, start: leftShoulder, control: lMid, end: lCur, startWidth: bd.limbStartW, endWidth: endW, outlineOnLeftSide: false, outlineAlpha: 0.86, skin: skin, frontPaw: true, outlineOnly: outlineOnly)
             drawLimb(in: ctx, start: rightShoulder, control: rMid, end: rCur, startWidth: bd.limbStartW, endWidth: endW, outlineOnLeftSide: true, outlineAlpha: 0.86, skin: skin, frontPaw: true, outlineOnly: outlineOnly)
-            if !outlineOnly {
+            if !outlineOnly && !skin.isLiveMojo {
                 drawRaisedForearmOutline(in: ctx, start: leftShoulder, control: lMid, end: lCur, startW: bd.limbStartW, endW: endW, isLeft: true, skin: skin, coverT: t, headScale: hs)
                 drawRaisedForearmOutline(in: ctx, start: rightShoulder, control: rMid, end: rCur, startW: bd.limbStartW, endW: endW, isLeft: false, skin: skin, coverT: t, headScale: hs)
             }

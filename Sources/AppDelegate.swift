@@ -858,7 +858,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             || physics.scruffDizzyIntensity.value > 0.02 || physics.mousePressMiddle.value > 0.02
             || wasYawning || physics.isYawning
             || abs(physics.pluginOpacity - physics.pluginOpacityTarget) > 0.004
-            || abs(physics.pluginFrontPawCoverProgress - ((physics.pluginPrivacyCover && (physics.pluginPrivacyStyle == 1 || physics.pluginPrivacyStyle == 2)) ? 1.0 : 0.0)) > 0.004
+            || abs(physics.pluginFrontPawCoverProgress - (((physics.passwordFieldFocused && !(physics.pluginPrivacyCover && physics.pluginPrivacyStyle == 3)) || (physics.pluginPrivacyCover && (physics.pluginPrivacyStyle == 1 || physics.pluginPrivacyStyle == 2))) ? 1.0 : 0.0)) > 0.004
             || (!isAsleep && (wasBlinking || physics.isBlinking || physics.musicIntensity > 0.01))
         let isActive = now - lastDirectInput < 0.8 || !input.activeKeys.isEmpty || physics.gamepad.keys != 0
             || mouseStartedMoving || mouseNearPet

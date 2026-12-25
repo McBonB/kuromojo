@@ -955,6 +955,7 @@ final class CatPhysics {
     var eyeGaze = Spring2D(.zero)    // normalized [-1..1, -1..1]
     var pupilScale = Spring1D(1.0)
     var huntIntensity = Spring1D(0)  // 0 = normal slit pupils, 1 = full hunting crouch + big round boba pupils!
+    private(set) var isAlwaysHuntMode: Bool = false
     var scruffDrag = Spring1D(0)      // 0 = seated, 1 = picked up by neck scruff
     var scruffSwing = Spring1D(0)     // horizontal pendulum sway while dragged (+ = trails left when dragged right)
     var scruffSwingY = Spring1D(0)    // vertical inertia while dragged (+ = stretches down when lifted up, - = floats up when dropped)
@@ -1549,6 +1550,7 @@ final class CatPhysics {
         hadGamepad = gamepadConnected
         let lastAnyActivity = max(max(max(curLastKeyTime, curLastMouseMove), max(lastPetTime, lastGamepadActivity)), lastSkinSwapWakeTime)
         let alwaysHunt = CatSettings.shared.alwaysHunt
+        isAlwaysHuntMode = alwaysHunt
         let sleepMode = KuroUxBehavior.clampSleepDelayMode(CatSettings.shared.sleepDelayMode)
         let autoSleepOn = KuroUxBehavior.sleepDelayEnabled(sleepMode)
         let yawnSec = KuroUxBehavior.yawnStartSeconds(sleepMode)
@@ -1599,28 +1601,20 @@ final class CatPhysics {
         }
 
         // 2b. Fast Mouse Movement -> Hunting / Stalking Mode (dilated round boba pupils + low crouch!)
-        // Sustained > 10s of rapid mouse shaking -> Dizzy spiral eyes & slump beside keyboard!
-        // Keep `mouseHuntTarget` strictly separated from `pluginMood` so typing-combo-fx (`excited`)
-        // or other plugins can show alert pupils without ever advancing `fastMouseDuration` / dizzy.
+        // Sustained > 3.6s of rapid mouse shaking -> Dizzy spiral eyes & 90deg sideways flop onto keyboard!
         let mouseSpeed = hypot(curMouseVel.dx, curMouseVel.dy)
-        if alwaysHunt {
-            mouseHuntTarget = 0
-            fastMouseDuration = 0
-            dizzyTimer = 0
-        } else if !isScruffDragging && dizzyTimer <= 0 && mouseSpeed > 1500 && petHeadIntensity < 0.25 && petBodyIntensity < 0.25 {
-            // Only rapid mouse shaking/flicking triggers hunting dilation (ignore casual movement)
-            let boost = min(1.0, (mouseSpeed - 1500) / 1800.0)
-            mouseHuntTarget = min(1.0, mouseHuntTarget + (0.40 + boost * 1.25) * dt)
+        if !isScruffDragging && dizzyTimer <= 0 && mouseSpeed > 1100 && petHeadIntensity < 0.25 && petBodyIntensity < 0.25 {
+            let boost = min(1.0, (mouseSpeed - 1100) / 1400.0)
+            mouseHuntTarget = min(1.0, mouseHuntTarget + (0.45 + boost * 1.45) * dt)
             sleepiness = 0
         } else {
-            // Calm down quickly once cursor stops darting
             mouseHuntTarget = max(0.0, mouseHuntTarget - dt * 1.15)
         }
 
-        if !alwaysHunt && !isScruffDragging && dizzyTimer <= 0 && mouseHuntTarget > 0.42 {
+        if !isScruffDragging && dizzyTimer <= 0 && mouseHuntTarget > 0.42 {
             fastMouseDuration += dt
-            if fastMouseDuration >= 10.0 {
-                dizzyTimer = 6.0
+            if fastMouseDuration >= 3.6 {
+                dizzyTimer = 5.5
                 fastMouseDuration = 0
                 mouseHuntTarget = 0
                 sleepiness = 0
@@ -1629,12 +1623,15 @@ final class CatPhysics {
             fastMouseDuration = max(0, fastMouseDuration - dt * 1.5)
         }
         if dizzyTimer > 0 {
+            if !isScruffDragging && mouseSpeed > 1500 {
+                dizzyTimer = max(dizzyTimer, 2.5)
+            }
             dizzyTimer = max(0, dizzyTimer - dt)
             dizzyIntensity.target = 1.0
             dizzyPhase += dt * 7.5
-        } else if fastMouseDuration > 6.8 {
-            // Stage 2 (6.8s -> 10.0s): Pre-dizzy warning — stars appear first, then spiral eyes & upright wobble!
-            let pre = min(1.0, (fastMouseDuration - 6.8) / 3.2)
+        } else if fastMouseDuration > 1.8 {
+            // Stage 1 (1.8s -> 3.6s): Pre-dizzy warning — orbiting golden stars, then @ @ spiral eyes & upright wobble!
+            let pre = min(1.0, (fastMouseDuration - 1.8) / 1.8)
             dizzyIntensity.target = pre * 0.48
             dizzyPhase += dt * 7.5
         } else {
@@ -1736,12 +1733,12 @@ final class CatPhysics {
             if angerCooldown > 0 {
                 angerCooldown = max(0, angerCooldown - dt)
                 fastTypeAccum = max(0, fastTypeAccum - dt * 1.2)
-            } else if kpm >= 260 {
-                let speedFactor = min(1.8, 0.75 + (kpm - 260.0) / 220.0)
+            } else if kpm >= 220 {
+                let speedFactor = min(1.8, 0.80 + (kpm - 220.0) / 200.0)
                 fastTypeAccum += dt * speedFactor
-                if fastTypeAccum >= 3.2 {
-                    angerBurstTimer = 4.2
-                    angerCooldown = 28.0 + CGFloat(Int(time * 13) % 9) - 4.0 // 24..32s cooldown
+                if fastTypeAccum >= 2.2 {
+                    angerBurstTimer = 4.5
+                    angerCooldown = 14.0 + CGFloat(Int(time * 13) % 7) - 3.0 // 11..17s cooldown
                     fastTypeAccum = 0
                 }
             } else {
@@ -2105,8 +2102,9 @@ final class CatPhysics {
             + scruff * 0.35 + anger * 0.45 + dizzy * 0.35
         earTwitch.target = 0
 
-        // Smooth plugin controlled visual states (zero-cost when inactive)
-        let wantCoverPaws = pluginPrivacyCover && (pluginPrivacyStyle == 1 || pluginPrivacyStyle == 2)
+        // Smooth privacy / shy eye-covering paws: triggers automatically on macOS password fields OR privacy plugins!
+        let wantCoverPaws = (passwordFieldFocused && !(pluginPrivacyCover && pluginPrivacyStyle == 3))
+            || (pluginPrivacyCover && (pluginPrivacyStyle == 1 || pluginPrivacyStyle == 2))
         let coverTarget: CGFloat = wantCoverPaws ? 1.0 : 0.0
         if pluginFrontPawCoverProgress != coverTarget {
             pluginFrontPawCoverProgress += (coverTarget - pluginFrontPawCoverProgress) * min(1.0, dt * 8.5)
