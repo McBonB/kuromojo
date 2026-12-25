@@ -1193,10 +1193,14 @@ extension CatRenderer {
         let sleeping = physics.sleepiness >= 0.85
 
         // Two signature STAYREAL Bubu expressions:
-        // 1) Fierce gritted-teeth smirk (Image #1): triggers on fast-typing anger!
+        // 1) Fierce gritted-teeth smirk (Image #1): triggers on fast-typing anger bursts!
         let fierceGrin = (anger > 0.25) && dizzy < 0.28 && !password && !sleeping && !happy && !squint && yawn < 0.05 && startle < 0.25
-        // 2) Starry-eyed excited laughing/singing mouth (Image #2): triggers on hunting/excited OR concert music cheer!
-        let starryExcited = ((physics.huntIntensity.value > 0.30) || (music > 0.38))
+        // 2) Starry-eyed excited laughing/singing mouth (Image #2):
+        //    Triggers ONLY transiently on active cursor-chase hunting OR brief ~3.2s celebratory chorus bursts
+        //    every ~25s while music plays (`musicPhase` advances at 5.86 rad/s → 146.5 rad ≈ 25s) — NEVER locks the face permanently!
+        let musicCycle = abs(physics.musicPhase).truncatingRemainder(dividingBy: 146.5)
+        let musicChorusBurst = (music > 0.55) && (musicCycle >= 0.8 && musicCycle <= 19.5)
+        let starryExcited = ((physics.huntIntensity.value > 0.30) || musicChorusBurst)
             && !fierceGrin && dizzy < 0.28 && !password && !sleeping && !happy && !squint && yawn < 0.05 && startle < 0.25
 
         ctx.saveGState()
