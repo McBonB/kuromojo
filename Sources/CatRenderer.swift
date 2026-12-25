@@ -5761,7 +5761,9 @@ enum CatRenderer {
         let armRY = skin.shape.armRootY
         // Live Bubu: short chubby arms sprout inside the lower sides of the trimmer ball (≈ ±35.5, y ≈ 200) and rest on the
         // keyboard's back edge — zero floating gap between ball and shoulders.
-        let shX: CGFloat = skin.isLiveMojo ? 35.5 * bw : bd.shoulderX * bw * armSp
+        // Bass Bro: sit arms slightly further outward along the lower bout flanks so the pickup & pickguard stay unobstructed!
+        let isWideMojoBody = skin.isLiveMojo && skin.mojoId == "bass-bro"
+        let shX: CGFloat = skin.isLiveMojo ? (isWideMojoBody ? 44.5 : 35.5) * bw : bd.shoulderX * bw * armSp
         let approved = !skin.colorpoint && skin.palette.belly != nil && skin.palette.belly == skin.palette.legs && !skin.idleLegsTinted && !skin.marks.isEmpty
         let shoulderDepth: CGFloat = max(16.0, (approved ? 43.0 : 49.0) - armRY)
         let liveShoulderY: CGFloat = seatY - 26.0 + lieS * 10.0
@@ -5783,7 +5785,7 @@ enum CatRenderer {
         // Align idle sitting forearm root with typing shoulder(±shX) when awake; keep inward/downward tuck during sleep.
         let leftIdleTop = CGPoint(x: leftShoulder.x + lieS * 5.0, y: leftShoulder.y + lieS * 16.0)
         let rightIdleTop = CGPoint(x: rightShoulder.x - lieS * 5.0, y: rightShoulder.y + lieS * 16.0)
-        let idleBotX: CGFloat = (skin.isLiveMojo ? 28.0 : bd.idleBotX * bw * armSp) - lieS * 4.5
+        let idleBotX: CGFloat = (skin.isLiveMojo ? (isWideMojoBody ? 38.5 : 28.0) : bd.idleBotX * bw * armSp) - lieS * 4.5
         let idleBotY: CGFloat = skin.isLiveMojo
             ? seatY + 4.0 + lieS * 6.0
             : max(max(leftIdleTop.y, rightIdleTop.y) + 14.0, (seatY + 12.0 + (armLen - 1.0) * 16.0) + lieS * 12.0)
@@ -9887,7 +9889,8 @@ enum CatRenderer {
 
         let shoulderY = headCenter.y + (isLive ? 36.0 : 42.0) * hs
         // Tuck front-arm roots cleanly INSIDE the torso silhouette so shoulders NEVER bulge outside the body!
-        let shoulderInX = max(12.0 * hs, min(neckHalfW * 0.72, waistHalfW * 0.56))
+        let wideMojoScruff = isLive && skin.mojoId == "bass-bro"
+        let shoulderInX = max(12.0 * hs, min(neckHalfW * 0.72, waistHalfW * 0.56)) + (wideMojoScruff ? 9.5 : 0.0)
         let armLen: CGFloat = isLive ? 38.0 : 56.0
         let frontW0: CGFloat = isLive ? 15.6 : 13.6
         let frontW1: CGFloat = isLive ? 14.4 : 12.4

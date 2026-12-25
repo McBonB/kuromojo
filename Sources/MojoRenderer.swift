@@ -665,11 +665,12 @@ extension CatRenderer {
                                    iris: [liveColor(0x16A64E), liveColor(0x066B2E)],
                                    stem: [liveColor(0x784B30), liveColor(0x52301B), liveColor(0x361C0E)])
         case "bass-bro":
-            // Official STAYREAL plush bass guitar (mojo_15.jpg): crimson cherry guitar velvet, black fretboard, vivid cobalt-blue left iris.
-            return LiveMojoPalette(top: liveColor(0xE82848), mid: liveColor(0xBA1432), bottom: liveColor(0x82081E),
-                                   leaf: [liveColor(0x38343A), liveColor(0x242026), liveColor(0x141216)],
-                                   blush: liveColor(0xFF7B94, 0.45),
-                                   iris: [liveColor(0x2496F7), liveColor(0x0A5EC8)])
+            // Official STAYREAL plush bass guitar (Images #3-#5): deep rich ruby-crimson coral fleece,
+            // jet-black velvet fretboard, vivid electric cobalt-blue embroidered left iris.
+            return LiveMojoPalette(top: liveColor(0xCE1032), mid: liveColor(0xA40824), bottom: liveColor(0x6E0416),
+                                   leaf: [liveColor(0x28262C), liveColor(0x17161A), liveColor(0x0B0A0E)],
+                                   blush: liveColor(0xFF6B86, 0.38),
+                                   iris: [liveColor(0x168BF6), liveColor(0x095BC4)])
         case "pure-bunny":
             // Official STAYREAL Park Pure Bunny (ref_0_00.jpg): snowy cream plush white with soft cool-grey volume, denim overalls, rosy cheeks.
             return LiveMojoPalette(top: liveColor(0xFFFFFF), mid: liveColor(0xEFF2F7), bottom: liveColor(0xCBD4E2),
@@ -1364,76 +1365,138 @@ extension CatRenderer {
         ctx.restoreGState()
     }
 
-    /// Official STAYREAL plush electric bass guitar body (`mojo_15.jpg`): twin plump upper cutaway horns,
-    /// ergonomic waist pinch, and wide chunky lower bout cradling the keyboard!
+    /// Official STAYREAL plush electric bass guitar body (Images #3-#5): tall plump left P-Bass horn,
+    /// shorter rounded right cutaway horn, soft ergonomic waist, and chunky rounded lower bout!
     private static func liveBassBodyPath(topY: CGFloat, bottomY: CGFloat, w: CGFloat, lieS: CGFloat) -> CGPath {
         let h = bottomY - topY
-        let neckY = topY + h * (0.20 + lieS * 0.06)
+        let neckY = topY + h * (0.21 + lieS * 0.05)
         let waistY = topY + h * 0.48
         let boutY = topY + h * 0.74
         let p = CGMutablePath()
-        // Center neck pocket -> Right cutaway horn (slightly lower/shorter like a real Jazz/P-Bass!)
-        p.move(to: CGPoint(x: -11.0, y: neckY))
-        p.addLine(to: CGPoint(x: 11.0, y: neckY))
-        p.addCurve(to: CGPoint(x: w * 0.78, y: topY + h * 0.10),
-                   control1: CGPoint(x: 18.0, y: neckY),
-                   control2: CGPoint(x: w * 0.48, y: topY + h * 0.04))
-        p.addCurve(to: CGPoint(x: w * 0.76, y: waistY),
-                   control1: CGPoint(x: w * 1.00, y: topY + h * 0.16),
-                   control2: CGPoint(x: w * 0.86, y: topY + h * 0.36))
-        // Right waist swelling out into plump lower bout
-        p.addCurve(to: CGPoint(x: w * 1.02, y: boutY),
-                   control1: CGPoint(x: w * 0.74, y: waistY + h * 0.10),
-                   control2: CGPoint(x: w * 1.04, y: waistY + h * 0.14))
-        // Wide smooth lower guitar base
+        // Neck pocket sits slightly right-of-center to seat the right-tilted black fretboard cleanly
+        p.move(to: CGPoint(x: -7.5, y: neckY))
+        p.addLine(to: CGPoint(x: 14.5, y: neckY + 2.0))
+        // Right cutaway horn (shorter, lower rounded P-Bass horn like Image #3!)
+        p.addCurve(to: CGPoint(x: w * 0.84, y: topY + h * 0.19),
+                   control1: CGPoint(x: 24.0, y: neckY + 3.0),
+                   control2: CGPoint(x: w * 0.62, y: topY + h * 0.12))
+        p.addCurve(to: CGPoint(x: w * 0.74, y: waistY),
+                   control1: CGPoint(x: w * 1.04, y: topY + h * 0.27),
+                   control2: CGPoint(x: w * 0.84, y: topY + h * 0.39))
+        // Right waist swelling out into plump rounded lower bout
+        p.addCurve(to: CGPoint(x: w * 0.98, y: boutY),
+                   control1: CGPoint(x: w * 0.70, y: waistY + h * 0.10),
+                   control2: CGPoint(x: w * 1.02, y: waistY + h * 0.14))
+        // Plush flat-cushioned rounded bottom
         p.addCurve(to: CGPoint(x: 0.0, y: bottomY),
-                   control1: CGPoint(x: w * 1.00, y: bottomY - h * 0.04),
-                   control2: CGPoint(x: w * 0.50, y: bottomY))
+                   control1: CGPoint(x: w * 0.96, y: bottomY - h * 0.03),
+                   control2: CGPoint(x: w * 0.46, y: bottomY + 1.0))
         p.addCurve(to: CGPoint(x: -w * 1.02, y: boutY),
-                   control1: CGPoint(x: -w * 0.50, y: bottomY),
-                   control2: CGPoint(x: -w * 1.00, y: bottomY - h * 0.04))
-        // Left lower bout into left ergonomic waist
-        p.addCurve(to: CGPoint(x: -w * 0.74, y: waistY),
+                   control1: CGPoint(x: -w * 0.46, y: bottomY + 1.0),
+                   control2: CGPoint(x: -w * 1.00, y: bottomY - h * 0.03))
+        // Left lower bout curving smoothly up through soft left waist
+        p.addCurve(to: CGPoint(x: -w * 0.78, y: waistY),
                    control1: CGPoint(x: -w * 1.04, y: waistY + h * 0.14),
-                   control2: CGPoint(x: -w * 0.72, y: waistY + h * 0.10))
-        // Left cutaway horn (slightly taller like a real electric bass in mojo_15.jpg!)
-        p.addCurve(to: CGPoint(x: -w * 0.80, y: topY + h * 0.02),
-                   control1: CGPoint(x: -w * 0.86, y: topY + h * 0.32),
-                   control2: CGPoint(x: -w * 1.02, y: topY + h * 0.10))
-        p.addCurve(to: CGPoint(x: -11.0, y: neckY),
-                   control1: CGPoint(x: -w * 0.52, y: topY - h * 0.03),
-                   control2: CGPoint(x: -18.0, y: neckY))
+                   control2: CGPoint(x: -w * 0.78, y: waistY + h * 0.08))
+        // Tall chubby upright left P-Bass horn (noticeably taller than right horn, just like Image #3!)
+        p.addCurve(to: CGPoint(x: -w * 0.62, y: topY - h * 0.01),
+                   control1: CGPoint(x: -w * 0.94, y: topY + h * 0.30),
+                   control2: CGPoint(x: -w * 0.96, y: topY + h * 0.04))
+        p.addCurve(to: CGPoint(x: -7.5, y: neckY),
+                   control1: CGPoint(x: -w * 0.30, y: topY - h * 0.05),
+                   control2: CGPoint(x: -16.0, y: neckY + 2.0))
         p.closeSubpath()
         return p
     }
 
-    /// Embroidered bass pickguard contour + dark bass bridge & metallic tailpiece (`mojo_15.jpg`).
+    /// Official STAYREAL raised satin-stitched Fender P-Bass pickguard + black 3-pole pickup + silver bridge bar (Images #3-#5).
     private static func drawLiveBassDetails(in ctx: CGContext, path: CGPath, topY: CGFloat, bottomY: CGFloat, w: CGFloat, surfOffset: CGPoint) {
         let h = bottomY - topY
+        let ox = surfOffset.x * 0.45
+        let oy = surfOffset.y * 0.38
         ctx.saveGState()
         ctx.addPath(path)
         ctx.clip()
-        // Subtle stitched brighter-red pickguard inset border
+
+        // 1. Sculpted raised cherry-crimson P-Bass pickguard wrapping around right horn, waist, teardrop lower-right lobe,
+        //    and sweeping cleanly ABOVE the black pickup (exact silhouette from STAYREAL Images #3, #4, #5!)
         let pg = CGMutablePath()
-        pg.addRoundedRect(in: CGRect(x: -w * 0.68 + surfOffset.x * 0.45, y: topY + h * 0.25 + surfOffset.y * 0.4,
-                                     width: w * 1.36, height: h * 0.62), cornerWidth: w * 0.34, cornerHeight: h * 0.26)
-        ctx.setStrokeColor(liveColor(0xFA5B76, 0.78))
+        pg.move(to: CGPoint(x: -w * 0.34 + ox, y: topY + h * 0.24 + oy))
+        // Under neck pocket over to right upper horn tip
+        pg.addCurve(to: CGPoint(x: w * 0.74 + ox, y: topY + h * 0.25 + oy),
+                    control1: CGPoint(x: 4.0 + ox, y: topY + h * 0.30 + oy),
+                    control2: CGPoint(x: w * 0.56 + ox, y: topY + h * 0.18 + oy))
+        // Hug right waist inward then flare into iconic lower-right teardrop control tail
+        pg.addCurve(to: CGPoint(x: w * 0.62 + ox, y: topY + h * 0.52 + oy),
+                    control1: CGPoint(x: w * 0.86 + ox, y: topY + h * 0.32 + oy),
+                    control2: CGPoint(x: w * 0.62 + ox, y: topY + h * 0.42 + oy))
+        pg.addCurve(to: CGPoint(x: w * 0.74 + ox, y: topY + h * 0.72 + oy),
+                    control1: CGPoint(x: w * 0.64 + ox, y: topY + h * 0.59 + oy),
+                    control2: CGPoint(x: w * 0.84 + ox, y: topY + h * 0.65 + oy))
+        // Swoop gently across the lower center RIGHT ABOVE the black pickup
+        pg.addCurve(to: CGPoint(x: w * 0.36 + ox, y: topY + h * 0.69 + oy),
+                    control1: CGPoint(x: w * 0.64 + ox, y: topY + h * 0.80 + oy),
+                    control2: CGPoint(x: w * 0.48 + ox, y: topY + h * 0.75 + oy))
+        pg.addCurve(to: CGPoint(x: -w * 0.52 + ox, y: topY + h * 0.66 + oy),
+                    control1: CGPoint(x: w * 0.10 + ox, y: topY + h * 0.64 + oy),
+                    control2: CGPoint(x: -w * 0.28 + ox, y: topY + h * 0.67 + oy))
+        // Curve up along the left side hugging outside the cobalt-blue eye back to left horn shoulder
+        pg.addCurve(to: CGPoint(x: -w * 0.64 + ox, y: topY + h * 0.45 + oy),
+                    control1: CGPoint(x: -w * 0.72 + ox, y: topY + h * 0.64 + oy),
+                    control2: CGPoint(x: -w * 0.72 + ox, y: topY + h * 0.54 + oy))
+        pg.addCurve(to: CGPoint(x: -w * 0.34 + ox, y: topY + h * 0.24 + oy),
+                    control1: CGPoint(x: -w * 0.58 + ox, y: topY + h * 0.34 + oy),
+                    control2: CGPoint(x: -w * 0.52 + ox, y: topY + h * 0.22 + oy))
+        pg.closeSubpath()
+
+        // Brighter cherry-magenta raised satin pickguard fill + plush grain + glossy satin-stitch rim!
+        ctx.saveGState()
+        ctx.setShadow(offset: CGSize(width: 0, height: 1.4), blur: 2.6, color: liveColor(0x46020E, 0.52))
+        let pgPal = LiveMojoPalette(top: liveColor(0xE21644), mid: liveColor(0xC20E36), bottom: liveColor(0x980828),
+                                    leaf: [], blush: liveColor(0x000000, 0), iris: [])
+        liveVelvet(in: ctx, path: pg, pal: pgPal, shadow: false, surfaceOffset: surfOffset)
+        ctx.restoreGState()
+        // Outer recessed seam + thick shiny cherry-rose satin embroidery border (Image #4 & #5 close-up!)
+        ctx.setLineJoin(.round)
+        ctx.setStrokeColor(liveColor(0x74041C, 0.62))
+        ctx.setLineWidth(3.0)
+        ctx.addPath(pg); ctx.strokePath()
+        ctx.setStrokeColor(liveColor(0xEE3C68, 0.90))
         ctx.setLineWidth(1.6)
-        ctx.addPath(pg)
-        ctx.strokePath()
-        // Embroidered dark bridge + 4 vertical silver saddles + horizontal silver tailbar near lower belly
-        let bx = surfOffset.x * 0.55
-        let by = bottomY - h * 0.17 + surfOffset.y * 0.40
-        ctx.setFillColor(liveColor(0x2E2428, 0.92))
-        let bridge = CGPath(roundedRect: CGRect(x: bx - 17.5, y: by - 4.5, width: 35.0, height: 8.5), cornerWidth: 2.5, cornerHeight: 2.5, transform: nil)
-        ctx.addPath(bridge); ctx.fillPath()
-        ctx.setFillColor(liveColor(0xD8DEE8, 0.92))
-        for k in 0..<4 {
-            let sx = bx - 10.5 + CGFloat(k) * 7.0
-            ctx.fill(CGRect(x: sx - 1.1, y: by - 3.6, width: 2.2, height: 6.8))
+        ctx.addPath(pg); ctx.strokePath()
+
+        // 2. Chunky jet-black embroidered rectangular pickup bar w/ 3 crisp vertical white pole bars (Images #3 & #5!)
+        let bx = surfOffset.x * 0.52 - 1.0
+        let by = bottomY - h * 0.205 + surfOffset.y * 0.38
+        let pickupRect = CGRect(x: bx - 17.5, y: by - 5.5, width: 35.0, height: 11.2)
+        let pickupPath = CGPath(roundedRect: pickupRect, cornerWidth: 4.8, cornerHeight: 4.8, transform: nil)
+        ctx.saveGState()
+        ctx.setShadow(offset: CGSize(width: 0, height: 1.0), blur: 1.8, color: NSColor.black.withAlphaComponent(0.30).cgColor)
+        ctx.setFillColor(liveColor(0x161418))
+        ctx.addPath(pickupPath); ctx.fillPath()
+        ctx.restoreGState()
+        // 3 bold vertical white embroidered pole stripes slicing across the black pickup
+        ctx.saveGState()
+        ctx.addPath(pickupPath); ctx.clip()
+        ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.95).cgColor)
+        ctx.setLineWidth(2.4)
+        ctx.setLineCap(.butt)
+        for k in [-1, 0, 1] {
+            let sx = bx + CGFloat(k) * 7.8
+            ctx.move(to: CGPoint(x: sx, y: by - 6.2))
+            ctx.addLine(to: CGPoint(x: sx, y: by + 6.2))
+            ctx.strokePath()
         }
-        ctx.setFillColor(liveColor(0xAEB6C2, 0.90))
-        ctx.fill(CGRect(x: bx - 13.0, y: by + 5.8, width: 26.0, height: 2.8))
+        ctx.restoreGState()
+
+        // 3. Sleek metallic-silver horizontal embroidered bridge bar directly below pickup
+        let barRect = CGRect(x: bx - 14.5, y: by + 8.6, width: 29.0, height: 3.4)
+        let barPath = CGPath(roundedRect: barRect, cornerWidth: 1.7, cornerHeight: 1.7, transform: nil)
+        ctx.setFillColor(liveColor(0xC6CCD6))
+        ctx.addPath(barPath); ctx.fillPath()
+        ctx.setStrokeColor(liveColor(0x4C4A52, 0.75))
+        ctx.setLineWidth(0.85)
+        ctx.addPath(barPath); ctx.strokePath()
         ctx.restoreGState()
     }
 
@@ -1506,7 +1569,7 @@ extension CatRenderer {
         case "acoustic-guitar":
             baseW = 49.0; baseH = 98.0; topDrop = 48.0
         case "bass-bro":
-            baseW = 52.0; baseH = 94.0; topDrop = 46.0
+            baseW = 50.0; baseH = 96.0; topDrop = 47.0
         case "pure-bunny":
             baseW = 50.5; baseH = 93.0; topDrop = 46.5
         default:
@@ -2198,36 +2261,41 @@ extension CatRenderer {
             return
         }
 
-        // ---- Bass Bro: black embroidered bass fretboard + 4 white strings + curved crimson headstock w/ 3 silver tuning pegs (`mojo_15.jpg`) ----
+        // ---- Bass Bro: right-slanted jet-black plush fretboard (3 white strings + 3 frets) + curved crimson Fender headstock w/ 3 silver pegs (Images #3-#5) ----
         if id == "bass-bro" {
-            let bassScale: CGFloat = 1.0 - scruff * 0.25
-            let crownY: CGFloat = (-30.0 + scruff * 6.0) + lieS * 10.5
-            let base = projectHead3D(x: 0.0, y: crownY, z: -0.5, yawRad: yawRad * 0.55, pitchRad: pitchRad * 0.55).pt
-            let sway = sin(physics.time * 2.4) * 0.055 + musicBounce * 0.95
-            let rot = 0.04 + twitch * 2.4 + yawRad * 0.16 + sway
-            let neckH: CGFloat = 34.0 * bassScale
+            let bassScale: CGFloat = 1.0 - scruff * 0.22
+            let crownY: CGFloat = (-28.5 + scruff * 7.0) + lieS * 10.5
+            let base = projectHead3D(x: 3.5, y: crownY, z: -0.5, yawRad: yawRad * 0.55, pitchRad: pitchRad * 0.55).pt
+            let sway = sin(physics.time * 2.4) * 0.052 + musicBounce * 0.95
+            let rot = 0.13 + twitch * 2.4 + yawRad * 0.16 + sway
+            let neckH: CGFloat = 35.0 * bassScale
             let neckPath = CGMutablePath()
-            neckPath.move(to: CGPoint(x: -10.5, y: 10.0))
-            neckPath.addLine(to: CGPoint(x: -7.8, y: -neckH))
-            neckPath.addLine(to: CGPoint(x: 7.8, y: -neckH))
-            neckPath.addLine(to: CGPoint(x: 10.5, y: 10.0))
+            neckPath.move(to: CGPoint(x: -11.5 * bassScale, y: 12.0 * bassScale))
+            neckPath.addLine(to: CGPoint(x: -9.0 * bassScale, y: -neckH))
+            neckPath.addLine(to: CGPoint(x: 9.0 * bassScale, y: -neckH))
+            neckPath.addLine(to: CGPoint(x: 11.5 * bassScale, y: 12.0 * bassScale))
             neckPath.closeSubpath()
-            // Curved crimson bass headstock (`mojo_15.jpg`)
+
+            // Iconic chunky curved crimson Fender P-Bass headstock (Image #3!)
             let hsY = -neckH
             let headPath = CGMutablePath()
-            headPath.move(to: CGPoint(x: -8.2, y: hsY + 2.0))
-            headPath.addCurve(to: CGPoint(x: -12.0, y: hsY - 22.0 * bassScale),
-                              control1: CGPoint(x: -13.0, y: hsY - 5.0 * bassScale),
-                              control2: CGPoint(x: -14.5, y: hsY - 15.0 * bassScale))
-            headPath.addCurve(to: CGPoint(x: 9.5, y: hsY - 29.0 * bassScale),
-                              control1: CGPoint(x: -8.0, y: hsY - 31.0 * bassScale),
-                              control2: CGPoint(x: 4.5, y: hsY - 33.5 * bassScale))
-            headPath.addCurve(to: CGPoint(x: 12.0, y: hsY - 10.0 * bassScale),
-                              control1: CGPoint(x: 15.0, y: hsY - 25.0 * bassScale),
-                              control2: CGPoint(x: 15.5, y: hsY - 15.0 * bassScale))
-            headPath.addCurve(to: CGPoint(x: 8.2, y: hsY + 2.0),
-                              control1: CGPoint(x: 10.0, y: hsY - 5.0 * bassScale),
-                              control2: CGPoint(x: 9.0, y: hsY - 1.0 * bassScale))
+            headPath.move(to: CGPoint(x: -9.5 * bassScale, y: hsY + 2.5 * bassScale))
+            headPath.addCurve(to: CGPoint(x: -13.5 * bassScale, y: hsY - 19.0 * bassScale),
+                              control1: CGPoint(x: -14.8 * bassScale, y: hsY - 4.0 * bassScale),
+                              control2: CGPoint(x: -15.6 * bassScale, y: hsY - 12.0 * bassScale))
+            headPath.addCurve(to: CGPoint(x: 3.5 * bassScale, y: hsY - 34.5 * bassScale),
+                              control1: CGPoint(x: -11.0 * bassScale, y: hsY - 29.0 * bassScale),
+                              control2: CGPoint(x: -5.0 * bassScale, y: hsY - 35.5 * bassScale))
+            headPath.addCurve(to: CGPoint(x: 14.5 * bassScale, y: hsY - 20.5 * bassScale),
+                              control1: CGPoint(x: 12.0 * bassScale, y: hsY - 33.5 * bassScale),
+                              control2: CGPoint(x: 16.5 * bassScale, y: hsY - 27.0 * bassScale))
+            // Classic Fender concave wave on right lower headstock side
+            headPath.addCurve(to: CGPoint(x: 12.5 * bassScale, y: hsY - 6.0 * bassScale),
+                              control1: CGPoint(x: 12.0 * bassScale, y: hsY - 15.0 * bassScale),
+                              control2: CGPoint(x: 14.8 * bassScale, y: hsY - 10.5 * bassScale))
+            headPath.addCurve(to: CGPoint(x: 9.5 * bassScale, y: hsY + 2.5 * bassScale),
+                              control1: CGPoint(x: 10.5 * bassScale, y: hsY - 2.0 * bassScale),
+                              control2: CGPoint(x: 9.8 * bassScale, y: hsY + 0.5 * bassScale))
             headPath.closeSubpath()
 
             if outlineOnly {
@@ -2246,38 +2314,43 @@ extension CatRenderer {
             ctx.saveGState()
             ctx.translateBy(x: center.x + base.x, y: center.y + base.y)
             ctx.rotate(by: rot)
-            // Plush charcoal fretboard
+
+            // Jet-black fuzzy plush fretboard
             let neckPal = LiveMojoPalette(top: pal.leaf[0], mid: pal.leaf[1], bottom: pal.leaf[2], leaf: pal.leaf, blush: pal.blush, iris: pal.iris)
             liveVelvet(in: ctx, path: neckPath, pal: neckPal, shadow: false)
-            // Crisp embroidered white frets & 4 vertical bass strings
+            drawSoftPlushEdge(in: ctx, path: neckPath, edgeCol: pal.leaf[2], rimWidth: 1.0)
+            // Crisp bold embroidered white frets (3) & white vertical bass strings (3) matching Images #3 & #5!
             ctx.saveGState()
             ctx.addPath(neckPath)
             ctx.clip()
-            ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.78).cgColor)
-            ctx.setLineWidth(1.0)
-            for frac in [0.22, 0.50, 0.78] as [CGFloat] {
-                let fy = 6.0 - frac * (neckH + 4.0)
-                ctx.move(to: CGPoint(x: -11.0, y: fy)); ctx.addLine(to: CGPoint(x: 11.0, y: fy)); ctx.strokePath()
+            ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.92).cgColor)
+            ctx.setLineWidth(1.55)
+            for frac in [0.18, 0.48, 0.78] as [CGFloat] {
+                let fy = 9.0 * bassScale - frac * (neckH + 8.0 * bassScale)
+                ctx.move(to: CGPoint(x: -13.0, y: fy)); ctx.addLine(to: CGPoint(x: 13.0, y: fy)); ctx.strokePath()
             }
-            ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.68).cgColor)
-            ctx.setLineWidth(0.85)
-            for k in 0..<4 {
-                let t = (CGFloat(k) - 1.5) / 1.5
-                ctx.move(to: CGPoint(x: t * 6.2, y: 10.0))
-                ctx.addLine(to: CGPoint(x: t * 4.6, y: -neckH))
+            ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.94).cgColor)
+            ctx.setLineWidth(1.55)
+            for k in [-1, 0, 1] {
+                let f = CGFloat(k)
+                ctx.move(to: CGPoint(x: f * 5.8 * bassScale, y: 12.5 * bassScale))
+                ctx.addLine(to: CGPoint(x: f * 4.7 * bassScale, y: -neckH - 1.0))
                 ctx.strokePath()
             }
             ctx.restoreGState()
-            // Plush crimson curved bass headstock + 3 metallic silver tuning pegs
+
+            // Plush crimson curved Fender bass headstock + 3 stacked metallic-silver embroidered tuning pegs
             liveVelvet(in: ctx, path: headPath, pal: pal, shadow: true)
-            drawSoftPlushEdge(in: ctx, path: headPath, edgeCol: pal.mid, rimWidth: 1.3)
+            drawSoftPlushEdge(in: ctx, path: headPath, edgeCol: pal.mid, rimWidth: 1.4)
             for k in 0..<3 {
-                let py = hsY - (8.5 + CGFloat(k) * 7.8) * bassScale
-                let px: CGFloat = -2.0 + CGFloat(k) * 1.4
-                ctx.setFillColor(liveColor(0x464C56))
-                ctx.fillEllipse(in: CGRect(x: px - 3.3, y: py - 3.3, width: 6.6, height: 6.6))
-                ctx.setFillColor(liveColor(0xD4DAE4))
-                ctx.fillEllipse(in: CGRect(x: px - 2.3, y: py - 2.3, width: 4.6, height: 4.6))
+                let py = hsY - (8.8 + CGFloat(k) * 9.0) * bassScale
+                let px: CGFloat = (-3.6 + CGFloat(k) * 2.2) * bassScale
+                ctx.setFillColor(liveColor(0x464B54))
+                ctx.fillEllipse(in: CGRect(x: px - 3.6 * bassScale, y: py - 3.6 * bassScale, width: 7.2 * bassScale, height: 7.2 * bassScale))
+                ctx.setFillColor(liveColor(0xE2E6EE))
+                ctx.fillEllipse(in: CGRect(x: px - 2.6 * bassScale, y: py - 2.6 * bassScale, width: 5.2 * bassScale, height: 5.2 * bassScale))
+                ctx.setFillColor(liveColor(0xA6AEBA))
+                ctx.fillEllipse(in: CGRect(x: px - 1.2 * bassScale, y: py - 1.2 * bassScale, width: 2.4 * bassScale, height: 2.4 * bassScale))
             }
             ctx.restoreGState()
             return
@@ -2596,7 +2669,7 @@ extension CatRenderer {
         case "acoustic-guitar":
             return (CGPoint(x: -10.5, y: 7.5), CGPoint(x: 10.5, y: 7.5))
         case "bass-bro":
-            return (CGPoint(x: -11.5, y: -4.0), CGPoint(x: 11.5, y: -4.0))
+            return (CGPoint(x: -9.5, y: -3.5), CGPoint(x: 12.5, y: -3.5))
         case "golden-shrimp":
             return (CGPoint(x: -24.0, y: 1.5), CGPoint(x: -7.5, y: 1.5))
         case "banana-bro":
@@ -2642,7 +2715,7 @@ extension CatRenderer {
             return
         }
 
-        let faceX: CGFloat = (id == "banana-bro") ? 3.5 : 0.0
+        let faceX: CGFloat = (id == "banana-bro") ? 3.5 : (id == "bass-bro" ? 1.5 : 0.0)
         let faceY: CGFloat
         let faceScale: CGFloat
         switch id {
@@ -2651,7 +2724,7 @@ extension CatRenderer {
         case "banana-bro": faceY = 7.5; faceScale = 0.84
         case "little-chili": faceY = 2.0; faceScale = 0.94
         case "acoustic-guitar": faceY = 10.2; faceScale = 0.87
-        case "bass-bro": faceY = -1.5; faceScale = 0.92
+        case "bass-bro": faceY = -1.2; faceScale = 0.90
         case "pure-bunny": faceY = -7.5; faceScale = 0.98
         default: faceY = -5.5; faceScale = 1.0
         }
@@ -2874,18 +2947,28 @@ extension CatRenderer {
             ctx.addQuadCurve(to: CGPoint(x: 14.8, y: my - 0.6), control: CGPoint(x: 11.2, y: my + 2.6))
             ctx.strokePath()
         } else if isBass {
-            // Official STAYREAL Bass Bro (`mojo_15.jpg`): rockstar slanted grin with white tooth flash on right corner!
-            let smirk = CGMutablePath()
-            smirk.move(to: CGPoint(x: -11.5, y: mouthY + 2.5))
-            smirk.addQuadCurve(to: CGPoint(x: 12.0, y: mouthY - 4.8), control: CGPoint(x: 1.0, y: mouthY - 1.5))
-            smirk.addCurve(to: CGPoint(x: 11.2, y: mouthY + 3.2), control1: CGPoint(x: 14.2, y: mouthY - 3.0), control2: CGPoint(x: 14.0, y: mouthY + 2.2))
-            smirk.addQuadCurve(to: CGPoint(x: -11.5, y: mouthY + 2.5), control: CGPoint(x: 0.0, y: mouthY + 4.2))
-            smirk.closeSubpath()
+            // Official STAYREAL Bass Bro (Images #3 & #5): crisp slanted black smirk with small left corner tick
+            // and ONE bright white embroidered triangular tooth filling ONLY the right corner!
+            let my = mouthY - 0.6
+            let tooth = CGMutablePath()
+            tooth.move(to: CGPoint(x: -2.2, y: my - 0.8))
+            tooth.addLine(to: CGPoint(x: 13.5, y: my - 5.2))
+            tooth.addQuadCurve(to: CGPoint(x: 11.8, y: my + 5.6), control: CGPoint(x: 15.2, y: my + 0.8))
+            tooth.addQuadCurve(to: CGPoint(x: -2.2, y: my - 0.8), control: CGPoint(x: 4.5, y: my + 3.6))
+            tooth.closeSubpath()
             ctx.setFillColor(NSColor.white.cgColor)
-            ctx.addPath(smirk); ctx.fillPath()
+            ctx.addPath(tooth); ctx.fillPath()
             ctx.setStrokeColor(liveMojoInkCG)
-            ctx.setLineWidth(3.0)
-            ctx.addPath(smirk); ctx.strokePath()
+            ctx.setLineWidth(3.3)
+            ctx.setLineJoin(.round)
+            ctx.addPath(tooth); ctx.strokePath()
+            // Left closed lip line extending smoothly from the tooth corner + tiny upward left cheek tick (Image #5!)
+            ctx.setLineWidth(3.4)
+            ctx.move(to: CGPoint(x: -12.6, y: my + 1.8))
+            ctx.addLine(to: CGPoint(x: -1.8, y: my - 0.9))
+            ctx.move(to: CGPoint(x: -13.8, y: my + 2.8))
+            ctx.addLine(to: CGPoint(x: -10.8, y: my - 1.6))
+            ctx.strokePath()
         } else if isApple || isStrawberry {
             let lift: CGFloat = (happy ? 1.4 : 0.0) + (squint ? 1.0 : 0.0)
             ctx.setStrokeColor(liveMojoInkCG)
@@ -2921,9 +3004,9 @@ extension CatRenderer {
         let gazeX = max(-1.0, min(1.0, gaze.x)) * 2.4
         let gazeY = max(-1.0, min(1.0, gaze.y)) * 3.2
         let grow = (hunt * 0.20 + startle * 0.12)
-        let eyeSep: CGFloat = isBunny ? 16.5 : (isTwin ? 13.0 : 11.2)
-        let whiteRX = (isGuitar ? 9.8 : (isTwin ? 9.6 : 8.8)) + grow * 2.0
-        let whiteRY = (isGuitar ? 13.0 : (isTwin ? 11.8 : 13.8)) + grow * 2.0
+        let eyeSep: CGFloat = isBunny ? 16.5 : (isTwin ? 13.0 : (isBass ? 12.4 : 11.2))
+        let whiteRX = (isGuitar ? 9.8 : (isBass ? 10.2 : (isTwin ? 9.6 : 8.8))) + grow * 2.0
+        let whiteRY = (isGuitar ? 13.0 : (isBass ? 14.4 : (isTwin ? 11.8 : 13.8))) + grow * 2.0
         let calmWinkRight = (isChili || isBass) && !starryExcited && !fierceGrin && startle < 0.25 && dizzy < 0.28 && !happy && !squint && !sleeping && !password && open > 0.25
 
         let closedArc: (CGFloat) -> Void = { x in
@@ -2976,23 +3059,31 @@ extension CatRenderer {
                 closedArc(x)
                 continue
             }
-            // Official Little Chili (`mojo_12.jpg`) & Bass Bro (`mojo_15.jpg`) signature right-eye wink!
+            // Official Little Chili & Bass Bro (Images #3 & #5) signature right-eye wink!
             if calmWinkRight && x > 0 {
                 ctx.saveGState()
-                ctx.translateBy(x: x + 1.0, y: -2.0)
+                ctx.translateBy(x: x + 0.5, y: -1.5)
                 ctx.setStrokeColor(liveMojoInkCG)
-                ctx.setLineWidth(3.6)
+                ctx.setLineCap(.round)
                 if isBass {
-                    // Rockstar `<` angled wink (`mojo_15.jpg`)
-                    ctx.move(to: CGPoint(x: 7.5, y: -5.5))
-                    ctx.addQuadCurve(to: CGPoint(x: -6.5, y: 0.0), control: CGPoint(x: 0.0, y: -3.0))
-                    ctx.addQuadCurve(to: CGPoint(x: 7.5, y: 5.5), control: CGPoint(x: 0.0, y: 3.0))
+                    // Exact STAYREAL Bass Bro double-layered chunky curved wink + parallel arched brow directly above it (Image #5!)
+                    ctx.setLineWidth(3.4)
+                    // Lower thick curved wink arc `⌒`
+                    ctx.move(to: CGPoint(x: -8.6, y: 1.6))
+                    ctx.addQuadCurve(to: CGPoint(x: 9.6, y: 6.2), control: CGPoint(x: 1.8, y: -5.4))
+                    ctx.strokePath()
+                    // Upper thick parallel eyebrow arc hovering cleanly ~5px above it
+                    ctx.setLineWidth(3.4)
+                    ctx.move(to: CGPoint(x: -8.2, y: -3.4))
+                    ctx.addQuadCurve(to: CGPoint(x: 9.0, y: -0.4), control: CGPoint(x: 1.4, y: -10.8))
+                    ctx.strokePath()
                 } else {
+                    ctx.setLineWidth(3.6)
                     // Cute playful `⌒` wink (`mojo_12.jpg`)
                     ctx.move(to: CGPoint(x: -7.8, y: 1.5))
                     ctx.addQuadCurve(to: CGPoint(x: 8.2, y: 2.5), control: CGPoint(x: 0.2, y: -7.2))
+                    ctx.strokePath()
                 }
-                ctx.strokePath()
                 ctx.restoreGState()
                 continue
             }
@@ -3020,7 +3111,7 @@ extension CatRenderer {
             ctx.saveGState()
             ctx.addPath(CGPath(ellipseIn: eye, transform: nil))
             ctx.clip()
-            let irisRX = ((isGuitar ? 7.4 : (isTwin ? 6.2 : 5.2)) + grow * 2.2), irisRY = ((isGuitar ? 10.4 : (isTwin ? 7.8 : 8.8)) + grow * 2.8)
+            let irisRX = ((isGuitar ? 7.4 : (isBass ? 7.2 : (isTwin ? 6.2 : 5.2))) + grow * 2.2), irisRY = ((isGuitar ? 10.4 : (isBass ? 11.2 : (isTwin ? 7.8 : 8.8))) + grow * 2.8)
             let irisCX = x + gazeX, irisCY = -3.0 + gazeY
             let iris = CGRect(x: irisCX - irisRX, y: irisCY - irisRY, width: irisRX * 2, height: irisRY * 2)
             let irisCols: [CGColor] = starryExcited ? [liveColor(0x1D8DF2), liveColor(0x0857B8)] : [pal.iris[0], pal.iris[1]]
