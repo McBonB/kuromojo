@@ -1,4 +1,4 @@
-name: Deploy KuroCat Official Homepage to GitHub Pages
+name: Deploy KuroMojo Homepage to GitHub Pages
 
 on:
   push:

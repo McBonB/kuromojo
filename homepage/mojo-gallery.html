@@ -1,522 +1,97 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KuroMojo · MOJO FAMILY 12 位玩偶离线预览画廊（非官方非商业歌迷项目）</title>
-<meta name="description" content="KuroMojo：基于 KuroCat 二开的五月天 STAYREAL MOJO FAMILY 玩偶桌宠。12 位角色离线预览画廊，非官方、非商业歌迷项目。">
-<style>
-  :root {
-    --bg: #fbf6ec;
-    --bg-2: #f3ead8;
-    --card: #fffdf8;
-    --ink: #2b2420;
-    --ink-2: #6b5f55;
-    --ink-3: #a1938a;
-    --line: #e8dcc8;
-    --accent: #1e90ff;
-    --accent-2: #38bdf8;
-    --radius: 22px;
-    --shadow: 0 10px 30px rgba(80, 60, 30, .10), 0 2px 6px rgba(80, 60, 30, .06);
-    --glow-scale: 0;
-    --bg-img:
-      radial-gradient(1200px 600px at 10% -10%, rgba(255, 214, 160, .55), transparent 60%),
-      radial-gradient(900px 500px at 110% 10%, rgba(160, 210, 255, .35), transparent 60%);
-    transition: background-color .5s ease, color .5s ease;
-  }
-  body.night {
-    --bg: #061127;
-    --bg-2: #0a1b3f;
-    --card: #0f244d;
-    --ink: #eaf2ff;
-    --ink-2: #a9bbe0;
-    --ink-3: #6f84b3;
-    --line: #1d3a6e;
-    --accent: #4db8ff;
-    --accent-2: #7cf0d4;
-    --shadow: 0 10px 30px rgba(0, 0, 0, .45), 0 0 0 1px rgba(77, 184, 255, .08) inset;
-    --glow-scale: 1;
-    --bg-img:
-      radial-gradient(1200px 600px at 20% -10%, rgba(30, 144, 255, .28), transparent 60%),
-      radial-gradient(1000px 700px at 90% 20%, rgba(167, 139, 250, .18), transparent 60%),
-      radial-gradient(700px 400px at 50% 110%, rgba(56, 189, 248, .15), transparent 60%);
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", Roboto, sans-serif;
-    background-color: var(--bg);
-    background-image: var(--bg-img);
-    background-attachment: fixed;
-    color: var(--ink);
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-  }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  .wrap { max-width: 1200px; margin: 0 auto; padding: 32px 20px 64px; }
-
-  /* ---------- header ---------- */
-  header { text-align: center; padding: 18px 0 8px; }
-  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 14px; }
-  .badge {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
-    border: 1px solid var(--line); background: var(--card); color: var(--ink-2);
-  }
-  .badge.warn { border-color: rgba(255, 122, 69, .45); color: #d9552b; }
-  body.night .badge.warn { color: #ffb08a; }
-  h1 { font-size: clamp(28px, 4.4vw, 44px); margin: 0 0 6px; letter-spacing: .5px; line-height: 1.2; }
-  h1 small { display: block; font-size: clamp(15px, 2vw, 20px); font-weight: 500; color: var(--ink-2); margin-top: 6px; letter-spacing: 0; }
-  .sub { color: var(--ink-2); font-size: 15px; max-width: 760px; margin: 10px auto 0; }
-  .blink { display: inline-block; width: 22px; height: 6px; border-radius: 3px; background: var(--accent); vertical-align: middle; margin-right: 6px; box-shadow: 0 0 10px var(--accent); }
-
-  /* ---------- controls ---------- */
-  .controls {
-    position: sticky; top: 10px; z-index: 5;
-    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-    margin: 26px 0 22px; padding: 10px 12px;
-    background: color-mix(in srgb, var(--card) 78%, transparent);
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
-  }
-  .filters { display: flex; flex-wrap: wrap; gap: 6px; }
-  .filters button {
-    appearance: none; border: 1px solid var(--line); background: transparent; color: var(--ink-2);
-    padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer;
-    transition: all .2s ease;
-  }
-  .filters button:hover { border-color: var(--accent); color: var(--ink); }
-  .filters button.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 6px 18px rgba(30, 144, 255, .35); }
-  .filters button .n { opacity: .65; font-weight: 500; margin-left: 4px; font-size: 12px; }
-  .switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; font-size: 14px; font-weight: 600; color: var(--ink-2); }
-  .switch input { display: none; }
-  .switch .track {
-    width: 52px; height: 28px; border-radius: 999px; background: #e8dcc8; position: relative; transition: background .35s ease;
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, .12);
-  }
-  .switch .track::after {
-    content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
-    background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); transition: transform .35s cubic-bezier(.2, .8, .2, 1.2);
-  }
-  .switch input:checked + .track { background: linear-gradient(90deg, #1e90ff, #7cf0d4); }
-  .switch input:checked + .track::after { transform: translateX(24px); }
-  .switch .moon { font-size: 16px; }
-
-  /* ---------- grid & cards ---------- */
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
-  .card {
-    position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-    box-shadow: var(--shadow); overflow: hidden; cursor: pointer;
-    transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s ease, opacity .3s ease;
-    animation: pop .35s cubic-bezier(.2, .8, .2, 1.1) both;
-  }
-  @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
-  .card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(30, 144, 255, .18), var(--shadow); }
-  .card.hidden { display: none; }
-  .stage {
-    position: relative; height: 190px; display: flex; align-items: center; justify-content: center;
-    background:
-      radial-gradient(140px 90px at 50% 78%, color-mix(in srgb, var(--c) 22%, transparent), transparent 70%),
-      linear-gradient(180deg, color-mix(in srgb, var(--c) 10%, var(--card)), var(--card));
-    overflow: hidden;
-  }
-  .stage img { width: 150px; height: 150px; object-fit: contain; position: relative; z-index: 1; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .18)); transition: transform .3s ease; }
-  .card:hover .stage img { transform: scale(1.06) rotate(-1.5deg); }
-  .stage img.fallback { width: 140px; height: 140px; opacity: .9; }
-  .num {
-    position: absolute; top: 12px; left: 14px; font-size: 12px; font-weight: 700; color: var(--ink-3); letter-spacing: 1px;
-    background: color-mix(in srgb, var(--card) 70%, transparent); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line);
-  }
-  .tag {
-    position: absolute; top: 12px; right: 14px; font-size: 11.5px; font-weight: 600; color: var(--ink-2);
-    background: color-mix(in srgb, var(--card) 70%, transparent); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line);
-  }
-  /* the mini light stick on each card */
-  .stick {
-    position: absolute; right: 18px; bottom: 14px; width: 10px; height: 62px; border-radius: 6px; z-index: 2;
-    background: linear-gradient(180deg, #fff 0%, var(--c) 30%, var(--c) 100%);
-    box-shadow: 0 0 0 3px rgba(255, 255, 255, .85), 0 0 calc(8px + 18px * var(--glow-scale)) calc(2px + 8px * var(--glow-scale)) color-mix(in srgb, var(--c) 70%, transparent);
-    transform-origin: 50% 90%; transform: rotate(-12deg);
-    transition: box-shadow .5s ease;
-  }
-  .stick::before {
-    content: ""; position: absolute; left: -1px; right: -1px; bottom: -16px; height: 16px; border-radius: 0 0 5px 5px;
-    background: rgba(255, 255, 255, .55); border: 1px solid rgba(0, 0, 0, .08);
-  }
-  body.night .stick { animation: breathe 2.6s ease-in-out infinite; animation-delay: var(--d, 0s); }
-  @keyframes breathe {
-    0%, 100% { box-shadow: 0 0 0 3px rgba(255, 255, 255, .85), 0 0 10px 4px color-mix(in srgb, var(--c) 60%, transparent); transform: rotate(-12deg); }
-    50%     { box-shadow: 0 0 0 3px #fff, 0 0 34px 16px color-mix(in srgb, var(--c) 85%, transparent), 0 0 60px 30px color-mix(in srgb, var(--c) 35%, transparent); transform: rotate(-8deg); }
-  }
-  body { --glow-scale: 0; }
-  .body { padding: 16px 18px 18px; }
-  .body h3 { margin: 0; font-size: 18px; line-height: 1.3; }
-  .body .en { color: var(--ink-2); font-size: 13.5px; font-weight: 500; margin-top: 2px; }
-  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
-  .chip {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px;
-    padding: 3px 9px; border-radius: 8px; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink-2);
-    border: 1px solid var(--line); white-space: nowrap;
-  }
-  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); margin-right: 6px; vertical-align: -1px; }
-  .path { margin-top: 10px; font-size: 12px; color: var(--ink-3); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all; }
-  .hint { margin-top: 10px; font-size: 12.5px; color: var(--ink-3); }
-  .empty { text-align: center; color: var(--ink-3); padding: 40px 0; display: none; }
-
-  /* ---------- modal ---------- */
-  .modal {
-    position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center;
-    background: rgba(6, 17, 39, .72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    padding: 20px;
-  }
-  .modal.open { display: flex; animation: fade .25s ease; }
-  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-  .sheet {
-    position: relative; width: min(520px, 100%); border-radius: 28px; overflow: hidden;
-    background: #0a1b3f; color: #eaf2ff; box-shadow: 0 30px 80px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .08) inset;
-    text-align: center; animation: rise .35s cubic-bezier(.2, .8, .2, 1.1);
-  }
-  @keyframes rise { from { transform: translateY(24px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
-  .sheet .close {
-    position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .18);
-    background: rgba(255, 255, 255, .08); color: #fff; font-size: 18px; cursor: pointer; line-height: 1;
-  }
-  .sheet .close:hover { background: rgba(255, 255, 255, .18); }
-  .arena {
-    position: relative; height: 330px; overflow: hidden;
-    background: radial-gradient(400px 260px at 50% 60%, color-mix(in srgb, var(--c) 45%, transparent), transparent 70%), #071231;
-  }
-  .arena img { position: absolute; left: 50%; bottom: 40px; width: 170px; height: 170px; margin-left: -85px; object-fit: contain; z-index: 2; filter: drop-shadow(0 10px 20px rgba(0, 0, 0, .4)); }
-  .arena img.fallback { opacity: .9; }
-  .bigstick {
-    position: absolute; left: 50%; bottom: 60px; width: 22px; height: 230px; margin-left: 60px; z-index: 3;
-    border-radius: 12px; transform-origin: 50% 95%;
-    background: linear-gradient(180deg, #fff 0%, #fff 12%, var(--c) 40%, var(--c) 100%);
-    box-shadow: 0 0 0 4px rgba(255, 255, 255, .9), 0 0 40px 18px color-mix(in srgb, var(--c) 75%, transparent), 0 0 110px 50px color-mix(in srgb, var(--c) 40%, transparent);
-    animation: wave 1.8s ease-in-out infinite, throb 1.8s ease-in-out infinite;
-  }
-  .bigstick::before { content: ""; position: absolute; left: 2px; right: 2px; bottom: -34px; height: 34px; border-radius: 0 0 10px 10px; background: linear-gradient(180deg, rgba(255, 255, 255, .75), rgba(255, 255, 255, .45)); }
-  @keyframes wave { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(12deg); } }
-  @keyframes throb {
-    0%, 100% { box-shadow: 0 0 0 4px rgba(255, 255, 255, .9), 0 0 40px 18px color-mix(in srgb, var(--c) 75%, transparent), 0 0 110px 50px color-mix(in srgb, var(--c) 40%, transparent); }
-    50%     { box-shadow: 0 0 0 4px #fff, 0 0 60px 30px color-mix(in srgb, var(--c) 90%, transparent), 0 0 170px 90px color-mix(in srgb, var(--c) 55%, transparent); }
-  }
-  .arena .rainbow { position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity .4s ease; mix-blend-mode: screen;
-    background: conic-gradient(from 0deg, #ff4d6d, #ffd43b, #4ade80, #38bdf8, #a78bfa, #ff4d6d); filter: blur(40px); animation: spin 8s linear infinite; }
-  .modal.rainbow .arena .rainbow { opacity: .55; }
-  .modal.rainbow .bigstick { background: linear-gradient(180deg, #fff 0%, #fff 12%, #ff4d6d 30%, #ffd43b 50%, #4ade80 65%, #38bdf8 82%, #a78bfa 100%); }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .star { position: absolute; z-index: 4; font-size: 18px; color: #fff; text-shadow: 0 0 10px var(--c); animation: float 3s ease-out forwards; pointer-events: none; }
-  @keyframes float { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--dx), -160px) scale(1.1) rotate(var(--rot)); opacity: 0; } }
-  .sheet .info { padding: 18px 22px 22px; }
-  .sheet .info h3 { margin: 0; font-size: 20px; }
-  .sheet .info .en { color: #a9bbe0; font-size: 14px; }
-  .sheet .info .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
-  .sheet .info .chip { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .14); color: #cfdcf7; }
-  .sheet .actions { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
-  .sheet .actions button {
-    appearance: none; border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .08); color: #fff;
-    padding: 8px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: all .2s ease;
-  }
-  .sheet .actions button:hover { background: rgba(255, 255, 255, .18); }
-  .sheet .actions button.on { background: var(--c); border-color: var(--c); color: #061127; box-shadow: 0 0 18px color-mix(in srgb, var(--c) 70%, transparent); }
-  .sheet .path { color: #8fa4d1; margin-top: 12px; }
-  .tip { font-size: 12.5px; color: #8fa4d1; margin-top: 10px; }
-
-  /* ---------- footer ---------- */
-  footer {
-    margin-top: 44px; padding: 26px 24px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow);
-    font-size: 14px; color: var(--ink-2);
-  }
-  footer h2 { font-size: 16px; margin: 0 0 8px; color: var(--ink); }
-  footer section + section { margin-top: 18px; padding-top: 18px; border-top: 1px dashed var(--line); }
-  footer ul { padding-left: 18px; margin: 6px 0; }
-  footer code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; background: color-mix(in srgb, var(--ink) 8%, transparent); padding: 1px 6px; border-radius: 6px; }
-  footer .no { color: #d9552b; font-weight: 700; }
-  body.night footer .no { color: #ffb08a; }
-  .totop { text-align: center; margin-top: 18px; font-size: 12.5px; color: var(--ink-3); }
-  @media (max-width: 560px) {
-    .controls { justify-content: center; }
-    .stage { height: 170px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .card, .stick, .bigstick, .rainbow, .star { animation: none !important; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KuroMojo · MOJO FAMILY 全员 12 位离线画廊</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #070d1c;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      padding: 28px 20px 56px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    h1 { font-size: 22px; font-weight: 800; }
+    .back {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(30, 184, 255, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #bae6fd;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .banner {
+      width: 100%;
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      margin-bottom: 24px;
+      display: block;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: rgba(15, 25, 48, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .card img { width: 100%; display: block; background: #080d1a; }
+    .meta { padding: 11px 13px; }
+    .meta h2 { font-size: 14.5px; font-weight: 750; }
+    .meta p { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .notice {
+      margin-top: 28px;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(15, 25, 48, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.7;
+    }
+  </style>
 </head>
 <body>
-<div class="wrap">
-
-  <header>
-    <div class="badge-row">
-      <span class="badge"><span class="blink"></span>KuroMojo</span>
-      <span class="badge">五月天 STAYREAL MOJO FAMILY 玩偶桌宠</span>
-      <span class="badge">基于 chanke17/KuroCat 二开 · MIT</span>
-      <span class="badge warn">非官方 · 非商业 · 歌迷项目</span>
+  <div class="wrap">
+    <div class="top">
+      <h1>KuroMojo · MOJO FAMILY 全员 12 位离线图鉴</h1>
+      <a class="back" href="./">← 返回 KuroMojo 主页</a>
     </div>
-    <h1>MOJO FAMILY 十二位玩偶预览画廊
-      <small>Mayday × STAYREAL MOJO FAMILY — Offline Gallery · 12 dolls, one blue ocean</small>
-    </h1>
-    <p class="sub">基于 <a href="https://github.com/chanke17/KuroCat">chanke17/KuroCat</a> 二次开发，独立玩偶渲染引擎 <code>renderStyle: "mojo"</code>，macOS / Windows / Linux 三端同步。点击任意卡片，点亮属于它的应援荧光棒。</p>
-  </header>
-
-  <div class="controls" id="controls">
-    <div class="filters" role="tablist" aria-label="角色筛选">
-      <button class="active" data-filter="all" role="tab" aria-selected="true">全部<span class="n">12</span></button>
-      <button data-filter="core" role="tab" aria-selected="false">卜卜核心<span class="n">4</span></button>
-      <button data-filter="fruit" role="tab" aria-selected="false">果蔬伙伴<span class="n">8</span></button>
+    <img class="banner" src="./assets/mojo/live/roster-all12.webp" alt="MOJO FAMILY 全员 12 位全家福">
+    <div class="grid">
+      <div class="card" data-id="bubu-orange"><img src="./assets/mojo/live/bubu-orange-idle.webp" alt="bubu-orange"><div class="meta"><h2>橙色卜卜 · Orange Bubu</h2><p>mojo:bubu-orange</p></div></div>
+      <div class="card" data-id="bubu-blue"><img src="./assets/mojo/live/bubu-blue-idle.webp" alt="bubu-blue"><div class="meta"><h2>蓝色倔强卜 · Blue Stubborn Bubu</h2><p>mojo:bubu-blue</p></div></div>
+      <div class="card" data-id="banana-bro"><img src="./assets/mojo/live/banana-bro-idle.webp" alt="banana-bro"><div class="meta"><h2>四处流香香蕉哥 · Banana Bro</h2><p>mojo:banana-bro</p></div></div>
+      <div class="card" data-id="cherry-twins"><img src="./assets/mojo/live/cherry-twins-idle.webp" alt="cherry-twins"><div class="meta"><h2>红得发紫樱桃姐妹 · Cherry Twins</h2><p>mojo:cherry-twins</p></div></div>
+      <div class="card" data-id="red-apple"><img src="./assets/mojo/live/red-apple-idle.webp" alt="red-apple"><div class="meta"><h2>幸福刚好红苹果 · Red Apple</h2><p>mojo:red-apple</p></div></div>
+      <div class="card" data-id="sweet-peach"><img src="./assets/mojo/live/sweet-peach-idle.webp" alt="sweet-peach"><div class="meta"><h2>桃你喜欢蜜桃桃 · Sweet Peach</h2><p>mojo:sweet-peach</p></div></div>
+      <div class="card" data-id="watermelon-bro"><img src="./assets/mojo/live/watermelon-bro-idle.webp" alt="watermelon-bro"><div class="meta"><h2>紧张西西西瓜哥 · Watermelon Bro</h2><p>mojo:watermelon-bro</p></div></div>
+      <div class="card" data-id="shy-strawberry"><img src="./assets/mojo/live/shy-strawberry-idle.webp" alt="shy-strawberry"><div class="meta"><h2>羞羞答答小草莓 · Shy Strawberry</h2><p>mojo:shy-strawberry</p></div></div>
+      <div class="card" data-id="green-apple"><img src="./assets/mojo/live/green-apple-idle.webp" alt="green-apple"><div class="meta"><h2>野蛮甜青苹果 · Sweet Green Apple</h2><p>mojo:green-apple</p></div></div>
+      <div class="card" data-id="little-chili"><img src="./assets/mojo/live/little-chili-idle.webp" alt="little-chili"><div class="meta"><h2>心甜手辣小辣椒 · Little Chili</h2><p>mojo:little-chili</p></div></div>
+      <div class="card" data-id="pure-bunny"><img src="./assets/mojo/live/pure-bunny-idle.webp" alt="pure-bunny"><div class="meta"><h2>纯真兔 · Pure Bunny</h2><p>mojo:pure-bunny</p></div></div>
+      <div class="card" data-id="bass-bro"><img src="./assets/mojo/live/bass-bro-idle.webp" alt="bass-bro"><div class="meta"><h2>律动人心贝斯弟 · Bass Bro</h2><p>mojo:bass-bro</p></div></div>
     </div>
-    <label class="switch" title="切换演唱会暗蓝背景，并让所有荧光棒呼吸发光">
-      <input type="checkbox" id="nightToggle">
-      <span class="track"></span>
-      <span class="moon">🌊</span>
-      <span>蓝海应援夜场模式</span>
-    </label>
-  </div>
-
-  <div class="grid" id="grid" aria-live="polite"></div>
-  <div class="empty" id="empty">这个分类暂时没有角色。</div>
-
-  <footer>
-    <section>
-      <h2>上游致谢 · Acknowledgements</h2>
-      代码上游：<a href="https://github.com/chanke17/KuroCat">chanke17/KuroCat</a>（<a href="../LICENSE">MIT License</a>，Copyright (c) 2026 chanke17）——三端桌宠引擎、皮肤协议与物理渲染逻辑均源自该项目。<br>
-      灵感来源：<a href="https://github.com/Jingjing-nx/mayday-bubu-digital-materials">Jingjing-nx/mayday-bubu-digital-materials</a>（歌迷整理的卜卜数字素材参考）。角色原画版权归 STAYREAL 所有；全部 12 角色图集由 <code>scripts/gen-mojo-atlases.py</code> 对已审定原画做零白边抠图与 19 槽位打包生成，仅限非商业歌迷自用。本页为单文件，不加载任何外部资源。
-    </section>
-    <section>
-      <h2>严禁商业行为 · No commercial use</h2>
-      <span class="no">本项目严禁任何形式的商业行为。</span>
-      <ul>
-        <li>禁止付费下载、收费分发、闲鱼 / 淘宝 / 拼多多等任何平台倒卖；</li>
-        <li>禁止引流变现、商业广告、企业商用、周边变现；</li>
-        <li>禁止宣称本项目由官方发布或获得官方授权。</li>
-      </ul>
-      本项目为 <b>非官方歌迷二创</b>，与 STAYREAL、相信音乐、五月天无任何隶属、授权或合作关系。<a href="../LICENSE">MIT 协议</a>仅适用于上游代码与本 Fork 新增的原创程序代码；MOJO FAMILY / 卜卜等角色视觉元素、应援荧光棒概念、品牌与乐团名称 <b>不属于 MIT 商业授权范围</b>。完整说明见 <a href="../ASSET-NOTICE.md">ASSET-NOTICE.md</a>。
-    </section>
-    <section>
-      <h2>权利方侵权删除通道 · Takedown</h2>
-      如 STAYREAL / 相信音乐 / 五月天或任何权利方认为本页或本仓库内容需要调整或删除，请通过 GitHub Issue（标题注明「权利方通知 / Rights-holder Notice」）或仓库维护者主页公开的联系方式联系维护者。维护者核实后将 <b>第一时间删除相关资源</b>（通常不超过 72 小时），已发布版本同步撤回或替换。
-    </section>
-    <div class="totop">KuroMojo · 非官方 · 非商业 · 仅用于歌迷同人分享 · 本页面为单文件离线页面，无任何外链资源</div>
-  </footer>
-</div>
-
-<!-- light-stick modal -->
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
-  <div class="sheet">
-    <button class="close" id="mClose" aria-label="关闭">✕</button>
-    <div class="arena" id="mArena">
-      <div class="rainbow"></div>
-      <img id="mImg" alt="">
-      <div class="bigstick" id="mStick"></div>
-    </div>
-    <div class="info">
-      <h3 id="mTitle"></h3>
-      <div class="en" id="mEn"></div>
-      <div class="row">
-        <span class="chip" id="mId"></span>
-        <span class="chip"><span class="dot" id="mDot"></span><span id="mColor"></span></span>
-      </div>
-      <div class="actions">
-        <button id="mWave">荧光棒连击应援</button>
-        <button id="mRainbow">变色荧光棒</button>
-      </div>
-      <div class="path" id="mPath"></div>
-      <div class="tip">桌宠在「播放音乐」时持续亮起随节拍摇摆；在打字连击 / 快打 / 摸头开心时自动举棒发光并飘出星光音符。</div>
+    <div class="notice">
+      本页面纯离线渲染，不加载任何外部资源。KuroMojo 是基于 chanke17/KuroCat（MIT License）二次开发的非官方非商业粉丝作品，严禁任何商业行为；如涉及权利方版权关切请见仓库 ASSET-NOTICE.md，核实后立即配合删除。
     </div>
   </div>
-</div>
-
-<script>
-(function () {
-  'use strict';
-
-  /* ---- 12 MOJO FAMILY characters (mirrors shared design contract) ---- */
-  var CHARS = [
-    { id: 'bubu-orange',    zh: '橙色卜卜',        en: 'Orange Bubu',        color: '#1E90FF', cname: '五迷蓝',   group: 'core'  },
-    { id: 'bubu-blue',      zh: '蓝色倔强卜',      en: 'Blue Stubborn Bubu', color: '#38BDF8', cname: '晴空蓝',   group: 'core'  },
-    { id: 'banana-bro',     zh: '四处流香香蕉哥',  en: 'Banana Bro',         color: '#FFD43B', cname: '应援金',   group: 'fruit' },
-    { id: 'cherry-twins',   zh: '红得发紫樱桃姐妹', en: 'Cherry Twins',      color: '#E11D48', cname: '绯樱红',   group: 'fruit' },
-    { id: 'red-apple',      zh: '幸福刚好红苹果',  en: 'Red Apple',          color: '#EF4444', cname: '苹果红',   group: 'fruit' },
-    { id: 'sweet-peach',    zh: '桃你喜欢蜜桃桃',  en: 'Sweet Peach',        color: '#F472B6', cname: '蜜桃粉',   group: 'fruit' },
-    { id: 'watermelon-bro', zh: '紧张西西西瓜哥',  en: 'Watermelon Bro',     color: '#22C55E', cname: '西瓜绿',   group: 'fruit' },
-    { id: 'shy-strawberry', zh: '羞羞答答小草莓',  en: 'Shy Strawberry',     color: '#FF4D6D', cname: '草莓红',   group: 'fruit' },
-    { id: 'green-apple',    zh: '野蛮甜青苹果',    en: 'Sweet Green Apple',  color: '#4ADE80', cname: '青苹绿',   group: 'fruit' },
-    { id: 'little-chili',   zh: '心甜手辣小辣椒',  en: 'Little Chili',       color: '#F97316', cname: '辣椒橙',   group: 'fruit' },
-    { id: 'pure-bunny',     zh: '纯真兔',          en: 'Pure Bunny',         color: '#FF85B3', cname: '樱花粉',   group: 'core'  },
-    { id: 'bass-bro',       zh: '律动人心贝斯弟',  en: 'Bass Bro',           color: '#A855F7', cname: '贝斯紫',   group: 'core'  }
-  ];
-  var GROUP_NAME = { core: '卜卜核心', fruit: '果蔬伙伴' };
-
-  /* ---- inline SVG placeholder (no network) ---- */
-  function placeholder(color, label) {
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">' +
-      '<defs><radialGradient id="g" cx="50%" cy="40%" r="60%">' +
-      '<stop offset="0" stop-color="' + color + '" stop-opacity=".95"/>' +
-      '<stop offset="1" stop-color="' + color + '" stop-opacity=".45"/></radialGradient></defs>' +
-      '<rect width="160" height="160" rx="28" fill="#fff" fill-opacity=".04"/>' +
-      '<ellipse cx="80" cy="88" rx="46" ry="50" fill="url(#g)"/>' +
-      '<circle cx="80" cy="44" r="10" fill="' + color + '"/>' +
-      '<circle cx="62" cy="82" r="7" fill="#fff"/><circle cx="98" cy="82" r="7" fill="#fff"/>' +
-      '<circle cx="62" cy="82" r="3.5" fill="#1b1b1b"/><circle cx="98" cy="82" r="3.5" fill="#1b1b1b"/>' +
-      '<path d="M72 100 Q80 108 88 100" stroke="#1b1b1b" stroke-width="3" fill="none" stroke-linecap="round"/>' +
-      '<text x="80" y="146" text-anchor="middle" font-size="10" fill="#fff" fill-opacity=".8" font-family="sans-serif">' + label + '</text>' +
-      '</svg>';
-    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-  }
-
-  /* ---- render grid ---- */
-  var grid = document.getElementById('grid');
-  var empty = document.getElementById('empty');
-  CHARS.forEach(function (c, i) {
-    var card = document.createElement('article');
-    card.className = 'card';
-    card.dataset.group = c.group;
-    card.dataset.idx = String(i);
-    card.style.setProperty('--c', c.color);
-    card.style.setProperty('--d', (i * 0.18) + 's');
-    card.style.animationDelay = (i * 0.04) + 's';
-    card.setAttribute('role', 'button');
-    card.setAttribute('tabindex', '0');
-    card.setAttribute('aria-label', c.zh + ' ' + c.en + '，点击点亮应援荧光棒');
-    card.innerHTML =
-      '<div class="stage">' +
-        '<span class="num">No.' + String(i + 1).padStart(2, '0') + '</span>' +
-        '<span class="tag">' + GROUP_NAME[c.group] + '</span>' +
-        '<img src="assets/mojo/' + c.id + '.png" alt="' + c.zh + ' ' + c.en + '" loading="lazy">' +
-        '<span class="stick" aria-hidden="true"></span>' +
-      '</div>' +
-      '<div class="body">' +
-        '<h3>' + c.zh + '</h3>' +
-        '<div class="en">' + c.en + '</div>' +
-        '<div class="meta">' +
-          '<span class="chip">mojoId: ' + c.id + '</span>' +
-          '<span class="chip"><span class="dot"></span>' + c.cname + ' ' + c.color + '</span>' +
-        '</div>' +
-        '<div class="path">skins/mojo/' + c.id + '.kurocat</div>' +
-        '<div class="hint">👆 点击点亮荧光棒</div>' +
-      '</div>';
-    var img = card.querySelector('img');
-    img.addEventListener('error', function () {
-      img.classList.add('fallback');
-      img.src = placeholder(c.color, c.id);
-    });
-    card.addEventListener('click', function () { openModal(i); });
-    card.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(i); }
-    });
-    grid.appendChild(card);
-  });
-
-  /* ---- filters ---- */
-  var filterButtons = Array.prototype.slice.call(document.querySelectorAll('.filters button'));
-  filterButtons.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      filterButtons.forEach(function (b) { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
-      btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
-      var f = btn.dataset.filter, shown = 0;
-      Array.prototype.forEach.call(grid.children, function (card) {
-        var show = (f === 'all') || card.dataset.group === f;
-        card.classList.toggle('hidden', !show);
-        if (show) {
-          shown++;
-          /* retrigger pop animation */
-          card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
-        }
-      });
-      empty.style.display = shown ? 'none' : 'block';
-    });
-  });
-
-  /* ---- night mode ---- */
-  var nightToggle = document.getElementById('nightToggle');
-  try {
-    if (localStorage.getItem('mojo-night') === '1') { nightToggle.checked = true; document.body.classList.add('night'); }
-  } catch (e) { /* storage disabled: ignore */ }
-  nightToggle.addEventListener('change', function () {
-    document.body.classList.toggle('night', nightToggle.checked);
-    try { localStorage.setItem('mojo-night', nightToggle.checked ? '1' : '0'); } catch (e) { /* ignore */ }
-  });
-
-  /* ---- light-stick modal ---- */
-  var modal = document.getElementById('modal'),
-      mArena = document.getElementById('mArena'),
-      mImg = document.getElementById('mImg'),
-      mStick = document.getElementById('mStick'),
-      mTitle = document.getElementById('mTitle'),
-      mEn = document.getElementById('mEn'),
-      mId = document.getElementById('mId'),
-      mDot = document.getElementById('mDot'),
-      mColor = document.getElementById('mColor'),
-      mPath = document.getElementById('mPath'),
-      mWave = document.getElementById('mWave'),
-      mRainbow = document.getElementById('mRainbow'),
-      mClose = document.getElementById('mClose');
-  var waveTimer = null, lastFocus = null;
-  var NOTES = ['✦', '♪', '♫', '★', '☆', '✧'];
-
-  function openModal(i) {
-    var c = CHARS[i];
-    lastFocus = document.activeElement;
-    modal.style.setProperty('--c', c.color);
-    mTitle.textContent = c.zh;
-    mEn.textContent = c.en;
-    mId.textContent = 'mojoId: ' + c.id;
-    mDot.style.background = c.color; mDot.style.boxShadow = '0 0 8px ' + c.color;
-    mColor.textContent = c.cname + ' ' + c.color;
-    mPath.textContent = 'skins/mojo/' + c.id + '.kurocat';
-    mImg.classList.remove('fallback');
-    mImg.onerror = function () { mImg.classList.add('fallback'); mImg.src = placeholder(c.color, c.id); };
-    mImg.src = 'assets/mojo/' + c.id + '.png';
-    mImg.alt = c.zh + ' ' + c.en;
-    modal.classList.remove('rainbow');
-    mRainbow.classList.remove('on');
-    modal.classList.add('open');
-    document.body.style.overflow = 'hidden';
-    mClose.focus();
-    burst(10);
-  }
-  function closeModal() {
-    modal.classList.remove('open');
-    document.body.style.overflow = '';
-    stopWave();
-    if (lastFocus) lastFocus.focus();
-  }
-  function burst(n) {
-    for (var k = 0; k < n; k++) {
-      (function (k) {
-        setTimeout(function () {
-          var s = document.createElement('span');
-          s.className = 'star';
-          s.textContent = NOTES[Math.floor(Math.random() * NOTES.length)];
-          s.style.left = (55 + Math.random() * 22) + '%';
-          s.style.top = (30 + Math.random() * 40) + '%';
-          s.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
-          s.style.setProperty('--rot', (Math.random() * 60 - 30) + 'deg');
-          mArena.appendChild(s);
-          setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 3000);
-        }, k * 110);
-      })(k);
-    }
-  }
-  function startWave() { stopWave(); burst(14); waveTimer = setInterval(function () { burst(6); }, 900); }
-  function stopWave() { if (waveTimer) { clearInterval(waveTimer); waveTimer = null; } }
-
-  mClose.addEventListener('click', closeModal);
-  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
-  mArena.addEventListener('click', function () { burst(8); });
-  mWave.addEventListener('click', function () {
-    var on = mWave.classList.toggle('on');
-    if (on) startWave(); else stopWave();
-  });
-  mRainbow.addEventListener('click', function () {
-    var on = mRainbow.classList.toggle('on');
-    modal.classList.toggle('rainbow', on);
-    if (on) burst(10);
-  });
-})();
-</script>
 </body>
 </html>
