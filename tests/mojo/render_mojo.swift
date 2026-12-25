@@ -280,5 +280,29 @@ let liveSheet = sheet(cells: liveImgs, cols: 4, labels: liveCells.map { $0.0 })
 let liveUrl = write(liveSheet, "live-bubu-expressions.png")
 check(liveSheet.width == 4 * (W + 8) + 8, "live-bubu-expressions.png size")
 
+// 5. Blue Stubborn Bubu full 12-expression sheet → _tmp/mojo-verify/live-blue-bubu-expressions.png
+let blueCells: [(String, SkinSpec, CatPhysics)] = [
+    ("1 idle · stubborn brows · gaze right", blue, live(blue, yaw: 0.8, gaze: CGPoint(x: 0.8, y: 0.1))),
+    ("2 typing on the 3D keyboard", blue, live(blue, time: 2.3, anger: 0.1, typing: true)),
+    ("3 hunt: starry eyes + open pink tongue", blue, live(blue, time: 1.2, pitch: -0.3, gaze: CGPoint(x: -0.5, y: 0.3), hunt: 1.0)),
+    ("4 petted: happy ^ ^ eyes (brows relaxed)", blue, live(blue, time: 1.9, happy: 0.9, petBody: 0.5)),
+    ("5 fast typing: fierce gritted teeth + 💢", blue, live(blue, time: 2.2, anger: 1.0, typing: true)),
+    ("6 dizzy: @ @ spiral eyes + stars + slump", blue, live(blue, time: 3.0, dizzy: 1.0)),
+    ("7 sleepy: plush eyelids half down + big yawn", blue, live(blue, time: 0.8, sleep: 0.35, yawn: 0.5)),
+    ("8 napping pillow on the keyboard (︶ ︶)", blue, live(blue, time: 5.1, sleep: 1.0, lie: 1.0)),
+    ("9 both paws cover eyes (plugin)", blue, live(blue, time: 1.4, yaw: -0.2, cover: 1.0)),
+    ("10 music: starry eyes + lightstick #1EB8FF", blue, live(blue, time: 3.3, pitch: -0.3, gaze: CGPoint(x: 0.3, y: -0.4), music: 1.0, musicPhase: 1.2)),
+    ("11 scruff lift: smooth oval + startled o", blue, live(blue, time: 4.2, scruff: 1.0, swing: 0.3, typing: true)),
+    ("12 skin-swap bump (Orange -> Blue)", blue, live(blue, time: 2.6, anger: 0.35, typing: true,
+                                                      swap: CatPhysics.SkinSwapState(phase: .bump, elapsed: CatPhysics.skinSwapIncomingDuration + CatPhysics.skinSwapBumpDuration * 0.15, fromSkin: bubu))),
+]
+let blueImgs = blueCells.map { cell -> CGImage in
+    RenderSettings.shared.overrideSkin = cell.1
+    return render(cell.2)
+}
+for (i, img) in blueImgs.enumerated() { check(nonBackgroundPixels(img) > 4000, "blue live cell \(i + 1) drew content") }
+let blueSheet = sheet(cells: blueImgs, cols: 4, labels: blueCells.map { $0.0 })
+_ = write(blueSheet, "live-blue-bubu-expressions.png")
+
 if failures != 0 { print("\(failures) check(s) failed"); exit(1) }
 print("PASS: MOJO renderer — \(bubuUrl.path) (\(bubuImg.width)x\(bubuImg.height)), \(allUrl.path) (\(allImg.width)x\(allImg.height))")

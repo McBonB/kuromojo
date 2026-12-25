@@ -1456,23 +1456,26 @@ extension CatRenderer {
         }
 
         // ---- Brows ----
-        // Blue Bubu: signature thick straight inverted-`八` pressed on the eye tops (relaxed when petted / sleepy).
-        // Orange Bubu: official Image #1 fierce V-brows slicing across the top of the eyes when fast typing (`anger > 0.15`).
-        let relax = max(happy ? 1.0 : 0.0, squint ? 1.0 : 0.0, physics.sleepiness * 0.8)
+        // Blue Bubu: signature cute slanted stubborn brows in calm idle/typing, hiding cleanly during starry/happy/sleep/startle/yawn
+        // so EVERY expression reads clearly; both Bubus drop the full angled brow-hood slice when fast-typing angry (`anger > 0.20`)!
+        let hideStubborn = starryExcited || happy || squint || sleeping || yawn > 0.12 || startle > 0.25
+        let showStubborn = pal.stubbornBrows && !hideStubborn
         let angryBrows = anger > 0.15 ? min(1, (anger - 0.15) / 0.5) : 0.0
-        if dizzy < 0.28 && !password && (pal.stubbornBrows || angryBrows > 0.01) {
-            let fierce = max(pal.stubbornBrows ? anger : angryBrows, angryBrows)
-            let alpha: CGFloat = pal.stubbornBrows ? 1.0 : angryBrows
-            let raise: CGFloat = (1.0 - alpha) * 3.0 + relax * 2.5
+        if dizzy < 0.28 && !password && (showStubborn || angryBrows > 0.01) {
+            let fierce = angryBrows
+            let alpha: CGFloat = showStubborn ? 1.0 : angryBrows
+            let raise: CGFloat = (1.0 - alpha) * 3.0
             for x in [-11.2, 11.2] as [CGFloat] {
                 let sign: CGFloat = x < 0 ? -1.0 : 1.0
-                let outer = CGPoint(x: x + sign * 10.0, y: -15.6 - fierce * 1.4 + raise)
-                let inner = CGPoint(x: x - sign * 7.8, y: -11.4 + fierce * 4.8 + raise * 1.2)
-                let ctrl = CGPoint(x: x + sign * 1.2, y: (outer.y + inner.y) * 0.5 + relax * 1.4)
+                // Calm Blue Bubu stubborn brows sit cleanly above the eyes; fierce anger drops & slants them hard across the upper eye!
+                let calmLift: CGFloat = (showStubborn && fierce <= 0.20) ? -2.2 : 0.0
+                let outer = CGPoint(x: x + sign * 10.0, y: -15.6 - fierce * 1.4 + raise + calmLift)
+                let inner = CGPoint(x: x - sign * 7.8, y: -11.4 + fierce * 4.8 + raise * 1.2 + calmLift * 0.7)
+                let ctrl = CGPoint(x: x + sign * 1.2, y: (outer.y + inner.y) * 0.5)
                 ctx.saveGState()
                 if alpha < 1 { ctx.setAlpha(alpha) }
-                // Plush brow-hood wedge cleanly slicing the upper diagonal of the white eye (just like official Image #1!)
-                if fierce > 0.20 || pal.stubbornBrows {
+                // Only slice the upper eye with the plush brow-hood when actively angry (`fierce > 0.20`) so idle/starry Blue Bubu stays expressive!
+                if fierce > 0.20 {
                     let hood = CGMutablePath()
                     hood.move(to: CGPoint(x: outer.x, y: outer.y - 10.0))
                     hood.addLine(to: CGPoint(x: inner.x, y: inner.y - 12.0))
@@ -1484,7 +1487,7 @@ extension CatRenderer {
                     ctx.fillPath()
                 }
                 ctx.setStrokeColor(liveMojoInkCG)
-                ctx.setLineWidth(3.5 + fierce * 0.7)
+                ctx.setLineWidth(3.3 + fierce * 0.9)
                 ctx.move(to: outer)
                 ctx.addQuadCurve(to: inner, control: ctrl)
                 ctx.strokePath()
