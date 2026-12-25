@@ -1,88 +1,74 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="day">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>KuroMojo · 五月天 STAYREAL MOJO FAMILY 活体 2.5D 毛绒桌宠</title>
-  <meta name="description" content="KuroMojo 是基于开源 KuroCat 2.5D 物理引擎二次开发的非官方粉丝桌宠：全员 12 位 STAYREAL MOJO FAMILY 珊瑚绒毛绒玩偶、实时敲击 3D 机械键盘、听歌挥舞五月天蓝海荧光棒，永久免费开源。">
+  <title>KuroMojo · HAVE A MOJO DAY — 五月天 STAYREAL MOJO 家族 2.5D 毛绒桌宠</title>
+  <meta name="description" content="KuroMojo 是基于开源 KuroCat 2.5D 物理引擎二次开发的非官方粉丝桌宠：全员 12 位 STAYREAL MOJO FAMILY 珊瑚绒毛绒玩偶、实时敲击 3D 机械键盘、听歌挥舞五月天蓝海荧光棒，免费开源。">
   <link rel="icon" type="image/png" href="./assets/mojo/live/logo-bubu.png">
   <style>
     :root {
-      --bg: #070d1c;
-      --bg-elev: #0e1830;
-      --card: rgba(15, 25, 48, 0.78);
-      --card-hover: rgba(20, 34, 64, 0.92);
-      --border: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(56, 189, 248, 0.36);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --blue: #1eb8ff;
-      --blue-soft: rgba(30, 184, 255, 0.16);
-      --orange: #ff8822;
-      --orange-soft: rgba(255, 136, 34, 0.16);
-      --radius: 20px;
-      --radius-sm: 12px;
+      --bg: #fff9f0;
+      --bg-dot: rgba(180, 158, 130, 0.24);
+      --surface: #ffffff;
+      --surface-soft: #fff3e2;
+      --ink: #1c1917;
+      --muted: #57534e;
+      --line: #1c1917;
+      --line-soft: rgba(28, 25, 23, 0.14);
+      --shadow-hard: 4px 4px 0 #1c1917;
+      --shadow-soft: 0 18px 42px rgba(28, 25, 23, 0.08);
+      --orange: #ff6b1a;
+      --blue: #0ea5e9;
+      --green: #4fb81c;
+      --yellow: #ffd22e;
+      --stage-bg: radial-gradient(circle at 50% 38%, #ffffff 0%, #fff2df 56%, #ffe5c2 100%);
+      --stage-floor: rgba(255, 136, 34, 0.16);
+      --nav-bg: rgba(255, 249, 240, 0.86);
       --max: 1180px;
+    }
+
+    html[data-theme="concert"] {
+      --bg: #081024;
+      --bg-dot: rgba(56, 189, 248, 0.16);
+      --surface: #0f1b38;
+      --surface-soft: #132347;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --line: rgba(56, 189, 248, 0.45);
+      --line-soft: rgba(148, 163, 184, 0.2);
+      --shadow-hard: 4px 4px 0 rgba(30, 184, 255, 0.48);
+      --shadow-soft: 0 24px 60px rgba(0, 0, 0, 0.45);
+      --stage-bg: radial-gradient(circle at 54% 38%, rgba(30, 184, 255, 0.26) 0%, #0d1a38 58%, #070e20 100%);
+      --stage-floor: rgba(30, 184, 255, 0.28);
+      --nav-bg: rgba(8, 16, 36, 0.84);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
-      background:
-        radial-gradient(900px 540px at 78% 6%, rgba(30, 184, 255, 0.18), transparent 62%),
-        radial-gradient(760px 480px at 14% 12%, rgba(255, 136, 34, 0.12), transparent 60%),
-        linear-gradient(180deg, #060b18 0%, #091226 48%, #070d1c 100%);
-      color: var(--text);
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--bg-dot) 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+      color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
-      line-height: 1.6;
-      min-height: 100vh;
+      line-height: 1.55;
+      transition: background-color 0.35s ease, color 0.3s ease;
       overflow-x: hidden;
     }
-
     a { color: inherit; text-decoration: none; }
     button { font: inherit; color: inherit; cursor: pointer; background: none; border: none; }
+    img { max-width: 100%; display: block; }
 
-    /* Ambient Mayday blue-sea stage lights */
-    .stage-glow {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-    .dot {
-      position: absolute;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #38bdf8;
-      box-shadow: 0 0 18px 4px rgba(56, 189, 248, 0.55);
-      opacity: 0.35;
-      animation: drift 9s ease-in-out infinite;
-    }
-    .dot:nth-child(1) { top: 14%; left: 10%; animation-delay: 0s; }
-    .dot:nth-child(2) { top: 28%; left: 88%; animation-delay: 1.8s; width: 8px; height: 8px; }
-    .dot:nth-child(3) { top: 56%; left: 6%; animation-delay: 3.2s; background: #ff9f43; box-shadow: 0 0 18px 4px rgba(255, 159, 67, 0.5); }
-    .dot:nth-child(4) { top: 72%; left: 92%; animation-delay: 4.5s; }
-    .dot:nth-child(5) { top: 40%; left: 48%; animation-delay: 2.4s; opacity: 0.2; }
-    @keyframes drift {
-      0%, 100% { transform: translateY(0) scale(1); opacity: 0.28; }
-      50% { transform: translateY(-18px) scale(1.25); opacity: 0.62; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .dot { animation: none; }
-      html { scroll-behavior: auto; }
-    }
-
-    /* Sticky Navbar */
+    /* Top Nav — crisp Japanese toybook header */
     .nav-wrap {
       position: sticky;
       top: 0;
-      z-index: 40;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      background: rgba(7, 13, 28, 0.78);
-      border-bottom: 1px solid var(--border);
+      z-index: 50;
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1.5px solid var(--line-soft);
     }
     .nav {
       max-width: var(--max);
@@ -94,622 +80,649 @@
       gap: 16px;
     }
     .brand {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 10px;
-      font-weight: 800;
-      font-size: 18px;
-      letter-spacing: -0.02em;
+      font-weight: 900;
+      font-size: 19px;
+      letter-spacing: -0.03em;
     }
     .brand img {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: #0d172b;
-      border: 1px solid rgba(255, 136, 34, 0.45);
+      width: 38px;
+      height: 38px;
+      filter: drop-shadow(0 3px 6px rgba(28, 25, 23, 0.16));
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .brand-tag {
+    .brand:hover img { transform: rotate(-8deg) scale(1.1); }
+    .brand-pill {
       font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
+      font-weight: 800;
+      padding: 3px 9px;
       border-radius: 999px;
-      background: var(--blue-soft);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: var(--yellow);
+      color: #1c1917;
+      border: 1.5px solid #1c1917;
     }
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 22px;
+      gap: 24px;
       font-size: 14px;
+      font-weight: 650;
       color: var(--muted);
     }
-    .nav-links a:hover { color: var(--text); }
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .lang-btn {
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #cbd5e1;
-      border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.65);
-      transition: border-color 0.2s, color 0.2s;
-    }
-    .lang-btn:hover { border-color: var(--border-strong); color: #fff; }
-    .gh-btn {
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+    .nav-links a:hover { color: var(--ink); }
+    .nav-right { display: flex; align-items: center; gap: 8px; }
+
+    .chip-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: background 0.2s, transform 0.2s;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 750;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      box-shadow: 2px 2px 0 var(--line);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
-    .gh-btn:hover { background: rgba(255, 255, 255, 0.15); transform: translateY(-1px); }
-
-    main { position: relative; z-index: 1; }
-    .container {
-      max-width: var(--max);
-      margin: 0 auto;
-      padding: 0 24px;
+    .chip-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--line); }
+    .chip-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--line); }
+    .chip-btn.concert-btn {
+      background: #0ea5e9;
+      color: #ffffff;
+      border-color: #1c1917;
+      box-shadow: 2px 2px 0 #1c1917;
+    }
+    html[data-theme="concert"] .chip-btn.concert-btn {
+      background: #ffd22e;
+      color: #1c1917;
+      border-color: #ffd22e;
+      box-shadow: 2px 2px 0 rgba(255, 210, 46, 0.45);
     }
 
-    /* Hero */
+    .container { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+    /* HERO — Pop-Art Collector Toybox */
     .hero {
-      padding: 64px 0 56px;
+      padding: 46px 0 44px;
       display: grid;
-      grid-template-columns: 1.08fr 0.92fr;
-      gap: 44px;
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 40px;
       align-items: center;
     }
-    .eyebrow {
+    .sticker-badge {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       padding: 6px 14px;
       border-radius: 999px;
+      background: var(--yellow);
+      color: #1c1917;
       font-size: 12.5px;
-      font-weight: 600;
-      color: #fed7aa;
-      background: var(--orange-soft);
-      border: 1px solid rgba(255, 136, 34, 0.34);
-      margin-bottom: 18px;
+      font-weight: 800;
+      border: 2px solid #1c1917;
+      box-shadow: 3px 3px 0 #1c1917;
+      transform: rotate(-1.5deg);
+      margin-bottom: 20px;
     }
     .hero h1 {
-      font-size: clamp(32px, 4.6vw, 52px);
-      line-height: 1.15;
-      font-weight: 850;
-      letter-spacing: -0.03em;
+      font-size: clamp(36px, 4.9vw, 58px);
+      line-height: 1.1;
+      font-weight: 900;
+      letter-spacing: -0.035em;
       margin-bottom: 18px;
     }
-    .hero h1 .accent-orange {
-      background: linear-gradient(120deg, #ffb347 0%, #ff7b1f 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+    .hero h1 .hl-orange {
+      color: var(--orange);
+      position: relative;
+      display: inline-block;
     }
-    .hero h1 .accent-blue {
-      background: linear-gradient(120deg, #7dd3fc 0%, #1eb8ff 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+    .hero h1 .hl-blue {
+      color: var(--blue);
     }
-    .hero-sub {
-      font-size: 15.5px;
-      color: #cbd5e1;
-      max-width: 560px;
+    .hero-copy {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 500px;
       margin-bottom: 26px;
     }
-    .cta-row {
+    .hero-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
       margin-bottom: 24px;
     }
-    .btn-primary {
+    .btn-pop {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 13px 24px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 14.5px;
-      color: #fff;
-      background: linear-gradient(135deg, #1eb8ff 0%, #0284c7 100%);
-      box-shadow: 0 10px 30px rgba(30, 184, 255, 0.32);
-      transition: transform 0.2s, box-shadow 0.2s;
+      padding: 14px 24px;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 800;
+      border: 2px solid #1c1917;
+      box-shadow: 4px 4px 0 #1c1917;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 36px rgba(30, 184, 255, 0.44);
-    }
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 13px 22px;
-      border-radius: 999px;
-      font-weight: 650;
-      font-size: 14.5px;
-      color: #f8fafc;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      transition: background 0.2s, border-color 0.2s;
-    }
-    .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: var(--border-strong);
-    }
-    .trust-pills {
+    .btn-pop:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #1c1917; }
+    .btn-pop:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #1c1917; }
+    .btn-pop.primary { background: var(--orange); color: #ffffff; }
+    .btn-pop.secondary { background: var(--surface); color: var(--ink); border-color: var(--line); box-shadow: var(--shadow-hard); }
+
+    .hero-meta {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      font-size: 12.5px;
+      gap: 16px;
+      font-size: 13px;
+      font-weight: 650;
       color: var(--muted);
     }
-    .trust-pills span {
+    .hero-meta span { display: inline-flex; align-items: center; gap: 6px; }
+    .meta-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    /* Interactive Transparent Plush Stage */
+    .toy-stage {
+      position: relative;
+      border-radius: 32px;
+      background: var(--stage-bg);
+      border: 2.5px solid var(--line);
+      box-shadow: 8px 8px 0 var(--line);
+      padding: 20px 22px 18px;
+      overflow: hidden;
+    }
+    .stage-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .stage-title-pill {
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid var(--border);
     }
-
-    /* Hero Stage Card */
-    .stage-card {
-      background: radial-gradient(circle at 50% 42%, rgba(30, 184, 255, 0.16), rgba(11, 19, 38, 0.94) 68%);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      border-radius: 26px;
-      padding: 18px;
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.5);
+    .stage-hint {
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--muted);
     }
-    .stage-screen {
+    .stage-arena {
       position: relative;
-      border-radius: 18px;
-      overflow: hidden;
-      background: #080d1a;
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      aspect-ratio: 660 / 570;
+      height: 332px;
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
+      user-select: none;
     }
-    .stage-screen img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: opacity 0.22s ease;
-    }
-    .stage-caption {
+    /* Soft pedestal shadow under floating transparent plush */
+    .stage-arena::after {
+      content: "";
       position: absolute;
-      top: 12px;
-      left: 12px;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(7, 13, 28, 0.78);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #bae6fd;
-      backdrop-filter: blur(8px);
+      bottom: 18px;
+      width: 68%;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--stage-floor);
+      filter: blur(12px);
+      z-index: 0;
     }
-    .mood-tabs {
-      margin-top: 14px;
+    .hero-plush {
+      position: relative;
+      z-index: 2;
+      max-height: 312px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 16px 24px rgba(28, 25, 23, 0.16));
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .hero-plush.boing {
+      transform: scale(1.07, 0.94) translateY(-6px);
+    }
+    .float-fx {
+      position: absolute;
+      z-index: 5;
+      pointer-events: none;
+      font-size: 20px;
+      font-weight: 900;
+      animation: popUp 0.85s ease-out forwards;
+    }
+    @keyframes popUp {
+      0% { opacity: 0; transform: translateY(8px) scale(0.6); }
+      25% { opacity: 1; transform: translateY(-10px) scale(1.15); }
+      100% { opacity: 0; transform: translateY(-48px) scale(0.95); }
+    }
+
+    .stage-moods {
       display: flex;
       flex-wrap: wrap;
       gap: 7px;
       justify-content: center;
+      margin-top: 8px;
     }
-    .mood-tab {
+    .mood-pill {
       padding: 6px 12px;
       border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 750;
+      background: var(--surface);
+      border: 1.5px solid var(--line-soft);
       color: var(--muted);
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid var(--border);
-      transition: all 0.18s;
+      transition: all 0.15s;
     }
-    .mood-tab:hover { color: #fff; border-color: rgba(255, 255, 255, 0.28); }
-    .mood-tab.active {
-      color: #fff;
-      background: linear-gradient(135deg, rgba(30, 184, 255, 0.28), rgba(255, 136, 34, 0.24));
-      border-color: rgba(56, 189, 248, 0.65);
+    .mood-pill:hover { border-color: var(--line); color: var(--ink); }
+    .mood-pill.active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
     }
 
-    /* Section Header */
-    section { padding: 48px 0; }
+    /* Quick 12-doll mini dock right under the hero stage */
+    .mini-dock {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1.5px dashed var(--line-soft);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+    .dock-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1.5px solid var(--line-soft);
+      padding: 3px;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.15s;
+    }
+    .dock-dot:hover { transform: translateY(-3px) scale(1.1); border-color: var(--line); }
+    .dock-dot.active {
+      border: 2px solid var(--orange);
+      background: var(--surface-soft);
+      transform: translateY(-2px);
+    }
+    .dock-dot img { width: 100%; height: 100%; object-fit: contain; }
+
+    /* Section 2 — Tactile Sticker Filmstrip (NO boring SaaS emoji boxes!) */
+    section { padding: 66px 0 54px; }
     .sec-head {
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 14px;
-      margin-bottom: 24px;
+      margin-bottom: 28px;
+    }
+    .sec-kicker {
+      font-size: 12px;
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--orange);
+      margin-bottom: 4px;
     }
     .sec-head h2 {
-      font-size: clamp(22px, 3vw, 30px);
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      font-size: clamp(24px, 3.2vw, 34px);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
     }
-    .sec-head p {
-      color: var(--muted);
-      font-size: 14px;
-      max-width: 600px;
-      margin-top: 4px;
-    }
+    .sec-head p { font-size: 14.5px; color: var(--muted); max-width: 560px; }
 
-    /* Features */
-    .feat-grid {
+    .filmstrip {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
     }
-    .feat {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      transition: border-color 0.2s, transform 0.2s;
+    .moment-card {
+      border-radius: 22px;
+      padding: 16px 14px 16px;
+      border: 2px solid var(--line);
+      box-shadow: 4px 4px 0 var(--line);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .feat:hover {
-      border-color: var(--border-strong);
-      transform: translateY(-2px);
+    .moment-card:hover { transform: translateY(-5px) rotate(-1deg); }
+    .moment-card:nth-child(even):hover { transform: translateY(-5px) rotate(1deg); }
+    .m-c1 { background: #fff0dd; color: #1c1917; }
+    .m-c2 { background: #ffe8ef; color: #1c1917; }
+    .m-c3 { background: #fff5cc; color: #1c1917; }
+    .m-c4 { background: #dff4ff; color: #1c1917; }
+    .m-c5 { background: #e8f7df; color: #1c1917; }
+    html[data-theme="concert"] .moment-card { background: var(--surface); color: var(--ink); }
+    .moment-card img {
+      height: 128px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 12px rgba(28, 25, 23, 0.14));
     }
-    .feat-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      display: grid;
-      place-items: center;
-      font-size: 20px;
-      background: var(--blue-soft);
-      border: 1px solid rgba(56, 189, 248, 0.24);
-      margin-bottom: 12px;
-    }
-    .feat h3 { font-size: 15.5px; font-weight: 700; margin-bottom: 6px; }
-    .feat p { font-size: 13px; color: var(--muted); }
+    .moment-card h3 { font-size: 14.5px; font-weight: 850; }
+    .moment-card p { font-size: 12px; opacity: 0.78; line-height: 1.45; }
 
-    /* Controls bar for 12-member roster */
-    .controls {
+    /* Section 3 — Blind-Box Collector Shelf (12 Pastel Pedestals + Floating Transparent Dolls!) */
+    .shelf-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 20px;
-      padding: 12px 14px;
-      border-radius: 16px;
-      background: rgba(15, 25, 48, 0.72);
-      border: 1px solid var(--border);
+      margin-bottom: 24px;
+      padding: 12px 16px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 2px solid var(--line);
+      box-shadow: var(--shadow-hard);
     }
-    .pill-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-    .pill-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-right: 4px;
-    }
-    .pill {
+    .tab-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .tab-label { font-size: 12px; font-weight: 800; color: var(--muted); margin-right: 4px; }
+    .f-btn {
       padding: 6px 13px;
       border-radius: 999px;
       font-size: 12.5px;
-      font-weight: 600;
-      color: #cbd5e1;
-      border: 1px solid transparent;
-      background: rgba(255, 255, 255, 0.04);
-      transition: all 0.16s;
+      font-weight: 750;
+      color: var(--muted);
+      border: 1.5px solid transparent;
+      transition: all 0.15s;
     }
-    .pill:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
-    .pill.active {
-      background: linear-gradient(135deg, #1eb8ff, #0284c7);
+    .f-btn:hover { color: var(--ink); background: var(--surface-soft); }
+    .f-btn.active {
+      background: var(--ink);
+      color: var(--bg);
+    }
+    .f-btn.pose.active {
+      background: var(--orange);
       color: #fff;
-      box-shadow: 0 4px 16px rgba(30, 184, 255, 0.28);
-    }
-    .pill.pose.active {
-      background: linear-gradient(135deg, #ff9632, #e86209);
-      box-shadow: 0 4px 16px rgba(255, 136, 34, 0.30);
+      border-color: #1c1917;
     }
 
-    /* Roster Grid */
-    .roster-grid {
+    .blindbox-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
+      gap: 20px;
     }
-    .doll-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+    .bb-card {
+      position: relative;
+      border-radius: 26px;
+      border: 2px solid var(--line);
+      box-shadow: 5px 5px 0 var(--line);
+      background: var(--surface);
       overflow: hidden;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
-      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
-      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
     }
-    .doll-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--border-strong);
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+    .bb-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 7px 11px 0 var(--line);
     }
-    .doll-card.hidden { display: none; }
-    .doll-img-wrap {
+    .bb-card.hidden { display: none; }
+    .bb-stage {
       position: relative;
-      background: #080d1a;
-      aspect-ratio: 400 / 386;
-      overflow: hidden;
+      height: 224px;
+      padding: 18px 14px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 2px solid var(--line);
+      background: var(--pastel, #fff1df);
     }
-    .doll-img-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.28s ease;
+    html[data-theme="concert"] .bb-stage {
+      background: radial-gradient(circle at 50% 45%, rgba(30, 184, 255, 0.18), #0d1934 78%);
     }
-    .doll-card:hover .doll-img-wrap img { transform: scale(1.04); }
-    .cheer-dot {
+    .bb-no {
       position: absolute;
       top: 10px;
-      right: 10px;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.75);
-      box-shadow: 0 0 12px currentColor;
+      left: 12px;
+      font-size: 11px;
+      font-weight: 900;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      color: #1c1917;
+      border: 1.5px solid #1c1917;
     }
-    .doll-body {
-      padding: 13px 15px 15px;
+    .bb-bead {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 2px solid #1c1917;
+      box-shadow: 0 0 10px currentColor;
+    }
+    .bb-stage img {
+      max-height: 194px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 14px rgba(28, 25, 23, 0.16));
+      transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .bb-card:hover .bb-stage img { transform: scale(1.07) translateY(-4px); }
+    .bb-info {
+      padding: 14px 16px 16px;
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
-    .doll-title {
+    .bb-row {
       display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
+      flex-direction: column;
+      gap: 1px;
+      margin-bottom: 4px;
     }
-    .doll-title h3 { font-size: 15px; font-weight: 750; }
-    .doll-en { font-size: 11.5px; color: var(--muted); }
-    .doll-desc { font-size: 12.5px; color: #cbd5e1; margin-top: 2px; }
+    .bb-row h3 { font-size: 16px; font-weight: 850; line-height: 1.25; }
+    .bb-en { font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.01em; }
+    .bb-desc { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
 
-    /* Download cards */
+    /* Section 4 — Download & Open-Source Editorial Sheet */
     .dl-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
+      gap: 18px;
     }
-    .dl-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+    .dl-box {
+      background: var(--surface);
+      border: 2px solid var(--line);
+      box-shadow: 5px 5px 0 var(--line);
+      border-radius: 24px;
       padding: 22px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
-    .dl-card.featured {
-      border-color: rgba(56, 189, 248, 0.45);
-      background: linear-gradient(160deg, rgba(18, 36, 70, 0.9), rgba(11, 20, 40, 0.88));
-    }
-    .dl-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .dl-head h3 { font-size: 17px; font-weight: 750; }
-    .badge {
+    .dl-box.hot { background: #fff3df; color: #1c1917; }
+    html[data-theme="concert"] .dl-box.hot { background: #14264f; color: #f8fafc; }
+    .dl-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .dl-top h3 { font-size: 19px; font-weight: 900; }
+    .dl-tag {
       font-size: 11px;
-      font-weight: 700;
-      padding: 2px 9px;
+      font-weight: 800;
+      padding: 3px 9px;
       border-radius: 999px;
-      background: var(--blue-soft);
-      color: #7dd3fc;
+      background: var(--yellow);
+      color: #1c1917;
+      border: 1.5px solid #1c1917;
     }
-    .badge.warm { background: var(--orange-soft); color: #fdba74; }
-    .dl-card p { font-size: 13px; color: var(--muted); flex: 1; }
-    .dl-link {
+    .dl-box p { font-size: 13.5px; color: var(--muted); flex: 1; }
+    .dl-box.hot p { color: inherit; opacity: 0.82; }
+    .dl-cta {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
       margin-top: 6px;
-      padding: 10px 16px;
-      border-radius: 12px;
+      padding: 11px 16px;
+      border-radius: 14px;
       font-size: 13.5px;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      transition: all 0.18s;
+      font-weight: 800;
+      border: 2px solid #1c1917;
+      background: var(--surface);
+      color: var(--ink);
+      transition: transform 0.14s ease;
     }
-    .dl-card.featured .dl-link {
-      background: linear-gradient(135deg, #1eb8ff, #0284c7);
-      border-color: transparent;
-      color: #fff;
-    }
-    .dl-link:hover { transform: translateY(-1px); border-color: var(--border-strong); }
+    .dl-box.hot .dl-cta { background: var(--orange); color: #fff; }
+    .dl-cta:hover { transform: translateY(-2px); }
 
-    .tip-box {
-      margin-top: 16px;
+    .note-strip {
+      margin-top: 18px;
       padding: 16px 20px;
-      border-radius: 16px;
-      background: rgba(15, 25, 48, 0.65);
-      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1.5px dashed var(--line);
       font-size: 13px;
-      color: #cbd5e1;
-      display: flex;
-      flex-direction: column;
+      color: var(--muted);
+      display: grid;
       gap: 6px;
     }
-    .tip-box code {
+    .note-strip code {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12px;
       padding: 2px 6px;
       border-radius: 6px;
-      background: rgba(255, 255, 255, 0.08);
-      color: #7dd3fc;
+      background: var(--surface-soft);
+      color: var(--orange);
+      font-weight: 700;
     }
 
-    /* Attribution & Compliance Notice */
-    .notice-grid {
+    .credit-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 16px;
+      gap: 18px;
     }
-    .notice-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+    .credit-card {
+      background: var(--surface);
+      border: 2px solid var(--line);
+      box-shadow: 4px 4px 0 var(--line);
+      border-radius: 22px;
       padding: 22px;
       font-size: 13.5px;
-      color: #cbd5e1;
+      color: var(--muted);
     }
-    .notice-card h3 {
-      font-size: 16px;
-      font-weight: 750;
-      color: #fff;
-      margin-bottom: 10px;
-    }
-    .notice-card ul {
-      padding-left: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .notice-card a {
-      color: #7dd3fc;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
+    .credit-card h3 { font-size: 16px; font-weight: 850; color: var(--ink); margin-bottom: 10px; }
+    .credit-card ul { padding-left: 18px; display: grid; gap: 7px; }
+    .credit-card a { color: var(--blue); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
     footer {
-      margin-top: 28px;
-      border-top: 1px solid var(--border);
-      padding: 28px 0 44px;
-      color: var(--muted);
+      margin-top: 24px;
+      border-top: 1.5px solid var(--line-soft);
+      padding: 26px 0 42px;
       font-size: 12.5px;
+      color: var(--muted);
     }
-    .foot-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .foot-links { display: flex; flex-wrap: wrap; gap: 18px; }
-    .foot-links a:hover { color: #fff; }
+    .foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 18px; font-weight: 650; }
+    .foot-links a:hover { color: var(--ink); }
 
-    /* Lightbox Modal */
-    .modal-backdrop {
+    /* Collector Inspection Modal */
+    .modal-bg {
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(3, 7, 18, 0.82);
-      backdrop-filter: blur(10px);
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
     }
-    .modal-backdrop.open { display: flex; }
+    .modal-bg.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 560px;
-      background: #0d162c;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 24px;
-      padding: 20px;
-      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65);
+      max-width: 520px;
+      border-radius: 28px;
+      background: var(--surface);
+      border: 2.5px solid var(--line);
+      box-shadow: 10px 10px 0 var(--line);
+      overflow: hidden;
     }
-    .modal-top {
+    .modal-stage {
+      position: relative;
+      height: 310px;
+      padding: 22px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
+      justify-content: center;
+      border-bottom: 2px solid var(--line);
+      background: var(--pastel, #fff1df);
     }
-    .modal-close {
+    html[data-theme="concert"] .modal-stage {
+      background: radial-gradient(circle at 50% 45%, rgba(30, 184, 255, 0.22), #0d1934 78%);
+    }
+    .modal-stage img {
+      max-height: 266px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 16px 20px rgba(28, 25, 23, 0.18));
+    }
+    .modal-x {
+      position: absolute;
+      top: 14px;
+      right: 14px;
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08);
-      font-size: 18px;
+      background: #ffffff;
+      color: #1c1917;
+      border: 2px solid #1c1917;
+      font-weight: 900;
       display: grid;
       place-items: center;
     }
-    .modal-close:hover { background: rgba(255, 255, 255, 0.18); }
-    .modal-img {
-      width: 100%;
-      border-radius: 16px;
-      background: #080d1a;
-      display: block;
-      margin-bottom: 14px;
-    }
-    .modal-poses {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      margin-bottom: 12px;
-    }
-    .modal-desc { font-size: 13.5px; color: #cbd5e1; text-align: center; }
+    .modal-body { padding: 18px 22px 22px; text-align: center; }
+    .modal-body h3 { font-size: 20px; font-weight: 900; }
+    .modal-sub { font-size: 12.5px; color: var(--muted); margin: 2px 0 12px; }
+    .modal-poses { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-bottom: 12px; }
+    .modal-desc { font-size: 13.5px; color: var(--muted); }
 
-    /* Responsive */
-    @media (max-width: 980px) {
-      .hero { grid-template-columns: 1fr; padding-top: 36px; gap: 28px; }
-      .feat-grid { grid-template-columns: repeat(2, 1fr); }
-      .roster-grid { grid-template-columns: repeat(2, 1fr); }
-      .dl-grid { grid-template-columns: 1fr; }
-      .notice-grid { grid-template-columns: 1fr; }
+    @media (max-width: 1024px) {
+      .hero { grid-template-columns: 1fr; padding-top: 28px; }
+      .filmstrip { grid-template-columns: repeat(2, 1fr); }
+      .blindbox-grid { grid-template-columns: repeat(2, 1fr); }
+      .dl-grid, .credit-grid { grid-template-columns: 1fr; }
       .nav-links { display: none; }
     }
-    @media (max-width: 540px) {
-      .roster-grid { grid-template-columns: 1fr; }
-      .feat-grid { grid-template-columns: 1fr; }
+    @media (max-width: 560px) {
+      .blindbox-grid, .filmstrip { grid-template-columns: 1fr; }
       .nav { padding: 10px 16px; }
       .container { padding: 0 16px; }
     }
   </style>
 </head>
 <body>
-  <div class="stage-glow" aria-hidden="true">
-    <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
-  </div>
-
   <header class="nav-wrap">
     <nav class="nav">
       <a class="brand" href="./">
-        <img src="./assets/mojo/live/logo-bubu.png" alt="KuroMojo Logo">
+        <img src="./assets/mojo/live/logo-bubu.png" alt="KuroMojo">
         <span>KuroMojo</span>
-        <span class="brand-tag">MOJO × 12</span>
+        <span class="brand-pill">MOJO × 12</span>
       </a>
       <div class="nav-links">
-        <a href="#features" data-i18n="navFeatures">活体特性</a>
-        <a href="#roster" data-i18n="navRoster">全员 12 位</a>
-        <a href="#download" data-i18n="navDownload">下载安装</a>
-        <a href="#notice" data-i18n="navNotice">开源与声明</a>
+        <a href="#moments" data-i18n="navMoments">活体瞬间</a>
+        <a href="#roster" data-i18n="navRoster">12 位盲盒墙</a>
+        <a href="#download" data-i18n="navDownload">免费下载</a>
+        <a href="#notice" data-i18n="navNotice">致谢与声明</a>
       </div>
-      <div class="nav-actions">
-        <button class="lang-btn" id="langToggle" type="button">EN</button>
-        <a class="gh-btn" href="https://github.com/McBonB/kuromojo" target="_blank" rel="noopener">
-          <span>★</span><span>GitHub</span>
-        </a>
+      <div class="nav-right">
+        <button class="chip-btn concert-btn" id="themeToggle" type="button" data-i18n="btnConcert">✦ 切换蓝海夜场</button>
+        <button class="chip-btn" id="langToggle" type="button">EN</button>
+        <a class="chip-btn" href="https://github.com/McBonB/kuromojo" target="_blank" rel="noopener">★ GitHub</a>
       </div>
     </nav>
   </header>
@@ -718,174 +731,179 @@
     <!-- Hero -->
     <section class="container hero">
       <div>
-        <div class="eyebrow" data-i18n="eyebrow">🥕 五月天 STAYREAL MOJO FAMILY · 非官方开源粉丝桌宠</div>
+        <div class="sticker-badge" data-i18n="badge">HAVE A MOJO DAY :) · 免费开源非官方粉丝桌宠</div>
         <h1 data-i18n-html="heroTitle">
-          把 <span class="accent-orange">MOJO 毛绒家族</span><br>
-          养在你的 <span class="accent-blue">蓝海键盘</span> 上
+          把 <span class="hl-orange">MOJO 毛绒家族</span><br>
+          搬到你的 <span class="hl-blue">键盘</span> 上。
         </h1>
-        <p class="hero-sub" data-i18n="heroSub">
-          基于开源 KuroCat 2.5D 物理引擎二次开发——全员 12 位珊瑚绒毛绒玩偶，实时敲击 3D 机械键盘、2.5D 扭头追光标、12+ 活体动态表情，放歌时自动亮起五月天蓝海荧光棒陪你敲代码。
+        <p class="hero-copy" data-i18n="heroCopy">
+          Fork 自开源 KuroCat 原生 2.5D 物理引擎——全员 12 位珊瑚绒毛绒玩偶，实时敲击 3D 机械键盘、2.5D 扭头追光标、12+ 活体动态表情，放歌时亮起五月天蓝海荧光棒陪你敲代码。
         </p>
-        <div class="cta-row">
-          <a class="btn-primary" href="https://github.com/McBonB/kuromojo/releases" target="_blank" rel="noopener" data-i18n="ctaDownload">
-            ⬇ 前往 GitHub Releases 下载
-          </a>
-          <a class="btn-secondary" href="#roster" data-i18n="ctaRoster">
-            👀 预览全员 12 位玩偶
-          </a>
+        <div class="hero-actions">
+          <a class="btn-pop primary" href="https://github.com/McBonB/kuromojo/releases" target="_blank" rel="noopener" data-i18n="ctaDl">⬇ 下载桌面端 (Releases)</a>
+          <a class="btn-pop secondary" href="#roster" data-i18n="ctaRoster">🎁 打开 12 位盲盒墙</a>
         </div>
-        <div class="trust-pills">
-          <span data-i18n="pill1">🆓 MIT 永久免费开源</span>
-          <span data-i18n="pill2">🔒 纯本地运行 · 零联网零广告</span>
-          <span data-i18n="pill3">🧩 兼容原版 .kurocat / .kurokb / .kuroplugin</span>
+        <div class="hero-meta">
+          <span><i class="meta-dot" style="background:#ff6b1a"></i><em style="font-style:normal" data-i18n="meta1">macOS / Windows / Linux</em></span>
+          <span><i class="meta-dot" style="background:#4fb81c"></i><em style="font-style:normal" data-i18n="meta2">MIT 开源 · 零广告零联网</em></span>
+          <span><i class="meta-dot" style="background:#0ea5e9"></i><em style="font-style:normal" data-i18n="meta3">兼容 .kurocat / .kurokb / 插件</em></span>
         </div>
       </div>
 
-      <div class="stage-card">
-        <div class="stage-screen">
-          <span class="stage-caption" id="heroCaption">橙色卜卜 · 日常呆萌 ω</span>
-          <img id="heroImg" src="./assets/mojo/live/hero-idle.webp" alt="KuroMojo 实机渲染展示">
+      <!-- Interactive Die-Cut Transparent Plush Stage -->
+      <div class="toy-stage">
+        <div class="stage-topbar">
+          <span class="stage-title-pill" id="stageTitle">🥕 橙色卜卜 · 日常呆萌 ω</span>
+          <span class="stage-hint" data-i18n="stageHint">点玩偶摸头 · 敲键盘互动</span>
         </div>
-        <div class="mood-tabs" id="heroTabs">
-          <button class="mood-tab active" type="button" data-src="./assets/mojo/live/hero-idle.webp" data-zh="橙色卜卜 · 日常呆萌 ω" data-en="Orange Bubu · Calm ω" data-i18n="moodIdle">日常呆萌 ω</button>
-          <button class="mood-tab" type="button" data-src="./assets/mojo/live/hero-music.webp" data-zh="听歌高潮 · 星星眼 + 蓝海荧光棒" data-en="Music Chorus · Starry Eyes + Lightstick" data-i18n="moodMusic">听歌星星眼</button>
-          <button class="mood-tab" type="button" data-src="./assets/mojo/live/hero-fierce.webp" data-zh="高速狂打 · 咬牙切齿 💢" data-en="Fast Typing · Fierce Grin 💢" data-i18n="moodFierce">狂打咬牙</button>
-          <button class="mood-tab" type="button" data-src="./assets/mojo/live/hero-blue.webp" data-zh="蓝色倔强卜 · 招牌倔强眉" data-en="Blue Stubborn Bubu · Signature Brows" data-i18n="moodBlue">蓝色倔强卜</button>
-          <button class="mood-tab" type="button" data-src="./assets/mojo/live/hero-scruff.webp" data-zh="拎起互动 · 圆润惊吓 o" data-en="Scruff Lift · Startled o" data-i18n="moodScruff">拎起惊吓</button>
+        <div class="stage-arena" id="stageArena" title="点我摸头互动！">
+          <img class="hero-plush" id="heroPlush" src="./assets/mojo/live/bubu-orange-idle.webp" alt="KuroMojo 活体 2.5D 珊瑚绒桌宠">
         </div>
+        <div class="stage-moods" id="heroMoods">
+          <button class="mood-pill active" type="button" data-pose="idle" data-i18n="mIdle">呆萌 ω</button>
+          <button class="mood-pill" type="button" data-pose="starry" data-i18n="mStarry">星星眼+荧光棒</button>
+          <button class="mood-pill" type="button" data-pose="fierce" data-i18n="mFierce">狂打咬牙 💢</button>
+          <button class="mood-pill" type="button" data-pose="scruff" data-i18n="mScruff">拎起惊吓 o</button>
+          <button class="mood-pill" type="button" data-pose="happy" data-i18n="mHappy">摸头 ^ ^</button>
+        </div>
+        <div class="mini-dock" id="miniDock" aria-label="快速切换角色"></div>
       </div>
     </section>
 
-    <!-- Features -->
-    <section class="container" id="features">
+    <!-- Tactile Sticker Filmstrip -->
+    <section class="container" id="moments">
       <div class="sec-head">
         <div>
-          <h2 data-i18n="featTitle">不止换皮，是真毛绒 2.5D 活体引擎</h2>
-          <p data-i18n="featSub">完整保留 KuroCat 原生超轻量手感，为 12 位 MOJO 家族成员逐一精雕毛绒立体造型与专属动效。</p>
+          <div class="sec-kicker">LIVE 2.5D PLUSH ENGINE</div>
+          <h2 data-i18n="momTitle">不是贴图换皮，每只都会眨眼、甩叶、挥荧光棒</h2>
         </div>
+        <p data-i18n="momSub">3D 锁锚珊瑚绒纹理随转头同步流动，原版 3D 机械键盘 / 鼠标 / 触控板 / 数位板 / 手柄 / OBS 透明直播全部保留。</p>
       </div>
-      <div class="feat-grid">
-        <div class="feat">
-          <div class="feat-icon">🧶</div>
-          <h3 data-i18n="f1Title">3D 锁锚珊瑚绒质感</h3>
-          <p data-i18n="f1Desc">球面棉花填充阴影叠加随转头、点头、摇叶同步移动的预烘焙珊瑚绒纹理，零每帧分配、拒绝塑料感。</p>
+      <div class="filmstrip">
+        <div class="moment-card m-c1">
+          <img src="./assets/mojo/live/expr-typing.webp" alt="实时敲键">
+          <h3 data-i18n="c1T">精准敲击 3D 键帽</h3>
+          <p data-i18n="c1D">你按哪个键，毛绒短臂就敲哪颗键，支持全套外设与连击回弹。</p>
         </div>
-        <div class="feat">
-          <div class="feat-icon">⌨️</div>
-          <h3 data-i18n="f2Title">原版 3D 机械键盘与外设</h3>
-          <p data-i18n="f2Desc">毛绒短臂精准敲击对应键帽，完整支持鼠标、触控板、数位板、游戏手柄以及 OBS 透明直播捕获。</p>
+        <div class="moment-card m-c2">
+          <img src="./assets/mojo/live/expr-happy.webp" alt="摸头开心">
+          <h3 data-i18n="c2T">摸头眯眼 ^ ^</h3>
+          <p data-i18n="c2D">鼠标轻抚玩偶脑袋或肚皮，立刻露出融化笑眼，萝卜缨跟着轻晃。</p>
         </div>
-        <div class="feat">
-          <div class="feat-icon">🎤</div>
-          <h3 data-i18n="f3Title">五月天蓝海荧光棒应援</h3>
-          <p data-i18n="f3Desc">电脑放歌时身旁自动举起直筒发光荧光棒随节拍挥舞，保持可爱 ω 脸并在高潮偶发闪现 3 秒星星眼。</p>
+        <div class="moment-card m-c3">
+          <img src="./assets/mojo/live/bubu-orange-fierce.webp" alt="狂打咬牙">
+          <h3 data-i18n="c3T">狂打咬牙切齿 💢</h3>
+          <p data-i18n="c3D">写代码冲刺连打时爆出 STAYREAL 招牌咬牙咧嘴与粗眉表情。</p>
         </div>
-        <div class="feat">
-          <div class="feat-icon">🎭</div>
-          <h3 data-i18n="f4Title">12+ 动态表情 & 顶头换肤</h3>
-          <p data-i18n="f4Desc">摸头眯眼 ^ ^、狂打咬牙 💢、拎起惊吓 o、打哈欠趴睡、密码框闭眼捂眼，12 位成员互切自带顶头动画。</p>
+        <div class="moment-card m-c4">
+          <img src="./assets/mojo/live/bubu-orange-starry.webp" alt="蓝海荧光棒">
+          <h3 data-i18n="c4T">蓝海荧光棒应援</h3>
+          <p data-i18n="c4D">电脑放歌自动举起五月天直筒荧光棒随节拍挥舞，高潮偶发星星眼。</p>
+        </div>
+        <div class="moment-card m-c5">
+          <img src="./assets/mojo/live/expr-sleep.webp" alt="趴睡打盹">
+          <h3 data-i18n="c5T">趴键盘打盹 ︶ ︶</h3>
+          <p data-i18n="c5D">发呆一会儿自动打哈欠压扁成小绒枕趴在键盘上，拎起还会惊吓。</p>
         </div>
       </div>
     </section>
 
-    <!-- Full 12-Member Roster -->
+    <!-- 12-Member Blind-Box Collector Shelf -->
     <section class="container" id="roster">
       <div class="sec-head">
         <div>
-          <h2 data-i18n="rosterTitle">MOJO FAMILY 全员 12 位实机图鉴</h2>
-          <p data-i18n="rosterSub">以下画面全部由桌面端真实渲染引擎导出，可一键切换 4 种互动姿态，点击任意玩偶可放大细看。</p>
+          <div class="sec-kicker">MOJO FAMILY COLLECTOR SHELF</div>
+          <h2 data-i18n="rosTitle">全员 12 位盲盒陈列墙</h2>
         </div>
-        <a class="btn-secondary" href="./mojo-gallery.html" data-i18n="offlineGallery">📦 离线精简画廊</a>
+        <p data-i18n="rosSub">全部由桌面端原生渲染引擎实渲导出——一键切换 4 种互动姿态，点击任意玩偶打开大图检视。</p>
       </div>
 
-      <div class="controls">
-        <div class="pill-group" id="catFilters">
-          <span class="pill-label" data-i18n="filterCat">分组：</span>
-          <button class="pill active" type="button" data-cat="all" data-i18n="catAll">全部 (12)</button>
-          <button class="pill" type="button" data-cat="bubu" data-i18n="catBubu">卜卜双子 (2)</button>
-          <button class="pill" type="button" data-cat="fruit" data-i18n="catFruit">水果家族 (5)</button>
-          <button class="pill" type="button" data-cat="sculpted" data-i18n="catSculpted">特色造型 (5)</button>
+      <div class="shelf-bar">
+        <div class="tab-row" id="catTabs">
+          <span class="tab-label" data-i18n="lblCat">分组</span>
+          <button class="f-btn active" type="button" data-cat="all" data-i18n="catAll">全部 12</button>
+          <button class="f-btn" type="button" data-cat="bubu" data-i18n="catBubu">卜卜双子</button>
+          <button class="f-btn" type="button" data-cat="fruit" data-i18n="catFruit">水果家族</button>
+          <button class="f-btn" type="button" data-cat="sculpted" data-i18n="catSculpted">特色造型</button>
         </div>
-        <div class="pill-group" id="poseFilters">
-          <span class="pill-label" data-i18n="filterPose">姿态：</span>
-          <button class="pill pose active" type="button" data-pose="idle" data-i18n="poseIdle">日常呆萌</button>
-          <button class="pill pose" type="button" data-pose="starry" data-i18n="poseStarry">星星眼+荧光棒</button>
-          <button class="pill pose" type="button" data-pose="fierce" data-i18n="poseFierce">狂打咬牙</button>
-          <button class="pill pose" type="button" data-pose="scruff" data-i18n="poseScruff">拎起惊吓</button>
+        <div class="tab-row" id="poseTabs">
+          <span class="tab-label" data-i18n="lblPose">全员姿态</span>
+          <button class="f-btn pose active" type="button" data-pose="idle" data-i18n="pIdle">日常呆萌</button>
+          <button class="f-btn pose" type="button" data-pose="starry" data-i18n="pStarry">星星眼+荧光棒</button>
+          <button class="f-btn pose" type="button" data-pose="fierce" data-i18n="pFierce">狂打咬牙</button>
+          <button class="f-btn pose" type="button" data-pose="scruff" data-i18n="pScruff">拎起惊吓</button>
         </div>
       </div>
 
-      <div class="roster-grid" id="rosterGrid"></div>
+      <div class="blindbox-grid" id="blindboxGrid"></div>
     </section>
 
     <!-- Download -->
     <section class="container" id="download">
       <div class="sec-head">
         <div>
-          <h2 data-i18n="dlTitle">下载与快速上手</h2>
-          <p data-i18n="dlSub">所有安装包均通过 GitHub Releases 免费分发，也可直接克隆仓库本地编译。</p>
+          <div class="sec-kicker">GET KUROMOJO</div>
+          <h2 data-i18n="dlTitle">免费下载与上手</h2>
         </div>
+        <p data-i18n="dlSub">安装包托管于 GitHub Releases，源码完全开放，随时可自行编译。</p>
       </div>
 
       <div class="dl-grid">
-        <div class="dl-card featured">
-          <div class="dl-head">
+        <div class="dl-box hot">
+          <div class="dl-top">
             <h3>macOS</h3>
-            <span class="badge">Universal · arm64 + x86_64</span>
+            <span class="dl-tag">Universal · arm64 + x64</span>
           </div>
-          <p data-i18n="dlMac">原生纯 Swift + CoreGraphics 渲染，极低内存占用。支持 Apple Silicon 与 Intel Mac（macOS 11.0+），全员 12 位已升级活体 2.5D 珊瑚绒引擎。</p>
-          <a class="dl-link" href="https://github.com/McBonB/kuromojo/releases" target="_blank" rel="noopener" data-i18n="dlBtn">前往 Releases 下载 →</a>
+          <p data-i18n="dlMac">纯 Swift + CoreGraphics 原生超轻量，支持 macOS 11+，全员 12 位已升级活体 2.5D 珊瑚绒引擎。</p>
+          <a class="dl-cta" href="https://github.com/McBonB/kuromojo/releases" target="_blank" rel="noopener" data-i18n="dlBtn">前往 Releases 下载 →</a>
         </div>
-
-        <div class="dl-card">
-          <div class="dl-head">
+        <div class="dl-box">
+          <div class="dl-top">
             <h3>Windows</h3>
-            <span class="badge warm">Win32 · x64</span>
+            <span class="dl-tag">Win32 · x64</span>
           </div>
-          <p data-i18n="dlWin">纯原生 Win32 + GDI+ 实现，单文件超轻量免安装，内置全员 12 位 MOJO 玩偶与五月天蓝海荧光棒应援。</p>
-          <a class="dl-link" href="https://github.com/McBonB/kuromojo/releases" target="_blank" rel="noopener" data-i18n="dlBtn">前往 Releases 下载 →</a>
+          <p data-i18n="dlWin">原生 Win32 + GDI+ 单文件免安装，内置全员 12 位 MOJO 玩偶与蓝海荧光棒应援。</p>
+          <a class="dl-cta" href="https://github.com/McBonB/kuromojo/releases" target="_blank" rel="noopener" data-i18n="dlBtn">前往 Releases 下载 →</a>
         </div>
-
-        <div class="dl-card">
-          <div class="dl-head">
+        <div class="dl-box">
+          <div class="dl-top">
             <h3>Linux</h3>
-            <span class="badge">GTK3 · Cairo</span>
+            <span class="dl-tag">GTK3 · Cairo</span>
           </div>
-          <p data-i18n="dlLinux">支持 X11 与 Wayland，原生 Cairo 渲染与透明窗口，内置 12 位 MOJO 家族快速切换菜单。</p>
-          <a class="dl-link" href="https://github.com/McBonB/kuromojo/releases" target="_blank" rel="noopener" data-i18n="dlBtn">前往 Releases 下载 →</a>
+          <p data-i18n="dlLinux">兼容 X11 与 Wayland，原生透明叠层窗口，内置 12 位 MOJO 家族切换菜单。</p>
+          <a class="dl-cta" href="https://github.com/McBonB/kuromojo/releases" target="_blank" rel="noopener" data-i18n="dlBtn">前往 Releases 下载 →</a>
         </div>
       </div>
 
-      <div class="tip-box">
-        <div data-i18n-html="tip1"><b>macOS 首次打开提示：</b>因个人开源项目未购买 Apple Developer 年费公证，如系统提示“无法验证开发者”，右键 App 点「打开」或在终端执行 <code>xattr -cr /Applications/KuroMojo.app</code> 放行即可。</div>
-        <div data-i18n-html="tip2"><b>开启全局按键跟随：</b>首次启动请点击桌宠底部提示胶囊，在「系统设置 → 隐私与安全性 → 输入监控」中勾选本应用并重启一次。</div>
+      <div class="note-strip">
+        <div data-i18n-html="tip1"><b>macOS 首次启动放行：</b>个人免费开源未购买 Apple 年费公证，如遇拦截请右键 App 点「打开」或运行 <code>xattr -cr /Applications/KuroMojo.app</code>。</div>
+        <div data-i18n-html="tip2"><b>全局按键跟随：</b>首次打开点击桌宠下方提示胶囊，在「系统设置 → 隐私与安全性 → 输入监控」勾选本应用即可。</div>
       </div>
     </section>
 
-    <!-- Attribution & Compliance -->
+    <!-- Credits & Non-Commercial Notice -->
     <section class="container" id="notice">
       <div class="sec-head">
         <div>
-          <h2 data-i18n="noticeTitle">开源致谢、非商业声明与版权尊重</h2>
-          <p data-i18n="noticeSub">因热爱五月天与开源社区而作，严格遵守上游协议与版权红线。</p>
+          <div class="sec-kicker">OPEN SOURCE & RESPECT</div>
+          <h2 data-i18n="notTitle">上游致谢 · 严禁商业 · 侵权删除通道</h2>
         </div>
       </div>
-
-      <div class="notice-grid">
-        <div class="notice-card">
-          <h3 data-i18n="n1Title">🙏 上游与灵感致谢</h3>
+      <div class="credit-grid">
+        <div class="credit-card">
+          <h3 data-i18n="cr1T">🙏 开源上游与社区灵感</h3>
           <ul>
-            <li data-i18n-html="n1Item1">核心跨平台桌面宠物引擎完全 Fork 自 <a href="https://github.com/chanke17/KuroCat" target="_blank" rel="noopener">chanke17/KuroCat</a>，严格保留原始 MIT License 与作者署名。</li>
-            <li data-i18n-html="n1Item2">卜卜数字素材灵感参考社区同好项目 <a href="https://github.com/Jingjing-nx/mayday-bubu-digital-materials" target="_blank" rel="noopener">Jingjing-nx/mayday-bubu-digital-materials</a>。</li>
-            <li data-i18n-html="n1Item3">本分支已隔离上游自动更新安装流程，绝不会用上游二进制误覆写您的 MOJO 家族配置。</li>
+            <li data-i18n-html="cr1A">跨平台桌面宠物底层引擎完全 Fork 自 <a href="https://github.com/chanke17/KuroCat" target="_blank" rel="noopener">chanke17/KuroCat</a>，原样保留 MIT License 与作者版权声明。</li>
+            <li data-i18n-html="cr1B">卜卜视觉灵感参考五迷同好仓库 <a href="https://github.com/Jingjing-nx/mayday-bubu-digital-materials" target="_blank" rel="noopener">Jingjing-nx/mayday-bubu-digital-materials</a>。</li>
+            <li data-i18n="cr1C">本分支已隔离上游自动更新，不会用原版安装包覆写你的 MOJO 家族。</li>
           </ul>
         </div>
-        <div class="notice-card">
-          <h3 data-i18n="n2Title">⚖️ 非官方 · 严禁商业 · 侵权删除通道</h3>
+        <div class="credit-card">
+          <h3 data-i18n="cr2T">⚖️ 非官方声明与权利方联系</h3>
           <ul>
-            <li data-i18n="n2Item1">本项目为纯粹的粉丝免费开源学习与交流作品，与 STAYREAL、相信音乐（B'in Music）及五月天无任何官方隶属、授权或商业合作关系。</li>
-            <li data-i18n="n2Item2">严禁将本软件、皮肤包或任何衍生素材用于商业售卖、付费打包、付费引流或任何盈利行为。</li>
-            <li data-i18n-html="n2Item3">如 STAYREAL / 相信音乐或相关权利方认为本项目任何内容涉嫌侵权，请通过 <a href="https://github.com/McBonB/kuromojo/issues" target="_blank" rel="noopener">GitHub Issues</a> 联系，核实后立即无条件配合下架与删除（详见 <a href="https://github.com/McBonB/kuromojo/blob/main/ASSET-NOTICE.md" target="_blank" rel="noopener">ASSET-NOTICE.md</a>）。</li>
+            <li data-i18n="cr2A">本项目为纯免费开源粉丝交流作品，与 STAYREAL、相信音乐（B'in Music）及五月天无任何官方关联或授权。</li>
+            <li data-i18n="cr2B">严禁将本软件、皮肤包或渲染素材用于任何商业售卖、付费打包或盈利引流。</li>
+            <li data-i18n-html="cr2C">如权利方认为存在版权关切，请通过 <a href="https://github.com/McBonB/kuromojo/issues" target="_blank" rel="noopener">GitHub Issues</a> 告知，核实后立即无条件删除（详见 <a href="https://github.com/McBonB/kuromojo/blob/main/ASSET-NOTICE.md" target="_blank" rel="noopener">ASSET-NOTICE.md</a>）。</li>
           </ul>
         </div>
       </div>
@@ -893,180 +911,236 @@
   </main>
 
   <footer>
-    <div class="container foot-inner">
-      <div>KuroMojo · Fan-made Non-Commercial Fork of <a href="https://github.com/chanke17/KuroCat" target="_blank" rel="noopener" style="color:#7dd3fc;">chanke17/KuroCat</a> (MIT License)</div>
+    <div class="container foot-row">
+      <div>KuroMojo · Non-Commercial Fan Fork of <a href="https://github.com/chanke17/KuroCat" target="_blank" rel="noopener" style="text-decoration:underline;">chanke17/KuroCat</a> (MIT)</div>
       <div class="foot-links">
+        <a href="./mojo-gallery.html" data-i18n="ftGallery">离线画廊</a>
         <a href="https://github.com/McBonB/kuromojo" target="_blank" rel="noopener">GitHub</a>
         <a href="https://github.com/McBonB/kuromojo/releases" target="_blank" rel="noopener">Releases</a>
         <a href="https://github.com/McBonB/kuromojo/blob/main/ASSET-NOTICE.md" target="_blank" rel="noopener">ASSET-NOTICE</a>
-        <a href="https://github.com/McBonB/kuromojo/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
       </div>
     </div>
   </footer>
 
   <!-- Lightbox Modal -->
-  <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-bg" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
     <div class="modal">
-      <div class="modal-top">
-        <div>
-          <h3 id="modalTitle" style="font-size:18px;font-weight:800;"></h3>
-          <div id="modalSub" style="font-size:12.5px;color:#94a3b8;"></div>
+      <div class="modal-stage" id="mStage">
+        <button class="modal-x" id="mClose" type="button" aria-label="Close">✕</button>
+        <img id="mImg" src="" alt="">
+      </div>
+      <div class="modal-body">
+        <h3 id="mTitle"></h3>
+        <div class="modal-sub" id="mSub"></div>
+        <div class="modal-poses" id="mPoses">
+          <button class="f-btn pose active" type="button" data-mpose="idle" data-i18n="pIdle">日常呆萌</button>
+          <button class="f-btn pose" type="button" data-mpose="starry" data-i18n="pStarry">星星眼+荧光棒</button>
+          <button class="f-btn pose" type="button" data-mpose="fierce" data-i18n="pFierce">狂打咬牙</button>
+          <button class="f-btn pose" type="button" data-mpose="scruff" data-i18n="pScruff">拎起惊吓</button>
         </div>
-        <button class="modal-close" id="modalClose" type="button" aria-label="关闭">✕</button>
+        <p class="modal-desc" id="mDesc"></p>
       </div>
-      <img class="modal-img" id="modalImg" src="" alt="">
-      <div class="modal-poses" id="modalPoses">
-        <button class="pill pose active" type="button" data-mpose="idle" data-i18n="poseIdle">日常呆萌</button>
-        <button class="pill pose" type="button" data-mpose="starry" data-i18n="poseStarry">星星眼+荧光棒</button>
-        <button class="pill pose" type="button" data-mpose="fierce" data-i18n="poseFierce">狂打咬牙</button>
-        <button class="pill pose" type="button" data-mpose="scruff" data-i18n="poseScruff">拎起惊吓</button>
-      </div>
-      <p class="modal-desc" id="modalDesc"></p>
     </div>
   </div>
 
   <script>
     const DOLLS = [
-      { id: "bubu-orange", cat: "bubu", color: "#1EB8FF", zh: "橙色卜卜", en: "Orange Bubu",
-        descZh: "宽窄不一三波浪加厚萝卜缨 · 珊瑚绒橘球 · 招牌呆萌 ω 嘴",
-        descEn: "3-wave scalloped plush carrot crown · coral-fleece ball · classic ω smile" },
-      { id: "bubu-blue", cat: "bubu", color: "#38BDF8", zh: "蓝色倔强卜", en: "Blue Stubborn Bubu",
-        descZh: "宝蓝珊瑚绒 · 藏青三波浪叶 · 日常倔强眉与全套 12+ 表情",
-        descEn: "Royal cobalt fleece · navy 3-wave crown · signature stubborn brows" },
-      { id: "red-apple", cat: "fruit", color: "#FF5E7E", zh: "幸福刚好红苹果", en: "Red Apple",
-        descZh: "饱满微凹苹果球 · 棕果柄单绿叶 · 双颊斜粉刺绣腮红",
-        descEn: "Plump dimpled apple · curved brown stem & plush leaf · diagonal blush" },
-      { id: "green-apple", cat: "fruit", color: "#4ADE80", zh: "野蛮甜青苹果", en: "Sweet Green Apple",
-        descZh: "清脆苹果绿绒球 · 棕果柄单绿叶 · 招牌暖橘色圆点腮红",
-        descEn: "Fresh apple-green fleece · stem & plush leaf · warm orange round blush" },
-      { id: "sweet-peach", cat: "fruit", color: "#F9A8D4", zh: "桃你喜欢蜜桃桃", en: "Sweet Peach",
-        descZh: "粉嫩矮胖水蜜桃 · 棕蒂置顶双黄绿叶 · 三道珊瑚红腮红",
-        descEn: "Baby-pink plush peach · top brown nub & twin lime leaves · coral stitch blush" },
-      { id: "shy-strawberry", cat: "fruit", color: "#FB7185", zh: "羞羞答答小草莓", en: "Shy Strawberry",
-        descZh: "微心形草莓体 + 3D 暗红小籽 · 前垂 5 瓣立体花萼绿帽",
-        descEn: "Heart-tapered berry with 3D seeds · chunky 5-petal draping green calyx" },
-      { id: "watermelon-bro", cat: "fruit", color: "#34D399", zh: "紧张西西西瓜哥", en: "Watermelon Bro",
-        descZh: "半月绿皮白瓤红肉切片 · 半垂淡定眼 + 锯齿波浪 www 嘴",
-        descEn: "Half-moon green rind & mint pith slice · chill half-lidded eyes · zigzag www mouth" },
-      { id: "banana-bro", cat: "sculpted", color: "#FACC15", zh: "四处流香香蕉哥", en: "Banana Bro",
-        descZh: "弯月笑香蕉轮廓 + 棕果冠 · 招牌大弯嘴配天蓝口水滴",
-        descEn: "Smiling crescent banana with brown crown · cheeky grin & sky-blue drool drop" },
-      { id: "cherry-twins", cat: "sculpted", color: "#E879F9", zh: "红得发紫樱桃姐妹", en: "Cherry Twins",
-        descZh: "紧贴双樱桃姐妹 · Y 形绿果柄单叶 · 双脸同步 12+ 表情",
-        descEn: "Snuggled plum-magenta twins · Y-stem leaf · synchronized dual live faces" },
-      { id: "little-chili", cat: "sculpted", color: "#FF6B4A", zh: "心甜手辣小辣椒", en: "Little Chili",
-        descZh: "丝绒辣红椒身 · 绿波浪花萼 + 红蝴蝶结 · 俏皮眨眼圆腮红",
-        descEn: "Velvet crimson pepper · scalloped calyx & red bow · cheeky wink & rosy cheeks" },
-      { id: "bass-bro", cat: "sculpted", color: "#60A5FA", zh: "律动人心贝斯弟", en: "Bass Bro",
-        descZh: "双缺角电贝斯琴身 + 护板琴桥 · 四弦指板三旋钮 + 摇滚眨眼",
-        descEn: "Double-cutaway plush bass · 4-string fretboard & 3 silver pegs · rockstar wink" },
-      { id: "pure-bunny", cat: "sculpted", color: "#38BDF8", zh: "纯真兔", en: "Pure Bunny",
-        descZh: "雪白长耳毛绒兔 · 左耳迷你卜卜发卡 · 蓝牛仔背带与黄纽扣",
-        descEn: "Snowy-white plush bunny · mini Bubu carrot hairclip · blue denim overalls" }
+      { no: "01", id: "bubu-orange", cat: "bubu", pastel: "#fff0dc", bead: "#1eb8ff", zh: "橙色卜卜", en: "Orange Bubu",
+        dZh: "宽窄不一三波浪萝卜缨 · 珊瑚绒橘球 · 经典 ω 嘴", dEn: "3-wave scalloped plush leaves · coral-fleece ball · classic ω" },
+      { no: "02", id: "bubu-blue", cat: "bubu", pastel: "#e4efff", bead: "#38bdf8", zh: "蓝色倔强卜", en: "Blue Stubborn Bubu",
+        dZh: "宝蓝珊瑚绒 · 藏青三波浪叶 · 招牌倔强眉", dEn: "Royal cobalt fleece · navy 3-wave crown · stubborn brows" },
+      { no: "03", id: "red-apple", cat: "fruit", pastel: "#ffe6e8", bead: "#ff5e7e", zh: "幸福刚好红苹果", en: "Red Apple",
+        dZh: "微凹苹果球 · 棕果柄单绿叶 · 斜粉刺绣腮红", dEn: "Dimpled red apple · curved brown stem & plush leaf" },
+      { no: "04", id: "green-apple", cat: "fruit", pastel: "#e8f8dc", bead: "#4ade80", zh: "野蛮甜青苹果", en: "Sweet Green Apple",
+        dZh: "清脆苹果绿绒球 · 棕柄绿叶 · 暖橘圆腮红", dEn: "Crisp apple-green fleece · stem & leaf · warm orange cheeks" },
+      { no: "05", id: "sweet-peach", cat: "fruit", pastel: "#ffedf0", bead: "#f472b6", zh: "桃你喜欢蜜桃桃", en: "Sweet Peach",
+        dZh: "粉嫩水蜜桃 · 棕蒂置顶双黄绿叶 · 三道珊瑚腮红", dEn: "Baby-pink peach · top brown nub & twin lime leaves" },
+      { no: "06", id: "shy-strawberry", cat: "fruit", pastel: "#ffe3eb", bead: "#fb7185", zh: "羞羞答答小草莓", en: "Shy Strawberry",
+        dZh: "微心形莓身 + 暗红小籽 · 前垂 5 瓣立体花萼帽", dEn: "Heart berry with 3D seeds · chunky 5-petal draping calyx" },
+      { no: "07", id: "watermelon-bro", cat: "fruit", pastel: "#dff7e8", bead: "#22c55e", zh: "紧张西西西瓜哥", en: "Watermelon Bro",
+        dZh: "半月绿皮白瓤红肉切片 · 半垂淡定眼 + www 嘴", dEn: "Half-moon green rind slice · chill eyelids · zigzag www" },
+      { no: "08", id: "banana-bro", cat: "sculpted", pastel: "#fff7cf", bead: "#facc15", zh: "四处流香香蕉哥", en: "Banana Bro",
+        dZh: "弯月笑香蕉 + 棕果冠 · 大弯嘴配天蓝口水滴", dEn: "Smiling crescent banana · brown crown · sky-blue drool" },
+      { no: "09", id: "cherry-twins", cat: "sculpted", pastel: "#f7e3f7", bead: "#d946ef", zh: "红得发紫樱桃姐妹", en: "Cherry Twins",
+        dZh: "紧贴双樱桃姐妹 · Y 形绿茎单叶 · 双脸同步表情", dEn: "Snuggled plum twins · green Y-stem · synced twin faces" },
+      { no: "10", id: "little-chili", cat: "sculpted", pastel: "#ffe4e0", bead: "#ef4444", zh: "心甜手辣小辣椒", en: "Little Chili",
+        dZh: "丝绒辣红椒 · 波浪绿花萼 + 红蝴蝶结 · 俏皮眨眼", dEn: "Velvet crimson pepper · scalloped calyx & red bow · wink" },
+      { no: "11", id: "bass-bro", cat: "sculpted", pastel: "#ffe6ee", bead: "#3b82f6", zh: "律动人心贝斯弟", en: "Bass Bro",
+        dZh: "双缺角电贝斯 + 护板琴桥 · 四弦指板三旋钮", dEn: "Double-cutaway plush bass · 4-string fretboard · rock wink" },
+      { no: "12", id: "pure-bunny", cat: "sculpted", pastel: "#eaf4ff", bead: "#0ea5e9", zh: "纯真兔", en: "Pure Bunny",
+        dZh: "雪白长耳兔 · 左耳迷你卜卜发卡 · 蓝牛仔背带", dEn: "Snowy bunny · mini Bubu carrot hairclip · denim overalls" }
     ];
 
     const I18N = {
       zh: {
-        navFeatures: "活体特性", navRoster: "全员 12 位", navDownload: "下载安装", navNotice: "开源与声明",
-        eyebrow: "🥕 五月天 STAYREAL MOJO FAMILY · 非官方开源粉丝桌宠",
-        heroTitle: '把 <span class="accent-orange">MOJO 毛绒家族</span><br>养在你的 <span class="accent-blue">蓝海键盘</span> 上',
-        heroSub: "基于开源 KuroCat 2.5D 物理引擎二次开发——全员 12 位珊瑚绒毛绒玩偶，实时敲击 3D 机械键盘、2.5D 扭头追光标、12+ 活体动态表情，放歌时自动亮起五月天蓝海荧光棒陪你敲代码。",
-        ctaDownload: "⬇ 前往 GitHub Releases 下载", ctaRoster: "👀 预览全员 12 位玩偶",
-        pill1: "🆓 MIT 永久免费开源", pill2: "🔒 纯本地运行 · 零联网零广告", pill3: "🧩 兼容原版 .kurocat / .kurokb / .kuroplugin",
-        moodIdle: "日常呆萌 ω", moodMusic: "听歌星星眼", moodFierce: "狂打咬牙", moodBlue: "蓝色倔强卜", moodScruff: "拎起惊吓",
-        featTitle: "不止换皮，是真毛绒 2.5D 活体引擎",
-        featSub: "完整保留 KuroCat 原生超轻量手感，为 12 位 MOJO 家族成员逐一精雕毛绒立体造型与专属动效。",
-        f1Title: "3D 锁锚珊瑚绒质感", f1Desc: "球面棉花填充阴影叠加随转头、点头、摇叶同步移动的预烘焙珊瑚绒纹理，零每帧分配、拒绝塑料感。",
-        f2Title: "原版 3D 机械键盘与外设", f2Desc: "毛绒短臂精准敲击对应键帽，完整支持鼠标、触控板、数位板、游戏手柄以及 OBS 透明直播捕获。",
-        f3Title: "五月天蓝海荧光棒应援", f3Desc: "电脑放歌时身旁自动举起直筒发光荧光棒随节拍挥舞，保持可爱 ω 脸并在高潮偶发闪现 3 秒星星眼。",
-        f4Title: "12+ 动态表情 & 顶头换肤", f4Desc: "摸头眯眼 ^ ^、狂打咬牙 💢、拎起惊吓 o、打哈欠趴睡、密码框闭眼捂眼，12 位成员互切自带顶头动画。",
-        rosterTitle: "MOJO FAMILY 全员 12 位实机图鉴",
-        rosterSub: "以下画面全部由桌面端真实渲染引擎导出，可一键切换 4 种互动姿态，点击任意玩偶可放大细看。",
-        offlineGallery: "📦 离线精简画廊",
-        filterCat: "分组：", catAll: "全部 (12)", catBubu: "卜卜双子 (2)", catFruit: "水果家族 (5)", catSculpted: "特色造型 (5)",
-        filterPose: "姿态：", poseIdle: "日常呆萌", poseStarry: "星星眼+荧光棒", poseFierce: "狂打咬牙", poseScruff: "拎起惊吓",
-        dlTitle: "下载与快速上手", dlSub: "所有安装包均通过 GitHub Releases 免费分发，也可直接克隆仓库本地编译。",
-        dlMac: "原生纯 Swift + CoreGraphics 渲染，极低内存占用。支持 Apple Silicon 与 Intel Mac（macOS 11.0+），全员 12 位已升级活体 2.5D 珊瑚绒引擎。",
-        dlWin: "纯原生 Win32 + GDI+ 实现，单文件超轻量免安装，内置全员 12 位 MOJO 玩偶与五月天蓝海荧光棒应援。",
-        dlLinux: "支持 X11 与 Wayland，原生 Cairo 渲染与透明窗口，内置 12 位 MOJO 家族快速切换菜单。",
+        navMoments: "活体瞬间", navRoster: "12 位盲盒墙", navDownload: "免费下载", navNotice: "致谢与声明",
+        btnConcertDay: "✦ 切换蓝海夜场", btnConcertNight: "☀ 切回阳光公园",
+        badge: "HAVE A MOJO DAY :) · 免费开源非官方粉丝桌宠",
+        heroTitle: '把 <span class="hl-orange">MOJO 毛绒家族</span><br>搬到你的 <span class="hl-blue">键盘</span> 上。',
+        heroCopy: "Fork 自开源 KuroCat 原生 2.5D 物理引擎——全员 12 位珊瑚绒毛绒玩偶，实时敲击 3D 机械键盘、2.5D 扭头追光标、12+ 活体动态表情，放歌时亮起五月天蓝海荧光棒陪你敲代码。",
+        ctaDl: "⬇ 下载桌面端 (Releases)", ctaRoster: "🎁 打开 12 位盲盒墙",
+        meta1: "macOS / Windows / Linux", meta2: "MIT 开源 · 零广告零联网", meta3: "兼容 .kurocat / .kurokb / 插件",
+        stageHint: "点玩偶摸头 · 敲键盘互动",
+        mIdle: "呆萌 ω", mStarry: "星星眼+荧光棒", mFierce: "狂打咬牙 💢", mScruff: "拎起惊吓 o", mHappy: "摸头 ^ ^",
+        momTitle: "不是贴图换皮，每只都会眨眼、甩叶、挥荧光棒",
+        momSub: "3D 锁锚珊瑚绒纹理随转头同步流动，原版 3D 机械键盘 / 鼠标 / 触控板 / 数位板 / 手柄 / OBS 透明直播全部保留。",
+        c1T: "精准敲击 3D 键帽", c1D: "你按哪个键，毛绒短臂就敲哪颗键，支持全套外设与连击回弹。",
+        c2T: "摸头眯眼 ^ ^", c2D: "鼠标轻抚玩偶脑袋或肚皮，立刻露出融化笑眼，萝卜缨跟着轻晃。",
+        c3T: "狂打咬牙切齿 💢", c3D: "写代码冲刺连打时爆出 STAYREAL 招牌咬牙咧嘴与粗眉表情。",
+        c4T: "蓝海荧光棒应援", c4D: "电脑放歌自动举起五月天直筒荧光棒随节拍挥舞，高潮偶发星星眼。",
+        c5T: "趴键盘打盹 ︶ ︶", c5D: "发呆一会儿自动打哈欠压扁成小绒枕趴在键盘上，拎起还会惊吓。",
+        rosTitle: "全员 12 位盲盒陈列墙",
+        rosSub: "全部由桌面端原生渲染引擎实渲导出——一键切换 4 种互动姿态，点击任意玩偶打开大图检视。",
+        lblCat: "分组", catAll: "全部 12", catBubu: "卜卜双子", catFruit: "水果家族", catSculpted: "特色造型",
+        lblPose: "全员姿态", pIdle: "日常呆萌", pStarry: "星星眼+荧光棒", pFierce: "狂打咬牙", pScruff: "拎起惊吓",
+        dlTitle: "免费下载与上手", dlSub: "安装包托管于 GitHub Releases，源码完全开放，随时可自行编译。",
+        dlMac: "纯 Swift + CoreGraphics 原生超轻量，支持 macOS 11+，全员 12 位已升级活体 2.5D 珊瑚绒引擎。",
+        dlWin: "原生 Win32 + GDI+ 单文件免安装，内置全员 12 位 MOJO 玩偶与蓝海荧光棒应援。",
+        dlLinux: "兼容 X11 与 Wayland，原生透明叠层窗口，内置 12 位 MOJO 家族切换菜单。",
         dlBtn: "前往 Releases 下载 →",
-        tip1: '<b>macOS 首次打开提示：</b>因个人开源项目未购买 Apple Developer 年费公证，如系统提示“无法验证开发者”，右键 App 点「打开」或在终端执行 <code>xattr -cr /Applications/KuroMojo.app</code> 放行即可。',
-        tip2: '<b>开启全局按键跟随：</b>首次启动请点击桌宠底部提示胶囊，在「系统设置 → 隐私与安全性 → 输入监控」中勾选本应用并重启一次。',
-        noticeTitle: "开源致谢、非商业声明与版权尊重", noticeSub: "因热爱五月天与开源社区而作，严格遵守上游协议与版权红线。",
-        n1Title: "🙏 上游与灵感致谢",
-        n1Item1: '核心跨平台桌面宠物引擎完全 Fork 自 <a href="https://github.com/chanke17/KuroCat" target="_blank" rel="noopener">chanke17/KuroCat</a>，严格保留原始 MIT License 与作者署名。',
-        n1Item2: '卜卜数字素材灵感参考社区同好项目 <a href="https://github.com/Jingjing-nx/mayday-bubu-digital-materials" target="_blank" rel="noopener">Jingjing-nx/mayday-bubu-digital-materials</a>。',
-        n1Item3: "本分支已隔离上游自动更新安装流程，绝不会用上游二进制误覆写您的 MOJO 家族配置。",
-        n2Title: "⚖️ 非官方 · 严禁商业 · 侵权删除通道",
-        n2Item1: "本项目为纯粹的粉丝免费开源学习与交流作品，与 STAYREAL、相信音乐（B'in Music）及五月天无任何官方隶属、授权或商业合作关系。",
-        n2Item2: "严禁将本软件、皮肤包或任何衍生素材用于商业售卖、付费打包、付费引流或任何盈利行为。",
-        n2Item3: '如 STAYREAL / 相信音乐或相关权利方认为本项目任何内容涉嫌侵权，请通过 <a href="https://github.com/McBonB/kuromojo/issues" target="_blank" rel="noopener">GitHub Issues</a> 联系，核实后立即无条件配合下架与删除（详见 <a href="https://github.com/McBonB/kuromojo/blob/main/ASSET-NOTICE.md" target="_blank" rel="noopener">ASSET-NOTICE.md</a>）。'
+        tip1: '<b>macOS 首次启动放行：</b>个人免费开源未购买 Apple 年费公证，如遇拦截请右键 App 点「打开」或运行 <code>xattr -cr /Applications/KuroMojo.app</code>。',
+        tip2: '<b>全局按键跟随：</b>首次打开点击桌宠下方提示胶囊，在「系统设置 → 隐私与安全性 → 输入监控」勾选本应用即可。',
+        notTitle: "上游致谢 · 严禁商业 · 侵权删除通道",
+        cr1T: "🙏 开源上游与社区灵感",
+        cr1A: '跨平台桌面宠物底层引擎完全 Fork 自 <a href="https://github.com/chanke17/KuroCat" target="_blank" rel="noopener">chanke17/KuroCat</a>，原样保留 MIT License 与作者版权声明。',
+        cr1B: '卜卜视觉灵感参考五迷同好仓库 <a href="https://github.com/Jingjing-nx/mayday-bubu-digital-materials" target="_blank" rel="noopener">Jingjing-nx/mayday-bubu-digital-materials</a>。',
+        cr1C: "本分支已隔离上游自动更新，不会用原版安装包覆写你的 MOJO 家族。",
+        cr2T: "⚖️ 非官方声明与权利方联系",
+        cr2A: "本项目为纯免费开源粉丝交流作品，与 STAYREAL、相信音乐（B'in Music）及五月天无任何官方关联或授权。",
+        cr2B: "严禁将本软件、皮肤包或渲染素材用于任何商业售卖、付费打包或盈利引流。",
+        cr2C: '如权利方认为存在版权关切，请通过 <a href="https://github.com/McBonB/kuromojo/issues" target="_blank" rel="noopener">GitHub Issues</a> 告知，核实后立即无条件删除（详见 <a href="https://github.com/McBonB/kuromojo/blob/main/ASSET-NOTICE.md" target="_blank" rel="noopener">ASSET-NOTICE.md</a>）。',
+        ftGallery: "离线画廊"
       },
       en: {
-        navFeatures: "Features", navRoster: "All 12 Dolls", navDownload: "Download", navNotice: "License & Notice",
-        eyebrow: "🥕 Mayday × STAYREAL MOJO FAMILY · Unofficial Open-Source Fan Pet",
-        heroTitle: 'Raise the <span class="accent-orange">MOJO Plush Crew</span><br>on Your <span class="accent-blue">Blue-Sea Keyboard</span>',
-        heroSub: "An unofficial non-commercial fork of KuroCat's native 2.5D physics engine — all 12 STAYREAL MOJO FAMILY coral-fleece plush dolls typing on a real 3D mechanical keyboard with 12+ live expressions and Mayday concert lightstick cheering.",
-        ctaDownload: "⬇ Download on GitHub Releases", ctaRoster: "👀 Explore All 12 Dolls",
-        pill1: "🆓 Free & Open Source (MIT)", pill2: "🔒 100% Local · Zero Telemetry", pill3: "🧩 Full .kurocat / .kurokb / .kuroplugin Support",
-        moodIdle: "Calm ω", moodMusic: "Starry + Stick", moodFierce: "Fierce Grin", moodBlue: "Blue Bubu", moodScruff: "Scruff Lift",
-        featTitle: "Not Just Reskins — True 2.5D Coral-Fleece Plush",
-        featSub: "Preserves KuroCat's ultra-lightweight native feel while sculpting every one of the 12 MOJO characters in living plush.",
-        f1Title: "3D-Locked Coral-Fleece Fur", f1Desc: "Cotton-stuffed spherical shading with a cached wool-fleece nap locked in 3D head/leaf space — zero per-frame allocations.",
-        f2Title: "3D Keyboard & Full Peripherals", f2Desc: "Articulated plush arms reach real keys plus mouse, trackpad, graphic tablet, gamepad, and transparent OBS capture.",
-        f3Title: "Mayday Concert Lightstick", f3Desc: "Waves a straight blue-sea lightstick to your music beat while keeping the cute ω face and flashing brief starry chorus bursts.",
-        f4Title: "12+ Live Expressions & Bump Swap", f4Desc: "Petting ^ ^, fierce gritted teeth 💢, scruff-lift startled o, sleepy yawns, password privacy cover, and head-bump skin swap.",
-        rosterTitle: "All 12 MOJO FAMILY Live Plush Roster",
-        rosterSub: "Rendered directly by the real desktop engine. Switch poses globally or click any doll to inspect up close.",
-        offlineGallery: "📦 Offline Gallery",
-        filterCat: "Group:", catAll: "All (12)", catBubu: "Bubu Pair (2)", catFruit: "Fruits (5)", catSculpted: "Sculpted (5)",
-        filterPose: "Pose:", poseIdle: "Calm Idle", poseStarry: "Starry + Stick", poseFierce: "Fierce Typing", poseScruff: "Scruff Lift",
-        dlTitle: "Download & Quick Start", dlSub: "Free native builds via GitHub Releases, or clone and compile locally in under a minute.",
-        dlMac: "Pure Swift + CoreGraphics Universal Binary (Apple Silicon & Intel, macOS 11+). All 12 MOJO dolls upgraded to the live 2.5D plush engine.",
-        dlWin: "Ultra-lightweight native Win32 + GDI+ executable with all 12 built-in MOJO dolls and concert lightstick effects.",
-        dlLinux: "Native GTK3 + Cairo transparent desktop overlay for X11 and Wayland with built-in 12-doll switcher.",
+        navMoments: "Live Moments", navRoster: "12-Doll Shelf", navDownload: "Download", navNotice: "Credits & Notice",
+        btnConcertDay: "✦ Blue-Sea Night", btnConcertNight: "☀ Sunny Park",
+        badge: "HAVE A MOJO DAY :) · Free Open-Source Fan Pet",
+        heroTitle: 'Bring the <span class="hl-orange">MOJO Plush Crew</span><br>to Your <span class="hl-blue">Keyboard</span>.',
+        heroCopy: "An unofficial non-commercial fork of KuroCat's native 2.5D physics engine — all 12 STAYREAL MOJO FAMILY coral-fleece plush dolls typing on a 3D mechanical keyboard with Mayday concert lightsticks.",
+        ctaDl: "⬇ Download (Releases)", ctaRoster: "🎁 Open 12-Doll Shelf",
+        meta1: "macOS / Windows / Linux", meta2: "MIT Open Source · 100% Local", meta3: "Full .kurocat / .kurokb / Plugins",
+        stageHint: "Click to pet · Type any key",
+        mIdle: "Calm ω", mStarry: "Starry + Stick", mFierce: "Fierce 💢", mScruff: "Scruff o", mHappy: "Pet ^ ^",
+        momTitle: "Not Flat Reskins — Living 2.5D Coral-Fleece Plush",
+        momSub: "3D-locked wool-fleece nap moves with every head turn and leaf flick, keeping full 3D keyboard, mouse, tablet, gamepad, and OBS capture.",
+        c1T: "Real 3D Keycaps", c1D: "Articulated plush arms hit the exact keys you type with spring recoil.",
+        c2T: "Head-Petting ^ ^", c2D: "Stroke the plush head with your cursor for melting ^ ^ smiles.",
+        c3T: "Fierce Grin 💢", c3D: "Fast typing bursts unleash STAYREAL's signature gritted-teeth smirk.",
+        c4T: "Blue-Sea Lightstick", c4D: "Play music to wave a straight Mayday lightstick with starry chorus bursts.",
+        c5T: "Cozy Keyboard Nap", c5D: "Yawns and squashes into a plush pillow when idle; startled o when lifted.",
+        rosTitle: "All 12 MOJO FAMILY Blind-Box Shelf",
+        rosSub: "Exported directly from the native desktop engine. Flip all 12 dolls across 4 poses or click any figure to inspect.",
+        lblCat: "Group", catAll: "All 12", catBubu: "Bubu Pair", catFruit: "Fruits", catSculpted: "Sculpted",
+        lblPose: "All Poses", pIdle: "Calm Idle", pStarry: "Starry + Stick", pFierce: "Fierce Grin", pScruff: "Scruff Lift",
+        dlTitle: "Free Download & Quick Start", dlSub: "Native builds hosted on GitHub Releases, or clone and compile in under a minute.",
+        dlMac: "Pure Swift + CoreGraphics Universal Binary (macOS 11+). All 12 MOJO dolls run on the live 2.5D plush engine.",
+        dlWin: "Ultra-lightweight Win32 + GDI+ portable build with all 12 built-in MOJO dolls and lightstick cheering.",
+        dlLinux: "Native GTK3 + Cairo transparent overlay for X11 & Wayland with built-in 12-doll menu.",
         dlBtn: "Open GitHub Releases →",
-        tip1: '<b>macOS Gatekeeper Note:</b> Because this personal fan fork is not Apple-notarized, right-click the app and choose Open, or run <code>xattr -cr /Applications/KuroMojo.app</code> once.',
-        tip2: '<b>Global Key Tracking:</b> Click the pill under the pet on first launch to grant Input Monitoring in System Settings → Privacy & Security.',
-        noticeTitle: "Attribution, Non-Commercial Pledge & Takedown", noticeSub: "Made with love for Mayday & open source — strictly non-commercial.",
-        n1Title: "🙏 Upstream & Community Credits",
-        n1Item1: 'Desktop pet engine forked from <a href="https://github.com/chanke17/KuroCat" target="_blank" rel="noopener">chanke17/KuroCat</a> with original MIT License and author notice preserved verbatim.',
-        n1Item2: 'Bubu digital materials inspired by <a href="https://github.com/Jingjing-nx/mayday-bubu-digital-materials" target="_blank" rel="noopener">Jingjing-nx/mayday-bubu-digital-materials</a>.',
-        n1Item3: "Upstream auto-update installation is safely isolated so upstream binaries never overwrite your KuroMojo install.",
-        n2Title: "⚖️ Unofficial · Strictly Non-Commercial · Takedown",
-        n2Item1: "Purely a free fan-made open-source project with zero affiliation, endorsement, or partnership with STAYREAL, B'in Music, or Mayday.",
-        n2Item2: "Any commercial sale, paid repackaging, monetized skins, or commercial promotion using this repo is strictly prohibited.",
-        n2Item3: 'If STAYREAL, B\'in Music, or any rights holder requests removal, please open an issue on <a href="https://github.com/McBonB/kuromojo/issues" target="_blank" rel="noopener">GitHub Issues</a> for immediate unconditional takedown (see <a href="https://github.com/McBonB/kuromojo/blob/main/ASSET-NOTICE.md" target="_blank" rel="noopener">ASSET-NOTICE.md</a>).'
+        tip1: '<b>macOS Gatekeeper:</b> Unsigned fan build — right-click the app and click Open, or run <code>xattr -cr /Applications/KuroMojo.app</code> once.',
+        tip2: '<b>Global Keys:</b> Click the pill beneath the pet on first launch to enable Input Monitoring in System Settings.',
+        notTitle: "Credits · Non-Commercial · Takedown Channel",
+        cr1T: "🙏 Upstream & Inspiration",
+        cr1A: 'Engine forked from <a href="https://github.com/chanke17/KuroCat" target="_blank" rel="noopener">chanke17/KuroCat</a> with original MIT License and author notice preserved.',
+        cr1B: 'Bubu visual reference inspired by <a href="https://github.com/Jingjing-nx/mayday-bubu-digital-materials" target="_blank" rel="noopener">Jingjing-nx/mayday-bubu-digital-materials</a>.',
+        cr1C: "Upstream auto-update installation is isolated so your KuroMojo setup is never overwritten.",
+        cr2T: "⚖️ Unofficial · Strictly Non-Commercial",
+        cr2A: "Purely a free open-source fan project with zero affiliation or endorsement from STAYREAL, B'in Music, or Mayday.",
+        cr2B: "Commercial sale, paid repackaging, or monetized skins are strictly prohibited.",
+        cr2C: 'Rights holders may open an issue on <a href="https://github.com/McBonB/kuromojo/issues" target="_blank" rel="noopener">GitHub Issues</a> for immediate unconditional removal (see <a href="https://github.com/McBonB/kuromojo/blob/main/ASSET-NOTICE.md" target="_blank" rel="noopener">ASSET-NOTICE.md</a>).',
+        ftGallery: "Offline Gallery"
       }
     };
 
     let lang = "zh";
-    let currentCat = "all";
-    let currentPose = "idle";
+    let theme = "day";
+    let heroDollId = "bubu-orange";
+    let heroPose = "idle";
+    let activeCat = "all";
+    let activePose = "idle";
     let modalDoll = null;
+    let keyTimer = null;
 
-    const rosterGrid = document.getElementById("rosterGrid");
-    function renderRoster() {
-      rosterGrid.innerHTML = "";
+    const heroPlush = document.getElementById("heroPlush");
+    const stageTitle = document.getElementById("stageTitle");
+    const stageArena = document.getElementById("stageArena");
+    const miniDock = document.getElementById("miniDock");
+    const blindboxGrid = document.getElementById("blindboxGrid");
+
+    function dollById(id) { return DOLLS.find(d => d.id === id) || DOLLS[0]; }
+
+    function updateHero() {
+      const d = dollById(heroDollId);
+      const src = (heroPose === "happy")
+        ? "./assets/mojo/live/expr-happy.webp"
+        : `./assets/mojo/live/${d.id}-${heroPose}.webp`;
+      heroPlush.src = src;
+      const poseNamesZh = { idle: "日常呆萌", starry: "星星眼 + 蓝海荧光棒", fierce: "狂打咬牙 💢", scruff: "拎起惊吓 o", happy: "摸头开心 ^ ^" };
+      const poseNamesEn = { idle: "Calm Idle", starry: "Starry + Lightstick", fierce: "Fierce Grin 💢", scruff: "Scruff Lift o", happy: "Happy Pet ^ ^" };
+      const name = (heroPose === "happy") ? (lang === "zh" ? "橙色卜卜" : "Orange Bubu") : (lang === "zh" ? d.zh : d.en);
+      stageTitle.textContent = `✦ ${name} · ${lang === "zh" ? poseNamesZh[heroPose] : poseNamesEn[heroPose]}`;
+      document.querySelectorAll("#heroMoods .mood-pill").forEach(b => b.classList.toggle("active", b.dataset.pose === heroPose));
+      document.querySelectorAll("#miniDock .dock-dot").forEach(b => b.classList.toggle("active", b.dataset.id === heroDollId));
+    }
+
+    function spawnFx(emoji) {
+      const el = document.createElement("span");
+      el.className = "float-fx";
+      el.textContent = emoji;
+      el.style.left = (38 + Math.random() * 26) + "%";
+      el.style.top = (22 + Math.random() * 22) + "%";
+      stageArena.appendChild(el);
+      setTimeout(() => el.remove(), 860);
+    }
+
+    function boingHero(emoji) {
+      heroPlush.classList.remove("boing");
+      void heroPlush.offsetWidth;
+      heroPlush.classList.add("boing");
+      setTimeout(() => heroPlush.classList.remove("boing"), 240);
+      if (emoji) spawnFx(emoji);
+    }
+
+    function renderDock() {
+      miniDock.innerHTML = "";
+      DOLLS.forEach(d => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "dock-dot" + (d.id === heroDollId ? " active" : "");
+        b.dataset.id = d.id;
+        b.title = lang === "zh" ? d.zh : d.en;
+        b.innerHTML = `<img src="./assets/mojo/live/${d.id}-idle.webp" alt="${d.zh}">`;
+        b.addEventListener("click", () => {
+          heroDollId = d.id;
+          if (heroPose === "happy") heroPose = "idle";
+          updateHero();
+          boingHero("✨");
+        });
+        miniDock.appendChild(b);
+      });
+    }
+
+    function renderShelf() {
+      blindboxGrid.innerHTML = "";
       DOLLS.forEach(d => {
         const card = document.createElement("article");
-        card.className = "doll-card" + (currentCat !== "all" && d.cat !== currentCat ? " hidden" : "");
-        card.dataset.id = d.id;
+        card.className = "bb-card" + (activeCat !== "all" && d.cat !== activeCat ? " hidden" : "");
         card.innerHTML = `
-          <div class="doll-img-wrap">
-            <img src="./assets/mojo/live/${d.id}-${currentPose}.webp" alt="${d.zh} ${d.en}" loading="lazy">
-            <span class="cheer-dot" style="background:${d.color};color:${d.color};" title="${lang === "zh" ? "应援色" : "Cheer color"}: ${d.color}"></span>
+          <div class="bb-stage" style="--pastel:${d.pastel}">
+            <span class="bb-no">No.${d.no}</span>
+            <span class="bb-bead" style="background:${d.bead};color:${d.bead}"></span>
+            <img src="./assets/mojo/live/${d.id}-${activePose}.webp" alt="${d.zh} ${d.en}" loading="lazy">
           </div>
-          <div class="doll-body">
-            <div class="doll-title">
+          <div class="bb-info">
+            <div class="bb-row">
               <h3>${lang === "zh" ? d.zh : d.en}</h3>
-              <span class="doll-en">${lang === "zh" ? d.en : d.zh}</span>
+              <span class="bb-en">${lang === "zh" ? d.en : d.zh}</span>
             </div>
-            <p class="doll-desc">${lang === "zh" ? d.descZh : d.descEn}</p>
+            <p class="bb-desc">${lang === "zh" ? d.dZh : d.dEn}</p>
           </div>
         `;
         card.addEventListener("click", () => openModal(d));
-        rosterGrid.appendChild(card);
+        blindboxGrid.appendChild(card);
       });
     }
 
@@ -1082,77 +1156,105 @@
         const k = el.dataset.i18nHtml;
         if (dict[k]) el.innerHTML = dict[k];
       });
-      const activeHero = document.querySelector("#heroTabs .mood-tab.active");
-      if (activeHero) {
-        document.getElementById("heroCaption").textContent = lang === "zh" ? activeHero.dataset.zh : activeHero.dataset.en;
-      }
-      renderRoster();
-      if (modalDoll) updateModalContent(modalDoll, document.querySelector("#modalPoses .active")?.dataset.mpose || "idle");
+      document.getElementById("themeToggle").textContent = theme === "day" ? dict.btnConcertDay : dict.btnConcertNight;
+      updateHero();
+      renderDock();
+      renderShelf();
+      if (modalDoll) updateModal(modalDoll, document.querySelector("#mPoses .active")?.dataset.mpose || "idle");
     }
+
+    // Theme switch: Sunny Park <-> Mayday Blue-Sea Concert Night
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      theme = theme === "day" ? "concert" : "day";
+      document.documentElement.dataset.theme = theme;
+      heroPose = theme === "concert" ? "starry" : "idle";
+      activePose = theme === "concert" ? "starry" : "idle";
+      document.querySelectorAll("#poseTabs .pose").forEach(b => b.classList.toggle("active", b.dataset.pose === activePose));
+      applyLang();
+      boingHero(theme === "concert" ? "🎤" : "☀️");
+    });
 
     document.getElementById("langToggle").addEventListener("click", () => {
       lang = lang === "zh" ? "en" : "zh";
       applyLang();
     });
 
-    // Hero mood switcher
-    document.querySelectorAll("#heroTabs .mood-tab").forEach(btn => {
+    // Petting click on hero stage
+    stageArena.addEventListener("click", () => {
+      const prev = heroPose;
+      if (heroDollId === "bubu-orange" && prev !== "happy") {
+        heroPose = "happy";
+        updateHero();
+        setTimeout(() => { if (heroPose === "happy") { heroPose = prev; updateHero(); } }, 1200);
+      }
+      boingHero(["💛", "✨", "🎵", "🥕"][Math.floor(Math.random() * 4)]);
+    });
+
+    // Real keyboard typing makes the hero doll react live!
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") { document.getElementById("modal").classList.remove("open"); return; }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      boingHero(e.key === " " ? "🎵" : null);
+      if (heroDollId === "bubu-orange" && heroPose === "idle") {
+        heroPlush.src = "./assets/mojo/live/expr-typing.webp";
+        clearTimeout(keyTimer);
+        keyTimer = setTimeout(() => updateHero(), 360);
+      }
+    });
+
+    document.querySelectorAll("#heroMoods .mood-pill").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll("#heroTabs .mood-tab").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("heroImg").src = btn.dataset.src;
-        document.getElementById("heroCaption").textContent = lang === "zh" ? btn.dataset.zh : btn.dataset.en;
+        heroPose = btn.dataset.pose;
+        if (heroPose === "happy") heroDollId = "bubu-orange";
+        updateHero();
+        boingHero();
       });
     });
 
-    // Category filter
-    document.querySelectorAll("#catFilters .pill").forEach(btn => {
+    document.querySelectorAll("#catTabs .f-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll("#catFilters .pill").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll("#catTabs .f-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        currentCat = btn.dataset.cat;
-        renderRoster();
+        activeCat = btn.dataset.cat;
+        renderShelf();
       });
     });
 
-    // Global pose switcher
-    document.querySelectorAll("#poseFilters .pill").forEach(btn => {
+    document.querySelectorAll("#poseTabs .f-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll("#poseFilters .pill").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll("#poseTabs .f-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        currentPose = btn.dataset.pose;
-        renderRoster();
+        activePose = btn.dataset.pose;
+        renderShelf();
       });
     });
 
-    // Lightbox modal
+    // Modal
     const modal = document.getElementById("modal");
-    function updateModalContent(d, pose) {
-      document.getElementById("modalTitle").textContent = lang === "zh" ? d.zh : d.en;
-      document.getElementById("modalSub").textContent = `${lang === "zh" ? d.en : d.zh} · ID: mojo:${d.id}`;
-      document.getElementById("modalImg").src = `./assets/mojo/live/${d.id}-${pose}.webp`;
-      document.getElementById("modalDesc").textContent = lang === "zh" ? d.descZh : d.descEn;
+    function updateModal(d, pose) {
+      document.getElementById("mStage").style.setProperty("--pastel", d.pastel);
+      document.getElementById("mImg").src = `./assets/mojo/live/${d.id}-${pose}.webp`;
+      document.getElementById("mTitle").textContent = `No.${d.no} · ${lang === "zh" ? d.zh : d.en}`;
+      document.getElementById("mSub").textContent = `${lang === "zh" ? d.en : d.zh} · mojo:${d.id}`;
+      document.getElementById("mDesc").textContent = lang === "zh" ? d.dZh : d.dEn;
     }
     function openModal(d) {
       modalDoll = d;
-      document.querySelectorAll("#modalPoses .pill").forEach(b => {
-        b.classList.toggle("active", b.dataset.mpose === currentPose);
-      });
-      updateModalContent(d, currentPose);
+      document.querySelectorAll("#mPoses .pose").forEach(b => b.classList.toggle("active", b.dataset.mpose === activePose));
+      updateModal(d, activePose);
       modal.classList.add("open");
     }
-    document.querySelectorAll("#modalPoses .pill").forEach(btn => {
+    document.querySelectorAll("#mPoses .pose").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll("#modalPoses .pill").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll("#mPoses .pose").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        if (modalDoll) updateModalContent(modalDoll, btn.dataset.mpose);
+        if (modalDoll) updateModal(modalDoll, btn.dataset.mpose);
       });
     });
-    document.getElementById("modalClose").addEventListener("click", () => modal.classList.remove("open"));
+    document.getElementById("mClose").addEventListener("click", () => modal.classList.remove("open"));
     modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape") modal.classList.remove("open"); });
 
-    renderRoster();
+    applyLang();
   </script>
 </body>
 </html>
