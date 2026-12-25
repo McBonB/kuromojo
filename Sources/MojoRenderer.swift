@@ -709,8 +709,9 @@ extension CatRenderer {
         ctx.restoreGState()
     }
 
-    /// Matte soft stuffed-plush fill inside `path`: powdery diffuse plush shading + soft backlit peach-fuzz rim +
-    /// 3D-anchored fleece nap texture. ZERO glossy plastic look, ZERO seam lines!
+    /// Plump cotton-stuffed plush shader inside `path`: true 3D spherical radial cushion volume (puffed centre
+    /// wrapping softly backward around all edges + cozy lower-belly grounding shadow + subtle bounce glow from
+    /// the keyboard below + soft velvet peach-fuzz rim + 3D-locked wool fleece nap). Zero flat gradient, zero plastic!
     private static func liveVelvet(in ctx: CGContext, path: CGPath, pal: LiveMojoPalette, shadow: Bool = true,
                                    surfaceOffset: CGPoint = .zero, surfaceScaleX: CGFloat = 1.0,
                                    surfaceScaleY: CGFloat = 1.0) {
@@ -727,55 +728,89 @@ extension CatRenderer {
         ctx.saveGState()
         ctx.addPath(path)
         ctx.clip()
-        // 1. Soft powdery matte plush base (gentle low-contrast shading like real stuffed velvet, not shiny plastic)
-        let lightShiftX = surfaceOffset.x * 0.35
-        let lightShiftY = surfaceOffset.y * 0.35
-        if let g = liveGrad([pal.top, pal.mid, pal.bottom], [0.0, 0.58, 1.0]) {
-            ctx.drawLinearGradient(g,
-                                   start: CGPoint(x: bb.minX + bb.width * 0.25 + lightShiftX, y: bb.minY + lightShiftY),
-                                   end: CGPoint(x: bb.maxX * 0.92 + lightShiftX * 0.4, y: bb.maxY),
-                                   options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
-        }
-        // 2. Real plush peach-fuzz rim glow (soft grazing scatter along the outer furry curve!)
+
         let c = CGPoint(x: bb.midX, y: bb.midY)
+        let aspectY = bb.height / max(1, bb.width)
+        // Light pole tracks the 3D sphere subtly as Bubu turns/nods, centered high-front like a puffed cotton cushion
+        let puffCenter = CGPoint(x: c.x - bb.width * 0.08 + surfaceOffset.x * 0.28,
+                                 y: c.y - bb.height * 0.14 + surfaceOffset.y * 0.25)
+
+        // 1. Base rich deep plush tone (edge wrap colour)
+        ctx.setFillColor(pal.bottom)
+        ctx.fill(bb)
+
+        // 2. True 3D spherical cotton-stuffed radial dome: full puffed-out matte brightness wrapping smoothly
+        //    from the front-upper puff (`pal.top`) -> lush mid-belly (`pal.mid`) -> curved back-edges (`pal.bottom`)!
+        if let g = CGGradient(colorsSpace: rgbColorSpace,
+                              colors: [pal.top, pal.top, pal.mid, pal.bottom] as CFArray,
+                              locations: [0.0, 0.26, 0.68, 1.0]) {
+            ctx.saveGState()
+            ctx.translateBy(x: c.x, y: c.y)
+            ctx.scaleBy(x: 1.0, y: aspectY)
+            ctx.translateBy(x: -c.x, y: -c.y)
+            let mappedPuff = CGPoint(x: puffCenter.x, y: c.y + (puffCenter.y - c.y) / max(0.35, aspectY))
+            ctx.drawRadialGradient(g, startCenter: mappedPuff, startRadius: 0,
+                                   endCenter: c, endRadius: bb.width * 0.56, options: [.drawsAfterEndLocation])
+            ctx.restoreGState()
+        }
+
+        // 3. Broad, ultra-soft matte cotton puff lift across the front-upper bulge (gives unmistakable stuffed roundness
+        //    without any sharp glossy plastic spotlight!)
+        if let g = CGGradient(colorsSpace: rgbColorSpace,
+                              colors: [NSColor.white.withAlphaComponent(0.16).cgColor,
+                                       NSColor.white.withAlphaComponent(0.06).cgColor,
+                                       NSColor.white.withAlphaComponent(0.0).cgColor] as CFArray,
+                              locations: [0.0, 0.52, 1.0]) {
+            ctx.saveGState()
+            ctx.translateBy(x: puffCenter.x, y: puffCenter.y)
+            ctx.scaleBy(x: 1.0, y: 0.86)
+            ctx.drawRadialGradient(g, startCenter: .zero, startRadius: 0,
+                                   endCenter: .zero, endRadius: bb.width * 0.44, options: [])
+            ctx.restoreGState()
+        }
+
+        // 4. Soft bottom ambient occlusion crescent + subtle warm bounce light from the keyboard underneath
+        if let g = CGGradient(colorsSpace: rgbColorSpace,
+                              colors: [liveAlpha(pal.bottom, 0.0), liveAlpha(pal.bottom, 0.34), liveAlpha(pal.bottom, 0.46)] as CFArray,
+                              locations: [0.58, 0.86, 1.0]) {
+            ctx.saveGState()
+            ctx.translateBy(x: c.x, y: c.y)
+            ctx.scaleBy(x: 1.0, y: aspectY)
+            ctx.translateBy(x: -c.x, y: -c.y)
+            ctx.drawRadialGradient(g, startCenter: CGPoint(x: c.x, y: c.y - bb.width * 0.14),
+                                   startRadius: 0, endCenter: c, endRadius: bb.width * 0.56, options: [.drawsAfterEndLocation])
+            ctx.restoreGState()
+        }
+        // Gentle velvety rim scatter + soft keyboard bounce along lower curve (amplifies 3D stuffed sphere!)
         if let g = CGGradient(colorsSpace: rgbColorSpace,
                               colors: [NSColor.white.withAlphaComponent(0.0).cgColor,
                                        NSColor.white.withAlphaComponent(0.0).cgColor,
-                                       NSColor.white.withAlphaComponent(0.22).cgColor,
-                                       liveAlpha(pal.bottom, 0.24)] as CFArray,
-                              locations: [0.0, 0.62, 0.88, 1.0]) {
+                                       NSColor.white.withAlphaComponent(0.18).cgColor,
+                                       NSColor.white.withAlphaComponent(0.04).cgColor] as CFArray,
+                              locations: [0.0, 0.72, 0.91, 1.0]) {
             ctx.saveGState()
             ctx.translateBy(x: c.x, y: c.y)
-            ctx.scaleBy(x: 1.0, y: bb.height / max(1, bb.width))
+            ctx.scaleBy(x: 1.0, y: aspectY)
             ctx.translateBy(x: -c.x, y: -c.y)
-            ctx.drawRadialGradient(g, startCenter: CGPoint(x: c.x + lightShiftX * 0.4, y: c.y - bb.height * 0.06 + lightShiftY * 0.4),
-                                   startRadius: 0, endCenter: c, endRadius: bb.width * 0.54, options: [.drawsAfterEndLocation])
+            ctx.drawRadialGradient(g, startCenter: c, startRadius: 0,
+                                   endCenter: c, endRadius: bb.width * 0.54, options: [.drawsAfterEndLocation])
             ctx.restoreGState()
         }
-        // 3. Soft stuffed-plush lower cozy shadow
-        let sh = CGPoint(x: bb.maxX - bb.width * 0.14, y: bb.minY + bb.height * 0.94)
-        if let g = CGGradient(colorsSpace: rgbColorSpace,
-                              colors: [liveAlpha(pal.bottom, 0.40), liveAlpha(pal.bottom, 0.0)] as CFArray,
-                              locations: [0.0, 1.0]) {
-            ctx.saveGState()
-            ctx.translateBy(x: sh.x, y: sh.y)
-            ctx.scaleBy(x: 1.0, y: 0.72)
-            ctx.drawRadialGradient(g, startCenter: .zero, startRadius: 0, endCenter: .zero, endRadius: bb.width * 0.55, options: [])
-            ctx.restoreGState()
-        }
-        // 4. 3D-anchored rich wool fleece nap texture (rotates/shifts in 3D with headYaw & headPitch!)
-        drawPlushGrainOverlay(in: ctx, rect: bb, offset: surfaceOffset, scaleX: surfaceScaleX, scaleY: surfaceScaleY, alpha: 0.84)
+
+        // 5. 3D-anchored plush wool fleece nap texture (rotates/shifts in 3D with headYaw & headPitch!)
+        drawPlushGrainOverlay(in: ctx, rect: bb, offset: surfaceOffset, scaleX: surfaceScaleX, scaleY: surfaceScaleY, alpha: 0.78)
         ctx.restoreGState()
     }
 
     // MARK: Body
 
-    /// Sampled boundary points + outward normals of the squat plush ball (shared by path & outward fur fringe).
+    /// Sampled boundary points + outward normals of the plump cotton-stuffed round ball.
     private static func liveBallSamples(topY: CGFloat, bottomY: CGFloat, w: CGFloat, lieS: CGFloat, count: Int) -> [(pt: CGPoint, n: CGPoint)] {
         let h = bottomY - topY
-        let cy = topY + h * (0.46 + lieS * 0.06)
+        // Fuller, rounder stuffed-ball equator (`0.50` awake, gently settles to `0.54` when napping)
+        let cy = topY + h * (0.50 + lieS * 0.04)
         let hUp = cy - topY, hLo = bottomY - cy
-        let wUp = w * (0.97 - lieS * 0.05), wLo = w
+        let wUp = w * (0.99 - lieS * 0.03), wLo = w
         var out: [(pt: CGPoint, n: CGPoint)] = []
         out.reserveCapacity(count)
         for i in 0..<count {
@@ -791,7 +826,7 @@ extension CatRenderer {
         return out
     }
 
-    /// Gently fluffy organic plush ball contour (fine short-pile micro-fuzz edge, plump round silhouette).
+    /// Plump, ultra-round cotton-stuffed ball contour (ultra-delicate micro-fuzz so it looks tightly stuffed & round, never lumpy).
     private static func liveBallPath(topY: CGFloat, bottomY: CGFloat, w: CGFloat, lieS: CGFloat) -> CGPath {
         let n = 96
         let samples = liveBallSamples(topY: topY, bottomY: bottomY, w: w, lieS: lieS, count: n)
@@ -799,8 +834,8 @@ extension CatRenderer {
         var pts: [CGPoint] = []
         pts.reserveCapacity(n)
         for (i, s) in samples.enumerated() {
-            let fuzz = 0.55 + 0.35 * sin(CGFloat(i) * 2.7 + 0.4) + 0.25 * cos(CGFloat(i) * 5.3)
-            let bump = (i % 2 == 0) ? (0.42 + fuzz * 0.34) : -(0.12 + fuzz * 0.10)
+            let fuzz = 0.50 + 0.30 * sin(CGFloat(i) * 2.7 + 0.4) + 0.20 * cos(CGFloat(i) * 5.3)
+            let bump = (i % 2 == 0) ? (0.16 + fuzz * 0.14) : -(0.05 + fuzz * 0.04)
             pts.append(CGPoint(x: s.pt.x + s.n.x * bump, y: s.pt.y + s.n.y * bump))
         }
         let mid0 = CGPoint(x: (pts[n - 1].x + pts[0].x) * 0.5, y: (pts[n - 1].y + pts[0].y) * 0.5)
@@ -814,8 +849,7 @@ extension CatRenderer {
         return p
     }
 
-    /// Seated Bubu: one squat soft stuffed-plush ball bridging the crown to just behind the keyboard.
-    /// Plush fleece nap & seams rotate in 3D with `headYaw` / `headPitch`; fuzzy micro-fur softens the perimeter.
+    /// Seated Bubu: plump cotton-stuffed round plush ball bridging the crown to just behind the keyboard.
     static func drawLiveMojoSilhouette(in ctx: CGContext, seatX: CGFloat, seatY: CGFloat, head: CGPoint,
                                        physics: CatPhysics, skin: SkinSpec, outlineOnly: Bool) {
         let lieS = smoothstep(0.0, 1.0, max(0, min(1, physics.lieIntensity.value)))
@@ -824,9 +858,9 @@ extension CatRenderer {
         let sx = (1.0 + (1.0 - squash) * KuroRig.squashWiden) * (1.0 + lieS * 0.08)
         let breath = physics.breathingOffset * (1.0 - lieS)
         let hs = skin.shape.headScale
-        let w = 58.0 * hs * (1.0 + lieS * 0.10) / sx
-        let ballH = (95.0 - lieS * 23.0) * hs
-        let topY = ((head.y - seatY) - (47.0 - lieS * 11.0) * hs + breath * 0.5) / max(0.3, sy)
+        let w = 57.5 * hs * (1.0 + lieS * 0.09) / sx
+        let ballH = (99.0 - lieS * 23.0) * hs
+        let topY = ((head.y - seatY) - (50.0 - lieS * 11.0) * hs + breath * 0.5) / max(0.3, sy)
         let botY = topY + ballH / max(0.3, sy)
         let path = liveBallPath(topY: topY, bottomY: botY, w: w, lieS: lieS)
 
@@ -953,19 +987,28 @@ extension CatRenderer {
             ctx.saveGState()
             ctx.addPath(path)
             ctx.clip()
-            if let g = liveGrad([pal.leaf[0], pal.leaf[1], pal.leaf[2]], [0.0, 0.56, 1.0]) {
-                ctx.drawLinearGradient(g, start: CGPoint(x: -l.hw, y: -l.len), end: CGPoint(x: l.hw * 0.65, y: 0), options: [])
+            // Puffy cotton-stuffed 3D radial shading inside each leaf lobe (like the plump stuffed leaves in mojo_02.jpg!)
+            ctx.setFillColor(pal.leaf[2])
+            ctx.fill(CGRect(x: -l.hw * 1.4, y: -l.len - 2, width: l.hw * 2.8, height: l.len + 6))
+            if let g = CGGradient(colorsSpace: rgbColorSpace,
+                                  colors: [pal.leaf[0], pal.leaf[0], pal.leaf[1], pal.leaf[2]] as CFArray,
+                                  locations: [0.0, 0.25, 0.68, 1.0]) {
+                ctx.saveGState()
+                ctx.translateBy(x: 0, y: -l.len * 0.52)
+                ctx.scaleBy(x: 1.0, y: (l.len * 0.52) / max(1, l.hw))
+                ctx.drawRadialGradient(g, startCenter: CGPoint(x: -l.hw * 0.22, y: -l.hw * 0.28), startRadius: 0,
+                                       endCenter: .zero, endRadius: l.hw * 1.25, options: [.drawsAfterEndLocation])
+                ctx.restoreGState()
             }
-            // Soft grazing velvet rim along the upper/outer leaf edge (no plastic gloss!)
-            if let g = liveGrad([NSColor.white.withAlphaComponent(0.20).cgColor, NSColor.white.withAlphaComponent(0.0).cgColor], [0.0, 0.42]) {
-                ctx.drawLinearGradient(g, start: CGPoint(x: -l.hw, y: -l.len), end: CGPoint(x: l.hw * 0.5, y: -l.len * 0.18), options: [])
-            }
-            // Soft fold shadow along the lower right edge
-            if let g = liveGrad([liveAlpha(pal.leaf[2], 0.0), liveAlpha(pal.leaf[2], 0.48)], [0.55, 1.0]) {
-                ctx.drawLinearGradient(g, start: CGPoint(x: -l.hw, y: -l.len * 0.3), end: CGPoint(x: l.hw, y: -l.len * 0.3), options: [])
+            // Soft matte cotton puff glow on the upper lobe
+            if let g = CGGradient(colorsSpace: rgbColorSpace,
+                                  colors: [NSColor.white.withAlphaComponent(0.16).cgColor, NSColor.white.withAlphaComponent(0.0).cgColor] as CFArray,
+                                  locations: [0.0, 1.0]) {
+                ctx.drawRadialGradient(g, startCenter: CGPoint(x: -l.hw * 0.20, y: -l.len * 0.62), startRadius: 0,
+                                       endCenter: CGPoint(x: -l.hw * 0.20, y: -l.len * 0.62), endRadius: l.hw * 0.95, options: [])
             }
             // Plush wool fleece grain locked in THIS leaf's local rotated frame (moves/twitches 100% with the leaf!)
-            drawPlushGrainOverlay(in: ctx, rect: CGRect(x: -l.hw * 1.25, y: -l.len - 2, width: l.hw * 2.5, height: l.len + 6), alpha: 0.84)
+            drawPlushGrainOverlay(in: ctx, rect: CGRect(x: -l.hw * 1.25, y: -l.len - 2, width: l.hw * 2.5, height: l.len + 6), alpha: 0.78)
             ctx.restoreGState()
             // Soft velvety feathering along the exact scalloped leaf edge (zero spiky stray dashes!)
             drawSoftPlushEdge(in: ctx, path: path, edgeCol: pal.leaf[1], rimWidth: 1.35)
@@ -1268,15 +1311,21 @@ extension CatRenderer {
         }
         ctx.restoreGState()
 
-        // round fuzzy paw (matte plush fleece locked to paw center — zero plastic gloss!)
+        // round puffy cotton paw (spherical 3D radial cushion shading + plush fleece locked to paw center)
         let pawIn = paw.insetBy(dx: paw.width * 0.06, dy: paw.height * 0.06)
         ctx.saveGState()
         ctx.addPath(CGPath(ellipseIn: paw, transform: nil))
         ctx.clip()
-        if let g = liveGrad([pal.top, pal.mid, pal.bottom], [0.0, 0.65, 1.0]) {
-            ctx.drawLinearGradient(g, start: CGPoint(x: paw.midX, y: paw.minY), end: CGPoint(x: paw.midX, y: paw.maxY), options: [])
+        ctx.setFillColor(pal.bottom)
+        ctx.fill(paw)
+        if let g = CGGradient(colorsSpace: rgbColorSpace,
+                              colors: [pal.top, pal.top, pal.mid, pal.bottom] as CFArray,
+                              locations: [0.0, 0.25, 0.68, 1.0]) {
+            let pc = CGPoint(x: paw.midX, y: paw.midY)
+            ctx.drawRadialGradient(g, startCenter: CGPoint(x: pc.x - paw.width * 0.14, y: pc.y - paw.height * 0.18),
+                                   startRadius: 0, endCenter: pc, endRadius: max(paw.width, paw.height) * 0.60, options: [.drawsAfterEndLocation])
         }
-        drawPlushGrainOverlay(in: ctx, rect: paw, offset: .zero, alpha: 0.76)
+        drawPlushGrainOverlay(in: ctx, rect: paw, offset: .zero, alpha: 0.72)
         ctx.restoreGState()
         // paw edge: a soft darker rim only (no ink)
         ctx.saveGState()
@@ -1314,8 +1363,8 @@ extension CatRenderer {
             let s = sin(th), c = cos(th)
             let tDown = (1.0 - c) * 0.5 // 0 at top, 1 at bottom
             let cx = head.x + lag * tDown
-            let fuzz = 0.55 + 0.35 * sin(CGFloat(i) * 2.7 + 0.4) + 0.25 * cos(CGFloat(i) * 5.3)
-            let bump = (i % 2 == 0) ? (0.38 + fuzz * 0.32) : -(0.12 + fuzz * 0.10)
+            let fuzz = 0.50 + 0.30 * sin(CGFloat(i) * 2.7 + 0.4) + 0.20 * cos(CGFloat(i) * 5.3)
+            let bump = (i % 2 == 0) ? (0.16 + fuzz * 0.14) : -(0.05 + fuzz * 0.04)
             pts.append(CGPoint(x: cx + s * (rx + bump), y: midY - c * (ry + bump)))
         }
         let p = CGMutablePath()
