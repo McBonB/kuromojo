@@ -710,10 +710,10 @@ extension CatRenderer {
     }
 
     /// Matte soft stuffed-plush fill inside `path`: powdery diffuse plush shading + soft backlit peach-fuzz rim +
-    /// 3D-anchored fleece nap texture + subtle plush stuffing seam. ZERO glossy plastic look!
+    /// 3D-anchored fleece nap texture. ZERO glossy plastic look, ZERO seam lines!
     private static func liveVelvet(in ctx: CGContext, path: CGPath, pal: LiveMojoPalette, shadow: Bool = true,
                                    surfaceOffset: CGPoint = .zero, surfaceScaleX: CGFloat = 1.0,
-                                   surfaceScaleY: CGFloat = 1.0, showSeams: Bool = false) {
+                                   surfaceScaleY: CGFloat = 1.0) {
         let bb = path.boundingBox
         if bb.width < 1 || bb.height < 1 { return }
         if shadow {
@@ -763,25 +763,7 @@ extension CatRenderer {
             ctx.drawRadialGradient(g, startCenter: .zero, startRadius: 0, endCenter: .zero, endRadius: bb.width * 0.55, options: [])
             ctx.restoreGState()
         }
-        // 4. Subtle 3D-moving plush panel seam curves (like the real STAYREAL stuffed ball panels in mojo_02.jpg!)
-        if showSeams {
-            ctx.saveGState()
-            ctx.setShadow(offset: .zero, blur: 1.6, color: liveAlpha(pal.bottom, 0.22))
-            ctx.setStrokeColor(liveAlpha(pal.bottom, 0.12))
-            ctx.setLineWidth(1.6)
-            ctx.setLineCap(.round)
-            for side: CGFloat in [-1.0, 1.0] {
-                let topX = bb.midX + surfaceOffset.x * 0.55 + side * bb.width * 0.06
-                let midX = bb.midX + surfaceOffset.x * 0.90 + side * bb.width * 0.30 * surfaceScaleX
-                let botX = bb.midX + surfaceOffset.x * 0.55 + side * bb.width * 0.18 * surfaceScaleX
-                ctx.move(to: CGPoint(x: topX, y: bb.minY + 3.0))
-                ctx.addQuadCurve(to: CGPoint(x: botX, y: bb.maxY - 6.0),
-                                 control: CGPoint(x: midX, y: bb.midY + surfaceOffset.y * 0.5))
-                ctx.strokePath()
-            }
-            ctx.restoreGState()
-        }
-        // 5. 3D-anchored rich wool fleece nap texture (rotates/shifts in 3D with headYaw & headPitch!)
+        // 4. 3D-anchored rich wool fleece nap texture (rotates/shifts in 3D with headYaw & headPitch!)
         drawPlushGrainOverlay(in: ctx, rect: bb, offset: surfaceOffset, scaleX: surfaceScaleX, scaleY: surfaceScaleY, alpha: 0.84)
         ctx.restoreGState()
     }
@@ -869,7 +851,7 @@ extension CatRenderer {
         } else {
             let pal = livePalette(skin)
             liveVelvet(in: ctx, path: path, pal: pal, shadow: false,
-                       surfaceOffset: surfOffset, surfaceScaleX: surfScaleX, surfaceScaleY: surfScaleY, showSeams: true)
+                       surfaceOffset: surfOffset, surfaceScaleX: surfScaleX, surfaceScaleY: surfScaleY)
             // Soft fuzzy plush rim feathering along the exact micro-fluff contour (no spiky hairs!)
             drawSoftPlushEdge(in: ctx, path: path, edgeCol: pal.mid, rimWidth: 1.5 / max(0.7, min(sx, sy)))
         }
@@ -1359,7 +1341,7 @@ extension CatRenderer {
         ctx.translateBy(x: -head.x, y: -head.y)
         liveVelvet(in: ctx, path: path, pal: pal, shadow: false,
                    surfaceOffset: surfProj, surfaceScaleX: max(0.72, cos(yawRad * 0.65)),
-                   surfaceScaleY: max(0.78, cos(pitchRad * 0.55)), showSeams: true)
+                   surfaceScaleY: max(0.78, cos(pitchRad * 0.55)))
         drawSoftPlushEdge(in: ctx, path: path, edgeCol: pal.mid, rimWidth: 1.5)
         ctx.restoreGState()
     }
