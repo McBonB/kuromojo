@@ -5787,7 +5787,12 @@ enum CatRenderer {
         let idleBotY: CGFloat = skin.isLiveMojo
             ? seatY + 4.0 + lieS * 6.0
             : max(max(leftIdleTop.y, rightIdleTop.y) + 14.0, (seatY + 12.0 + (armLen - 1.0) * 16.0) + lieS * 12.0)
-        let idleAlpha: CGFloat = 1.0 - smoothstep(0.48, 0.78, lieS)
+        // Live MOJO plush: tuck/hide arms cleanly as the doll flops sideways onto the keyboard while dizzy.
+        let liveDizzy = skin.isLiveMojo ? max(0, min(1, physics.dizzyIntensity.value)) : 0
+        if skin.isLiveMojo && liveDizzy >= 0.55 { return }
+        let dizzyFade: CGFloat = skin.isLiveMojo ? (1.0 - smoothstep(0.40, 0.55, liveDizzy)) : 1.0
+        let idleAlpha: CGFloat = (1.0 - smoothstep(0.48, 0.78, lieS)) * dizzyFade
+        if outlineOnly && skin.isLiveMojo && liveDizzy > 0.46 { return }
         let elbowFlare = (armLen - 1.0) * 18.0
 
         // Unified 2-forepaw solver for password privacy-cover / shy-peek (never 4 paws!)

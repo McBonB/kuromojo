@@ -1841,6 +1841,12 @@
   function drawArms(ctx, seatX, seatY, state, pal, outlineOnly, holdingGamepad) {
     var lieS = smoothstep(0, 1, clamp(state.lieIntensity || 0, 0, 1));
     if (lieS > 0.76) return;
+    var dizzy = clamp(state.dizzyIntensity || 0, 0, 1);
+    if (dizzy >= 0.48) return;
+    var dizzyFade = 1 - smoothstep(0.34, 0.48, dizzy);
+    if (outlineOnly && dizzy > 0.40) return;
+    ctx.save();
+    if (!outlineOnly && dizzyFade < 0.999) ctx.globalAlpha *= dizzyFade;
     var shX = 34.5;
     var sy = seatY - 22 + lieS * 10;
     var ls = { x: seatX - shX, y: sy };
@@ -1856,6 +1862,7 @@
     var rMid = { x: (rs.x + rTip.x) * 0.5 + (rActive ? 6 : 6), y: (rs.y + rTip.y) * 0.5 - (rActive ? 5 : 0) };
     drawPlushArm(ctx, ls, lMid, lTip, 17.5, 14.2, pal, outlineOnly);
     drawPlushArm(ctx, rs, rMid, rTip, 17.5, 14.2, pal, outlineOnly);
+    ctx.restore();
   }
 
   // ---- Straight Cylindrical Mayday Concert Lightstick + Blue-Sea Halo + Stars & Notes ----
