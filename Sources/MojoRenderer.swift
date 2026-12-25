@@ -1167,28 +1167,34 @@ extension CatRenderer {
 
     // MARK: Scruff lift
 
-    /// Chubby round radish (half-width 48, ≈112 tall) hanging from the scruff: wide rounded crown around the head,
-    /// plump body, rounded tip — never a thin carrot.
+    /// Pure smooth plump oval ball when lifted by the leaves — Bubu's essence is a round plush ball
+    /// gently stretched vertically by gravity (zero waist pinch, zero flat horizontal bottom shelf).
     static func liveMojoScruffPath(head: CGPoint, rumpX: CGFloat, bottomY: CGFloat, hipLagX: CGFloat, startle: CGFloat) -> CGPath {
-        let top = head.y - 46.0
-        let w = 53.0 - startle * 2.0
-        let bot = min(bottomY, head.y + 72.0)
-        let h = bot - top
+        let top = head.y - 45.0
+        let bot = min(bottomY, head.y + 62.0)
+        let rx = 52.0 - startle * 1.5
+        let midY = (top + bot) * 0.5
+        let ryUp = midY - top
+        let ryDn = bot - midY
+        let k: CGFloat = 0.5523
+        let lag = (rumpX - head.x) * 0.35 + hipLagX * 0.10
+        let midX = head.x + lag * 0.45
+        let botX = head.x + lag
+
         let p = CGMutablePath()
-        let cheekY = top + h * 0.48
         p.move(to: CGPoint(x: head.x, y: top))
-        p.addCurve(to: CGPoint(x: head.x + w, y: cheekY),
-                   control1: CGPoint(x: head.x + w * 0.62, y: top), control2: CGPoint(x: head.x + w, y: cheekY - h * 0.30))
-        p.addCurve(to: CGPoint(x: rumpX + w * 0.76, y: bot - h * 0.14),
-                   control1: CGPoint(x: head.x + w * 0.98 + hipLagX * 0.5, y: cheekY + h * 0.20), control2: CGPoint(x: rumpX + w * 0.78, y: bot - h * 0.30))
-        p.addCurve(to: CGPoint(x: rumpX, y: bot),
-                   control1: CGPoint(x: rumpX + w * 0.76, y: bot - h * 0.04), control2: CGPoint(x: rumpX + w * 0.40, y: bot))
-        p.addCurve(to: CGPoint(x: rumpX - w * 0.76, y: bot - h * 0.14),
-                   control1: CGPoint(x: rumpX - w * 0.40, y: bot), control2: CGPoint(x: rumpX - w * 0.76, y: bot - h * 0.04))
-        p.addCurve(to: CGPoint(x: head.x - w, y: cheekY),
-                   control1: CGPoint(x: rumpX - w * 0.78, y: bot - h * 0.30), control2: CGPoint(x: head.x - w * 0.98 + hipLagX * 0.5, y: cheekY + h * 0.20))
+        p.addCurve(to: CGPoint(x: midX + rx, y: midY),
+                   control1: CGPoint(x: head.x + rx * k, y: top),
+                   control2: CGPoint(x: midX + rx, y: midY - ryUp * k))
+        p.addCurve(to: CGPoint(x: botX, y: bot),
+                   control1: CGPoint(x: midX + rx, y: midY + ryDn * k),
+                   control2: CGPoint(x: botX + rx * k, y: bot))
+        p.addCurve(to: CGPoint(x: midX - rx, y: midY),
+                   control1: CGPoint(x: botX - rx * k, y: bot),
+                   control2: CGPoint(x: midX - rx, y: midY + ryDn * k))
         p.addCurve(to: CGPoint(x: head.x, y: top),
-                   control1: CGPoint(x: head.x - w, y: cheekY - h * 0.30), control2: CGPoint(x: head.x - w * 0.62, y: top))
+                   control1: CGPoint(x: midX - rx, y: midY - ryUp * k),
+                   control2: CGPoint(x: head.x - rx * k, y: top))
         p.closeSubpath()
         return p
     }
