@@ -897,45 +897,51 @@ extension CatRenderer {
 
     // MARK: Top accessory (oversized three-leaf crown)
 
-    /// Authentic STAYREAL radish-sprout leaf (`缨子`): tiny pinched narrow stem touching the head, swelling upward
-    /// into a plump, broad, completely rounded cotton-stuffed paddle top (NEVER wide at bottom or pointy at top!).
+    /// Authentic STAYREAL radish-sprout leaf (`缨子`, calibrated to official STAYREAL photos):
+    /// - Slim, visibly pinched stem neck (`0 .. -0.28 * len`) so the contact point touching the head is tiny.
+    /// - Balloons dramatically upward (`-0.35 .. -1.0 * len`) into a BIG, wide, plump, completely rounded cotton paddle!
     private static func liveLeafPath(len: CGFloat, hw: CGFloat) -> CGPath {
         let p = CGMutablePath()
-        p.move(to: CGPoint(x: -hw * 0.15, y: 2.0))
-        // Right side: narrow pinched neck -> gentle organic swell -> broad plump rounded paddle top
-        p.addCurve(to: CGPoint(x: hw * 0.48, y: -len * 0.30),
-                   control1: CGPoint(x: hw * 0.14, y: -len * 0.06),
-                   control2: CGPoint(x: hw * 0.30, y: -len * 0.18))
-        p.addCurve(to: CGPoint(x: hw * 1.06, y: -len * 0.68),
-                   control1: CGPoint(x: hw * 0.78, y: -len * 0.42),
-                   control2: CGPoint(x: hw * 1.12, y: -len * 0.52))
-        // Broad, completely rounded plush dome across the top (zero pointy tip!)
+        p.move(to: CGPoint(x: -hw * 0.10, y: 1.5))
+        // Right side: stays slender through the pinched neck, then swells out big & plump toward a broad round dome
+        p.addCurve(to: CGPoint(x: hw * 0.28, y: -len * 0.26),
+                   control1: CGPoint(x: hw * 0.12, y: -len * 0.08),
+                   control2: CGPoint(x: hw * 0.16, y: -len * 0.18))
+        p.addCurve(to: CGPoint(x: hw * 1.08, y: -len * 0.66),
+                   control1: CGPoint(x: hw * 0.56, y: -len * 0.36),
+                   control2: CGPoint(x: hw * 1.14, y: -len * 0.46))
+        // Huge broad semicircular rounded dome across the top (100% round cotton paddle, zero pointiness!)
         p.addCurve(to: CGPoint(x: 0.0, y: -len),
-                   control1: CGPoint(x: hw * 1.00, y: -len * 0.90),
-                   control2: CGPoint(x: hw * 0.56, y: -len))
-        // Left side mirror: broad rounded dome -> plump lobe -> narrow pinched neck
-        p.addCurve(to: CGPoint(x: -hw * 1.06, y: -len * 0.68),
-                   control1: CGPoint(x: -hw * 0.56, y: -len),
-                   control2: CGPoint(x: -hw * 1.00, y: -len * 0.90))
-        p.addCurve(to: CGPoint(x: -hw * 0.48, y: -len * 0.30),
-                   control1: CGPoint(x: -hw * 1.12, y: -len * 0.52),
-                   control2: CGPoint(x: -hw * 0.78, y: -len * 0.42))
-        p.addCurve(to: CGPoint(x: -hw * 0.15, y: 2.0),
-                   control1: CGPoint(x: -hw * 0.30, y: -len * 0.18),
-                   control2: CGPoint(x: -hw * 0.14, y: -len * 0.06))
+                   control1: CGPoint(x: hw * 1.06, y: -len * 0.90),
+                   control2: CGPoint(x: hw * 0.64, y: -len))
+        // Left side mirror
+        p.addCurve(to: CGPoint(x: -hw * 1.08, y: -len * 0.66),
+                   control1: CGPoint(x: -hw * 0.64, y: -len),
+                   control2: CGPoint(x: -hw * 1.06, y: -len * 0.90))
+        p.addCurve(to: CGPoint(x: -hw * 0.28, y: -len * 0.26),
+                   control1: CGPoint(x: -hw * 1.14, y: -len * 0.46),
+                   control2: CGPoint(x: -hw * 0.56, y: -len * 0.36))
+        p.addCurve(to: CGPoint(x: -hw * 0.10, y: 1.5),
+                   control1: CGPoint(x: -hw * 0.16, y: -len * 0.18),
+                   control2: CGPoint(x: -hw * 0.12, y: -len * 0.08))
         p.closeSubpath()
         return p
     }
 
     /// Big springy three-leaf STAYREAL sprout with authentic cat-ear 3D physics:
-    /// - All three leaves converge into a tiny pinched root touching the head, then fan out into wide rounded paddles.
+    /// - All three leaves pinch into one tiny narrow neck sitting RIGHT on top of the crown (never buried wide!),
+    ///   then balloon outward into huge plump rounded cotton leaves spanning ~85% of the head width.
     /// - `earFold` flattens the side leaves outward like airplane cat ears (petted / angry / sleepy).
     /// - `earTwitch` flicks each leaf asymmetrically on clicks, keystrokes and idle ear twitches.
     static func drawLiveMojoTopAccessory(in ctx: CGContext, center: CGPoint, physics: CatPhysics, skin: SkinSpec, outlineOnly: Bool,
                                          yawRad: CGFloat, pitchRad: CGFloat, fold: CGFloat, twitch: CGFloat) {
         let pal = livePalette(skin)
         let lieS = smoothstep(0.0, 1.0, max(0, min(1, physics.lieIntensity.value)))
-        let crownY: CGFloat = -45.5 + lieS * 12.0
+        let scruff = max(0.0, min(1.0, physics.scruffDrag.value))
+        // Slightly compact while lifted near canvas top (y≈94) so giant leaves never clip off the upper edge
+        let liftScale: CGFloat = 1.0 - scruff * 0.22
+        // Seat the pinched root right at the crown edge (`-49.5` awake) so the slender stem waist is clearly visible!
+        let crownY: CGFloat = (-49.5 + scruff * 4.5) + lieS * 12.0
         let foldOut = max(0.0, min(1.2, fold))
         let breatheSway = sin(physics.time * 3.1) * 0.035
 
@@ -945,24 +951,24 @@ extension CatRenderer {
             let len: CGFloat
             let hw: CGFloat
         }
-        // Tight pinched root at the crown (minimal head contact area, fanning wide toward rounded tops!)
-        let leftBase = projectHead3D(x: -2.2, y: crownY + 1.5, z: -2.0, yawRad: yawRad, pitchRad: pitchRad).pt
-        let rightBase = projectHead3D(x: 2.2, y: crownY + 1.5, z: -2.0, yawRad: yawRad, pitchRad: pitchRad).pt
-        let midBase = projectHead3D(x: 0.0, y: crownY + 0.5, z: -0.5, yawRad: yawRad, pitchRad: pitchRad).pt
-        let stemBase = projectHead3D(x: 0.0, y: crownY + 2.5, z: -2.0, yawRad: yawRad, pitchRad: pitchRad).pt
+        // Single tiny pinched contact point at the crown center (minimal head contact!)
+        let leftBase = projectHead3D(x: -1.4, y: crownY + 2.0, z: -1.8, yawRad: yawRad, pitchRad: pitchRad).pt
+        let rightBase = projectHead3D(x: 1.4, y: crownY + 2.0, z: -1.8, yawRad: yawRad, pitchRad: pitchRad).pt
+        let midBase = projectHead3D(x: 0.0, y: crownY + 1.5, z: -0.4, yawRad: yawRad, pitchRad: pitchRad).pt
+        let stemBase = projectHead3D(x: 0.0, y: crownY + 2.8, z: -1.8, yawRad: yawRad, pitchRad: pitchRad).pt
 
-        let leftRot = -(0.78 + foldOut * 0.42) + twitch * 2.8 + breatheSway
-        let rightRot = +(0.78 + foldOut * 0.42) - twitch * 2.4 - sin(physics.time * 3.1 + 0.8) * 0.035
+        let leftRot = -(0.82 + foldOut * 0.42) + twitch * 2.8 + breatheSway
+        let rightRot = +(0.82 + foldOut * 0.42) - twitch * 2.4 - sin(physics.time * 3.1 + 0.8) * 0.035
         let midRot = twitch * 1.15 + yawRad * 0.22 + sin(physics.time * 2.6) * 0.025
 
-        // Draw far side leaf first when turning head so 3D depth ordering stays authentic!
-        let leftLeaf = LeafSpec(base: leftBase, rot: leftRot, len: 43.0 * (1.0 - foldOut * 0.08), hw: 13.8)
-        let rightLeaf = LeafSpec(base: rightBase, rot: rightRot, len: 43.0 * (1.0 - foldOut * 0.08), hw: 13.8)
-        let midLeaf = LeafSpec(base: midBase, rot: midRot, len: 47.0 * (1.0 - foldOut * 0.14), hw: 14.8)
+        // Big, plump, unmistakably oversized STAYREAL radish leaves!
+        let leftLeaf = LeafSpec(base: leftBase, rot: leftRot, len: 53.0 * liftScale * (1.0 - foldOut * 0.08), hw: 18.2 * liftScale)
+        let rightLeaf = LeafSpec(base: rightBase, rot: rightRot, len: 53.0 * liftScale * (1.0 - foldOut * 0.08), hw: 18.2 * liftScale)
+        let midLeaf = LeafSpec(base: midBase, rot: midRot, len: 57.0 * liftScale * (1.0 - foldOut * 0.12), hw: 19.4 * liftScale)
         let orderedLeaves: [LeafSpec] = yawRad >= 0 ? [rightLeaf, leftLeaf, midLeaf] : [leftLeaf, rightLeaf, midLeaf]
 
         let stem = CGMutablePath()
-        stem.addRect(CGRect(x: -2.4, y: -5.0, width: 4.8, height: 7.5))
+        stem.addRoundedRect(in: CGRect(x: -5.2, y: -9.5, width: 10.4, height: 11.5), cornerWidth: 3.2, cornerHeight: 3.2)
 
         if outlineOnly {
             guard whiteOutlineEnabled() else { return }
