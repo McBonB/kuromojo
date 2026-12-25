@@ -5806,9 +5806,9 @@ enum CatRenderer {
                                y: hc.y + sxH * headSin + syH * headCos)
             }
             let isPeek = (physics.pluginPrivacyStyle == 2)
-            // Live Bubu: the dropped headCentre is used as-is (≈ y 166); both chubby paws land on the big eyes.
-            let lEyeGoal = skin.isLiveMojo ? toHeadWorld(-12.5, -3.0, 27.5) : toHeadWorld(-16.8, -1.8, 27.5)
-            let rEyeGoal = skin.isLiveMojo ? toHeadWorld(12.5, -3.0, 27.5) : (isPeek ? toHeadWorld(21.5, 16.5, 27.5) : toHeadWorld(16.8, -1.8, 27.5))
+            // Live Bubu: face sits optically centred (`y: -5.5`); both chubby paws land right over the big eyes.
+            let lEyeGoal = skin.isLiveMojo ? toHeadWorld(-12.5, -10.5, 27.5) : toHeadWorld(-16.8, -1.8, 27.5)
+            let rEyeGoal = skin.isLiveMojo ? toHeadWorld(12.5, -10.5, 27.5) : (isPeek ? toHeadWorld(21.5, 16.5, 27.5) : toHeadWorld(16.8, -1.8, 27.5))
             let lStart = CGPoint(x: seatX - idleBotX, y: idleBotY)
             let rStart = CGPoint(x: seatX + idleBotX, y: idleBotY)
             let arc = sin(t * .pi) * 13.5
