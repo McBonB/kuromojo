@@ -898,47 +898,82 @@ extension CatRenderer {
 
     // MARK: Top accessory (oversized three-leaf crown)
 
-    /// Organic asymmetric STAYREAL radish-sprout leaf (`缨子`, 3 distinct variants so no two leaves are identical):
-    /// - Slim pinched stem neck (`0 .. -0.26 * len`) with tiny head contact.
-    /// - Balloons upward into a plump, broad, completely rounded cotton paddle with unique natural asymmetry per leaf.
+    /// 1:1 STAYREAL plush 3-wave scalloped radish leaf (`三波浪萝卜缨`):
+    /// - Tiny narrow pinched stalk at the crown (`±0.18 * hw`).
+    /// - Three unmistakable plump rounded waves (波浪) rising up BOTH sides (Wave 1 lower -> pinch ->
+    ///   Wave 2 widest middle -> pinch -> Wave 3 rounded plush dome cap), matching the official plush frond 1:1.
     private static func liveLeafPath(len: CGFloat, hw: CGFloat, variant: Int = 1) -> CGPath {
-        // Organic per-leaf asymmetry: left leaf fuller on outer-left, center tallest w/ gentle S-wave, right sleeker & perkier
-        let rBulge: CGFloat = (variant == 0) ? 0.96 : (variant == 2 ? 1.14 : 1.08)
-        let lBulge: CGFloat = (variant == 0) ? 1.15 : (variant == 2 ? 0.95 : 1.04)
-        let topShift: CGFloat = (variant == 0) ? -hw * 0.14 : (variant == 2 ? hw * 0.16 : hw * 0.05)
-        let rMidY: CGFloat = (variant == 1) ? -len * 0.62 : -len * 0.67
-        let lMidY: CGFloat = (variant == 1) ? -len * 0.70 : -len * 0.64
+        // Subtle organic per-leaf sway/offset (left, center, right) while keeping all 3 waves bold & unmistakable
+        let rScale: CGFloat = (variant == 0) ? 0.94 : (variant == 2 ? 1.05 : 1.00)
+        let lScale: CGFloat = (variant == 0) ? 1.06 : (variant == 2 ? 0.95 : 1.02)
+        let topShift: CGFloat = (variant == 0) ? -hw * 0.08 : (variant == 2 ? hw * 0.09 : 0.0)
+        let lYShift: CGFloat = (variant == 1) ? 0.02 : -0.015 // gentle organic stagger between left & right waves
+
+        func pt(_ nx: CGFloat, _ ny: CGFloat) -> CGPoint {
+            CGPoint(x: nx * hw, y: -ny * len)
+        }
 
         let p = CGMutablePath()
-        p.move(to: CGPoint(x: -hw * 0.10, y: 1.5))
-        // Right side: slender pinched neck -> organic asymmetric swell -> broad rounded dome
-        p.addCurve(to: CGPoint(x: hw * 0.28 * rBulge, y: -len * 0.26),
-                   control1: CGPoint(x: hw * 0.12, y: -len * 0.08),
-                   control2: CGPoint(x: hw * 0.16 * rBulge, y: -len * 0.18))
-        p.addCurve(to: CGPoint(x: hw * 1.06 * rBulge, y: rMidY),
-                   control1: CGPoint(x: hw * 0.56 * rBulge, y: -len * 0.36),
-                   control2: CGPoint(x: hw * 1.14 * rBulge, y: -len * 0.46))
-        // Broad completely rounded plush dome across the top
+        // Start at narrow pinched stalk base
+        p.move(to: CGPoint(x: -hw * 0.17, y: 1.8))
+        p.addQuadCurve(to: CGPoint(x: hw * 0.17, y: 1.8), control: CGPoint(x: 0, y: 3.0))
+
+        // ---- RIGHT EDGE going UP: stalk -> Wave 1 -> pinch 1 -> Wave 2 -> pinch 2 -> Wave 3 dome ----
+        // Stalk to Wave 1 (lower plump bump)
+        p.addCurve(to: pt(0.92 * rScale, 0.34),
+                   control1: pt(0.24 * rScale, 0.14),
+                   control2: pt(0.92 * rScale, 0.21))
+        // Wave 1 into Pinch 1 (clear scalloped valley)
+        p.addCurve(to: pt(0.66 * rScale, 0.48),
+                   control1: pt(0.92 * rScale, 0.43),
+                   control2: pt(0.66 * rScale, 0.43))
+        // Pinch 1 out to Wave 2 (widest middle wave)
+        p.addCurve(to: pt(1.12 * rScale, 0.63),
+                   control1: pt(0.66 * rScale, 0.53),
+                   control2: pt(1.12 * rScale, 0.53))
+        // Wave 2 into Pinch 2 (upper scalloped valley)
+        p.addCurve(to: pt(0.75 * rScale, 0.77),
+                   control1: pt(1.12 * rScale, 0.72),
+                   control2: pt(0.75 * rScale, 0.72))
+        // Pinch 2 up into Wave 3 (plump rounded top dome)
+        p.addCurve(to: pt(0.88 * rScale, 0.90),
+                   control1: pt(0.75 * rScale, 0.82),
+                   control2: pt(0.92 * rScale, 0.83))
         p.addCurve(to: CGPoint(x: topShift, y: -len),
-                   control1: CGPoint(x: hw * 1.04 * rBulge, y: -len * 0.90),
-                   control2: CGPoint(x: topShift + hw * 0.62, y: -len))
-        // Left side: asymmetric rounded dome -> plump lobe -> narrow pinched neck
-        p.addCurve(to: CGPoint(x: -hw * 1.06 * lBulge, y: lMidY),
-                   control1: CGPoint(x: topShift - hw * 0.62, y: -len),
-                   control2: CGPoint(x: -hw * 1.04 * lBulge, y: -len * 0.90))
-        p.addCurve(to: CGPoint(x: -hw * 0.28 * lBulge, y: -len * 0.26),
-                   control1: CGPoint(x: -hw * 1.14 * lBulge, y: -len * 0.46),
-                   control2: CGPoint(x: -hw * 0.56 * lBulge, y: -len * 0.36))
-        p.addCurve(to: CGPoint(x: -hw * 0.10, y: 1.5),
-                   control1: CGPoint(x: -hw * 0.16 * lBulge, y: -len * 0.18),
-                   control2: CGPoint(x: -hw * 0.12, y: -len * 0.08))
+                   control1: pt(0.84 * rScale, 0.97),
+                   control2: CGPoint(x: topShift + hw * 0.48, y: -len))
+
+        // ---- LEFT EDGE going DOWN: Wave 3 dome -> pinch 2 -> Wave 2 -> pinch 1 -> Wave 1 -> stalk ----
+        p.addCurve(to: pt(-0.88 * lScale, 0.90 + lYShift),
+                   control1: CGPoint(x: topShift - hw * 0.48, y: -len),
+                   control2: pt(-0.84 * lScale, 0.97 + lYShift))
+        // Wave 3 into Left Pinch 2
+        p.addCurve(to: pt(-0.74 * lScale, 0.76 + lYShift),
+                   control1: pt(-0.92 * lScale, 0.83 + lYShift),
+                   control2: pt(-0.74 * lScale, 0.81 + lYShift))
+        // Left Pinch 2 out to Left Wave 2 (widest middle wave)
+        p.addCurve(to: pt(-1.12 * lScale, 0.61 + lYShift),
+                   control1: pt(-0.74 * lScale, 0.71 + lYShift),
+                   control2: pt(-1.12 * lScale, 0.70 + lYShift))
+        // Left Wave 2 into Left Pinch 1
+        p.addCurve(to: pt(-0.65 * lScale, 0.46 + lYShift),
+                   control1: pt(-1.12 * lScale, 0.51 + lYShift),
+                   control2: pt(-0.65 * lScale, 0.51 + lYShift))
+        // Left Pinch 1 out to Left Wave 1 (lower plump bump)
+        p.addCurve(to: pt(-0.92 * lScale, 0.32 + lYShift),
+                   control1: pt(-0.65 * lScale, 0.41 + lYShift),
+                   control2: pt(-0.92 * lScale, 0.40 + lYShift))
+        // Left Wave 1 tapering back into narrow pinched stalk
+        p.addCurve(to: CGPoint(x: -hw * 0.17, y: 1.8),
+                   control1: pt(-0.92 * lScale, 0.19 + lYShift),
+                   control2: pt(-0.24 * lScale, 0.13))
         p.closeSubpath()
         return p
     }
 
-    /// Big springy three-leaf STAYREAL sprout with organic asymmetry + lively cat-ear 3D physics:
-    /// - Three distinct natural leaf shapes pinching into a tiny narrow neck on the crown.
-    /// - Amplified lively sway, ear-flick bounce on clicks/keystrokes, airplane `earFold`, and concert beat groove.
+    /// 1:1 STAYREAL upright-fanned three-wave radish leaf crown with lively cat-ear 3D physics:
+    /// - Three scalloped 3-wave plush fronds pinching into a tiny narrow stalk on the crown.
+    /// - Deep soft central plush tuck-fold + 3D overlap shadows + lively sway, ear-flick, airplane fold, and beat groove.
     static func drawLiveMojoTopAccessory(in ctx: CGContext, center: CGPoint, physics: CatPhysics, skin: SkinSpec, outlineOnly: Bool,
                                          yawRad: CGFloat, pitchRad: CGFloat, fold: CGFloat, twitch: CGFloat) {
         let pal = livePalette(skin)
@@ -957,29 +992,32 @@ extension CatRenderer {
             let hw: CGFloat
             let variant: Int
         }
-        // Single tiny pinched contact point at the crown center
-        let leftBase = projectHead3D(x: -1.4, y: crownY + 2.0, z: -1.8, yawRad: yawRad, pitchRad: pitchRad).pt
-        let rightBase = projectHead3D(x: 1.4, y: crownY + 2.0, z: -1.8, yawRad: yawRad, pitchRad: pitchRad).pt
-        let midBase = projectHead3D(x: 0.0, y: crownY + 1.5, z: -0.4, yawRad: yawRad, pitchRad: pitchRad).pt
-        let stemBase = projectHead3D(x: 0.0, y: crownY + 2.8, z: -1.8, yawRad: yawRad, pitchRad: pitchRad).pt
+        // Tight clustered crown stalk attachment (like official STAYREAL plush!)
+        let leftBase = projectHead3D(x: -2.4, y: crownY + 2.0, z: -2.2, yawRad: yawRad, pitchRad: pitchRad).pt
+        let midBase = projectHead3D(x: 0.0, y: crownY + 1.5, z: -0.6, yawRad: yawRad, pitchRad: pitchRad).pt
+        let rightBase = projectHead3D(x: 2.6, y: crownY + 2.0, z: 0.8, yawRad: yawRad, pitchRad: pitchRad).pt
+        let stemBase = projectHead3D(x: 0.0, y: crownY + 2.8, z: -1.6, yawRad: yawRad, pitchRad: pitchRad).pt
 
         // Generous, playful asynchronous sway + snappy cat-ear flicks + airplane fold + beat groove!
         let leftSway = sin(physics.time * 2.75) * 0.088 + sin(physics.time * 5.2 + 0.4) * 0.022
         let rightSway = -sin(physics.time * 2.45 + 1.05) * 0.095 - sin(physics.time * 4.8) * 0.022
         let midSway = sin(physics.time * 2.20 + 0.55) * 0.058
 
-        let leftRot = -(0.86 + foldOut * 0.54 + squashLag) + twitch * 4.5 + leftSway - musicBounce
-        let rightRot = +(0.78 + foldOut * 0.54 + squashLag) - twitch * 4.0 + rightSway + musicBounce
-        let midRot = 0.04 + twitch * 2.2 + yawRad * 0.28 + midSway + musicBounce * 0.65
+        // Upright STAYREAL carrot-tuft angles (~±28° at rest so all 3 wavy fronds read like the official doll,
+        // still fanning wide on airplane earFold / keystrokes / music!)
+        let leftRot = -(0.50 + foldOut * 0.52 + squashLag) + twitch * 4.5 + leftSway - musicBounce
+        let rightRot = +(0.46 + foldOut * 0.52 + squashLag) - twitch * 4.0 + rightSway + musicBounce
+        let midRot = -0.02 + twitch * 2.2 + yawRad * 0.28 + midSway + musicBounce * 0.65
 
-        // Three distinct organic proportions balanced for the trimmer plush ball
-        let leftLeaf = LeafSpec(base: leftBase, rot: leftRot, len: 48.0 * liftScale * (1.0 - foldOut * 0.07), hw: 16.6 * liftScale, variant: 0)
-        let rightLeaf = LeafSpec(base: rightBase, rot: rightRot, len: 52.0 * liftScale * (1.0 - foldOut * 0.07), hw: 15.8 * liftScale, variant: 2)
-        let midLeaf = LeafSpec(base: midBase, rot: midRot, len: 57.0 * liftScale * (1.0 - foldOut * 0.11), hw: 18.0 * liftScale, variant: 1)
-        let orderedLeaves: [LeafSpec] = yawRad >= 0 ? [rightLeaf, leftLeaf, midLeaf] : [leftLeaf, rightLeaf, midLeaf]
+        // Proportions calibrated to ref_leaves_zoom.png: tall 3-wave plush fronds (hw ≈ 14..16, len ≈ 52..60)
+        let leftLeaf = LeafSpec(base: leftBase, rot: leftRot, len: 52.0 * liftScale * (1.0 - foldOut * 0.07), hw: 14.5 * liftScale, variant: 0)
+        let midLeaf = LeafSpec(base: midBase, rot: midRot, len: 60.0 * liftScale * (1.0 - foldOut * 0.10), hw: 15.6 * liftScale, variant: 1)
+        let rightLeaf = LeafSpec(base: rightBase, rot: rightRot, len: 55.0 * liftScale * (1.0 - foldOut * 0.07), hw: 15.0 * liftScale, variant: 2)
+        // Layer back-to-front like official photo (left -> mid -> right when facing forward/right; flipped when looking left)
+        let orderedLeaves: [LeafSpec] = yawRad < -0.25 ? [rightLeaf, midLeaf, leftLeaf] : [leftLeaf, midLeaf, rightLeaf]
 
         let stem = CGMutablePath()
-        stem.addRoundedRect(in: CGRect(x: -5.2, y: -9.5, width: 10.4, height: 11.5), cornerWidth: 3.2, cornerHeight: 3.2)
+        stem.addRoundedRect(in: CGRect(x: -5.4, y: -9.5, width: 10.8, height: 11.5), cornerWidth: 3.2, cornerHeight: 3.2)
 
         if outlineOnly {
             guard whiteOutlineEnabled() else { return }
@@ -1011,46 +1049,69 @@ extension CatRenderer {
         ctx.fillPath()
         ctx.restoreGState()
 
-        for l in orderedLeaves {
+        for (idx, l) in orderedLeaves.enumerated() {
             let path = liveLeafPath(len: l.len, hw: l.hw, variant: l.variant)
             ctx.saveGState()
             ctx.translateBy(x: center.x + l.base.x, y: center.y + l.base.y)
             ctx.rotate(by: l.rot)
+
+            // Subtle 3D overlap shadow so front wavy fronds pop cleanly off rear fronds (like ref_leaves_zoom.png!)
+            if idx > 0 {
+                ctx.saveGState()
+                ctx.setShadow(offset: CGSize(width: -1.8, height: 1.5), blur: 3.8, color: liveAlpha(pal.leaf[2], 0.42))
+                ctx.setFillColor(pal.leaf[1])
+                ctx.addPath(path)
+                ctx.fillPath()
+                ctx.restoreGState()
+            }
+
             ctx.saveGState()
             ctx.addPath(path)
             ctx.clip()
-            // Puffy cotton-stuffed 3D radial shading inside each leaf lobe (like the plump stuffed leaves in mojo_02.jpg!)
+
+            // Rich plush leaf volume: sunlit upper-left ridge (`pal.leaf[0]`) -> vibrant mid (`pal.leaf[1]`) -> deep lower/right wrap (`pal.leaf[2]`)
             ctx.setFillColor(pal.leaf[2])
             ctx.fill(CGRect(x: -l.hw * 1.4, y: -l.len - 2, width: l.hw * 2.8, height: l.len + 6))
-            if let g = CGGradient(colorsSpace: rgbColorSpace,
-                                  colors: [pal.leaf[0], pal.leaf[0], pal.leaf[1], pal.leaf[2]] as CFArray,
-                                  locations: [0.0, 0.28, 0.70, 1.0]) {
-                ctx.saveGState()
-                ctx.translateBy(x: 0, y: -l.len * 0.64)
-                ctx.scaleBy(x: 1.0, y: (l.len * 0.42) / max(1, l.hw))
-                ctx.drawRadialGradient(g, startCenter: CGPoint(x: -l.hw * 0.22, y: -l.hw * 0.25), startRadius: 0,
-                                       endCenter: .zero, endRadius: l.hw * 1.35, options: [.drawsAfterEndLocation])
-                ctx.restoreGState()
+            if let g = liveGrad([pal.leaf[0], pal.leaf[1], pal.leaf[2]], [0.0, 0.56, 1.0]) {
+                ctx.drawLinearGradient(g,
+                                       start: CGPoint(x: -l.hw * 0.95, y: -l.len * 0.92),
+                                       end: CGPoint(x: l.hw * 1.05, y: -l.len * 0.08),
+                                       options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
             }
-            // Soft matte cotton puff glow on the wide rounded top lobe
+            // Soft pillowy cotton highlights on each of the 3 puffy wave ridges along the sunlit left side!
             if let g = CGGradient(colorsSpace: rgbColorSpace,
-                                  colors: [NSColor.white.withAlphaComponent(0.16).cgColor, NSColor.white.withAlphaComponent(0.0).cgColor] as CFArray,
+                                  colors: [NSColor.white.withAlphaComponent(0.18).cgColor, NSColor.white.withAlphaComponent(0.0).cgColor] as CFArray,
                                   locations: [0.0, 1.0]) {
-                ctx.drawRadialGradient(g, startCenter: CGPoint(x: -l.hw * 0.18, y: -l.len * 0.72), startRadius: 0,
-                                       endCenter: CGPoint(x: -l.hw * 0.18, y: -l.len * 0.72), endRadius: l.hw * 1.05, options: [])
+                for (wy, wr) in [(0.34, 0.58), (0.62, 0.72), (0.87, 0.68)] as [(CGFloat, CGFloat)] {
+                    let c = CGPoint(x: -l.hw * 0.36, y: -l.len * wy)
+                    ctx.drawRadialGradient(g, startCenter: c, startRadius: 0, endCenter: c, endRadius: l.hw * wr, options: [])
+                }
             }
-            // Plush wool fleece grain locked in THIS leaf's local rotated frame (moves/twitches 100% with the leaf!)
-            drawPlushGrainOverlay(in: ctx, rect: CGRect(x: -l.hw * 1.25, y: -l.len - 2, width: l.hw * 2.5, height: l.len + 6), alpha: 0.78)
-            ctx.restoreGState()
-            // Soft velvety feathering along the exact scalloped leaf edge (zero spiky stray dashes!)
-            drawSoftPlushEdge(in: ctx, path: path, edgeCol: pal.leaf[1], rimWidth: 1.35)
-            // Soft stuffed plush centre crease
-            ctx.setStrokeColor(liveAlpha(pal.leaf[2], 0.36))
-            ctx.setLineWidth(1.1)
+            // Iconic STAYREAL central recessed plush tuck-fold groove running from stalk up to ~78% height!
+            let crease = CGMutablePath()
+            crease.move(to: CGPoint(x: l.hw * 0.05, y: -l.len * 0.06))
+            crease.addQuadCurve(to: CGPoint(x: l.hw * 0.12, y: -l.len * 0.77),
+                                control: CGPoint(x: l.hw * 0.18, y: -l.len * 0.42))
+            ctx.saveGState()
+            ctx.setShadow(offset: CGSize(width: 0.8, height: 0.4), blur: 3.4, color: liveAlpha(pal.leaf[2], 0.75))
+            ctx.setStrokeColor(liveAlpha(pal.leaf[2], 0.55))
+            ctx.setLineWidth(3.0)
             ctx.setLineCap(.round)
-            ctx.move(to: CGPoint(x: 0, y: -4.0))
-            ctx.addQuadCurve(to: CGPoint(x: 0, y: -l.len * 0.80), control: CGPoint(x: 1.2, y: -l.len * 0.45))
+            ctx.addPath(crease)
             ctx.strokePath()
+            ctx.restoreGState()
+            ctx.setStrokeColor(liveAlpha(pal.leaf[2], 0.48))
+            ctx.setLineWidth(1.2)
+            ctx.setLineCap(.round)
+            ctx.addPath(crease)
+            ctx.strokePath()
+
+            // Plush wool fleece grain locked in THIS leaf's local rotated frame (moves/twitches 100% with the leaf!)
+            drawPlushGrainOverlay(in: ctx, rect: CGRect(x: -l.hw * 1.35, y: -l.len - 2, width: l.hw * 2.7, height: l.len + 6), alpha: 0.80)
+            ctx.restoreGState()
+
+            // Soft velvety feathering along the exact 3-wave scalloped contour
+            drawSoftPlushEdge(in: ctx, path: path, edgeCol: pal.leaf[1], rimWidth: 1.35)
             ctx.restoreGState()
         }
     }
