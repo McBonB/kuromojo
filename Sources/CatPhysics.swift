@@ -1529,15 +1529,17 @@ final class CatPhysics {
                 isCurrentlyPetting = false
                 petStrokeAccumulator = 0
             }
-        } else if (petHeadIntensity > 0.55 || petBodyIntensity > 0.55) {
+        } else if (petHeadIntensity > 0.32 || petBodyIntensity > 0.32) {
             petSparkleCooldown -= dt
             if petSparkleCooldown <= 0 {
-                petSparkleCooldown = 0.42
-                let sx = CatPhysics.seatAnchor.x + CGFloat.random(in: -44...44)
-                let sy = 88 + CGFloat.random(in: -14...18)
+                petSparkleCooldown = 0.20
+                let side: CGFloat = Bool.random() ? 1.0 : -1.0
+                let sx = CatPhysics.seatAnchor.x + side * CGFloat.random(in: 20...62)
+                let baseY: CGFloat = activeSkin.isLiveMojo ? 124 : 88
+                let sy = baseY + CGFloat.random(in: -18...16)
                 sparkles.append(PurrSparkle(
                     position: CGPoint(x: sx, y: sy),
-                    velocity: CGPoint(x: CGFloat.random(in: -10...10), y: -24),
+                    velocity: CGPoint(x: side * CGFloat.random(in: 4...14), y: -28),
                     isSleepZ: false
                 ))
             }

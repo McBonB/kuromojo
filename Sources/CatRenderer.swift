@@ -6444,7 +6444,7 @@ enum CatRenderer {
             let p = sp.age / sp.lifetime
             let alpha = sin(min(1.0, p) * .pi)
             ctx.saveGState()
-            ctx.setAlpha(alpha * 0.85)
+            ctx.setAlpha(min(1.0, alpha * 1.15))
             if sp.isSleepZ {
                 let attrs: [NSAttributedString.Key: Any] = [
                     .font: NSFont.systemFont(ofSize: 11 + p * 3, weight: .bold),
@@ -6464,19 +6464,50 @@ enum CatRenderer {
                 }
                 NSGraphicsContext.restoreGraphicsState()
             } else {
-                // Tiny glowing chartreuse 4-point star
-                let r: CGFloat = 3.5 + p * 1.5
+                // Bright plump golden 4-point petting sparkle with soft glow + white sticker rim + amber outline
+                // (clearly visible over both light windows and dark wallpapers!)
+                let r: CGFloat = 7.2 + sin(min(1.0, p) * .pi) * 2.8
+                let waist: CGFloat = r * 0.34
                 ctx.translateBy(x: sp.position.x, y: sp.position.y)
-                ctx.setFillColor(eyeTheme.primaryColor.cgColor)
+                ctx.rotate(by: (p - 0.5) * 0.75)
+
+                // Soft warm golden glow halo
+                let glowCols = [
+                    NSColor(calibratedRed: 1.0, green: 0.85, blue: 0.20, alpha: 0.48).cgColor,
+                    NSColor(calibratedRed: 1.0, green: 0.85, blue: 0.20, alpha: 0.0).cgColor
+                ] as CFArray
+                if let g = CGGradient(colorsSpace: rgbColorSpace, colors: glowCols, locations: [0.0, 1.0]) {
+                    ctx.drawRadialGradient(g, startCenter: .zero, startRadius: 0, endCenter: .zero, endRadius: r * 1.75, options: [])
+                }
+
                 let star = CGMutablePath()
                 star.move(to: CGPoint(x: 0, y: -r))
-                star.addQuadCurve(to: CGPoint(x: r, y: 0), control: CGPoint(x: 0.8, y: -0.8))
-                star.addQuadCurve(to: CGPoint(x: 0, y: r), control: CGPoint(x: 0.8, y: 0.8))
-                star.addQuadCurve(to: CGPoint(x: -r, y: 0), control: CGPoint(x: -0.8, y: 0.8))
-                star.addQuadCurve(to: CGPoint(x: 0, y: -r), control: CGPoint(x: -0.8, y: -0.8))
+                star.addQuadCurve(to: CGPoint(x: r, y: 0), control: CGPoint(x: waist, y: -waist))
+                star.addQuadCurve(to: CGPoint(x: 0, y: r), control: CGPoint(x: waist, y: waist))
+                star.addQuadCurve(to: CGPoint(x: -r, y: 0), control: CGPoint(x: -waist, y: waist))
+                star.addQuadCurve(to: CGPoint(x: 0, y: -r), control: CGPoint(x: -waist, y: -waist))
                 star.closeSubpath()
+
+                // Crisp white sticker backing + amber edge + vibrant sunny gold fill
+                ctx.setLineJoin(.round)
+                ctx.setStrokeColor(NSColor.white.cgColor)
+                ctx.setLineWidth(2.8)
+                ctx.addPath(star)
+                ctx.strokePath()
+
+                ctx.setFillColor(NSColor(calibratedRed: 1.0, green: 0.84, blue: 0.16, alpha: 1.0).cgColor)
                 ctx.addPath(star)
                 ctx.fillPath()
+
+                ctx.setStrokeColor(NSColor(calibratedRed: 0.85, green: 0.47, blue: 0.04, alpha: 0.92).cgColor)
+                ctx.setLineWidth(1.0)
+                ctx.addPath(star)
+                ctx.strokePath()
+
+                // Bright white core twinkle
+                let cr = r * 0.24
+                ctx.setFillColor(NSColor.white.withAlphaComponent(0.92).cgColor)
+                ctx.fillEllipse(in: CGRect(x: -cr, y: -cr, width: cr * 2, height: cr * 2))
             }
             ctx.restoreGState()
         }

@@ -2089,7 +2089,22 @@
         var sp = state.sparkles[i];
         var t = clamp(sp.age / Math.max(0.01, sp.lifetime), 0, 1);
         var a = Math.sin(t * Math.PI);
-        drawStar4(ctx, sp.x, sp.y, sp.size * (0.7 + 0.35 * a), 'rgba(255,204,51,' + (0.95 * a).toFixed(2) + ')', t * 1.4);
+        var r = (sp.size || 6) * (1.15 + 0.35 * a);
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, a * 1.15);
+        ctx.translate(sp.x, sp.y);
+        ctx.rotate((t - 0.5) * 0.8);
+        var hg = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 1.7);
+        hg.addColorStop(0, 'rgba(255,214,46,0.45)');
+        hg.addColorStop(1, 'rgba(255,214,46,0)');
+        ctx.fillStyle = hg;
+        ctx.beginPath(); ctx.arc(0, 0, r * 1.7, 0, Math.PI * 2); ctx.fill();
+        drawStar4(ctx, 0, 0, r + 2.0, '#FFFFFF', 0);
+        drawStar4(ctx, 0, 0, r + 0.7, '#D97706', 0);
+        drawStar4(ctx, 0, 0, r - 0.4, '#FFD62E', 0);
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
       }
       ctx.restore();
     }
