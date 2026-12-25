@@ -2673,6 +2673,33 @@ struct SkinSpec {
 
     /// 内置 MOJO 玩偶皮肤（与 shared/SkinSpec.hpp `builtInMojo` 对齐）；未知 id 回退 bubu-orange。
     static func builtInMojo(_ id: String) -> SkinSpec {
+        // Extra 1:1 live-only MOJO characters (not in legacy 12-atlas table)
+        if id == "acoustic-guitar" {
+            var spec = SkinSpec()
+            spec.id = "mojo:acoustic-guitar"
+            spec.builtIn = true
+            spec.name = "木吉他弟"
+            spec.author = "KuroMojo Fan Project (Non-Commercial)"
+            spec.renderStyle = .mojo
+            spec.mojoId = "acoustic-guitar"
+            spec.palette.body = SkinColor.hex(0xF5A312)
+            spec.mojoLightstickColor = SkinColor.hex(0x34D399)
+            spec.palette.outline = SkinColor.hex(0x26201D)
+            return spec
+        }
+        if id == "golden-shrimp" {
+            var spec = SkinSpec()
+            spec.id = "mojo:golden-shrimp"
+            spec.builtIn = true
+            spec.name = "窝心暖暖金多虾"
+            spec.author = "KuroMojo Fan Project (Non-Commercial)"
+            spec.renderStyle = .mojo
+            spec.mojoId = "golden-shrimp"
+            spec.palette.body = SkinColor.hex(0xFFCE1E)
+            spec.mojoLightstickColor = SkinColor.hex(0xFF9F1C)
+            spec.palette.outline = SkinColor.hex(0x26201D)
+            return spec
+        }
         let info = MojoAtlas.resolvedCharacter(for: id)
         var spec = SkinSpec()
         spec.id = "mojo:\(info.id)"

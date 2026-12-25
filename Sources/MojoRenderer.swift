@@ -656,6 +656,14 @@ extension CatRenderer {
                                    leaf: [liveColor(0x40BE52), liveColor(0x208C32), liveColor(0x105E1E)],
                                    blush: liveColor(0xEE8298, 0.90),
                                    iris: [liveColor(0x24201E), liveColor(0x12100F)])
+        case "acoustic-guitar":
+            // Official STAYREAL plush acoustic guitar (Image #1 & #2): warm golden honey-amber top,
+            // rich chocolate-brown plush binding/neck/headstock, vibrant emerald-green embroidered irises!
+            return LiveMojoPalette(top: liveColor(0xFFD23A), mid: liveColor(0xF49E0E), bottom: liveColor(0xC66E04),
+                                   leaf: [liveColor(0x8E5D3E), liveColor(0x663E25), liveColor(0x3F2313)],
+                                   blush: liveColor(0xFF8C52, 0.36),
+                                   iris: [liveColor(0x16A64E), liveColor(0x066B2E)],
+                                   stem: [liveColor(0x784B30), liveColor(0x52301B), liveColor(0x361C0E)])
         case "bass-bro":
             // Official STAYREAL plush bass guitar (mojo_15.jpg): crimson cherry guitar velvet, black fretboard, vivid cobalt-blue left iris.
             return LiveMojoPalette(top: liveColor(0xE82848), mid: liveColor(0xBA1432), bottom: liveColor(0x82081E),
@@ -1183,6 +1191,179 @@ extension CatRenderer {
         return p
     }
 
+    /// Official STAYREAL plush acoustic guitar figure-8 body (Image #1 & #2):
+    /// narrower plump upper bout, soft pinched waist, generous round lower bout cradling the keyboard!
+    private static func liveAcousticGuitarPath(topY: CGFloat, bottomY: CGFloat, w: CGFloat, lieS: CGFloat) -> CGPath {
+        let h = bottomY - topY
+        let neckY = topY + h * (0.04 + lieS * 0.05)
+        let upperY = topY + h * 0.24
+        let waistY = topY + h * 0.44
+        let lowerY = topY + h * 0.72
+        let upperW = w * 0.82
+        let waistW = w * 0.72
+        let lowerW = w * 1.00
+        let p = CGMutablePath()
+        p.move(to: CGPoint(x: -13.0, y: neckY))
+        p.addLine(to: CGPoint(x: 13.0, y: neckY))
+        p.addCurve(to: CGPoint(x: upperW, y: upperY),
+                   control1: CGPoint(x: upperW * 0.62, y: neckY),
+                   control2: CGPoint(x: upperW, y: neckY + h * 0.06))
+        p.addCurve(to: CGPoint(x: waistW, y: waistY),
+                   control1: CGPoint(x: upperW, y: upperY + h * 0.10),
+                   control2: CGPoint(x: waistW, y: waistY - h * 0.08))
+        p.addCurve(to: CGPoint(x: lowerW, y: lowerY),
+                   control1: CGPoint(x: waistW, y: waistY + h * 0.09),
+                   control2: CGPoint(x: lowerW, y: lowerY - h * 0.16))
+        p.addCurve(to: CGPoint(x: 0.0, y: bottomY),
+                   control1: CGPoint(x: lowerW, y: bottomY - h * 0.05),
+                   control2: CGPoint(x: lowerW * 0.56, y: bottomY))
+        p.addCurve(to: CGPoint(x: -lowerW, y: lowerY),
+                   control1: CGPoint(x: -lowerW * 0.56, y: bottomY),
+                   control2: CGPoint(x: -lowerW, y: bottomY - h * 0.05))
+        p.addCurve(to: CGPoint(x: -waistW, y: waistY),
+                   control1: CGPoint(x: -lowerW, y: lowerY - h * 0.16),
+                   control2: CGPoint(x: -waistW, y: waistY + h * 0.09))
+        p.addCurve(to: CGPoint(x: -upperW, y: upperY),
+                   control1: CGPoint(x: -waistW, y: waistY - h * 0.08),
+                   control2: CGPoint(x: -upperW, y: upperY + h * 0.10))
+        p.addCurve(to: CGPoint(x: -13.0, y: neckY),
+                   control1: CGPoint(x: -upperW, y: neckY + h * 0.06),
+                   control2: CGPoint(x: -upperW * 0.62, y: neckY))
+        p.closeSubpath()
+        return p
+    }
+
+    /// Layered 1:1 STAYREAL acoustic guitar body: chocolate-brown plush outer binding sidewall + warm honey-amber velvet top +
+    /// circular chocolate soundhole w/ rosette ring + 3 tortoiseshell splash patches + fretboard continuation & 4 white strings +
+    /// embroidered chocolate-brown acoustic bridge w/ 3 white bridge pins (Image #1 & #2)!
+    private static func drawLiveAcousticGuitarBody(in ctx: CGContext, path: CGPath, topY: CGFloat, bottomY: CGFloat, w: CGFloat,
+                                                   lieS: CGFloat, pal: LiveMojoPalette, surfOffset: CGPoint,
+                                                   surfScaleX: CGFloat, surfScaleY: CGFloat) {
+        let h = bottomY - topY
+        let brownPal = LiveMojoPalette(top: pal.leaf[0], mid: pal.leaf[1], bottom: pal.leaf[2],
+                                       leaf: pal.leaf, blush: pal.blush, iris: pal.iris)
+        ctx.saveGState()
+        ctx.addPath(path)
+        ctx.clip()
+
+        // 1. Thick fuzzy chocolate-brown plush binding sidewall wrapping the entire acoustic guitar contour!
+        liveVelvet(in: ctx, path: path, pal: brownPal, shadow: false,
+                   surfaceOffset: surfOffset, surfaceScaleX: surfScaleX, surfaceScaleY: surfScaleY)
+
+        // 2. Inset warm golden-amber plush guitar top face (leaving a crisp ~4.2px plush brown binding rim all around!)
+        let inset: CGFloat = 4.2
+        let innerTop = liveAcousticGuitarPath(topY: topY + inset * 0.9, bottomY: bottomY - inset, w: w - inset * 0.95, lieS: lieS)
+        liveVelvet(in: ctx, path: innerTop, pal: pal, shadow: false,
+                   surfaceOffset: surfOffset, surfaceScaleX: surfScaleX, surfaceScaleY: surfScaleY)
+
+        // 3. All front guitar embroidery details clipped cleanly inside the golden-amber top face (3D tracked!)
+        ctx.saveGState()
+        ctx.addPath(innerTop)
+        ctx.clip()
+
+        let ox = surfOffset.x * 0.52, oy = surfOffset.y * 0.45
+        let shCX = ox
+        let shCY = topY + h * 0.25 + oy
+        let shR: CGFloat = 15.2
+
+        // 3a. Circular chocolate-brown plush soundhole + satin embroidered dark border + subtle rosette ring
+        let shRect = CGRect(x: shCX - shR, y: shCY - shR, width: shR * 2, height: shR * 2)
+        let shPath = CGPath(ellipseIn: shRect, transform: nil)
+        let shPal = LiveMojoPalette(top: liveColor(0x70462B), mid: liveColor(0x56341E), bottom: liveColor(0x3B2111),
+                                    leaf: pal.leaf, blush: pal.blush, iris: pal.iris)
+        liveVelvet(in: ctx, path: shPath, pal: shPal, shadow: false, surfaceOffset: surfOffset)
+        ctx.setStrokeColor(liveColor(0x3E2312, 0.92))
+        ctx.setLineWidth(2.2)
+        ctx.strokeEllipse(in: shRect)
+        ctx.setStrokeColor(liveColor(0xD8A86C, 0.55))
+        ctx.setLineWidth(0.9)
+        ctx.strokeEllipse(in: shRect.insetBy(dx: 2.2, dy: 2.2))
+
+        // 3b. Asymmetric dark tortoiseshell pickguard splashes on the RIGHT of the soundhole (exact 3-spot motif in Image #1 & #2!)
+        let pickCol = liveColor(0x472615)
+        let pickRim = liveColor(0x2E160A, 0.85)
+        let pg1 = CGMutablePath()
+        pg1.move(to: CGPoint(x: shCX + 18.0, y: shCY - 11.5))
+        pg1.addCurve(to: CGPoint(x: shCX + 26.0, y: shCY + 1.5),
+                     control1: CGPoint(x: shCX + 25.0, y: shCY - 8.5),
+                     control2: CGPoint(x: shCX + 28.5, y: shCY - 2.5))
+        pg1.addCurve(to: CGPoint(x: shCX + 16.0, y: shCY + 2.0),
+                     control1: CGPoint(x: shCX + 23.0, y: shCY + 5.2),
+                     control2: CGPoint(x: shCX + 17.5, y: shCY + 4.5))
+        pg1.addCurve(to: CGPoint(x: shCX + 18.0, y: shCY - 11.5),
+                     control1: CGPoint(x: shCX + 19.0, y: shCY - 2.5),
+                     control2: CGPoint(x: shCX + 19.0, y: shCY - 7.5))
+        pg1.closeSubpath()
+        ctx.setFillColor(pickCol); ctx.addPath(pg1); ctx.fillPath()
+        ctx.setStrokeColor(pickRim); ctx.setLineWidth(0.9); ctx.addPath(pg1); ctx.strokePath()
+
+        let pg2 = CGMutablePath()
+        pg2.move(to: CGPoint(x: shCX + 15.8, y: shCY + 5.0))
+        pg2.addCurve(to: CGPoint(x: shCX + 12.6, y: shCY + 13.0), control1: CGPoint(x: shCX + 18.6, y: shCY + 8.0), control2: CGPoint(x: shCX + 16.8, y: shCY + 14.0))
+        pg2.addCurve(to: CGPoint(x: shCX + 15.8, y: shCY + 5.0), control1: CGPoint(x: shCX + 10.2, y: shCY + 12.0), control2: CGPoint(x: shCX + 12.4, y: shCY + 7.0))
+        pg2.closeSubpath()
+        ctx.setFillColor(pickCol); ctx.addPath(pg2); ctx.fillPath()
+
+        let pg3 = CGMutablePath()
+        pg3.move(to: CGPoint(x: shCX + 22.4, y: shCY + 5.5))
+        pg3.addCurve(to: CGPoint(x: shCX + 23.4, y: shCY + 17.5), control1: CGPoint(x: shCX + 26.4, y: shCY + 9.0), control2: CGPoint(x: shCX + 26.0, y: shCY + 16.0))
+        pg3.addCurve(to: CGPoint(x: shCX + 22.4, y: shCY + 5.5), control1: CGPoint(x: shCX + 20.0, y: shCY + 18.2), control2: CGPoint(x: shCX + 19.4, y: shCY + 10.0))
+        pg3.closeSubpath()
+        ctx.setFillColor(pickCol); ctx.addPath(pg3); ctx.fillPath()
+
+        // 3c. Fretboard strip descending from neck joint cleanly into center of soundhole + 4 white embroidered strings
+        let fbRect = CGRect(x: shCX - 9.0, y: topY - 4.0, width: 18.0, height: (shCY - topY) + 5.0)
+        let fbPath = CGPath(roundedRect: fbRect, cornerWidth: 2.0, cornerHeight: 2.0, transform: nil)
+        liveVelvet(in: ctx, path: fbPath, pal: brownPal, shadow: false, surfaceOffset: surfOffset)
+        ctx.setStrokeColor(liveColor(0x422514, 0.85))
+        ctx.setLineWidth(1.2)
+        ctx.addPath(fbPath); ctx.strokePath()
+        ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.86).cgColor)
+        ctx.setLineWidth(1.1)
+        ctx.move(to: CGPoint(x: shCX - 8.5, y: shCY - 7.5))
+        ctx.addLine(to: CGPoint(x: shCX + 8.5, y: shCY - 7.5))
+        ctx.strokePath()
+        ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.92).cgColor)
+        ctx.setLineWidth(1.15)
+        for k in 0..<4 {
+            let sx = shCX + (CGFloat(k) - 1.5) * 4.1
+            ctx.move(to: CGPoint(x: sx, y: topY - 4.0))
+            ctx.addLine(to: CGPoint(x: sx, y: shCY + shR - 1.2))
+            ctx.strokePath()
+        }
+
+        // 3d. Embroidered chocolate-brown acoustic guitar bridge below the mouth (curved smiling bar + dark saddle + 3 white pins!)
+        let brY = bottomY - h * 0.135 + oy * 0.65
+        let brPath = CGMutablePath()
+        brPath.move(to: CGPoint(x: shCX - 22.0, y: brY - 4.2))
+        brPath.addQuadCurve(to: CGPoint(x: shCX + 22.0, y: brY - 4.2), control: CGPoint(x: shCX, y: brY - 1.2))
+        brPath.addCurve(to: CGPoint(x: shCX + 18.5, y: brY + 5.2), control1: CGPoint(x: shCX + 22.8, y: brY + 0.5), control2: CGPoint(x: shCX + 21.0, y: brY + 3.8))
+        brPath.addQuadCurve(to: CGPoint(x: shCX - 18.5, y: brY + 5.2), control: CGPoint(x: shCX, y: brY + 11.6))
+        brPath.addCurve(to: CGPoint(x: shCX - 22.0, y: brY - 4.2), control1: CGPoint(x: shCX - 21.0, y: brY + 3.8), control2: CGPoint(x: shCX - 22.8, y: brY + 0.5))
+        brPath.closeSubpath()
+        ctx.setFillColor(liveColor(0x8E5D3E))
+        ctx.addPath(brPath); ctx.fillPath()
+        ctx.setStrokeColor(liveColor(0x462614))
+        ctx.setLineWidth(2.0)
+        ctx.setLineJoin(.round)
+        ctx.addPath(brPath); ctx.strokePath()
+        ctx.setFillColor(liveColor(0x3D2111))
+        let saddle = CGPath(roundedRect: CGRect(x: shCX - 11.0, y: brY + 1.2, width: 22.0, height: 3.4), cornerWidth: 1.5, cornerHeight: 1.5, transform: nil)
+        ctx.addPath(saddle); ctx.fillPath()
+        ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.95).cgColor)
+        ctx.setLineWidth(1.6)
+        ctx.setLineCap(.round)
+        for k in -1...1 {
+            let px = shCX + CGFloat(k) * 5.6
+            ctx.move(to: CGPoint(x: px, y: brY - 4.0))
+            ctx.addLine(to: CGPoint(x: px, y: brY + 0.2))
+            ctx.strokePath()
+        }
+
+        ctx.restoreGState()
+        ctx.restoreGState()
+    }
+
     /// Official STAYREAL plush electric bass guitar body (`mojo_15.jpg`): twin plump upper cutaway horns,
     /// ergonomic waist pinch, and wide chunky lower bout cradling the keyboard!
     private static func liveBassBodyPath(topY: CGFloat, bottomY: CGFloat, w: CGFloat, lieS: CGFloat) -> CGPath {
@@ -1322,6 +1503,8 @@ extension CatRenderer {
             baseW = 59.0; baseH = 80.0; topDrop = 36.0
         case "little-chili":
             baseW = 46.0; baseH = 96.0; topDrop = 48.0
+        case "acoustic-guitar":
+            baseW = 49.0; baseH = 98.0; topDrop = 48.0
         case "bass-bro":
             baseW = 52.0; baseH = 94.0; topDrop = 46.0
         case "pure-bunny":
@@ -1389,6 +1572,8 @@ extension CatRenderer {
             path = liveBananaPath(topY: topY, bottomY: botY, w: w, lieS: lieS)
         case "little-chili":
             path = liveChiliPath(topY: topY, bottomY: botY, w: w, lieS: lieS)
+        case "acoustic-guitar":
+            path = liveAcousticGuitarPath(topY: topY, bottomY: botY, w: w, lieS: lieS)
         case "bass-bro":
             path = liveBassBodyPath(topY: topY, bottomY: botY, w: w, lieS: lieS)
         default:
@@ -1408,6 +1593,10 @@ extension CatRenderer {
                 drawLiveWatermelonInterior(in: ctx, path: path, topY: topY, bottomY: botY, w: w, lieS: lieS,
                                            pal: pal, surfOffset: surfOffset, surfScaleX: surfScaleX, surfScaleY: surfScaleY)
                 drawSoftPlushEdge(in: ctx, path: path, edgeCol: pal.leaf[1], rimWidth: 1.5 / max(0.7, min(sx, sy)))
+            } else if id == "acoustic-guitar" {
+                drawLiveAcousticGuitarBody(in: ctx, path: path, topY: topY, bottomY: botY, w: w, lieS: lieS,
+                                           pal: pal, surfOffset: surfOffset, surfScaleX: surfScaleX, surfScaleY: surfScaleY)
+                drawSoftPlushEdge(in: ctx, path: path, edgeCol: pal.leaf[2], rimWidth: 1.5 / max(0.7, min(sx, sy)))
             } else {
                 liveVelvet(in: ctx, path: path, pal: pal, shadow: false,
                            surfaceOffset: surfOffset, surfaceScaleX: surfScaleX, surfaceScaleY: surfScaleY)
@@ -1919,6 +2108,96 @@ extension CatRenderer {
             return
         }
 
+        // ---- Acoustic Guitar (Image #1 & #2): chunky chocolate-brown plush fretboard + 4 white strings + wide rounded headstock w/ 6 silver 3x2 tuning pegs ----
+        if id == "acoustic-guitar" {
+            let gSc: CGFloat = 1.0 - scruff * 0.16
+            let crownY: CGFloat = (-43.0 + scruff * 1.0) + lieS * 11.0
+            let base = projectHead3D(x: 0.0, y: crownY, z: -0.5, yawRad: yawRad * 0.55, pitchRad: pitchRad * 0.55).pt
+            let sway = sin(physics.time * 2.35) * 0.05 + musicBounce * 0.85
+            let rot = twitch * 2.2 + yawRad * 0.14 + sway
+            let neckH: CGFloat = 30.0 * gSc
+            let hsY = -neckH
+            let neckPath = CGMutablePath()
+            neckPath.move(to: CGPoint(x: -13.5, y: 14.0))
+            neckPath.addCurve(to: CGPoint(x: -11.0, y: hsY + 2.0), control1: CGPoint(x: -11.8, y: 2.0), control2: CGPoint(x: -10.5, y: hsY + 12.0))
+            neckPath.addLine(to: CGPoint(x: 11.0, y: hsY + 2.0))
+            neckPath.addCurve(to: CGPoint(x: 13.5, y: 14.0), control1: CGPoint(x: 10.5, y: hsY + 12.0), control2: CGPoint(x: 11.8, y: 2.0))
+            neckPath.closeSubpath()
+            let hsH: CGFloat = 34.0 * gSc
+            let headPath = CGMutablePath()
+            headPath.move(to: CGPoint(x: -11.2, y: hsY + 3.0))
+            headPath.addCurve(to: CGPoint(x: -16.0, y: hsY - hsH * 0.72),
+                              control1: CGPoint(x: -15.2, y: hsY - hsH * 0.14),
+                              control2: CGPoint(x: -16.8, y: hsY - hsH * 0.45))
+            headPath.addCurve(to: CGPoint(x: 0.0, y: hsY - hsH),
+                              control1: CGPoint(x: -15.2, y: hsY - hsH * 0.96),
+                              control2: CGPoint(x: -8.2, y: hsY - hsH))
+            headPath.addCurve(to: CGPoint(x: 16.0, y: hsY - hsH * 0.72),
+                              control1: CGPoint(x: 8.2, y: hsY - hsH),
+                              control2: CGPoint(x: 15.2, y: hsY - hsH * 0.96))
+            headPath.addCurve(to: CGPoint(x: 11.2, y: hsY + 3.0),
+                              control1: CGPoint(x: 16.8, y: hsY - hsH * 0.45),
+                              control2: CGPoint(x: 15.2, y: hsY - hsH * 0.14))
+            headPath.closeSubpath()
+
+            if outlineOnly {
+                guard whiteOutlineEnabled() else { return }
+                ctx.saveGState()
+                ctx.setStrokeColor(blackOutlineColor.cgColor)
+                ctx.setLineWidth(blackOutlineWidth * 2.0)
+                ctx.setLineJoin(.round)
+                ctx.translateBy(x: center.x + base.x, y: center.y + base.y)
+                ctx.rotate(by: rot)
+                ctx.addPath(neckPath); ctx.strokePath()
+                ctx.addPath(headPath); ctx.strokePath()
+                ctx.restoreGState()
+                return
+            }
+            let brownPal = LiveMojoPalette(top: pal.leaf[0], mid: pal.leaf[1], bottom: pal.leaf[2], leaf: pal.leaf, blush: pal.blush, iris: pal.iris)
+            let darkHeadPal = LiveMojoPalette(top: liveColor(0x7B4E31), mid: liveColor(0x5A351F), bottom: liveColor(0x3B2011), leaf: pal.leaf, blush: pal.blush, iris: pal.iris)
+            ctx.saveGState()
+            ctx.translateBy(x: center.x + base.x, y: center.y + base.y)
+            ctx.rotate(by: rot)
+            liveVelvet(in: ctx, path: neckPath, pal: brownPal, shadow: false)
+            ctx.saveGState()
+            ctx.addPath(neckPath); ctx.clip()
+            ctx.setFillColor(liveColor(0x8E5D3D, 0.72))
+            ctx.fill(CGRect(x: -8.6, y: hsY, width: 17.2, height: neckH + 12.0))
+            ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.84).cgColor)
+            ctx.setLineWidth(1.05)
+            for frac in [0.32, 0.68] as [CGFloat] {
+                let fy = 4.0 - frac * (neckH + 2.0)
+                ctx.move(to: CGPoint(x: -9.5, y: fy)); ctx.addLine(to: CGPoint(x: 9.5, y: fy)); ctx.strokePath()
+            }
+            ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.92).cgColor)
+            ctx.setLineWidth(1.15)
+            for k in 0..<4 {
+                let sx = (CGFloat(k) - 1.5) * 4.2
+                ctx.move(to: CGPoint(x: sx, y: 12.0))
+                ctx.addLine(to: CGPoint(x: sx * 0.92, y: hsY))
+                ctx.strokePath()
+            }
+            ctx.restoreGState()
+            drawSoftPlushEdge(in: ctx, path: neckPath, edgeCol: pal.leaf[2], rimWidth: 1.3)
+
+            liveVelvet(in: ctx, path: headPath, pal: darkHeadPal, shadow: true)
+            drawSoftPlushEdge(in: ctx, path: headPath, edgeCol: pal.leaf[2], rimWidth: 1.4)
+            for row in 0..<3 {
+                let py = hsY - (6.8 + CGFloat(row) * 8.6) * gSc
+                for side in [-1.0, 1.0] as [CGFloat] {
+                    let px = side * (6.2 + CGFloat(row) * 0.35)
+                    ctx.setFillColor(liveColor(0xE2E8F0))
+                    ctx.fillEllipse(in: CGRect(x: px - 3.2, y: py - 3.2, width: 6.4, height: 6.4))
+                    ctx.setFillColor(liveColor(0x5A606C))
+                    ctx.fillEllipse(in: CGRect(x: px - 2.0, y: py - 2.0, width: 4.0, height: 4.0))
+                    ctx.setFillColor(NSColor.white.withAlphaComponent(0.65).cgColor)
+                    ctx.fillEllipse(in: CGRect(x: px - 1.4, y: py - 1.6, width: 1.4, height: 1.4))
+                }
+            }
+            ctx.restoreGState()
+            return
+        }
+
         // ---- Bass Bro: black embroidered bass fretboard + 4 white strings + curved crimson headstock w/ 3 silver tuning pegs (`mojo_15.jpg`) ----
         if id == "bass-bro" {
             let bassScale: CGFloat = 1.0 - scruff * 0.25
@@ -2310,6 +2589,29 @@ extension CatRenderer {
         }
     }
 
+    /// Head-space `(hx, hy)` eye cover paw goals for each live MOJO character so shy password paws
+    /// always land squarely over that character's actual eyes (not above them on guitar/strawberry/banana!).
+    static func liveMojoCoverEyeGoals(skin: SkinSpec) -> (CGPoint, CGPoint) {
+        switch skin.mojoId {
+        case "acoustic-guitar":
+            return (CGPoint(x: -10.5, y: 7.5), CGPoint(x: 10.5, y: 7.5))
+        case "bass-bro":
+            return (CGPoint(x: -11.5, y: -4.0), CGPoint(x: 11.5, y: -4.0))
+        case "golden-shrimp":
+            return (CGPoint(x: -24.0, y: 1.5), CGPoint(x: -7.5, y: 1.5))
+        case "banana-bro":
+            return (CGPoint(x: -5.5, y: 4.5), CGPoint(x: 12.5, y: 4.5))
+        case "shy-strawberry":
+            return (CGPoint(x: -12.0, y: 3.5), CGPoint(x: 12.0, y: 3.5))
+        case "little-chili":
+            return (CGPoint(x: -11.5, y: 0.0), CGPoint(x: 11.5, y: 0.0))
+        case "watermelon-bro":
+            return (CGPoint(x: -12.5, y: -11.5), CGPoint(x: 12.5, y: -11.5))
+        default:
+            return (CGPoint(x: -13.5, y: -13.5), CGPoint(x: 13.5, y: -13.5))
+        }
+    }
+
     /// Full 3D expression face: character-faithful default face + all 12+ dynamic physics expressions!
     static func drawLiveMojoFace(in ctx: CGContext, physics: CatPhysics, eyeTheme: EyeColorTheme, skin: SkinSpec,
                                  yawRad: CGFloat, pitchRad: CGFloat, scruffStartle: CGFloat, scruffWide: CGFloat, overrideSkinIris: Bool) {
@@ -2348,6 +2650,7 @@ extension CatRenderer {
         case "watermelon-bro": faceY = -9.5; faceScale = 0.96
         case "banana-bro": faceY = 7.5; faceScale = 0.84
         case "little-chili": faceY = 2.0; faceScale = 0.94
+        case "acoustic-guitar": faceY = 10.2; faceScale = 0.87
         case "bass-bro": faceY = -1.5; faceScale = 0.92
         case "pure-bunny": faceY = -7.5; faceScale = 0.98
         default: faceY = -5.5; faceScale = 1.0
@@ -2373,6 +2676,7 @@ extension CatRenderer {
         let isBanana = (id == "banana-bro")
         let isChili = (id == "little-chili")
         let isBass = (id == "bass-bro")
+        let isGuitar = (id == "acoustic-guitar")
         let isBunny = (id == "pure-bunny")
 
         let dizzy = max(0, min(1, max(physics.dizzyIntensity.value, physics.scruffDizzyIntensity.value)))
@@ -2420,7 +2724,7 @@ extension CatRenderer {
             ctx.setFillColor(pal.blush)
             ctx.fillEllipse(in: CGRect(x: -bx - bw * 0.5, y: 6.0, width: bw, height: bh))
             ctx.fillEllipse(in: CGRect(x: bx - bw * 0.5, y: 6.0, width: bw, height: bh))
-        } else if !isWatermelon && !isBanana && !isBass {
+        } else if !isWatermelon && !isBanana && !isBass && !isGuitar {
             let blushCol = password ? liveAlpha(pal.blush, 0.90) : pal.blush
             let bw: CGFloat = password ? 13.0 : 10.0
             let bh: CGFloat = password ? 7.2 : 5.6
@@ -2556,6 +2860,19 @@ extension CatRenderer {
             ctx.move(to: CGPoint(x: 11.5, y: mouthY - 4.5))
             ctx.addQuadCurve(to: CGPoint(x: 10.5, y: mouthY + 3.2), control: CGPoint(x: 6.5, y: mouthY - 0.8))
             ctx.strokePath()
+        } else if isGuitar {
+            // Official STAYREAL Acoustic Guitar (Image #1 & #2): relaxed handlebar wavy mustache `~⌒~`
+            // sitting cleanly above the brown embroidered bridge (soft center dome + gentle upturned ends!).
+            let lift: CGFloat = (happy ? 1.2 : 0.0) + (squint ? 0.8 : 0.0)
+            let my = mouthY - 2.0 - lift
+            ctx.setStrokeColor(liveMojoInkCG)
+            ctx.setLineWidth(4.2)
+            ctx.move(to: CGPoint(x: -14.8, y: my - 0.6))
+            ctx.addQuadCurve(to: CGPoint(x: -6.2, y: my + 1.4), control: CGPoint(x: -11.2, y: my + 2.6))
+            ctx.addQuadCurve(to: CGPoint(x: 0.0, y: my - 2.0), control: CGPoint(x: -2.8, y: my - 2.0))
+            ctx.addQuadCurve(to: CGPoint(x: 6.2, y: my + 1.4), control: CGPoint(x: 2.8, y: my - 2.0))
+            ctx.addQuadCurve(to: CGPoint(x: 14.8, y: my - 0.6), control: CGPoint(x: 11.2, y: my + 2.6))
+            ctx.strokePath()
         } else if isBass {
             // Official STAYREAL Bass Bro (`mojo_15.jpg`): rockstar slanted grin with white tooth flash on right corner!
             let smirk = CGMutablePath()
@@ -2605,8 +2922,8 @@ extension CatRenderer {
         let gazeY = max(-1.0, min(1.0, gaze.y)) * 3.2
         let grow = (hunt * 0.20 + startle * 0.12)
         let eyeSep: CGFloat = isBunny ? 16.5 : (isTwin ? 13.0 : 11.2)
-        let whiteRX = (isTwin ? 9.6 : 8.8) + grow * 2.0
-        let whiteRY = (isTwin ? 11.8 : 13.8) + grow * 2.0
+        let whiteRX = (isGuitar ? 9.8 : (isTwin ? 9.6 : 8.8)) + grow * 2.0
+        let whiteRY = (isGuitar ? 13.0 : (isTwin ? 11.8 : 13.8)) + grow * 2.0
         let calmWinkRight = (isChili || isBass) && !starryExcited && !fierceGrin && startle < 0.25 && dizzy < 0.28 && !happy && !squint && !sleeping && !password && open > 0.25
 
         let closedArc: (CGFloat) -> Void = { x in
@@ -2703,7 +3020,7 @@ extension CatRenderer {
             ctx.saveGState()
             ctx.addPath(CGPath(ellipseIn: eye, transform: nil))
             ctx.clip()
-            let irisRX = ((isTwin ? 6.2 : 5.2) + grow * 2.2), irisRY = ((isTwin ? 7.8 : 8.8) + grow * 2.8)
+            let irisRX = ((isGuitar ? 7.4 : (isTwin ? 6.2 : 5.2)) + grow * 2.2), irisRY = ((isGuitar ? 10.4 : (isTwin ? 7.8 : 8.8)) + grow * 2.8)
             let irisCX = x + gazeX, irisCY = -3.0 + gazeY
             let iris = CGRect(x: irisCX - irisRX, y: irisCY - irisRY, width: irisRX * 2, height: irisRY * 2)
             let irisCols: [CGColor] = starryExcited ? [liveColor(0x1D8DF2), liveColor(0x0857B8)] : [pal.iris[0], pal.iris[1]]
@@ -2919,6 +3236,13 @@ extension CatRenderer {
             combined.addPath(twins.right, transform: tx)
             return combined
         }
+        if id == "acoustic-guitar" {
+            let top = head.y - 48.0
+            let bot = min(bottomY, head.y + 52.0)
+            let raw = liveAcousticGuitarPath(topY: top, bottomY: bot, w: 48.0 - startle * 1.2, lieS: 0)
+            var tx = CGAffineTransform(translationX: head.x + (rumpX - head.x) * 0.20, y: 0)
+            return raw.copy(using: &tx) ?? raw
+        }
         if id == "bass-bro" {
             let top = head.y - 40.0
             let bot = min(bottomY, head.y + 58.0)
@@ -3000,6 +3324,15 @@ extension CatRenderer {
             liveVelvet(in: ctx, path: twins.right, pal: pal, shadow: false, surfaceOffset: surfProj)
             drawSoftPlushEdge(in: ctx, path: twins.right, edgeCol: pal.mid, rimWidth: 1.4)
             ctx.restoreGState()
+        } else if id == "acoustic-guitar" {
+            ctx.saveGState()
+            ctx.translateBy(x: bb.midX, y: 0)
+            let localPath = liveAcousticGuitarPath(topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0)
+            drawLiveAcousticGuitarBody(in: ctx, path: localPath, topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0,
+                                       pal: pal, surfOffset: surfProj, surfScaleX: max(0.72, cos(yawRad * 0.65)),
+                                       surfScaleY: max(0.78, cos(pitchRad * 0.55)))
+            drawSoftPlushEdge(in: ctx, path: localPath, edgeCol: pal.leaf[2], rimWidth: 1.5)
+            ctx.restoreGState()
         } else {
             liveVelvet(in: ctx, path: path, pal: pal, shadow: false,
                        surfaceOffset: surfProj, surfaceScaleX: max(0.72, cos(yawRad * 0.65)),
@@ -3056,7 +3389,8 @@ extension CatRenderer {
         let pop = t * t * (3.0 - 2.0 * t)
         if pop < 0.01 { return }
         let set = mojoSprites(for: skin)
-        guard let stickImg = set[.lightstick] else { return }
+        let stickSet = set[.lightstick] != nil ? set : (MojoAtlas.sprites(for: "bubu-orange") ?? [:])
+        guard let stickImg = stickSet[.lightstick] else { return }
 
         let phase = physics.musicPhase
         let beat = 0.5 + 0.5 * sin(phase * 2.0)
@@ -3082,15 +3416,15 @@ extension CatRenderer {
         drawMojoSoftGlow(in: ctx, center: CGPoint(x: 0, y: -stickH * 0.69), radius: max(30.0, stickW * 2.1) * breathe, color: glowColor)
         ctx.restoreGState()
 
-        if set[.lightstickGlow] != nil {
+        if stickSet[.lightstickGlow] != nil {
             ctx.saveGState()
             ctx.setAlpha(pop * (0.72 + 0.22 * beat))
-            drawMojoSprite(set, in: ctx, .lightstickGlow, px: 0, py: 0, ax: 0.5, ay: 1.0, sc: k)
+            drawMojoSprite(stickSet, in: ctx, .lightstickGlow, px: 0, py: 0, ax: 0.5, ay: 1.0, sc: k)
             ctx.restoreGState()
         }
 
         // 2. Approved straight Mayday lightstick sprite at the EXACT same (px, py, ax, ay, sc)
-        drawMojoSprite(set, in: ctx, .lightstick, px: 0, py: 0, ax: 0.5, ay: 1.0, sc: k)
+        drawMojoSprite(stickSet, in: ctx, .lightstick, px: 0, py: 0, ax: 0.5, ay: 1.0, sc: k)
 
         // 3. Subtle beat twinkle near the top dome
         ctx.saveGState()

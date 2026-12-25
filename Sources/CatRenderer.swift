@@ -5819,9 +5819,10 @@ enum CatRenderer {
                                y: hc.y + sxH * headSin + syH * headCos)
             }
             let isPeek = (physics.pluginPrivacyStyle == 2)
-            // Live MOJO: face sits optically centred (`y: -5.5`); both chubby paws land right over the closed eyes.
-            let lEyeGoal = skin.isLiveMojo ? toHeadWorld(-13.5, -13.5, 27.5) : toHeadWorld(-16.8, -1.8, 27.5)
-            let rEyeGoal = skin.isLiveMojo ? toHeadWorld(13.5, -13.5, 27.5) : (isPeek ? toHeadWorld(21.5, 16.5, 27.5) : toHeadWorld(16.8, -1.8, 27.5))
+            // Live MOJO: align chubby plush paws directly over each character's actual eye coordinates!
+            let mojoGoals = liveMojoCoverEyeGoals(skin: skin)
+            let lEyeGoal = skin.isLiveMojo ? toHeadWorld(mojoGoals.0.x, mojoGoals.0.y, 27.5) : toHeadWorld(-16.8, -1.8, 27.5)
+            let rEyeGoal = skin.isLiveMojo ? toHeadWorld(mojoGoals.1.x, mojoGoals.1.y, 27.5) : (isPeek ? toHeadWorld(21.5, 16.5, 27.5) : toHeadWorld(16.8, -1.8, 27.5))
             let lStart = CGPoint(x: seatX - idleBotX, y: idleBotY)
             let rStart = CGPoint(x: seatX + idleBotX, y: idleBotY)
             let arc = sin(t * .pi) * 13.5
@@ -9733,9 +9734,10 @@ enum CatRenderer {
 
         let baseShiftX = physics.bodyShiftX.value + swingH * 10.0
         let liftY = -liftS * 12.0 + sin(physics.time * 3.8) * 2.0 * (1.0 - startle) + swingY * 5.0
+        let tallTopDrop: CGFloat = (isLive && (skin.mojoId == "acoustic-guitar" || skin.mojoId == "bass-bro")) ? 22.0 : 0.0
         let headCenter = CGPoint(
             x: 180.0 + baseShiftX,
-            y: lerp(94.0, 108.0, startle) + liftY + (hs - 1.0) * 6.0
+            y: lerp(94.0, 108.0, startle) + liftY + (hs - 1.0) * 6.0 + tallTopDrop
         )
 
         let cheekHalfW = bd.cheekHalfW * skin.shape.cheekFullness * hs
@@ -9883,23 +9885,25 @@ enum CatRenderer {
             return DragLimb(root: r, tip: t, startW: w0 * limbWScale, endW: w1 * limbWScale, bendX: dynBendX, armSpace: armSpace, isBehindBody: isBehindBody)
         }
 
-        let shoulderY = headCenter.y + 42.0 * hs
+        let shoulderY = headCenter.y + (isLive ? 36.0 : 42.0) * hs
         // Tuck front-arm roots cleanly INSIDE the torso silhouette so shoulders NEVER bulge outside the body!
         let shoulderInX = max(12.0 * hs, min(neckHalfW * 0.72, waistHalfW * 0.56))
-        let armLen: CGFloat = 56.0
+        let armLen: CGFloat = isLive ? 38.0 : 56.0
+        let frontW0: CGFloat = isLive ? 15.6 : 13.6
+        let frontW1: CGFloat = isLive ? 14.4 : 12.4
         let frontLeftLimb = makeLimb(
             rootA: CGPoint(x: headCenter.x - shoulderInX + hipLagX * 0.16, y: shoulderY),
             tipA: CGPoint(x: headCenter.x - shoulderInX + 1.5 - carry * 20.0 + hipLagX * 0.30, y: shoulderY + armLen + carry * 4.0),
             rootB: CGPoint(x: headCenter.x - shoulderInX + hipLagX * 0.12, y: shoulderY + 3.0),
             tipB: CGPoint(x: headCenter.x - shoulderInX - 4.0 - carry * 20.0 + hipLagX * 0.22, y: shoulderY + armLen * 0.84 + carry * 4.0),
-            w0: 13.6, w1: 12.4, bendX: -1.5, swingScale: 0.42, splayDir: -0.65, armSpace: .leftArm
+            w0: frontW0, w1: frontW1, bendX: -1.5, swingScale: 0.42, splayDir: -0.65, armSpace: .leftArm
         )
         let frontRightLimb = makeLimb(
             rootA: CGPoint(x: headCenter.x + shoulderInX + hipLagX * 0.16, y: shoulderY),
             tipA: CGPoint(x: headCenter.x + shoulderInX - 1.5 + carry * 8.0 + hipLagX * 0.30, y: shoulderY + armLen + carry * 4.0),
             rootB: CGPoint(x: headCenter.x + shoulderInX + hipLagX * 0.12, y: shoulderY + 3.0),
             tipB: CGPoint(x: headCenter.x + shoulderInX + 4.0 + carry * 8.0 + hipLagX * 0.22, y: shoulderY + armLen * 0.84 + carry * 4.0),
-            w0: 13.6, w1: 12.4, bendX: 1.5, swingScale: 0.42, splayDir: 0.65, armSpace: .rightArm
+            w0: frontW0, w1: frontW1, bendX: 1.5, swingScale: 0.42, splayDir: 0.65, armSpace: .rightArm
         )
 
         let hindRootX = max(13.0, hipHalfW * 0.42)
