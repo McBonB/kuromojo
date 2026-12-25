@@ -41,16 +41,18 @@
   var activeDollId = 'bubu-orange';
   var activeKbTheme = 'maydayBlueSea';
   var state = KR.createDefaultState();
-  state.swapPop = 0;
   state.forceStarry = false;
+  state.coverEyes = 0;
+  state.skinSwap = null;
 
   var pressedCaps = new Map();
   var totalKeys = 0;
-  var forcedPose = 'idle'; // 'idle' | 'typing' | 'petHead' | 'music' | 'fierce' | 'drag' | 'sleep' | 'gamepad'
+  var forcedPose = 'idle'; // 'idle' | 'typing' | 'petHead' | 'music' | 'fierce' | 'dizzy' | 'cover' | 'drag' | 'sleep' | 'gamepad'
   var autoTypeTimer = 0;
   var nextBlinkTime = 2.2;
   var nextEarTwitch = 2.8;
   var isUndocked = false;
+  var yawnPhase = 0; // > 0 while playing the 1.35s open-mouth yawn right before lying down
 
   var live = {
     lastActivity: performance.now(),
@@ -58,6 +60,7 @@
     lastMouseClickTime: -10000,
     petHead: 0,
     petBody: 0,
+    huntEnergy: 0,
     shakeEnergy: 0,
     pointerActive: false,
     yaw: 0,
@@ -125,6 +128,11 @@
       demoPad.layout = 1;
       demoPad.t = 0; demoPad.next = 0.25; demoPad.keys = 0;
     }
+    if (next === 'sleep' && forcedPose !== 'sleep') {
+      yawnPhase = 1.35; // play cute open-mouth yawn with pink tongue before curling down!
+    } else if (next !== 'sleep') {
+      yawnPhase = 0;
+    }
     forcedPose = next;
     state.forceStarry = (forcedPose === 'music');
     document.querySelectorAll('[data-pet-pose]').forEach(function (btn) {
@@ -140,10 +148,13 @@
     applyPose(forcedPose === pose ? 'idle' : pose);
   }
 
-  function selectDoll(id) {
+  function selectDoll(id, skipSwapAnim) {
     if (!MR.DOLL_PALETTES[id]) return;
+    var prevId = activeDollId;
     activeDollId = id;
-    state.swapPop = 1.0;
+    if (!skipSwapAnim && prevId && prevId !== id) {
+      state.skinSwap = { fromId: prevId, elapsed: 0 };
+    }
     state.earTwitch = (Math.random() < 0.5 ? -1 : 1) * 1.8;
     live.lastActivity = performance.now();
     document.querySelectorAll('[data-doll-id]').forEach(function (btn) {
@@ -224,6 +235,10 @@
         var dist = Math.hypot(e.clientX - live.prevClientX, e.clientY - live.prevClientY);
         var dtSec = Math.max(0.008, (now - live.prevMoveTime) / 1000);
         var speed = dist / dtSec;
+        if (speed > 650) {
+          live.huntEnergy = clamp(live.huntEnergy + (speed - 550) / 2600, 0, 1);
+          live.lastActivity = now;
+        }
         if (speed > 1050) {
           live.shakeEnergy = clamp(live.shakeEnergy + (speed - 850) / 2200, 0, 1);
           live.lastActivity = now;
@@ -383,7 +398,10 @@
 
     if (!document.hidden && (isUndocked || canvasOnScreen)) {
       state.time += dt;
-      if (state.swapPop > 0) state.swapPop = Math.max(0, state.swapPop - dt * 3.8);
+      if (state.skinSwap) {
+        state.skinSwap.elapsed += dt;
+        if (state.skinSwap.elapsed >= 0.96) state.skinSwap = null;
+      }
 
       var isPointerDragging = !!(live.draggingCat && live.draggingCat.engaged);
       var isDraggingNow = isPointerDragging || forcedPose === 'drag';
@@ -405,6 +423,7 @@
 
       live.petHead = Math.max(0, live.petHead - dt * 0.55);
       live.petBody = Math.max(0, live.petBody - dt * 0.55);
+      live.huntEnergy = Math.max(0, live.huntEnergy - dt * 0.72);
       live.shakeEnergy = Math.max(0, live.shakeEnergy - dt * 0.85);
 
       var heldCaps = Array.from(pressedCaps.values());
@@ -425,7 +444,12 @@
       }
 
       var idleSec = (nowMs - live.lastActivity) / 1000;
-      var isSleeping = !isDraggingNow && heldCaps.length === 0 && forcedPose === 'idle' && idleSec > 26;
+      var isSleeping = !isDraggingNow && heldCaps.length === 0 && forcedPose === 'idle' && idleSec > 24;
+      if (isSleeping && idleSec < 25.4 && yawnPhase <= 0 && (state.sleepiness || 0) < 0.25) {
+        yawnPhase = 1.35;
+      }
+      if (yawnPhase > 0) yawnPhase = Math.max(0, yawnPhase - dt);
+      var curYawn = yawnPhase > 0 ? Math.sin(clamp((1.35 - yawnPhase) / 1.35, 0, 1) * Math.PI) : 0;
 
       if (!isSleeping && forcedPose !== 'sleep' && live.petHead < 0.35) {
         if (state.time >= nextBlinkTime) {
@@ -443,7 +467,7 @@
 
       var tYaw = live.pointerActive ? live.yaw : Math.sin(state.time * 0.8) * 0.16;
       var tPitch = live.pointerActive ? live.pitch : 0;
-      var tPetH = 0, tPetB = 0, tSleep = 0, tEarFold = 0, tSquash = 1, tHeadY = 0;
+      var tHunt = 0, tPetH = 0, tPetB = 0, tSleep = 0, tEarFold = 0, tSquash = 1, tHeadY = 0, tCover = 0;
       var effectivePose = 'idle';
 
       if (isDraggingNow) {
@@ -453,6 +477,10 @@
       } else if (forcedPose === 'petHead') {
         effectivePose = 'petHead';
         tPetH = 1; tEarFold = 0.72; tSquash = 0.94; tHeadY = 3;
+        state.leftPawActive = false; state.rightPawActive = false;
+      } else if (forcedPose === 'cover') {
+        effectivePose = 'cover';
+        tCover = 1; tYaw = 0; tPitch = 0.16; tEarFold = 0.52; tSquash = 0.96; tHeadY = 2;
         state.leftPawActive = false; state.rightPawActive = false;
       } else if (forcedPose === 'gamepad') {
         KR.stepGamepad(state, demoGamepadInput(dt), demoPad.layout || 1, dt);
@@ -464,8 +492,11 @@
         state.leftPawActive = false; state.rightPawActive = false;
         state.dizzyIntensity = Math.min(1, (state.dizzyIntensity || 0) + dt * 2.8);
       } else if (forcedPose === 'sleep') {
-        effectivePose = 'sleep';
-        tSleep = 1; tPitch = 0.35; tHeadY = 6; tEarFold = 0.35;
+        effectivePose = curYawn > 0.08 ? 'idle' : 'sleep';
+        tSleep = curYawn > 0.08 ? 0.55 : 1;
+        tPitch = curYawn > 0.08 ? -0.10 : 0.35;
+        tHeadY = curYawn > 0.08 ? 1 : 6;
+        tEarFold = 0.35;
         state.leftPawActive = false; state.rightPawActive = false;
       } else if (forcedPose === 'fierce') {
         effectivePose = 'anger';
@@ -506,9 +537,17 @@
           tPetB = live.petBody; tEarFold = Math.max(tEarFold, live.petBody * 0.45);
           tSquash = Math.min(tSquash, 1 - live.petBody * 0.04);
         }
+        if (live.huntEnergy > 0.12 && live.petHead < 0.25) {
+          tHunt = live.huntEnergy;
+          tSquash = Math.min(tSquash, 1 - live.huntEnergy * 0.08);
+          tHeadY = Math.max(tHeadY, live.huntEnergy * 5);
+          tEarFold = Math.max(tEarFold, live.huntEnergy * 0.38);
+        }
         if (isSleeping) {
-          tSleep = Math.min(1, (idleSec - 26) / 3.0);
-          tPitch = 0.35 * tSleep; tHeadY = 6 * tSleep; tEarFold = 0.32 * tSleep;
+          tSleep = curYawn > 0.08 ? 0.55 : Math.min(1, (idleSec - 24) / 3.0);
+          tPitch = curYawn > 0.08 ? -0.08 : 0.35 * tSleep;
+          tHeadY = curYawn > 0.08 ? 1 : 6 * tSleep;
+          tEarFold = 0.32 * tSleep;
         }
       }
 
@@ -542,6 +581,8 @@
       spring('eyeGazeY', (live.pointerActive ? live.gazeY : tPitch) * 0.85, dt, 220, 21);
       state.petHead = lerp(state.petHead || 0, tPetH);
       state.petBody = lerp(state.petBody || 0, tPetB);
+      state.huntIntensity = lerp(state.huntIntensity || 0, tHunt);
+      state.coverEyes = lerp(state.coverEyes || 0, tCover);
       state.sleepiness = lerp(state.sleepiness || 0, tSleep);
       state.earFold = lerp(state.earFold || 0, tEarFold);
       state.earTwitch = lerp(state.earTwitch || 0, 0);
@@ -549,6 +590,8 @@
       state.headOffsetY = lerp(state.headOffsetY || 0, tHeadY);
 
       KR.stepPhysicsExtras(state, standardStub, effectivePose, dt);
+      // Restore animated open-mouth yawn right after stepPhysicsExtras (upstream zeroes yawnAmount)
+      state.yawnAmount = curYawn;
       if (forcedPose === 'fierce') {
         state.angerIntensity = Math.min(1, (state.angerIntensity || 0) + dt * 6);
       }

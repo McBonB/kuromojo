@@ -1426,15 +1426,16 @@
     var startle = clamp(scruffStartle || 0, 0, 1);
     var yawn = clamp(state.yawnAmount || 0, 0, 1);
     var music = clamp(state.musicIntensity || 0, 0, 1);
+    var password = (state.coverEyes || 0) > 0.45;
     var sleeping = (state.sleepiness || 0) >= 0.75;
     var t = state.time || 0;
 
-    var fierceGrin = anger > 0.25 && dizzy < 0.28 && !sleeping && !happy && !squint && yawn < 0.05 && startle < 0.25;
+    var fierceGrin = anger > 0.25 && dizzy < 0.28 && !password && !sleeping && !happy && !squint && yawn < 0.05 && startle < 0.25;
     // Starry-eyed chorus burst during music (shows clearly on webpage music mode + bursts periodically)
     var musicCycle = Math.abs(state.musicPhase || 0) % 72;
     var musicChorus = music > 0.48 && (state.forceStarry || (musicCycle >= 0.4 && musicCycle <= 26));
-    var starryExcited = (musicChorus || (state.shakeHunt || 0) > 0.45) && !fierceGrin && dizzy < 0.28 && !sleeping && !happy && !squint && yawn < 0.05 && startle < 0.25;
-    var hunt = clamp(Math.max(state.shakeHunt || 0, startle * 0.9), 0, 1);
+    var starryExcited = (musicChorus || (state.huntIntensity || 0) > 0.68) && !fierceGrin && dizzy < 0.28 && !password && !sleeping && !happy && !squint && yawn < 0.05 && startle < 0.25;
+    var hunt = clamp(Math.max(state.huntIntensity || 0, state.shakeHunt || 0, startle * 0.9), 0, 1);
 
     // Blush
     if (id === 'red-apple' || isStrawberry || isPeach) {
@@ -1454,9 +1455,9 @@
       ctx.beginPath(); ctx.ellipse(-bx2, 6 + bh * 0.5, bw * 0.5, bh * 0.5, 0, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.ellipse(bx2, 6 + bh * 0.5, bw * 0.5, bh * 0.5, 0, 0, Math.PI * 2); ctx.fill();
     } else if (!isWatermelon && !isBanana && !isBass) {
-      ctx.fillStyle = hexRgba(pal.blush[0], pal.blush[1]);
-      ctx.beginPath(); ctx.ellipse(-22.5, 9.8, 5, 2.8, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(22.5, 9.8, 5, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = hexRgba(pal.blush[0], password ? Math.min(0.95, pal.blush[1] + 0.32) : pal.blush[1]);
+      ctx.beginPath(); ctx.ellipse(-22.5, 9.8, password ? 6.5 : 5, password ? 3.8 : 2.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(22.5, 9.8, password ? 6.5 : 5, password ? 3.8 : 2.8, 0, 0, Math.PI * 2); ctx.fill();
     }
 
     // Mouth
@@ -1616,7 +1617,7 @@
         ctx.beginPath(); ctx.moveTo(-7.5, 3); ctx.quadraticCurveTo(0, happy ? -6.5 : -4, 7.5, 3); ctx.stroke();
         ctx.restore(); continue;
       }
-      if (open <= 0.25 || sleeping) {
+      if (open <= 0.25 || sleeping || password) {
         ctx.save(); ctx.translate(x, -1);
         ctx.strokeStyle = INK; ctx.lineWidth = 3.0;
         ctx.beginPath(); ctx.moveTo(-7, -3); ctx.quadraticCurveTo(0, 4.5, 7, -3); ctx.stroke();
@@ -2152,6 +2153,72 @@
     ctx.restore();
   }
 
+  // ---- Shy Eye-Covering Paws (passwordFieldFocused / coverEyes 0..1) ----
+  function drawCoverEyesPaws(ctx, seatX, seatY, head, state, pal, coverP) {
+    if (coverP < 0.01) return;
+    var s = coverP * coverP * (3 - 2 * coverP);
+    var ls = { x: seatX - 34.5, y: seatY - 22 };
+    var rs = { x: seatX + 34.5, y: seatY - 22 };
+    var lRest = { x: seatX - 26, y: seatY + 1 };
+    var rRest = { x: seatX + 26, y: seatY + 1 };
+    var lEye = { x: head.x - 13.5, y: head.y - 12.5 };
+    var rEye = { x: head.x + 13.5, y: head.y - 12.5 };
+    var lTip = { x: lRest.x + (lEye.x - lRest.x) * s, y: lRest.y + (lEye.y - lRest.y) * s };
+    var rTip = { x: rRest.x + (rEye.x - rRest.x) * s, y: rRest.y + (rEye.y - rRest.y) * s };
+    var lMid = { x: (ls.x + lTip.x) * 0.5 - 10 * s, y: (ls.y + lTip.y) * 0.5 + 3 };
+    var rMid = { x: (rs.x + rTip.x) * 0.5 + 10 * s, y: (rs.y + rTip.y) * 0.5 + 3 };
+    // Soft plush drop-shadow only (no stark white sticker seam cutting across the doll's own cheeks!)
+    drawPlushArm(ctx, ls, lMid, lTip, 16.5, 16.5, pal, false);
+    drawPlushArm(ctx, rs, rMid, rTip, 16.5, 16.5, pal, false);
+  }
+
+  // ---- Head-Butt Skin-Swap Choreography (new doll trots in from left & knocks old doll flying off right!) ----
+  function drawDollBodyUnit(ctx, seatX, seatY, head, state, pal, yawRad, pitchRad, holdingGamepad, forceStartle) {
+    var coverP = clamp(state.coverEyes || 0, 0, 1);
+    // Pass 1: White sticker outline
+    drawTopAccessory(ctx, head, state, pal, true, yawRad, pitchRad, state.earFold || 0, (state.earTwitch || 0) * 0.045);
+    drawSilhouette(ctx, seatX, seatY, head, state, pal, true);
+    if (coverP < 0.02) drawArms(ctx, seatX, seatY, state, pal, true, holdingGamepad);
+
+    // Pass 2: Coral-fleece plush layers
+    drawTopAccessory(ctx, head, state, pal, false, yawRad, pitchRad, state.earFold || 0, (state.earTwitch || 0) * 0.045);
+    drawSilhouette(ctx, seatX, seatY, head, state, pal, false);
+    if (coverP < 0.02) {
+      if (holdingGamepad) {
+        drawArms(ctx, seatX, seatY, state, pal, false, true);
+        drawGamepad(ctx, seatX, state, pal.stick);
+      } else {
+        drawArms(ctx, seatX, seatY, state, pal, false, false);
+      }
+    }
+    drawFace(ctx, head, state, pal, yawRad, pitchRad, forceStartle || 0);
+    if (coverP >= 0.02) drawCoverEyesPaws(ctx, seatX, seatY, head, state, pal, coverP);
+    drawMaydayLightstick(ctx, head, state, pal);
+    drawSleepZzz(ctx, head, state);
+  }
+
+  function drawSkinSwapImpact(ctx, x, y, k) {
+    if (k <= 0.01 || k >= 1) return;
+    var a = 1 - k;
+    var rad = 14 + k * 28;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalAlpha = a;
+    // Comic burst ring
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 5 * (1 - k * 0.6);
+    ctx.beginPath(); ctx.arc(0, 0, rad * 0.72, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = '#FF6B1A';
+    ctx.lineWidth = 2.4 * (1 - k * 0.5);
+    ctx.beginPath(); ctx.arc(0, 0, rad * 0.72, 0, Math.PI * 2); ctx.stroke();
+    // 6 radial comic impact sparks
+    for (var i = 0; i < 6; i++) {
+      var ang = i * (Math.PI / 3) + 0.35;
+      drawStar4(ctx, Math.cos(ang) * rad, Math.sin(ang) * rad, 5.5 * (1 - k * 0.4), i % 2 === 0 ? '#FFD22E' : '#FF6B1A', ang);
+    }
+    ctx.restore();
+  }
+
   // ---- Main Entry Point: drawMojoLiveScene(ctx, dollId, state, opts) ----
   function drawMojoLiveScene(ctx, dollId, state, opts) {
     var options = opts || {};
@@ -2163,16 +2230,6 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     ctx.scale(ctx.canvas.width / 360, ctx.canvas.height / 320);
-
-    // Optional bouncy head-bump pop on skin swap
-    var swapPop = state.swapPop || 0;
-    if (swapPop > 0.005) {
-      var sY = 1 + Math.sin(swapPop * Math.PI) * 0.14;
-      var sX = 1 - Math.sin(swapPop * Math.PI) * 0.10;
-      ctx.translate(180, 225);
-      ctx.scale(sX, sY);
-      ctx.translate(-180, -225);
-    }
 
     if (scruff > 0.04) {
       drawScruffScene(ctx, state, pal, th, scruff);
@@ -2193,7 +2250,10 @@
     var fallShiftX = dizzyFall * 46.0;
     var fallShiftY = dizzyFall * 16.0;
 
-    var seatX = SEAT_ANCHOR.x + (state.bodyShiftX || 0);
+    var anger = clamp(state.angerIntensity || 0, 0, 1);
+    var angerShakeX = anger > 0.12 && dizzy < 0.2 ? Math.sin(t * 46) * 2.4 * anger : 0;
+
+    var seatX = SEAT_ANCHOR.x + (state.bodyShiftX || 0) + angerShakeX;
     var seatY = SEAT_ANCHOR.y + lieS * 10;
     var head = {
       x: seatX + (state.bodyTilt || 0) * 32 + (state.headYaw || 0) * RIG.headShiftPerYaw - lieS * 3,
@@ -2208,6 +2268,62 @@
       drawKeyboard(ctx, state, th, hexRgb(pal.stick));
     }
 
+    // ---- Iconic KuroCat Head-Butt Skin Swap Animation! ----
+    var swap = state.skinSwap;
+    if (swap && swap.fromId && swap.fromId !== dollId && !holdingGamepad) {
+      var el = swap.elapsed || 0;
+      var impactT = 0.36;
+      var oldPal = getPal(swap.fromId);
+
+      // 1. Old doll: sits until impactT, then gets launched spinning & flying off the right edge!
+      if (el < 0.92) {
+        var flyK = clamp((el - impactT) / 0.56, 0, 1);
+        var ox = flyK > 0 ? (flyK * flyK * 230 + flyK * 40) : 0;
+        var oy = flyK > 0 ? (-Math.sin(flyK * Math.PI) * 58 + flyK * 28) : 0;
+        var orot = flyK > 0 ? flyK * 2.4 : 0;
+        var oAlpha = flyK > 0.65 ? clamp(1 - (flyK - 0.65) / 0.35, 0, 1) : 1;
+        ctx.save();
+        ctx.globalAlpha = oAlpha;
+        ctx.translate(seatX + ox, seatY + oy);
+        ctx.rotate(orot);
+        ctx.translate(-seatX, -seatY);
+        drawDollBodyUnit(ctx, seatX, seatY, head, state, oldPal, flyK > 0 ? 0.25 : 0, 0, false, flyK > 0 ? 1.0 : 0);
+        ctx.restore();
+      }
+
+      // 2. New doll: trots/hops in from the left edge, head-butts at impactT, bounces into seat!
+      var nx = 0, ny = 0, nrot = 0, nsx = 1, nsy = 1;
+      if (el < impactT) {
+        var runK = clamp(el / impactT, 0, 1);
+        var easeIn = runK * runK;
+        nx = -175 * (1 - easeIn);
+        ny = -Math.abs(Math.sin(runK * Math.PI * 3)) * 12;
+        nrot = 0.16 * (1 - runK * 0.3);
+      } else {
+        var setK = clamp((el - impactT) / 0.45, 0, 1);
+        var damp = Math.exp(-setK * 6.5) * Math.cos(setK * Math.PI * 3);
+        nx = -14 * Math.exp(-setK * 7);
+        nsx = 1 + damp * 0.14;
+        nsy = 1 - damp * 0.14;
+        nrot = 0.10 * Math.exp(-setK * 7);
+      }
+      ctx.save();
+      ctx.translate(seatX + nx, seatY + ny);
+      ctx.rotate(nrot);
+      ctx.scale(nsx, nsy);
+      ctx.translate(-seatX, -seatY);
+      drawDollBodyUnit(ctx, seatX, seatY, head, state, pal, el < impactT ? 0.38 : yawRad, pitchRad, false, 0);
+      ctx.restore();
+
+      // 3. Comic impact burst right at collision!
+      if (el >= impactT && el < impactT + 0.36) {
+        drawSkinSwapImpact(ctx, seatX + 18, head.y - 6, (el - impactT) / 0.36);
+      }
+      drawSparklesAndBadges(ctx, state);
+      ctx.restore();
+      return;
+    }
+
     ctx.save();
     if (Math.abs(fallAngle) > 0.001 || Math.abs(fallShiftX) > 0.1 || Math.abs(fallShiftY) > 0.1) {
       ctx.translate(seatX + fallShiftX, seatY + fallShiftY);
@@ -2215,23 +2331,7 @@
       ctx.translate(-seatX, -seatY);
     }
 
-    // Pass 1: Unified crisp white sticker outline
-    drawTopAccessory(ctx, head, state, pal, true, yawRad, pitchRad, state.earFold || 0, (state.earTwitch || 0) * 0.045);
-    drawSilhouette(ctx, seatX, seatY, head, state, pal, true);
-    drawArms(ctx, seatX, seatY, state, pal, true, holdingGamepad);
-
-    // Pass 2: Living 2.5D coral-fleece plush layers
-    drawTopAccessory(ctx, head, state, pal, false, yawRad, pitchRad, state.earFold || 0, (state.earTwitch || 0) * 0.045);
-    drawSilhouette(ctx, seatX, seatY, head, state, pal, false);
-    if (holdingGamepad) {
-      drawArms(ctx, seatX, seatY, state, pal, false, true);
-      drawGamepad(ctx, seatX, state, pal.stick);
-    } else {
-      drawArms(ctx, seatX, seatY, state, pal, false, false);
-    }
-    drawFace(ctx, head, state, pal, yawRad, pitchRad, 0);
-    drawMaydayLightstick(ctx, head, state, pal);
-    drawSleepZzz(ctx, head, state);
+    drawDollBodyUnit(ctx, seatX, seatY, head, state, pal, yawRad, pitchRad, holdingGamepad, 0);
 
     ctx.restore();
     // Draw orbiting dizzy stars in world space right above the collapsed head!

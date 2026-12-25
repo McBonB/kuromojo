@@ -421,7 +421,7 @@
 
     .stage-moods {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
       margin-top: 6px;
     }
@@ -900,8 +900,9 @@
           <button class="mood-pill" type="button" data-pet-pose="music" aria-pressed="false" data-i18n="mStarry">蓝海荧光棒</button>
           <button class="mood-pill" type="button" data-pet-pose="fierce" aria-pressed="false" data-i18n="mFierce">狂打咬牙 💢</button>
           <button class="mood-pill" type="button" data-pet-pose="dizzy" aria-pressed="false" data-i18n="mDizzy">晕倒 @ @</button>
+          <button class="mood-pill" type="button" data-pet-pose="cover" aria-pressed="false" data-i18n="mCover">害羞捂眼 🙈</button>
           <button class="mood-pill" type="button" data-pet-pose="drag" aria-pressed="false" data-i18n="mScruff">拎起 o</button>
-          <button class="mood-pill" type="button" data-pet-pose="sleep" aria-pressed="false" data-i18n="mSleep">趴睡 ︶ ︶</button>
+          <button class="mood-pill" type="button" data-pet-pose="sleep" aria-pressed="false" data-i18n="mSleep">打哈欠趴睡</button>
           <button class="mood-pill" type="button" data-pet-pose="gamepad" aria-pressed="false" data-i18n="mPad">手柄</button>
         </div>
         <div class="mini-dock" id="miniDock" aria-label="快速切换 12 位 MOJO 家族"></div>
@@ -1139,7 +1140,7 @@
         undockedMsg: "玩偶正在网页右下角陪你逛页面 ✦",
         dockBack: "↩ 收回主舞台", floatNext: "换只玩偶", dockBackShort: "收回",
         mTyping: "自动打字", mHappy: "摸头 ^ ^", mStarry: "蓝海荧光棒", mFierce: "狂打咬牙 💢",
-        mDizzy: "晕倒 @ @", mScruff: "拎起 o", mSleep: "趴睡 ︶ ︶", mPad: "手柄",
+        mDizzy: "晕倒 @ @", mCover: "害羞捂眼 🙈", mScruff: "拎起 o", mSleep: "打哈欠趴睡", mPad: "手柄",
         mTryLive: "🎮 放到舞台实时试玩",
         momTitle: "不是贴图换皮，每只都会眨眼、甩叶、挥荧光棒",
         momSub: "3D 锁锚珊瑚绒纹理随转头同步流动，原版 3D 机械键盘 / 鼠标 / 触控板 / 数位板 / 手柄 / OBS 透明直播全部保留。",
@@ -1183,7 +1184,7 @@
         undockedMsg: "Your MOJO plush is floating in the corner ✦",
         dockBack: "↩ Dock Back", floatNext: "Next Doll", dockBackShort: "Dock",
         mTyping: "Auto Type", mHappy: "Pet ^ ^", mStarry: "Lightstick", mFierce: "Fierce 💢",
-        mDizzy: "Dizzy @ @", mScruff: "Lift o", mSleep: "Nap ︶ ︶", mPad: "Gamepad",
+        mDizzy: "Dizzy @ @", mCover: "Shy Cover 🙈", mScruff: "Lift o", mSleep: "Yawn & Nap", mPad: "Gamepad",
         mTryLive: "🎮 Try Live on Stage",
         momTitle: "Not Flat Reskins — Living 2.5D Coral-Fleece Plush",
         momSub: "3D-locked wool-fleece nap moves with every head turn and leaf flick, keeping full 3D keyboard, mouse, tablet, gamepad, and OBS capture.",
@@ -1237,12 +1238,12 @@
       const poseNamesZh = {
         idle: "LIVE 实时互动", typing: "自动打字", petHead: "摸头 ^ ^",
         music: "蓝海荧光棒应援", fierce: "狂打咬牙 💢", dizzy: "天旋地转晕倒 @ @",
-        drag: "拎起惊吓 o", sleep: "趴键盘打盹 ︶ ︶", gamepad: "游戏手柄模式"
+        cover: "输密码害羞捂眼 🙈", drag: "拎起惊吓 o", sleep: "打哈欠趴睡 ︶ ︶", gamepad: "游戏手柄模式"
       };
       const poseNamesEn = {
         idle: "LIVE Interactive", typing: "Auto Typing", petHead: "Happy Pet ^ ^",
         music: "Blue-Sea Lightstick", fierce: "Fierce Grin 💢", dizzy: "Dizzy Collapse @ @",
-        drag: "Scruff Lift o", sleep: "Cozy Nap ︶ ︶", gamepad: "Gamepad Mode"
+        cover: "Shy Eye Cover 🙈", drag: "Scruff Lift o", sleep: "Yawn & Nap ︶ ︶", gamepad: "Gamepad Mode"
       };
       const name = lang === "zh" ? d.zh : d.en;
       const pName = lang === "zh" ? (poseNamesZh[heroPose] || "LIVE") : (poseNamesEn[heroPose] || "LIVE");
@@ -1431,7 +1432,7 @@
       const d = sp.get("doll");
       if (d && DOLLS.some(x => x.id === d)) {
         heroDollId = d;
-        if (window.MojoWebPet) window.MojoWebPet.selectDoll(d);
+        if (window.MojoWebPet) window.MojoWebPet.selectDoll(d, true);
       }
       const p = sp.get("pose") || (t === "concert" ? "music" : "");
       if (p && window.MojoWebPet) {
