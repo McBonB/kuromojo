@@ -58,7 +58,7 @@ inline Gdiplus::Bitmap* decodePng(const uint8_t* data, size_t size) {
     if (!decoded || decoded->GetLastStatus() != Gdiplus::Ok) { delete decoded; stream->Release(); return nullptr; }
     // Materialise into a straight 32bppARGB copy so the IStream / HGLOBAL can be released immediately
     // (GDI+ would otherwise keep the stream alive for lazy decoders) and LockBits yields plain ARGB rows.
-    Gdiplus::Bitmap* out = decoded->Clone(Gdiplus::Rect(0, 0, decoded->GetWidth(), decoded->GetHeight()), Gdiplus::PixelFormat32bppARGB);
+    Gdiplus::Bitmap* out = decoded->Clone(Gdiplus::Rect(0, 0, decoded->GetWidth(), decoded->GetHeight()), PixelFormat32bppARGB);
     delete decoded;
     stream->Release();
     if (!out || out->GetLastStatus() != Gdiplus::Ok) { delete out; return nullptr; }
@@ -203,13 +203,18 @@ inline void CatRenderer::drawMojoNote(Gdiplus::Graphics& g, float x, float y, fl
     g.RotateTransform(rot * RadToDeg);
     SolidBrush fill(color);
     Pen pen(color, std::max(1.5f, size * 0.16f));
-    pen.SetLineCap(LineCapRound);
+    pen.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
     g.FillEllipse(&fill, RectF(-size * 0.42f, size * 0.12f, size * 0.62f, size * 0.44f));  // head
     // stem
     g.DrawLine(&pen, PointF(size * 0.16f, size * 0.34f), PointF(size * 0.16f, -size * 0.62f));
-    // flag (quadratic curve)
-    PointF flag[3] = { PointF(size * 0.16f, -size * 0.62f), PointF(size * 0.56f, -size * 0.46f), PointF(size * 0.52f, -size * 0.10f) };
-    g.DrawBeziers(&pen, flag, 3);
+    // flag (cubic curve: GDI+ DrawBeziers requires 3n+1 points)
+    PointF flag[4] = {
+        PointF(size * 0.16f, -size * 0.62f),
+        PointF(size * 0.44f, -size * 0.52f),
+        PointF(size * 0.56f, -size * 0.34f),
+        PointF(size * 0.52f, -size * 0.10f)
+    };
+    g.DrawBeziers(&pen, flag, 4);
     g.Restore(st);
 }
 
