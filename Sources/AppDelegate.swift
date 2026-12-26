@@ -1263,7 +1263,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func selectMojoSkin(_ sender: NSMenuItem) {
         guard let id = sender.representedObject as? String else { return }
         CatSettings.shared.overrideSkinIris = false
-        CatSettings.shared.customSkin = "mojo:\(MojoAtlas.resolvedCharacter(for: id).id)"
+        CatSettings.shared.customSkin = SkinSpec.builtInMojo(id).id
         purgeSkinCachesIfNeeded()
         wakeToActive(immediateRedraw: true)
         settingsWindow?.refresh()

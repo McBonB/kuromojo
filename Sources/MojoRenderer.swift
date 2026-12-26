@@ -1994,15 +1994,29 @@ extension CatRenderer {
             path = liveBallPath(topY: topY, bottomY: botY, w: w, lieS: lieS)
         }
 
+        let pal = livePalette(skin)
+        let bodyAttachAfterFill = (id == "banana-bro" || id == "bass-bro" || id == "golden-shrimp")
+        let bodyAttachBeforeFill = (id == "acoustic-guitar" || id == "green-apple")
+        let rimStrokeW = (blackOutlineWidth * 2.0) / max(0.6, min(sx, sy))
+
         if outlineOnly {
             guard whiteOutlineEnabled() else { ctx.restoreGState(); return }
             ctx.setStrokeColor(blackOutlineColor.cgColor)
-            ctx.setLineWidth((blackOutlineWidth * 2.0) / max(0.6, min(sx, sy)))
+            ctx.setLineWidth(rimStrokeW)
             ctx.setLineJoin(.round)
+            if bodyAttachBeforeFill || bodyAttachAfterFill {
+                drawLiveMojoBodyAttachments(in: ctx, id: id, topY: topY, bottomY: botY, w: w, lieS: lieS,
+                                            physics: physics, pal: pal, surfOffset: surfOffset,
+                                            outlineOnly: true, outlineWidth: rimStrokeW, isScruff: false)
+            }
             ctx.addPath(path)
             ctx.strokePath()
         } else {
-            let pal = livePalette(skin)
+            if bodyAttachBeforeFill {
+                drawLiveMojoBodyAttachments(in: ctx, id: id, topY: topY, bottomY: botY, w: w, lieS: lieS,
+                                            physics: physics, pal: pal, surfOffset: surfOffset,
+                                            outlineOnly: false, outlineWidth: rimStrokeW, isScruff: false)
+            }
             if id == "watermelon-bro" {
                 drawLiveWatermelonInterior(in: ctx, path: path, topY: topY, bottomY: botY, w: w, lieS: lieS,
                                            pal: pal, surfOffset: surfOffset, surfScaleX: surfScaleX, surfScaleY: surfScaleY)
@@ -2048,8 +2062,351 @@ extension CatRenderer {
                 // Soft fuzzy plush rim feathering along the exact micro-fluff contour (no spiky hairs!)
                 drawSoftPlushEdge(in: ctx, path: path, edgeCol: id == "pure-bunny" ? pal.bottom : pal.mid, rimWidth: 1.5 / max(0.7, min(sx, sy)))
             }
+            if bodyAttachAfterFill {
+                drawLiveMojoBodyAttachments(in: ctx, id: id, topY: topY, bottomY: botY, w: w, lieS: lieS,
+                                            physics: physics, pal: pal, surfOffset: surfOffset,
+                                            outlineOnly: false, outlineWidth: rimStrokeW, isScruff: false)
+            }
         }
         ctx.restoreGState()
+    }
+
+    /// Rigid / body-anchored plush parts drawn IN BODY COORDINATE SPACE so they stay 100% welded to the body
+    /// across extreme head yaw/pitch, squash, sleeping, dizzy tumble, and scruff lift (ZERO floating/detachment!).
+    private static func drawLiveMojoBodyAttachments(
+        in ctx: CGContext, id: String, topY: CGFloat, bottomY: CGFloat, w: CGFloat, lieS: CGFloat,
+        physics: CatPhysics, pal: LiveMojoPalette, surfOffset: CGPoint,
+        outlineOnly: Bool, outlineWidth: CGFloat, isScruff: Bool = false
+    ) {
+        let h = bottomY - topY
+        let musicBounce = sin(physics.musicPhase * 2.0) * 0.12 * max(0, min(1, physics.musicIntensity))
+        let twitch = physics.earTwitch.value * 0.045
+        let foldOut = max(0, min(1.2, physics.earFold.value))
+        let squashLag = (1.0 - physics.bodySquash.value) * 0.55
+
+        // ---- 1. Banana Bro: cocoa-taupe crown stalk + lower-left tip cap WELDED directly to liveBananaPath ends! ----
+        if id == "banana-bro" {
+            let bScale = (w / 69.5) * 1.15
+            // Exact seam midpoints of liveBananaPath(topY, bottomY, w, lieS)
+            let crownAnchor = CGPoint(x: w * 0.54, y: topY + h * (0.095 + lieS * 0.08))
+            let tipAnchor = CGPoint(x: -w * 0.855, y: topY + h * (0.61 + lieS * 0.07))
+            let stalk = CGMutablePath()
+            stalk.move(to: CGPoint(x: -12.0 * bScale, y: 5.5))
+            stalk.addCurve(to: CGPoint(x: -15.4 * bScale, y: -16.8 * bScale),
+                           control1: CGPoint(x: -13.4 * bScale, y: -2.0 * bScale),
+                           control2: CGPoint(x: -17.4 * bScale, y: -10.5 * bScale))
+            stalk.addCurve(to: CGPoint(x: 15.2 * bScale, y: -17.8 * bScale),
+                           control1: CGPoint(x: -9.8 * bScale, y: -23.0 * bScale),
+                           control2: CGPoint(x: 9.5 * bScale, y: -24.0 * bScale))
+            stalk.addCurve(to: CGPoint(x: 12.2 * bScale, y: 5.5),
+                           control1: CGPoint(x: 17.6 * bScale, y: -11.2 * bScale),
+                           control2: CGPoint(x: 14.0 * bScale, y: -2.0 * bScale))
+            stalk.closeSubpath()
+
+            let nub = CGMutablePath()
+            nub.move(to: CGPoint(x: 5.2, y: -10.2 * bScale))
+            nub.addCurve(to: CGPoint(x: -14.8 * bScale, y: -1.8 * bScale),
+                         control1: CGPoint(x: -5.5 * bScale, y: -12.8 * bScale),
+                         control2: CGPoint(x: -15.4 * bScale, y: -9.0 * bScale))
+            nub.addCurve(to: CGPoint(x: 2.5, y: 11.2 * bScale),
+                         control1: CGPoint(x: -14.4 * bScale, y: 6.5 * bScale),
+                         control2: CGPoint(x: -6.5 * bScale, y: 12.6 * bScale))
+            nub.addQuadCurve(to: CGPoint(x: 5.2, y: -10.2 * bScale),
+                             control: CGPoint(x: 7.4, y: 0.5))
+            nub.closeSubpath()
+
+            let crownRot: CGFloat = -0.05 + sin(physics.time * 2.2) * 0.025 + musicBounce * 0.25
+            ctx.saveGState()
+            if outlineOnly {
+                ctx.setStrokeColor(blackOutlineColor.cgColor)
+                ctx.setLineWidth(outlineWidth)
+                ctx.setLineJoin(.round)
+                ctx.saveGState()
+                ctx.translateBy(x: crownAnchor.x, y: crownAnchor.y)
+                ctx.rotate(by: crownRot)
+                ctx.addPath(stalk); ctx.strokePath()
+                ctx.restoreGState()
+                ctx.saveGState()
+                ctx.translateBy(x: tipAnchor.x, y: tipAnchor.y)
+                ctx.rotate(by: -0.35)
+                ctx.addPath(nub); ctx.strokePath()
+                ctx.restoreGState()
+            } else {
+                ctx.saveGState()
+                ctx.translateBy(x: crownAnchor.x, y: crownAnchor.y)
+                ctx.rotate(by: crownRot)
+                drawPlushStem(in: ctx, path: stalk, pal: pal)
+                ctx.restoreGState()
+                ctx.saveGState()
+                ctx.translateBy(x: tipAnchor.x, y: tipAnchor.y)
+                ctx.rotate(by: -0.35)
+                drawPlushStem(in: ctx, path: nub, pal: pal)
+                ctx.restoreGState()
+            }
+            ctx.restoreGState()
+            return
+        }
+
+        // ---- 2. Acoustic Guitar: chocolate fretboard + 6-peg headstock WELDED to body top neck joint! ----
+        if id == "acoustic-guitar" {
+            let gSc: CGFloat = isScruff ? 0.88 : 1.0
+            let anchor = CGPoint(x: surfOffset.x * 0.30, y: topY + h * (0.08 + lieS * 0.04))
+            let rot = sin(physics.time * 2.35) * 0.032 + twitch * 1.1 + musicBounce * 0.55
+            let neckH: CGFloat = 32.0 * gSc
+            let hsY = -neckH
+            let neckPath = CGMutablePath()
+            neckPath.move(to: CGPoint(x: -13.5, y: 18.0))
+            neckPath.addCurve(to: CGPoint(x: -11.0, y: hsY + 2.0), control1: CGPoint(x: -11.8, y: 2.0), control2: CGPoint(x: -10.5, y: hsY + 12.0))
+            neckPath.addLine(to: CGPoint(x: 11.0, y: hsY + 2.0))
+            neckPath.addCurve(to: CGPoint(x: 13.5, y: 18.0), control1: CGPoint(x: 10.5, y: hsY + 12.0), control2: CGPoint(x: 11.8, y: 2.0))
+            neckPath.closeSubpath()
+            let hsH: CGFloat = 34.0 * gSc
+            let headPath = CGMutablePath()
+            headPath.move(to: CGPoint(x: -11.2, y: hsY + 3.0))
+            headPath.addCurve(to: CGPoint(x: -16.0, y: hsY - hsH * 0.72),
+                              control1: CGPoint(x: -15.2, y: hsY - hsH * 0.14),
+                              control2: CGPoint(x: -16.8, y: hsY - hsH * 0.45))
+            headPath.addCurve(to: CGPoint(x: 0.0, y: hsY - hsH),
+                              control1: CGPoint(x: -15.2, y: hsY - hsH * 0.96),
+                              control2: CGPoint(x: -8.2, y: hsY - hsH))
+            headPath.addCurve(to: CGPoint(x: 16.0, y: hsY - hsH * 0.72),
+                              control1: CGPoint(x: 8.2, y: hsY - hsH),
+                              control2: CGPoint(x: 15.2, y: hsY - hsH * 0.96))
+            headPath.addCurve(to: CGPoint(x: 11.2, y: hsY + 3.0),
+                              control1: CGPoint(x: 16.8, y: hsY - hsH * 0.45),
+                              control2: CGPoint(x: 15.2, y: hsY - hsH * 0.14))
+            headPath.closeSubpath()
+
+            ctx.saveGState()
+            ctx.translateBy(x: anchor.x, y: anchor.y)
+            ctx.rotate(by: rot)
+            if outlineOnly {
+                ctx.setStrokeColor(blackOutlineColor.cgColor)
+                ctx.setLineWidth(outlineWidth)
+                ctx.setLineJoin(.round)
+                ctx.addPath(neckPath); ctx.strokePath()
+                ctx.addPath(headPath); ctx.strokePath()
+            } else {
+                let brownPal = LiveMojoPalette(top: pal.leaf[0], mid: pal.leaf[1], bottom: pal.leaf[2], leaf: pal.leaf, blush: pal.blush, iris: pal.iris)
+                let darkHeadPal = LiveMojoPalette(top: liveColor(0x7B4E31), mid: liveColor(0x5A351F), bottom: liveColor(0x3B2011), leaf: pal.leaf, blush: pal.blush, iris: pal.iris)
+                liveVelvet(in: ctx, path: neckPath, pal: brownPal, shadow: false)
+                ctx.saveGState()
+                ctx.addPath(neckPath); ctx.clip()
+                ctx.setFillColor(liveColor(0x8E5D3D, 0.72))
+                ctx.fill(CGRect(x: -8.6, y: hsY, width: 17.2, height: neckH + 16.0))
+                ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.84).cgColor)
+                ctx.setLineWidth(1.05)
+                for frac in [0.32, 0.68] as [CGFloat] {
+                    let fy = 4.0 - frac * (neckH + 2.0)
+                    ctx.move(to: CGPoint(x: -9.5, y: fy)); ctx.addLine(to: CGPoint(x: 9.5, y: fy)); ctx.strokePath()
+                }
+                ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.92).cgColor)
+                ctx.setLineWidth(1.15)
+                for k in 0..<4 {
+                    let sx = (CGFloat(k) - 1.5) * 4.2
+                    ctx.move(to: CGPoint(x: sx, y: 16.0))
+                    ctx.addLine(to: CGPoint(x: sx * 0.92, y: hsY))
+                    ctx.strokePath()
+                }
+                ctx.restoreGState()
+                drawSoftPlushEdge(in: ctx, path: neckPath, edgeCol: pal.leaf[2], rimWidth: 1.3)
+
+                liveVelvet(in: ctx, path: headPath, pal: darkHeadPal, shadow: true)
+                drawSoftPlushEdge(in: ctx, path: headPath, edgeCol: pal.leaf[2], rimWidth: 1.4)
+                for row in 0..<3 {
+                    let py = hsY - (6.8 + CGFloat(row) * 8.6) * gSc
+                    for side in [-1.0, 1.0] as [CGFloat] {
+                        let px = side * (6.2 + CGFloat(row) * 0.35)
+                        ctx.setFillColor(liveColor(0xE2E8F0))
+                        ctx.fillEllipse(in: CGRect(x: px - 3.2, y: py - 3.2, width: 6.4, height: 6.4))
+                        ctx.setFillColor(liveColor(0x5A606C))
+                        ctx.fillEllipse(in: CGRect(x: px - 2.0, y: py - 2.0, width: 4.0, height: 4.0))
+                        ctx.setFillColor(NSColor.white.withAlphaComponent(0.65).cgColor)
+                        ctx.fillEllipse(in: CGRect(x: px - 1.4, y: py - 1.6, width: 1.4, height: 1.4))
+                    }
+                }
+            }
+            ctx.restoreGState()
+            return
+        }
+
+        // ---- 3. Bass Bro: right-slanted jet-black 3-string fretboard + crimson Fender headstock WELDED into body neck pocket! ----
+        if id == "bass-bro" {
+            let bassScale: CGFloat = isScruff ? 0.86 : 1.0
+            let anchor = CGPoint(x: w * 0.08 + surfOffset.x * 0.25, y: topY + h * (0.20 + lieS * 0.04))
+            let rot = 0.13 + sin(physics.time * 2.4) * 0.035 + twitch * 1.2 + musicBounce * 0.65
+            let neckH: CGFloat = 35.0 * bassScale
+            let neckPath = CGMutablePath()
+            neckPath.move(to: CGPoint(x: -11.5 * bassScale, y: 12.0 * bassScale))
+            neckPath.addLine(to: CGPoint(x: -9.0 * bassScale, y: -neckH))
+            neckPath.addLine(to: CGPoint(x: 9.0 * bassScale, y: -neckH))
+            neckPath.addLine(to: CGPoint(x: 11.5 * bassScale, y: 12.0 * bassScale))
+            neckPath.closeSubpath()
+
+            let hsY = -neckH
+            let headPath = CGMutablePath()
+            headPath.move(to: CGPoint(x: -9.5 * bassScale, y: hsY + 2.5 * bassScale))
+            headPath.addCurve(to: CGPoint(x: -13.5 * bassScale, y: hsY - 19.0 * bassScale),
+                              control1: CGPoint(x: -14.8 * bassScale, y: hsY - 4.0 * bassScale),
+                              control2: CGPoint(x: -15.6 * bassScale, y: hsY - 12.0 * bassScale))
+            headPath.addCurve(to: CGPoint(x: 3.5 * bassScale, y: hsY - 34.5 * bassScale),
+                              control1: CGPoint(x: -11.0 * bassScale, y: hsY - 29.0 * bassScale),
+                              control2: CGPoint(x: -5.0 * bassScale, y: hsY - 35.5 * bassScale))
+            headPath.addCurve(to: CGPoint(x: 14.5 * bassScale, y: hsY - 20.5 * bassScale),
+                              control1: CGPoint(x: 12.0 * bassScale, y: hsY - 33.5 * bassScale),
+                              control2: CGPoint(x: 16.5 * bassScale, y: hsY - 27.0 * bassScale))
+            headPath.addCurve(to: CGPoint(x: 12.5 * bassScale, y: hsY - 6.0 * bassScale),
+                              control1: CGPoint(x: 12.0 * bassScale, y: hsY - 15.0 * bassScale),
+                              control2: CGPoint(x: 14.8 * bassScale, y: hsY - 10.5 * bassScale))
+            headPath.addCurve(to: CGPoint(x: 9.5 * bassScale, y: hsY + 2.5 * bassScale),
+                              control1: CGPoint(x: 10.5 * bassScale, y: hsY - 2.0 * bassScale),
+                              control2: CGPoint(x: 9.8 * bassScale, y: hsY + 0.5 * bassScale))
+            headPath.closeSubpath()
+
+            ctx.saveGState()
+            ctx.translateBy(x: anchor.x, y: anchor.y)
+            ctx.rotate(by: rot)
+            if outlineOnly {
+                ctx.setStrokeColor(blackOutlineColor.cgColor)
+                ctx.setLineWidth(outlineWidth)
+                ctx.setLineJoin(.round)
+                ctx.addPath(neckPath); ctx.strokePath()
+                ctx.addPath(headPath); ctx.strokePath()
+            } else {
+                let neckPal = LiveMojoPalette(top: pal.leaf[0], mid: pal.leaf[1], bottom: pal.leaf[2], leaf: pal.leaf, blush: pal.blush, iris: pal.iris)
+                liveVelvet(in: ctx, path: neckPath, pal: neckPal, shadow: false)
+                drawSoftPlushEdge(in: ctx, path: neckPath, edgeCol: pal.leaf[2], rimWidth: 1.0)
+                ctx.saveGState()
+                ctx.addPath(neckPath); ctx.clip()
+                ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.92).cgColor)
+                ctx.setLineWidth(1.55)
+                for frac in [0.18, 0.48, 0.78] as [CGFloat] {
+                    let fy = 9.0 * bassScale - frac * (neckH + 8.0 * bassScale)
+                    ctx.move(to: CGPoint(x: -13.0, y: fy)); ctx.addLine(to: CGPoint(x: 13.0, y: fy)); ctx.strokePath()
+                }
+                ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.94).cgColor)
+                ctx.setLineWidth(1.55)
+                for k in [-1, 0, 1] {
+                    let f = CGFloat(k)
+                    ctx.move(to: CGPoint(x: f * 5.8 * bassScale, y: 12.5 * bassScale))
+                    ctx.addLine(to: CGPoint(x: f * 4.7 * bassScale, y: -neckH - 1.0))
+                    ctx.strokePath()
+                }
+                ctx.restoreGState()
+
+                liveVelvet(in: ctx, path: headPath, pal: pal, shadow: true)
+                drawSoftPlushEdge(in: ctx, path: headPath, edgeCol: pal.mid, rimWidth: 1.4)
+                for k in 0..<3 {
+                    let py = hsY - (8.8 + CGFloat(k) * 9.0) * bassScale
+                    let px: CGFloat = (-3.6 + CGFloat(k) * 2.2) * bassScale
+                    ctx.setFillColor(liveColor(0x464B54))
+                    ctx.fillEllipse(in: CGRect(x: px - 3.6 * bassScale, y: py - 3.6 * bassScale, width: 7.2 * bassScale, height: 7.2 * bassScale))
+                    ctx.setFillColor(liveColor(0xE2E6EE))
+                    ctx.fillEllipse(in: CGRect(x: px - 2.6 * bassScale, y: py - 2.6 * bassScale, width: 5.2 * bassScale, height: 5.2 * bassScale))
+                    ctx.setFillColor(liveColor(0xA6AEBA))
+                    ctx.fillEllipse(in: CGRect(x: px - 1.2 * bassScale, y: py - 1.2 * bassScale, width: 2.4 * bassScale, height: 2.4 * bassScale))
+                }
+            }
+            ctx.restoreGState()
+            return
+        }
+
+        // ---- 4. Golden Shrimp: coral-red heart tail fin WELDED to exact shrimp tail tip (idle, typing, sleep, scruff)! ----
+        if id == "golden-shrimp" {
+            let tailScale: CGFloat = (isScruff ? 0.96 : 1.12) * (w / 58.5)
+            let st = isScruff
+                ? (u: CGFloat(0), tipCenter: CGPoint(x: w * 0.445, y: topY + h * 0.23), tipAngle: CGFloat(-1.72),
+                   innerTip: CGPoint(x: w * 0.24, y: topY + h * 0.28), outerTip: CGPoint(x: w * 0.65, y: topY + h * 0.18))
+                : goldenShrimpTailUncoil(physics: physics, w: w, topY: topY, bottomY: bottomY)
+            let idleSway = (st.u < 0.005) ? (sin(physics.time * 2.55) * 0.065 + twitch * 1.8 + musicBounce * 0.85) : 0.0
+            let finRot = st.tipAngle + .pi * 0.5 + idleSway
+            if outlineOnly {
+                ctx.saveGState()
+                ctx.setLineWidth(outlineWidth)
+                drawGoldenShrimpHeartFin(in: ctx, origin: st.tipCenter, rot: finRot, scale: tailScale, pal: pal, outlineOnly: true)
+                ctx.restoreGState()
+            } else {
+                drawGoldenShrimpHeartFin(in: ctx, origin: st.tipCenter, rot: finRot, scale: tailScale, pal: pal, outlineOnly: false)
+            }
+            return
+        }
+
+        // ---- 5. Green Apple: plump cocoa stem + huge V-vein emerald leaf WELDED to apple's top sewn dimple! ----
+        if id == "green-apple" {
+            let aSc: CGFloat = isScruff ? 0.90 : 1.0
+            let stemAnchor = CGPoint(x: surfOffset.x * 0.45 - 1.0, y: topY + h * 0.065)
+            let leafAnchor = CGPoint(x: stemAnchor.x + 5.5, y: stemAnchor.y - 4.0)
+            let sway = sin(physics.time * 2.55) * 0.075 + sin(physics.time * 4.9 + 0.5) * 0.018
+            let stemRot = -0.09 + twitch * 1.1 + sway * 0.35 + musicBounce * 0.30
+            let leafRot = 1.44 + foldOut * 0.22 + squashLag * 0.35 - twitch * 2.8 + sway + musicBounce
+            let leafLen: CGFloat = 65.0 * aSc, leafHW: CGFloat = 25.2 * aSc
+
+            let stemPath = CGMutablePath()
+            stemPath.move(to: CGPoint(x: -6.2 * aSc, y: 8.0))
+            stemPath.addCurve(to: CGPoint(x: -6.4 * aSc, y: -25.0 * aSc),
+                              control1: CGPoint(x: -6.5 * aSc, y: -5.0 * aSc),
+                              control2: CGPoint(x: -7.6 * aSc, y: -16.0 * aSc))
+            stemPath.addCurve(to: CGPoint(x: 6.0 * aSc, y: -24.2 * aSc),
+                              control1: CGPoint(x: -3.6 * aSc, y: -29.8 * aSc),
+                              control2: CGPoint(x: 3.6 * aSc, y: -29.2 * aSc))
+            stemPath.addCurve(to: CGPoint(x: 5.8 * aSc, y: 8.0),
+                              control1: CGPoint(x: 5.4 * aSc, y: -14.0 * aSc),
+                              control2: CGPoint(x: 5.5 * aSc, y: -4.0 * aSc))
+            stemPath.closeSubpath()
+            let leafPath = livePlushOvalLeafPath(len: leafLen, hw: leafHW)
+
+            if outlineOnly {
+                ctx.saveGState()
+                ctx.setStrokeColor(blackOutlineColor.cgColor)
+                ctx.setLineWidth(outlineWidth)
+                ctx.setLineJoin(.round)
+                ctx.saveGState()
+                ctx.translateBy(x: stemAnchor.x, y: stemAnchor.y)
+                ctx.rotate(by: stemRot)
+                ctx.addPath(stemPath); ctx.strokePath()
+                ctx.restoreGState()
+                ctx.saveGState()
+                ctx.translateBy(x: leafAnchor.x, y: leafAnchor.y)
+                ctx.rotate(by: leafRot)
+                ctx.addPath(leafPath); ctx.strokePath()
+                ctx.restoreGState()
+                ctx.restoreGState()
+                return
+            }
+            ctx.saveGState()
+            ctx.translateBy(x: stemAnchor.x, y: stemAnchor.y)
+            ctx.rotate(by: stemRot)
+            drawPlushStem(in: ctx, path: stemPath, pal: pal)
+            ctx.restoreGState()
+
+            ctx.saveGState()
+            ctx.translateBy(x: leafAnchor.x, y: leafAnchor.y)
+            ctx.rotate(by: leafRot)
+            drawThickPlushLeaf(in: ctx, path: leafPath, len: leafLen, hw: leafHW, pal: pal, drawCrease: false, dropShadow: true)
+            ctx.saveGState()
+            ctx.addPath(leafPath); ctx.clip()
+            ctx.setLineCap(.round)
+            let drawVeins: (CGColor, CGFloat, CGFloat) -> Void = { col, lw, dy in
+                ctx.setStrokeColor(col)
+                ctx.setLineWidth(lw)
+                ctx.move(to: CGPoint(x: 0, y: -leafLen * 0.16 + dy))
+                ctx.addLine(to: CGPoint(x: 0, y: -leafLen * 0.78 + dy))
+                ctx.move(to: CGPoint(x: -1.8, y: -leafLen * 0.34 + dy))
+                ctx.addLine(to: CGPoint(x: -leafHW * 0.56, y: -leafLen * 0.50 + dy))
+                ctx.move(to: CGPoint(x: 1.8, y: -leafLen * 0.34 + dy))
+                ctx.addLine(to: CGPoint(x: leafHW * 0.56, y: -leafLen * 0.50 + dy))
+                ctx.move(to: CGPoint(x: -1.6, y: -leafLen * 0.54 + dy))
+                ctx.addLine(to: CGPoint(x: -leafHW * 0.48, y: -leafLen * 0.69 + dy))
+                ctx.move(to: CGPoint(x: 1.6, y: -leafLen * 0.54 + dy))
+                ctx.addLine(to: CGPoint(x: leafHW * 0.48, y: -leafLen * 0.69 + dy))
+                ctx.strokePath()
+            }
+            drawVeins(liveColor(0x52B87A, 0.32), 3.4, 1.0)
+            drawVeins(liveColor(0x0D4020, 0.88), 2.1, 0.0)
+            ctx.restoreGState()
+            ctx.restoreGState()
+            return
+        }
     }
 
     /// Sticker white-outline toggle (read in CatRenderer so this file never touches the settings singleton).
@@ -2240,7 +2597,10 @@ extension CatRenderer {
     static func drawLiveMojoTopAccessory(in ctx: CGContext, center: CGPoint, physics: CatPhysics, skin: SkinSpec, outlineOnly: Bool,
                                          yawRad: CGFloat, pitchRad: CGFloat, fold: CGFloat, twitch: CGFloat) {
         let id = skin.mojoId
-        if id == "watermelon-bro" { return } // Official STAYREAL watermelon slice has a clean top rim (no leaf/vine!)
+        // Characters whose structural parts are welded in BODY SPACE inside drawLiveMojoBodyAttachments (zero detachment!)
+        if id == "watermelon-bro" || id == "banana-bro" || id == "acoustic-guitar" || id == "bass-bro" || id == "golden-shrimp" || id == "green-apple" {
+            return
+        }
 
         let pal = livePalette(skin)
         let lieS = smoothstep(0.0, 1.0, max(0, min(1, physics.lieIntensity.value)))
@@ -4067,17 +4427,51 @@ extension CatRenderer {
         return p
     }
 
+    static func drawLiveMojoScruffOutline(in ctx: CGContext, path: CGPath, head: CGPoint, physics: CatPhysics, skin: SkinSpec, outlineWidth: CGFloat) {
+        let id = skin.mojoId
+        let pal = livePalette(skin)
+        let bb = path.boundingBox
+        ctx.saveGState()
+        ctx.translateBy(x: head.x, y: head.y)
+        ctx.rotate(by: physics.headTilt.value * 0.35)
+        ctx.translateBy(x: -head.x, y: -head.y)
+        ctx.setStrokeColor(blackOutlineColor.cgColor)
+        ctx.setLineWidth(outlineWidth)
+        ctx.setLineJoin(.round)
+        if id == "banana-bro" || id == "acoustic-guitar" || id == "bass-bro" || id == "golden-shrimp" || id == "green-apple" {
+            ctx.saveGState()
+            ctx.translateBy(x: bb.midX, y: 0)
+            drawLiveMojoBodyAttachments(in: ctx, id: id, topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0,
+                                        physics: physics, pal: pal, surfOffset: .zero,
+                                        outlineOnly: true, outlineWidth: outlineWidth, isScruff: true)
+            ctx.restoreGState()
+        }
+        ctx.addPath(path)
+        ctx.strokePath()
+        ctx.restoreGState()
+    }
+
     static func drawLiveMojoScruffBody(in ctx: CGContext, path: CGPath, head: CGPoint, physics: CatPhysics, skin: SkinSpec) {
         let yawRad = physics.headYaw.value * KuroRig.yawPerUnit
         let pitchRad = physics.headPitch.value * KuroRig.pitchPerUnit
         let surfProj = projectHead3D(x: 0.0, y: 0.0, z: 32.0, yawRad: yawRad * 0.72, pitchRad: pitchRad * 0.78).pt
         let pal = livePalette(skin)
         let id = skin.mojoId
+        let bodyAttachAfterFill = (id == "banana-bro" || id == "bass-bro" || id == "golden-shrimp")
+        let bodyAttachBeforeFill = (id == "acoustic-guitar" || id == "green-apple")
         ctx.saveGState()
         ctx.translateBy(x: head.x, y: head.y)
         ctx.rotate(by: physics.headTilt.value * 0.35)
         ctx.translateBy(x: -head.x, y: -head.y)
         let bb = path.boundingBox
+        if bodyAttachBeforeFill {
+            ctx.saveGState()
+            ctx.translateBy(x: bb.midX, y: 0)
+            drawLiveMojoBodyAttachments(in: ctx, id: id, topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0,
+                                        physics: physics, pal: pal, surfOffset: surfProj,
+                                        outlineOnly: false, outlineWidth: blackOutlineWidth * 2.0, isScruff: true)
+            ctx.restoreGState()
+        }
         if id == "watermelon-bro" {
             ctx.saveGState()
             ctx.translateBy(x: bb.midX, y: 0)
@@ -4141,6 +4535,14 @@ extension CatRenderer {
                 ctx.restoreGState()
             }
             drawSoftPlushEdge(in: ctx, path: path, edgeCol: id == "pure-bunny" ? pal.bottom : pal.mid, rimWidth: 1.5)
+        }
+        if bodyAttachAfterFill {
+            ctx.saveGState()
+            ctx.translateBy(x: bb.midX, y: 0)
+            drawLiveMojoBodyAttachments(in: ctx, id: id, topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0,
+                                        physics: physics, pal: pal, surfOffset: surfProj,
+                                        outlineOnly: false, outlineWidth: blackOutlineWidth * 2.0, isScruff: true)
+            ctx.restoreGState()
         }
         ctx.restoreGState()
     }

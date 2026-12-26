@@ -10214,8 +10214,8 @@ enum CatRenderer {
             }
             drawEarsLayer(in: ctx, center: headCenter, physics: physics, skin: skin, outlineOnly: true)
             if isLive {
-                ctx.addPath(liveMojoScruffPath(head: headCenter, rumpX: rumpCenterX, bottomY: torsoBottomY + bottomDip * 0.78, hipLagX: hipLagX, startle: startle, skin: skin))
-                ctx.strokePath()
+                let scruffPath = liveMojoScruffPath(head: headCenter, rumpX: rumpCenterX, bottomY: torsoBottomY + bottomDip * 0.78, hipLagX: hipLagX, startle: startle, skin: skin)
+                drawLiveMojoScruffOutline(in: ctx, path: scruffPath, head: headCenter, physics: physics, skin: skin, outlineWidth: whiteRimW)
             } else {
                 ctx.addPath(longCatPath)
                 ctx.strokePath()
