@@ -34,6 +34,9 @@
 #include "CatRenderer.hpp"
 
 namespace mojo_render {
+inline void addCubic(Gdiplus::GraphicsPath& path, float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4) {
+    path.AddBezier(x1, y1, x2, y2, x3, y3, x4, y4);
+}
 
 inline float clampF(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
 inline float maxF(float a, float b) { return a > b ? a : b; }
@@ -292,7 +295,7 @@ inline void addQuad(Gdiplus::GraphicsPath& p, PtF p0, PtF q, PtF p1) {
     float c1y = p0.y + (2.0f / 3.0f) * (q.y - p0.y);
     float c2x = p1.x + (2.0f / 3.0f) * (q.x - p1.x);
     float c2y = p1.y + (2.0f / 3.0f) * (q.y - p1.y);
-    p.AddBezier(p0.x, p0.y, c1x, c1y, c2x, c2y, p1.x, p1.y);
+    addCubic(p, p0.x, p0.y, c1x, c1y, c2x, c2y, p1.x, p1.y);
 }
 
 inline void buildSmoothClosed(Gdiplus::GraphicsPath& p, const std::vector<PtF>& pts) {
@@ -334,12 +337,12 @@ inline void buildRealApplePath(Gdiplus::GraphicsPath& p, float topY, float botY,
     float dimpleY = topY + h * (0.034f - lieS * 0.012f);
     float cheekY = topY + h * (0.48f + lieS * 0.04f);
     p.StartFigure();
-    p.AddBezier(0, dimpleY, w * 0.15f, dimpleY, w * 0.28f, topY, w * 0.44f, topY);
-    p.AddBezier(w * 0.44f, topY, w * 0.78f, topY, w * 1.02f, topY + h * 0.22f, w * 1.01f, cheekY);
-    p.AddBezier(w * 1.01f, cheekY, w * 1.00f, topY + h * 0.78f, w * 0.56f, botY + 1.0f, 0, botY);
-    p.AddBezier(0, botY, -w * 0.56f, botY + 1.0f, -w * 1.00f, topY + h * 0.78f, -w * 1.01f, cheekY);
-    p.AddBezier(-w * 1.01f, cheekY, -w * 1.02f, topY + h * 0.22f, -w * 0.78f, topY, -w * 0.44f, topY);
-    p.AddBezier(-w * 0.44f, topY, -w * 0.28f, topY, -w * 0.15f, dimpleY, 0, dimpleY);
+    addCubic(p, 0, dimpleY, w * 0.15f, dimpleY, w * 0.28f, topY, w * 0.44f, topY);
+    addCubic(p, w * 0.44f, topY, w * 0.78f, topY, w * 1.02f, topY + h * 0.22f, w * 1.01f, cheekY);
+    addCubic(p, w * 1.01f, cheekY, w * 1.00f, topY + h * 0.78f, w * 0.56f, botY + 1.0f, 0, botY);
+    addCubic(p, 0, botY, -w * 0.56f, botY + 1.0f, -w * 1.00f, topY + h * 0.78f, -w * 1.01f, cheekY);
+    addCubic(p, -w * 1.01f, cheekY, -w * 1.02f, topY + h * 0.22f, -w * 0.78f, topY, -w * 0.44f, topY);
+    addCubic(p, -w * 0.44f, topY, -w * 0.28f, topY, -w * 0.15f, dimpleY, 0, dimpleY);
     p.CloseFigure();
 }
 
@@ -350,10 +353,10 @@ inline void buildWatermelonPath(Gdiplus::GraphicsPath& p, float topY, float botY
     float drop = botY - cornerY;
     p.StartFigure();
     addQuad(p, { -w * 0.90f, topMidY + 1.5f }, { 0, topMidY - 2.5f }, { w * 0.90f, topMidY + 1.5f });
-    p.AddBezier(w * 0.90f, topMidY + 1.5f, w * 0.99f, topMidY + 2.0f, w * 1.01f, cornerY - 4.0f, w, cornerY);
-    p.AddBezier(w, cornerY, w * 0.99f, cornerY + drop * 0.56f, w * 0.55f, botY, 0, botY);
-    p.AddBezier(0, botY, -w * 0.55f, botY, -w * 0.99f, cornerY + drop * 0.56f, -w, cornerY);
-    p.AddBezier(-w, cornerY, -w * 1.01f, cornerY - 4.0f, -w * 0.99f, topMidY + 2.0f, -w * 0.90f, topMidY + 1.5f);
+    addCubic(p, w * 0.90f, topMidY + 1.5f, w * 0.99f, topMidY + 2.0f, w * 1.01f, cornerY - 4.0f, w, cornerY);
+    addCubic(p, w, cornerY, w * 0.99f, cornerY + drop * 0.56f, w * 0.55f, botY, 0, botY);
+    addCubic(p, 0, botY, -w * 0.55f, botY, -w * 0.99f, cornerY + drop * 0.56f, -w, cornerY);
+    addCubic(p, -w, cornerY, -w * 1.01f, cornerY - 4.0f, -w * 0.99f, topMidY + 2.0f, -w * 0.90f, topMidY + 1.5f);
     p.CloseFigure();
 }
 
@@ -369,14 +372,14 @@ inline void buildBananaPath(Gdiplus::GraphicsPath& p, float topY, float botY, fl
     PtF botMid = { -w * 0.04f, slimBot };
     PtF leftBelly = { -w * 0.74f, topY + h * (0.76f + lieS * 0.04f) };
     p.StartFigure();
-    p.AddBezier(tipApex.x, tipApex.y, -w * 0.92f, topY + h * (0.485f + lieS * 0.072f), -w * 0.85f, topY + h * (0.505f + lieS * 0.071f), tipUpper.x, tipUpper.y);
-    p.AddBezier(tipUpper.x, tipUpper.y, -w * 0.56f, topY + h * (0.625f + lieS * 0.062f), -w * 0.04f, topY + h * (0.60f + lieS * 0.06f), innerMid.x, innerMid.y);
-    p.AddBezier(innerMid.x, innerMid.y, w * 0.28f, topY + h * (0.37f + lieS * 0.06f), w * 0.36f, topY + h * (0.22f + lieS * 0.07f), neckL.x, neckL.y);
+    addCubic(p, tipApex.x, tipApex.y, -w * 0.92f, topY + h * (0.485f + lieS * 0.072f), -w * 0.85f, topY + h * (0.505f + lieS * 0.071f), tipUpper.x, tipUpper.y);
+    addCubic(p, tipUpper.x, tipUpper.y, -w * 0.56f, topY + h * (0.625f + lieS * 0.062f), -w * 0.04f, topY + h * (0.60f + lieS * 0.06f), innerMid.x, innerMid.y);
+    addCubic(p, innerMid.x, innerMid.y, w * 0.28f, topY + h * (0.37f + lieS * 0.06f), w * 0.36f, topY + h * (0.22f + lieS * 0.07f), neckL.x, neckL.y);
     addQuad(p, neckL, { w * 0.54f, topY + h * (0.05f + lieS * 0.08f) }, neckR);
-    p.AddBezier(neckR.x, neckR.y, w * 0.84f, topY + h * (0.24f + lieS * 0.06f), w * 0.84f, topY + h * (0.37f + lieS * 0.05f), rightMid.x, rightMid.y);
-    p.AddBezier(rightMid.x, rightMid.y, w * 0.62f, topY + h * 0.79f, w * 0.34f, slimBot + 1.0f, botMid.x, botMid.y);
-    p.AddBezier(botMid.x, botMid.y, -w * 0.36f, slimBot - 0.5f, -w * 0.58f, topY + h * (0.87f + lieS * 0.02f), leftBelly.x, leftBelly.y);
-    p.AddBezier(leftBelly.x, leftBelly.y, -w * 0.87f, topY + h * (0.68f + lieS * 0.05f), -w * 1.00f, topY + h * (0.60f + lieS * 0.065f), tipApex.x, tipApex.y);
+    addCubic(p, neckR.x, neckR.y, w * 0.84f, topY + h * (0.24f + lieS * 0.06f), w * 0.84f, topY + h * (0.37f + lieS * 0.05f), rightMid.x, rightMid.y);
+    addCubic(p, rightMid.x, rightMid.y, w * 0.62f, topY + h * 0.79f, w * 0.34f, slimBot + 1.0f, botMid.x, botMid.y);
+    addCubic(p, botMid.x, botMid.y, -w * 0.36f, slimBot - 0.5f, -w * 0.58f, topY + h * (0.87f + lieS * 0.02f), leftBelly.x, leftBelly.y);
+    addCubic(p, leftBelly.x, leftBelly.y, -w * 0.87f, topY + h * (0.68f + lieS * 0.05f), -w * 1.00f, topY + h * (0.60f + lieS * 0.065f), tipApex.x, tipApex.y);
     p.CloseFigure();
 }
 
@@ -386,30 +389,30 @@ inline void buildAcousticGuitarPath(Gdiplus::GraphicsPath& p, float topY, float 
     float waistY = topY + h * 0.43f;
     float lowerY = topY + h * 0.74f;
     p.StartFigure();
-    p.AddBezier(0, topY, w * 0.56f, topY, w * 0.84f, topY + h * 0.07f, w * 0.82f, upperY);
-    p.AddBezier(w * 0.82f, upperY, w * 0.80f, topY + h * 0.33f, w * 0.64f, topY + h * 0.38f, w * 0.66f, waistY);
-    p.AddBezier(w * 0.66f, waistY, w * 0.70f, topY + h * 0.50f, w * 1.02f, topY + h * 0.56f, w * 1.02f, lowerY);
-    p.AddBezier(w * 1.02f, lowerY, w * 1.01f, botY - h * 0.04f, w * 0.52f, botY + 1.0f, 0, botY);
-    p.AddBezier(0, botY, -w * 0.52f, botY + 1.0f, -w * 1.01f, botY - h * 0.04f, -w * 1.02f, lowerY);
-    p.AddBezier(-w * 1.02f, lowerY, -w * 1.02f, topY + h * 0.56f, -w * 0.70f, topY + h * 0.50f, -w * 0.66f, waistY);
-    p.AddBezier(-w * 0.66f, waistY, -w * 0.64f, topY + h * 0.38f, -w * 0.80f, topY + h * 0.33f, -w * 0.82f, upperY);
-    p.AddBezier(-w * 0.82f, upperY, -w * 0.84f, topY + h * 0.07f, -w * 0.56f, topY, 0, topY);
+    addCubic(p, 0, topY, w * 0.56f, topY, w * 0.84f, topY + h * 0.07f, w * 0.82f, upperY);
+    addCubic(p, w * 0.82f, upperY, w * 0.80f, topY + h * 0.33f, w * 0.64f, topY + h * 0.38f, w * 0.66f, waistY);
+    addCubic(p, w * 0.66f, waistY, w * 0.70f, topY + h * 0.50f, w * 1.02f, topY + h * 0.56f, w * 1.02f, lowerY);
+    addCubic(p, w * 1.02f, lowerY, w * 1.01f, botY - h * 0.04f, w * 0.52f, botY + 1.0f, 0, botY);
+    addCubic(p, 0, botY, -w * 0.52f, botY + 1.0f, -w * 1.01f, botY - h * 0.04f, -w * 1.02f, lowerY);
+    addCubic(p, -w * 1.02f, lowerY, -w * 1.02f, topY + h * 0.56f, -w * 0.70f, topY + h * 0.50f, -w * 0.66f, waistY);
+    addCubic(p, -w * 0.66f, waistY, -w * 0.64f, topY + h * 0.38f, -w * 0.80f, topY + h * 0.33f, -w * 0.82f, upperY);
+    addCubic(p, -w * 0.82f, upperY, -w * 0.84f, topY + h * 0.07f, -w * 0.56f, topY, 0, topY);
     p.CloseFigure();
 }
 
 inline void buildBassBodyPath(Gdiplus::GraphicsPath& p, float topY, float botY, float w, float lieS) {
     float h = botY - topY;
     p.StartFigure();
-    p.AddBezier(-w * 0.42f, topY + h * (0.04f + lieS * 0.04f), -w * 0.24f, topY + h * (0.04f + lieS * 0.04f), -w * 0.20f, topY + h * 0.22f, -w * 0.14f, topY + h * 0.24f);
-    p.AddBezier(-w * 0.14f, topY + h * 0.24f, -w * 0.02f, topY + h * 0.26f, w * 0.16f, topY + h * 0.26f, w * 0.32f, topY + h * 0.24f);
-    p.AddBezier(w * 0.32f, topY + h * 0.24f, w * 0.48f, topY + h * 0.22f, w * 0.58f, topY + h * 0.12f, w * 0.76f, topY + h * (0.14f + lieS * 0.03f));
-    p.AddBezier(w * 0.76f, topY + h * (0.14f + lieS * 0.03f), w * 0.94f, topY + h * 0.16f, w * 0.96f, topY + h * 0.32f, w * 0.80f, topY + h * 0.42f);
-    p.AddBezier(w * 0.80f, topY + h * 0.42f, w * 0.70f, topY + h * 0.48f, w * 0.70f, topY + h * 0.54f, w * 0.80f, topY + h * 0.62f);
-    p.AddBezier(w * 0.80f, topY + h * 0.62f, w * 0.96f, topY + h * 0.74f, w * 0.86f, botY - h * 0.02f, w * 0.34f, botY);
-    p.AddBezier(w * 0.34f, botY, 0, botY + 1.0f, -w * 0.68f, botY + 2.0f, -w * 0.94f, topY + h * 0.84f);
-    p.AddBezier(-w * 0.94f, topY + h * 0.84f, -w * 1.12f, topY + h * 0.70f, -w * 1.00f, topY + h * 0.52f, -w * 0.78f, topY + h * 0.42f);
-    p.AddBezier(-w * 0.78f, topY + h * 0.42f, -w * 0.68f, topY + h * 0.34f, -w * 0.80f, topY + h * 0.22f, -w * 0.74f, topY + h * (0.12f + lieS * 0.04f));
-    p.AddBezier(-w * 0.74f, topY + h * (0.12f + lieS * 0.04f), -w * 0.68f, topY + h * (0.03f + lieS * 0.04f), -w * 0.56f, topY + h * (0.03f + lieS * 0.04f), -w * 0.42f, topY + h * (0.04f + lieS * 0.04f));
+    addCubic(p, -w * 0.42f, topY + h * (0.04f + lieS * 0.04f), -w * 0.24f, topY + h * (0.04f + lieS * 0.04f), -w * 0.20f, topY + h * 0.22f, -w * 0.14f, topY + h * 0.24f);
+    addCubic(p, -w * 0.14f, topY + h * 0.24f, -w * 0.02f, topY + h * 0.26f, w * 0.16f, topY + h * 0.26f, w * 0.32f, topY + h * 0.24f);
+    addCubic(p, w * 0.32f, topY + h * 0.24f, w * 0.48f, topY + h * 0.22f, w * 0.58f, topY + h * 0.12f, w * 0.76f, topY + h * (0.14f + lieS * 0.03f));
+    addCubic(p, w * 0.76f, topY + h * (0.14f + lieS * 0.03f), w * 0.94f, topY + h * 0.16f, w * 0.96f, topY + h * 0.32f, w * 0.80f, topY + h * 0.42f);
+    addCubic(p, w * 0.80f, topY + h * 0.42f, w * 0.70f, topY + h * 0.48f, w * 0.70f, topY + h * 0.54f, w * 0.80f, topY + h * 0.62f);
+    addCubic(p, w * 0.80f, topY + h * 0.62f, w * 0.96f, topY + h * 0.74f, w * 0.86f, botY - h * 0.02f, w * 0.34f, botY);
+    addCubic(p, w * 0.34f, botY, 0, botY + 1.0f, -w * 0.68f, botY + 2.0f, -w * 0.94f, topY + h * 0.84f);
+    addCubic(p, -w * 0.94f, topY + h * 0.84f, -w * 1.12f, topY + h * 0.70f, -w * 1.00f, topY + h * 0.52f, -w * 0.78f, topY + h * 0.42f);
+    addCubic(p, -w * 0.78f, topY + h * 0.42f, -w * 0.68f, topY + h * 0.34f, -w * 0.80f, topY + h * 0.22f, -w * 0.74f, topY + h * (0.12f + lieS * 0.04f));
+    addCubic(p, -w * 0.74f, topY + h * (0.12f + lieS * 0.04f), -w * 0.68f, topY + h * (0.03f + lieS * 0.04f), -w * 0.56f, topY + h * (0.03f + lieS * 0.04f), -w * 0.42f, topY + h * (0.04f + lieS * 0.04f));
     p.CloseFigure();
 }
 
@@ -417,15 +420,15 @@ inline void buildGoldenShrimpPath(Gdiplus::GraphicsPath& p, float topY, float bo
     float h = botY - topY;
     float eqY = topY + h * (0.52f + lieS * 0.03f), drop = botY - eqY;
     p.StartFigure();
-    p.AddBezier(-w * 0.42f, topY, -w * 0.06f, topY + h * 0.01f, w * 0.09f, topY + h * 0.14f, w * 0.05f, topY + h * 0.30f);
-    p.AddBezier(w * 0.05f, topY + h * 0.30f, w * 0.03f, topY + h * 0.42f, -w * 0.01f, topY + h * 0.49f, 0, topY + h * 0.56f);
-    p.AddBezier(0, topY + h * 0.56f, w * 0.04f, topY + h * 0.67f, w * 0.25f, topY + h * 0.66f, w * 0.32f, topY + h * 0.54f);
-    p.AddBezier(w * 0.32f, topY + h * 0.54f, w * 0.38f, topY + h * 0.46f, w * 0.38f, topY + h * 0.37f, w * 0.36f, topY + h * 0.30f);
-    p.AddBezier(w * 0.36f, topY + h * 0.30f, w * 0.45f, topY + h * 0.26f, w * 0.55f, topY + h * 0.24f, w * 0.64f, topY + h * 0.24f);
-    p.AddBezier(w * 0.64f, topY + h * 0.24f, w * 0.77f, topY + h * 0.30f, w * 0.88f, eqY - drop * 0.32f, w * 0.88f, eqY);
-    p.AddBezier(w * 0.88f, eqY, w * 0.88f, eqY + drop * 0.58f, w * 0.46f, botY, -w * 0.04f, botY);
-    p.AddBezier(-w * 0.04f, botY, -w * 0.56f, botY, -w * 0.97f, eqY + drop * 0.56f, -w * 0.97f, topY + h * (0.49f + lieS * 0.03f));
-    p.AddBezier(-w * 0.97f, topY + h * (0.49f + lieS * 0.03f), -w * 0.97f, topY + h * 0.20f, -w * 0.76f, topY - h * 0.01f, -w * 0.42f, topY);
+    addCubic(p, -w * 0.42f, topY, -w * 0.06f, topY + h * 0.01f, w * 0.09f, topY + h * 0.14f, w * 0.05f, topY + h * 0.30f);
+    addCubic(p, w * 0.05f, topY + h * 0.30f, w * 0.03f, topY + h * 0.42f, -w * 0.01f, topY + h * 0.49f, 0, topY + h * 0.56f);
+    addCubic(p, 0, topY + h * 0.56f, w * 0.04f, topY + h * 0.67f, w * 0.25f, topY + h * 0.66f, w * 0.32f, topY + h * 0.54f);
+    addCubic(p, w * 0.32f, topY + h * 0.54f, w * 0.38f, topY + h * 0.46f, w * 0.38f, topY + h * 0.37f, w * 0.36f, topY + h * 0.30f);
+    addCubic(p, w * 0.36f, topY + h * 0.30f, w * 0.45f, topY + h * 0.26f, w * 0.55f, topY + h * 0.24f, w * 0.64f, topY + h * 0.24f);
+    addCubic(p, w * 0.64f, topY + h * 0.24f, w * 0.77f, topY + h * 0.30f, w * 0.88f, eqY - drop * 0.32f, w * 0.88f, eqY);
+    addCubic(p, w * 0.88f, eqY, w * 0.88f, eqY + drop * 0.58f, w * 0.46f, botY, -w * 0.04f, botY);
+    addCubic(p, -w * 0.04f, botY, -w * 0.56f, botY, -w * 0.97f, eqY + drop * 0.56f, -w * 0.97f, topY + h * (0.49f + lieS * 0.03f));
+    addCubic(p, -w * 0.97f, topY + h * (0.49f + lieS * 0.03f), -w * 0.97f, topY + h * 0.20f, -w * 0.76f, topY - h * 0.01f, -w * 0.42f, topY);
     p.CloseFigure();
 }
 
@@ -450,22 +453,22 @@ inline void buildLeaf3Wave(Gdiplus::GraphicsPath& p, float len, float hw, int va
     float tipTilt = (variant == 0 ? -0.10f : (variant == 2 ? 0.14f : 0.05f)) * hw;
     float stemHalf = maxF(3.0f, hw * 0.25f);
     p.StartFigure();
-    p.AddBezier(-stemHalf, 2.0f, -l1 * 0.78f, -len * 0.14f, -l2 * 0.94f, -len * 0.28f, -l2 * 0.92f, -len * 0.44f);
-    p.AddBezier(-l2 * 0.92f, -len * 0.44f, -l2 * 1.12f, -len * 0.58f, -l3 * 1.10f, -len * 0.76f, -l3 * 0.86f, -len * 0.88f);
-    p.AddBezier(-l3 * 0.86f, -len * 0.88f, -crown * 0.92f, -len * 1.02f, -crown * 0.34f + tipTilt, -len * 1.03f, tipTilt, -len);
-    p.AddBezier(tipTilt, -len, crown * 0.38f + tipTilt, -len * 1.03f, crown * 0.95f, -len * 1.01f, r3 * 0.88f, -len * 0.87f);
-    p.AddBezier(r3 * 0.88f, -len * 0.87f, r3 * 1.12f, -len * 0.75f, r2 * 1.10f, -len * 0.57f, r2 * 0.92f, -len * 0.43f);
-    p.AddBezier(r2 * 0.92f, -len * 0.43f, r2 * 0.94f, -len * 0.27f, r1 * 0.82f, -len * 0.13f, stemHalf, 2.0f);
+    addCubic(p, -stemHalf, 2.0f, -l1 * 0.78f, -len * 0.14f, -l2 * 0.94f, -len * 0.28f, -l2 * 0.92f, -len * 0.44f);
+    addCubic(p, -l2 * 0.92f, -len * 0.44f, -l2 * 1.12f, -len * 0.58f, -l3 * 1.10f, -len * 0.76f, -l3 * 0.86f, -len * 0.88f);
+    addCubic(p, -l3 * 0.86f, -len * 0.88f, -crown * 0.92f, -len * 1.02f, -crown * 0.34f + tipTilt, -len * 1.03f, tipTilt, -len);
+    addCubic(p, tipTilt, -len, crown * 0.38f + tipTilt, -len * 1.03f, crown * 0.95f, -len * 1.01f, r3 * 0.88f, -len * 0.87f);
+    addCubic(p, r3 * 0.88f, -len * 0.87f, r3 * 1.12f, -len * 0.75f, r2 * 1.10f, -len * 0.57f, r2 * 0.92f, -len * 0.43f);
+    addCubic(p, r2 * 0.92f, -len * 0.43f, r2 * 0.94f, -len * 0.27f, r1 * 0.82f, -len * 0.13f, stemHalf, 2.0f);
     p.CloseFigure();
 }
 
 inline void buildOvalLeaf(Gdiplus::GraphicsPath& p, float len, float hw) {
     float stemHalf = maxF(3.2f, hw * 0.22f);
     p.StartFigure();
-    p.AddBezier(-stemHalf, 2.0f, -hw * 0.86f, -len * 0.14f, -hw * 1.08f, -len * 0.48f, -hw * 0.78f, -len * 0.78f);
-    p.AddBezier(-hw * 0.78f, -len * 0.78f, -hw * 0.50f, -len * 0.98f, -hw * 0.20f, -len * 1.02f, 0, -len);
-    p.AddBezier(0, -len, hw * 0.20f, -len * 1.02f, hw * 0.50f, -len * 0.98f, hw * 0.78f, -len * 0.78f);
-    p.AddBezier(hw * 0.78f, -len * 0.78f, hw * 1.08f, -len * 0.48f, hw * 0.86f, -len * 0.14f, stemHalf, 2.0f);
+    addCubic(p, -stemHalf, 2.0f, -hw * 0.86f, -len * 0.14f, -hw * 1.08f, -len * 0.48f, -hw * 0.78f, -len * 0.78f);
+    addCubic(p, -hw * 0.78f, -len * 0.78f, -hw * 0.50f, -len * 0.98f, -hw * 0.20f, -len * 1.02f, 0, -len);
+    addCubic(p, 0, -len, hw * 0.20f, -len * 1.02f, hw * 0.50f, -len * 0.98f, hw * 0.78f, -len * 0.78f);
+    addCubic(p, hw * 0.78f, -len * 0.78f, hw * 1.08f, -len * 0.48f, hw * 0.86f, -len * 0.14f, stemHalf, 2.0f);
     p.CloseFigure();
 }
 
@@ -653,10 +656,10 @@ inline void paintWatermelonInterior(Gdiplus::Graphics& g, float topY, float botY
         g.ScaleTransform(drops[i][3], drops[i][3]);
         GraphicsPath td;
         td.StartFigure();
-        td.AddBezier(0, -8.5f, 2.2f, -4.0f, 4.8f, 0.5f, 4.4f, 4.5f);
-        td.AddBezier(4.4f, 4.5f, 4.0f, 7.4f, 2.2f, 8.2f, 0, 8.2f);
-        td.AddBezier(0, 8.2f, -2.2f, 8.2f, -4.0f, 7.4f, -4.4f, 4.5f);
-        td.AddBezier(-4.4f, 4.5f, -4.8f, 0.5f, -2.2f, -4.0f, 0, -8.5f);
+        addCubic(td, 0, -8.5f, 2.2f, -4.0f, 4.8f, 0.5f, 4.4f, 4.5f);
+        addCubic(td, 4.4f, 4.5f, 4.0f, 7.4f, 2.2f, 8.2f, 0, 8.2f);
+        addCubic(td, 0, 8.2f, -2.2f, 8.2f, -4.0f, 7.4f, -4.4f, 4.5f);
+        addCubic(td, -4.4f, 4.5f, -4.8f, 0.5f, -2.2f, -4.0f, 0, -8.5f);
         td.CloseFigure();
         SolidBrush wbr(Color(255, 248, 250, 252));
         Pen wpen(Color(216, 210, 218, 228), 1.1f);
@@ -756,13 +759,13 @@ inline void paintCharacterBodyDetails(Gdiplus::Graphics& g, const std::string& i
             g.DrawPath(&tp, &rp);
         };
         GraphicsPath lr;
-        lr.AddBezier(-w * 0.74f + ox, topY + h * (0.68f + lieS * 0.04f) + oy,
+        addCubic(lr, -w * 0.74f + ox, topY + h * (0.68f + lieS * 0.04f) + oy,
                      -w * 0.48f + ox, botY - h * 0.145f + oy,
                      -w * 0.04f + ox, botY - h * 0.115f + oy,
                      w * 0.28f + ox, topY + h * 0.78f + oy);
         drawRidge(lr);
         GraphicsPath ur;
-        ur.AddBezier(w * 0.56f + ox, topY + h * 0.16f + oy,
+        addCubic(ur, w * 0.56f + ox, topY + h * 0.16f + oy,
                      w * 0.68f + ox, topY + h * 0.28f + oy,
                      w * 0.70f + ox, topY + h * 0.39f + oy,
                      w * 0.64f + ox, topY + h * 0.48f + oy);
@@ -802,13 +805,13 @@ inline void paintCharacterBodyDetails(Gdiplus::Graphics& g, const std::string& i
     if (id == "bass-bro") {
         GraphicsPath pg;
         pg.StartFigure();
-        pg.AddBezier(-w * 0.34f + ox, topY + h * 0.24f + oy, 4 + ox, topY + h * 0.30f + oy, w * 0.56f + ox, topY + h * 0.18f + oy, w * 0.74f + ox, topY + h * 0.25f + oy);
-        pg.AddBezier(w * 0.74f + ox, topY + h * 0.25f + oy, w * 0.86f + ox, topY + h * 0.32f + oy, w * 0.62f + ox, topY + h * 0.42f + oy, w * 0.62f + ox, topY + h * 0.52f + oy);
-        pg.AddBezier(w * 0.62f + ox, topY + h * 0.52f + oy, w * 0.64f + ox, topY + h * 0.59f + oy, w * 0.84f + ox, topY + h * 0.65f + oy, w * 0.74f + ox, topY + h * 0.72f + oy);
-        pg.AddBezier(w * 0.74f + ox, topY + h * 0.72f + oy, w * 0.64f + ox, topY + h * 0.80f + oy, w * 0.48f + ox, topY + h * 0.75f + oy, w * 0.36f + ox, topY + h * 0.69f + oy);
-        pg.AddBezier(w * 0.36f + ox, topY + h * 0.69f + oy, w * 0.10f + ox, topY + h * 0.64f + oy, -w * 0.28f + ox, topY + h * 0.67f + oy, -w * 0.52f + ox, topY + h * 0.66f + oy);
-        pg.AddBezier(-w * 0.52f + ox, topY + h * 0.66f + oy, -w * 0.72f + ox, topY + h * 0.64f + oy, -w * 0.72f + ox, topY + h * 0.54f + oy, -w * 0.64f + ox, topY + h * 0.45f + oy);
-        pg.AddBezier(-w * 0.64f + ox, topY + h * 0.45f + oy, -w * 0.58f + ox, topY + h * 0.34f + oy, -w * 0.52f + ox, topY + h * 0.22f + oy, -w * 0.34f + ox, topY + h * 0.24f + oy);
+        addCubic(pg, -w * 0.34f + ox, topY + h * 0.24f + oy, 4 + ox, topY + h * 0.30f + oy, w * 0.56f + ox, topY + h * 0.18f + oy, w * 0.74f + ox, topY + h * 0.25f + oy);
+        addCubic(pg, w * 0.74f + ox, topY + h * 0.25f + oy, w * 0.86f + ox, topY + h * 0.32f + oy, w * 0.62f + ox, topY + h * 0.42f + oy, w * 0.62f + ox, topY + h * 0.52f + oy);
+        addCubic(pg, w * 0.62f + ox, topY + h * 0.52f + oy, w * 0.64f + ox, topY + h * 0.59f + oy, w * 0.84f + ox, topY + h * 0.65f + oy, w * 0.74f + ox, topY + h * 0.72f + oy);
+        addCubic(pg, w * 0.74f + ox, topY + h * 0.72f + oy, w * 0.64f + ox, topY + h * 0.80f + oy, w * 0.48f + ox, topY + h * 0.75f + oy, w * 0.36f + ox, topY + h * 0.69f + oy);
+        addCubic(pg, w * 0.36f + ox, topY + h * 0.69f + oy, w * 0.10f + ox, topY + h * 0.64f + oy, -w * 0.28f + ox, topY + h * 0.67f + oy, -w * 0.52f + ox, topY + h * 0.66f + oy);
+        addCubic(pg, -w * 0.52f + ox, topY + h * 0.66f + oy, -w * 0.72f + ox, topY + h * 0.64f + oy, -w * 0.72f + ox, topY + h * 0.54f + oy, -w * 0.64f + ox, topY + h * 0.45f + oy);
+        addCubic(pg, -w * 0.64f + ox, topY + h * 0.45f + oy, -w * 0.58f + ox, topY + h * 0.34f + oy, -w * 0.52f + ox, topY + h * 0.22f + oy, -w * 0.34f + ox, topY + h * 0.24f + oy);
         pg.CloseFigure();
         fillVelvetPath(g, pg, 0xE21644, 0xC20E36, 0x980828, 0x980828, sx, sy, 1.0f, 1.0f, false);
         Pen shP(Color(158, 116, 4, 28), 3.0f); shP.SetLineJoin(LineJoinRound); g.DrawPath(&shP, &pg);
@@ -851,9 +854,9 @@ inline void paintCharacterBodyDetails(Gdiplus::Graphics& g, const std::string& i
         cap.StartFigure();
         cap.AddLine(-w * 1.10f + ox, topY - 10.0f, w * 0.22f + ox, topY - 10.0f);
         cap.AddLine(w * 0.22f + ox, topY - 10.0f, w * 0.16f + ox, topY + h * 0.55f + oy);
-        cap.AddBezier(w * 0.16f + ox, topY + h * 0.55f + oy, -w * 0.04f + ox, topY + h * 0.50f + oy, -w * 0.12f + ox, topY + h * 0.34f + oy, -w * 0.28f + ox, topY + h * 0.34f + oy);
-        cap.AddBezier(-w * 0.28f + ox, topY + h * 0.34f + oy, -w * 0.44f + ox, topY + h * 0.34f + oy, -w * 0.50f + ox, topY + h * 0.20f + oy, -w * 0.64f + ox, topY + h * 0.21f + oy);
-        cap.AddBezier(-w * 0.64f + ox, topY + h * 0.21f + oy, -w * 0.80f + ox, topY + h * 0.22f + oy, -w * 0.94f + ox, topY + h * 0.31f + oy, -w * 1.08f + ox, topY + h * 0.35f + oy);
+        addCubic(cap, w * 0.16f + ox, topY + h * 0.55f + oy, -w * 0.04f + ox, topY + h * 0.50f + oy, -w * 0.12f + ox, topY + h * 0.34f + oy, -w * 0.28f + ox, topY + h * 0.34f + oy);
+        addCubic(cap, -w * 0.28f + ox, topY + h * 0.34f + oy, -w * 0.44f + ox, topY + h * 0.34f + oy, -w * 0.50f + ox, topY + h * 0.20f + oy, -w * 0.64f + ox, topY + h * 0.21f + oy);
+        addCubic(cap, -w * 0.64f + ox, topY + h * 0.21f + oy, -w * 0.80f + ox, topY + h * 0.22f + oy, -w * 0.94f + ox, topY + h * 0.31f + oy, -w * 1.08f + ox, topY + h * 0.35f + oy);
         cap.CloseFigure();
         fillVelvetPath(g, cap, 0xFFF3AC, 0xFBE486, 0xE6C35A, 0xE6C35A, sx, sy, 1.0f, 1.0f, false);
         return;
@@ -881,9 +884,9 @@ inline void paintBodyAttachments(Gdiplus::Graphics& g, const std::string& id, fl
         float crownRot = (-0.04f + std::sin(t * 2.2f) * 0.025f + musicBounce * 0.25f) * R2D;
         GraphicsPath stalk;
         stalk.StartFigure();
-        stalk.AddBezier(-12.0f * bS, 5.5f, -13.4f * bS, -2.0f * bS, -17.4f * bS, -10.5f * bS, -15.4f * bS, -16.8f * bS);
-        stalk.AddBezier(-15.4f * bS, -16.8f * bS, -9.8f * bS, -23.0f * bS, 9.5f * bS, -24.0f * bS, 15.2f * bS, -17.8f * bS);
-        stalk.AddBezier(15.2f * bS, -17.8f * bS, 17.6f * bS, -11.2f * bS, 14.0f * bS, -2.0f * bS, 12.2f * bS, 5.5f);
+        addCubic(stalk, -12.0f * bS, 5.5f, -13.4f * bS, -2.0f * bS, -17.4f * bS, -10.5f * bS, -15.4f * bS, -16.8f * bS);
+        addCubic(stalk, -15.4f * bS, -16.8f * bS, -9.8f * bS, -23.0f * bS, 9.5f * bS, -24.0f * bS, 15.2f * bS, -17.8f * bS);
+        addCubic(stalk, 15.2f * bS, -17.8f * bS, 17.6f * bS, -11.2f * bS, 14.0f * bS, -2.0f * bS, 12.2f * bS, 5.5f);
         addQuad(stalk, { 12.2f * bS, 5.5f }, { 0.0f, 7.4f }, { -12.0f * bS, 5.5f });
         stalk.CloseFigure();
         GraphicsState st = g.Save();
@@ -901,9 +904,9 @@ inline void paintBodyAttachments(Gdiplus::Graphics& g, const std::string& id, fl
         float neckH = 32.0f * gSc, hsY = -neckH;
         GraphicsPath neck;
         neck.StartFigure();
-        neck.AddBezier(-13.5f, 18.0f, -11.8f, 2.0f, -10.5f, hsY + 12.0f, -11.0f, hsY + 2.0f);
+        addCubic(neck, -13.5f, 18.0f, -11.8f, 2.0f, -10.5f, hsY + 12.0f, -11.0f, hsY + 2.0f);
         neck.AddLine(-11.0f, hsY + 2.0f, 11.0f, hsY + 2.0f);
-        neck.AddBezier(11.0f, hsY + 2.0f, 10.5f, hsY + 12.0f, 11.8f, 2.0f, 13.5f, 18.0f);
+        addCubic(neck, 11.0f, hsY + 2.0f, 10.5f, hsY + 12.0f, 11.8f, 2.0f, 13.5f, 18.0f);
         neck.CloseFigure();
         GraphicsPath head; addRoundedRect(head, -15.5f * gSc, hsY - 33.0f * gSc, 31.0f * gSc, 35.0f * gSc, 7.5f * gSc);
         GraphicsState st = g.Save();
@@ -948,11 +951,11 @@ inline void paintBodyAttachments(Gdiplus::Graphics& g, const std::string& id, fl
         neck.CloseFigure();
         GraphicsPath head;
         head.StartFigure();
-        head.AddBezier(-9.5f * bSc, hsY + 2.5f * bSc, -14.8f * bSc, hsY - 4.0f * bSc, -15.6f * bSc, hsY - 12.0f * bSc, -13.5f * bSc, hsY - 19.0f * bSc);
-        head.AddBezier(-13.5f * bSc, hsY - 19.0f * bSc, -11.0f * bSc, hsY - 29.0f * bSc, -5.0f * bSc, hsY - 35.5f * bSc, 3.5f * bSc, hsY - 34.5f * bSc);
-        head.AddBezier(3.5f * bSc, hsY - 34.5f * bSc, 12.0f * bSc, hsY - 33.5f * bSc, 16.5f * bSc, hsY - 27.0f * bSc, 14.5f * bSc, hsY - 20.5f * bSc);
-        head.AddBezier(14.5f * bSc, hsY - 20.5f * bSc, 12.0f * bSc, hsY - 15.0f * bSc, 14.8f * bSc, hsY - 10.5f * bSc, 12.5f * bSc, hsY - 6.0f * bSc);
-        head.AddBezier(12.5f * bSc, hsY - 6.0f * bSc, 10.5f * bSc, hsY - 2.0f * bSc, 9.8f * bSc, hsY + 0.5f * bSc, 9.5f * bSc, hsY + 2.5f * bSc);
+        addCubic(head, -9.5f * bSc, hsY + 2.5f * bSc, -14.8f * bSc, hsY - 4.0f * bSc, -15.6f * bSc, hsY - 12.0f * bSc, -13.5f * bSc, hsY - 19.0f * bSc);
+        addCubic(head, -13.5f * bSc, hsY - 19.0f * bSc, -11.0f * bSc, hsY - 29.0f * bSc, -5.0f * bSc, hsY - 35.5f * bSc, 3.5f * bSc, hsY - 34.5f * bSc);
+        addCubic(head, 3.5f * bSc, hsY - 34.5f * bSc, 12.0f * bSc, hsY - 33.5f * bSc, 16.5f * bSc, hsY - 27.0f * bSc, 14.5f * bSc, hsY - 20.5f * bSc);
+        addCubic(head, 14.5f * bSc, hsY - 20.5f * bSc, 12.0f * bSc, hsY - 15.0f * bSc, 14.8f * bSc, hsY - 10.5f * bSc, 12.5f * bSc, hsY - 6.0f * bSc);
+        addCubic(head, 12.5f * bSc, hsY - 6.0f * bSc, 10.5f * bSc, hsY - 2.0f * bSc, 9.8f * bSc, hsY + 0.5f * bSc, 9.5f * bSc, hsY + 2.5f * bSc);
         head.CloseFigure();
         GraphicsState st = g.Save();
         g.TranslateTransform(w * 0.08f + sOx * 0.25f, topY + h * (0.20f + lieS * 0.04f));
@@ -989,12 +992,12 @@ inline void paintBodyAttachments(Gdiplus::Graphics& g, const std::string& id, fl
         float finRot = (-1.78f + 1.5707963f + std::sin(t * 2.55f) * 0.065f + twitch * 1.8f + musicBounce * 0.85f) * R2D;
         GraphicsPath heart;
         heart.StartFigure();
-        heart.AddBezier(0, 12 * sSc, -14 * sSc, 7 * sSc, -27.5f * sSc, 1 * sSc, -24.5f * sSc, -10 * sSc);
-        heart.AddBezier(-24.5f * sSc, -10 * sSc, -22.5f * sSc, -21 * sSc, -17.5f * sSc, -27.5f * sSc, -11 * sSc, -26.5f * sSc);
-        heart.AddBezier(-11 * sSc, -26.5f * sSc, -4.5f * sSc, -25.5f * sSc, -2 * sSc, -20.5f * sSc, 0, -17 * sSc);
-        heart.AddBezier(0, -17 * sSc, 2.5f * sSc, -21.5f * sSc, 7.5f * sSc, -28.5f * sSc, 14.5f * sSc, -28 * sSc);
-        heart.AddBezier(14.5f * sSc, -28 * sSc, 22.5f * sSc, -27.5f * sSc, 27.5f * sSc, -19.5f * sSc, 24.5f * sSc, -9.5f * sSc);
-        heart.AddBezier(24.5f * sSc, -9.5f * sSc, 21.5f * sSc, 2 * sSc, 11 * sSc, 8.5f * sSc, 0, 12 * sSc);
+        addCubic(heart, 0, 12 * sSc, -14 * sSc, 7 * sSc, -27.5f * sSc, 1 * sSc, -24.5f * sSc, -10 * sSc);
+        addCubic(heart, -24.5f * sSc, -10 * sSc, -22.5f * sSc, -21 * sSc, -17.5f * sSc, -27.5f * sSc, -11 * sSc, -26.5f * sSc);
+        addCubic(heart, -11 * sSc, -26.5f * sSc, -4.5f * sSc, -25.5f * sSc, -2 * sSc, -20.5f * sSc, 0, -17 * sSc);
+        addCubic(heart, 0, -17 * sSc, 2.5f * sSc, -21.5f * sSc, 7.5f * sSc, -28.5f * sSc, 14.5f * sSc, -28 * sSc);
+        addCubic(heart, 14.5f * sSc, -28 * sSc, 22.5f * sSc, -27.5f * sSc, 27.5f * sSc, -19.5f * sSc, 24.5f * sSc, -9.5f * sSc);
+        addCubic(heart, 24.5f * sSc, -9.5f * sSc, 21.5f * sSc, 2 * sSc, 11 * sSc, 8.5f * sSc, 0, 12 * sSc);
         heart.CloseFigure();
         GraphicsState st = g.Save();
         g.TranslateTransform(tipX, tipY);
@@ -1030,9 +1033,9 @@ inline void paintBodyAttachments(Gdiplus::Graphics& g, const std::string& id, fl
         float lLen = 65.0f * aSc, lHW = 25.2f * aSc;
         GraphicsPath stem;
         stem.StartFigure();
-        stem.AddBezier(-6.2f * aSc, 8.0f, -6.5f * aSc, -5.0f * aSc, -7.6f * aSc, -16.0f * aSc, -6.4f * aSc, -25.0f * aSc);
-        stem.AddBezier(-6.4f * aSc, -25.0f * aSc, -3.6f * aSc, -29.8f * aSc, 3.6f * aSc, -29.2f * aSc, 6.0f * aSc, -24.2f * aSc);
-        stem.AddBezier(6.0f * aSc, -24.2f * aSc, 5.4f * aSc, -14.0f * aSc, 5.5f * aSc, -4.0f * aSc, 5.8f * aSc, 8.0f);
+        addCubic(stem, -6.2f * aSc, 8.0f, -6.5f * aSc, -5.0f * aSc, -7.6f * aSc, -16.0f * aSc, -6.4f * aSc, -25.0f * aSc);
+        addCubic(stem, -6.4f * aSc, -25.0f * aSc, -3.6f * aSc, -29.8f * aSc, 3.6f * aSc, -29.2f * aSc, 6.0f * aSc, -24.2f * aSc);
+        addCubic(stem, 6.0f * aSc, -24.2f * aSc, 5.4f * aSc, -14.0f * aSc, 5.5f * aSc, -4.0f * aSc, 5.8f * aSc, 8.0f);
         stem.CloseFigure();
         {
             GraphicsState st = g.Save();
@@ -1312,9 +1315,9 @@ inline void paintLiveFace(Gdiplus::Graphics& g, PtF head, const CatPhysics& phys
         GraphicsPath teeth;
         teeth.StartFigure();
         addQuad(teeth, { -10.5f, mouthY + 0.5f }, { 0.5f, mouthY - 2.0f }, { 11.2f, mouthY - 4.2f });
-        teeth.AddBezier(11.2f, mouthY - 4.2f, 14.0f, mouthY - 3.5f, 14.4f, mouthY + 3.8f, 11.0f, mouthY + 5.2f);
+        addCubic(teeth, 11.2f, mouthY - 4.2f, 14.0f, mouthY - 3.5f, 14.4f, mouthY + 3.8f, 11.0f, mouthY + 5.2f);
         addQuad(teeth, { 11.0f, mouthY + 5.2f }, { 0.4f, mouthY + 7.2f }, { -10.4f, mouthY + 4.8f });
-        teeth.AddBezier(-10.4f, mouthY + 4.8f, -12.8f, mouthY + 4.0f, -12.8f, mouthY + 1.2f, -10.5f, mouthY + 0.5f);
+        addCubic(teeth, -10.4f, mouthY + 4.8f, -12.8f, mouthY + 4.0f, -12.8f, mouthY + 1.2f, -10.5f, mouthY + 0.5f);
         teeth.CloseFigure();
         SolidBrush wb(Color(255, 255, 255, 255));
         g.FillPath(&wb, &teeth);
@@ -1332,8 +1335,8 @@ inline void paintLiveFace(Gdiplus::Graphics& g, PtF head, const CatPhysics& phys
         GraphicsPath om;
         om.StartFigure();
         addQuad(om, { -11.0f, mouthY - 3.0f }, { 0, mouthY - 6.0f }, { 11.0f, mouthY - 3.0f });
-        om.AddBezier(11.0f, mouthY - 3.0f, 12.0f, mouthY + 9.0f, 6.0f, mouthY + 13.5f, 0, mouthY + 13.5f);
-        om.AddBezier(0, mouthY + 13.5f, -6.0f, mouthY + 13.5f, -12.0f, mouthY + 9.0f, -11.0f, mouthY - 3.0f);
+        addCubic(om, 11.0f, mouthY - 3.0f, 12.0f, mouthY + 9.0f, 6.0f, mouthY + 13.5f, 0, mouthY + 13.5f);
+        addCubic(om, 0, mouthY + 13.5f, -6.0f, mouthY + 13.5f, -12.0f, mouthY + 9.0f, -11.0f, mouthY - 3.0f);
         om.CloseFigure();
         SolidBrush ib(INK); g.FillPath(&ib, &om);
         {
@@ -1349,7 +1352,7 @@ inline void paintLiveFace(Gdiplus::Graphics& g, PtF head, const CatPhysics& phys
         SolidBrush tb(Color(255, 232, 96, 107)); g.FillEllipse(&tb, -rr * 0.46f, yy + rr * 0.12f, rr * 0.92f, rr * 0.62f);
     } else if (dizzy > 0.25f) {
         GraphicsPath dm;
-        dm.AddBezier(-7.5f, mouthY, -4.0f, mouthY - 3.0f, 4.0f, mouthY + 3.5f, 7.5f, mouthY);
+        addCubic(dm, -7.5f, mouthY, -4.0f, mouthY - 3.0f, 4.0f, mouthY + 3.5f, 7.5f, mouthY);
         g.DrawPath(&mPen, &dm);
     } else if (isWatermelon) {
         Pen zp(INK, 4.3f); zp.SetLineCap(LineCapRound, LineCapRound, DashCapRound); zp.SetLineJoin(LineJoinRound);
@@ -1366,7 +1369,7 @@ inline void paintLiveFace(Gdiplus::Graphics& g, PtF head, const CatPhysics& phys
         float bmy = mouthY - 2.5f;
         Pen bp(INK, 3.9f); bp.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
         GraphicsPath sm;
-        sm.AddBezier(-18.0f, bmy - 8.0f, -16.5f, bmy + 4.8f, -4.5f, bmy + 7.2f, 4.5f, bmy + 5.8f);
+        addCubic(sm, -18.0f, bmy - 8.0f, -16.5f, bmy + 4.8f, -4.5f, bmy + 7.2f, 4.5f, bmy + 5.8f);
         addQuad(sm, { 4.5f, bmy + 5.8f }, { 12.0f, bmy + 3.2f }, { 18.5f, bmy - 4.0f });
         g.DrawPath(&bp, &sm);
         // Signature vertical turquoise snot bar!
@@ -1628,12 +1631,13 @@ inline void paintScruffBody(Gdiplus::Graphics& g, PtF head, const CatPhysics& ph
 inline void paintPetSparkles(Gdiplus::Graphics& g, const CatPhysics& physics) {
     using namespace Gdiplus;
     for (const auto& sp : physics.sparkles) {
+        if (sp.isSleepZ) continue;
         float life = clampF(sp.age / maxF(0.01f, sp.lifetime), 0.0f, 1.0f);
         float a = std::sin(life * 3.14159265f);
         if (a <= 0.02f) continue;
-        float r = sp.size * (1.20f + 0.35f * a);
+        float r = 5.6f * (1.15f + 0.35f * a);
         GraphicsState st = g.Save();
-        g.TranslateTransform(sp.pos.x, sp.pos.y);
+        g.TranslateTransform(sp.position.x, sp.position.y);
         g.RotateTransform((life - 0.5f) * 46.0f);
         // Warm golden halo
         GraphicsPath halo; halo.AddEllipse(-r * 1.6f, -r * 1.6f, r * 3.2f, r * 3.2f);

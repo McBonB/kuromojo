@@ -1372,12 +1372,13 @@ inline void drawScruffBody(cairo_t* cr, PtD head, const CatPhysics& physics, con
 
 inline void drawPetSparkles(cairo_t* cr, const CatPhysics& physics) {
     for (const auto& sp : physics.sparkles) {
+        if (sp.isSleepZ) continue;
         double life = clampD(sp.age / std::max(0.01f, sp.lifetime), 0, 1);
         double a = std::sin(life * 3.14159265358979);
         if (a <= 0.02) continue;
-        double r = sp.size * (1.20 + 0.35 * a);
+        double r = 5.6 * (1.15 + 0.35 * a);
         cairo_save(cr);
-        cairo_translate(cr, sp.pos.x, sp.pos.y);
+        cairo_translate(cr, sp.position.x, sp.position.y);
         cairo_rotate(cr, (life - 0.5) * 0.8);
         cairo_pattern_t* hg = cairo_pattern_create_radial(0, 0, 0, 0, 0, r * 1.7);
         addStopHex(hg, 0.0, 0xFFD62E, 0.45 * a); addStopHex(hg, 1.0, 0xFFD62E, 0.0);
