@@ -5783,6 +5783,8 @@ enum CatRenderer {
             switch skin.mojoId {
             case "bass-bro":
                 liveShX = 44.5; liveIdleBotX = 38.5
+            case "watermelon-bro":
+                liveShX = 44.5; liveIdleBotX = 37.5
             case "banana-bro":
                 liveShX = 42.5; liveIdleBotX = 35.5
             case "golden-shrimp":

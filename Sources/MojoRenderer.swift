@@ -632,12 +632,13 @@ extension CatRenderer {
                                    blush: liveColor(0xFF92A8, 0.86),
                                    iris: [liveColor(0x24201E), liveColor(0x12100F)])
         case "watermelon-bro":
-            // Official STAYREAL plush watermelon slice (mojo_01.jpg): juicy coral-red flesh, plush green rind & matching green arms.
-            let rind = [liveColor(0x62C24C), liveColor(0x3B982A), liveColor(0x226816)]
-            return LiveMojoPalette(top: liveColor(0xF74E4E), mid: liveColor(0xDE2C30), bottom: liveColor(0xB31820),
+            // Official STAYREAL plush Watermelon Bro (Images #14-#16): juicy coral-red watermelon flesh,
+            // fresh pastel-mint plush U-rind & matching mint arms, heavy coral-pink worried eyelids, 2 white sweat drops!
+            let rind = [liveColor(0x88E8A6), liveColor(0x5FD484), liveColor(0x36A45A)]
+            return LiveMojoPalette(top: liveColor(0xFA383C), mid: liveColor(0xDE1E24), bottom: liveColor(0xAE0D16),
                                    leaf: rind,
-                                   blush: liveColor(0xFF8C94, 0.34),
-                                   iris: [liveColor(0x24201E), liveColor(0x12100F)],
+                                   blush: liveColor(0xFF8C94, 0.30),
+                                   iris: [liveColor(0x1E1C1E), liveColor(0x0B0A0C)],
                                    arm: rind)
         case "banana-bro":
             // Official STAYREAL plush Banana Bro (Images #11-#13): bright warm sunny banana yellow coral fleece,
@@ -1016,87 +1017,101 @@ extension CatRenderer {
         return p
     }
 
-    /// Official STAYREAL plush watermelon half-moon D-slice (`mojo_01.jpg`): gently arched flat-ish plush top edge
-    /// with soft rounded corners and a plump semicircular lower belly!
+    /// Official STAYREAL plush Watermelon Bro half-moon D-slice (Images #14-#16):
+    /// straight-ish barely-arched plush top cut edge with rounded corners and a pure C2-smooth semicircular U-bottom!
     private static func liveWatermelonPath(topY: CGFloat, bottomY: CGFloat, w: CGFloat, lieS: CGFloat) -> CGPath {
         let h = bottomY - topY
-        let topMidY = topY + h * (0.08 + lieS * 0.06)
+        let topMidY = topY + h * (0.04 + lieS * 0.05)
         let cornerY = topMidY + h * 0.14
         let botY = bottomY
+        let drop = botY - cornerY
         let p = CGMutablePath()
-        // Smooth gently convex plush cut edge across the top
-        p.move(to: CGPoint(x: -w * 0.88, y: topMidY + 3.0))
-        p.addQuadCurve(to: CGPoint(x: w * 0.88, y: topMidY + 3.0), control: CGPoint(x: 0, y: topMidY - 7.0))
-        // Rounded right plush corner sweeping cleanly into the plump semicircular lower belly
-        p.addCurve(to: CGPoint(x: w, y: cornerY + 6.0),
-                   control1: CGPoint(x: w * 0.99, y: topMidY + 4.0),
-                   control2: CGPoint(x: w * 1.02, y: cornerY - 2.0))
+        // Smooth nearly-flat plush cut top edge (Images #14 & #16!)
+        p.move(to: CGPoint(x: -w * 0.90, y: topMidY + 1.5))
+        p.addQuadCurve(to: CGPoint(x: w * 0.90, y: topMidY + 1.5), control: CGPoint(x: 0, y: topMidY - 2.5))
+        // Soft rounded upper-right plush corner -> pure C2-smooth semicircular U-belly
+        p.addCurve(to: CGPoint(x: w, y: cornerY),
+                   control1: CGPoint(x: w * 0.99, y: topMidY + 2.0),
+                   control2: CGPoint(x: w * 1.01, y: cornerY - 4.0))
         p.addCurve(to: CGPoint(x: 0, y: botY),
-                   control1: CGPoint(x: w * 0.96, y: botY - h * 0.20),
-                   control2: CGPoint(x: w * 0.56, y: botY))
-        p.addCurve(to: CGPoint(x: -w, y: cornerY + 6.0),
-                   control1: CGPoint(x: -w * 0.56, y: botY),
-                   control2: CGPoint(x: -w * 0.96, y: botY - h * 0.20))
-        p.addCurve(to: CGPoint(x: -w * 0.88, y: topMidY + 3.0),
-                   control1: CGPoint(x: -w * 1.02, y: cornerY - 2.0),
-                   control2: CGPoint(x: -w * 0.99, y: topMidY + 4.0))
+                   control1: CGPoint(x: w * 0.99, y: cornerY + drop * 0.56),
+                   control2: CGPoint(x: w * 0.55, y: botY))
+        p.addCurve(to: CGPoint(x: -w, y: cornerY),
+                   control1: CGPoint(x: -w * 0.55, y: botY),
+                   control2: CGPoint(x: -w * 0.99, y: cornerY + drop * 0.56))
+        p.addCurve(to: CGPoint(x: -w * 0.90, y: topMidY + 1.5),
+                   control1: CGPoint(x: -w * 1.01, y: cornerY - 4.0),
+                   control2: CGPoint(x: -w * 0.99, y: topMidY + 2.0))
         p.closeSubpath()
         return p
     }
 
-    /// Layered plush watermelon interior (outer green rind -> pale mint pith -> juicy coral-red flesh + 3D black seeds).
+    /// Official STAYREAL Watermelon Bro layered plush interior (Images #14-#16):
+    /// subtle emerald outer rind edge -> fresh pastel-mint U-rim -> juicy coral-red watermelon flesh ->
+    /// TWO big bright white satin-embroidered nervous sweat drops (`紧张兮兮`, ZERO black seeds!).
     private static func drawLiveWatermelonInterior(in ctx: CGContext, path: CGPath, topY: CGFloat, bottomY: CGFloat, w: CGFloat,
                                                    lieS: CGFloat, pal: LiveMojoPalette, surfOffset: CGPoint,
                                                    surfScaleX: CGFloat, surfScaleY: CGFloat) {
-        let bb = path.boundingBox
+        let h = bottomY - topY
         ctx.saveGState()
         ctx.addPath(path)
         ctx.clip()
 
-        // 1. Plush outer green watermelon rind wrapping the entire semicircular bottom & corners
-        let rindPal = LiveMojoPalette(top: pal.leaf[0], mid: pal.leaf[1], bottom: pal.leaf[2],
-                                      leaf: pal.leaf, blush: pal.blush, iris: pal.iris)
-        liveVelvet(in: ctx, path: path, pal: rindPal, shadow: false,
+        // 1. Subtle deep emerald back-rind rim peeking around the outermost U-curve (Images #14 & #15!)
+        let backRindPal = LiveMojoPalette(top: liveColor(0x38A852), mid: liveColor(0x238238), bottom: liveColor(0x145B24),
+                                          leaf: pal.leaf, blush: pal.blush, iris: pal.iris)
+        liveVelvet(in: ctx, path: path, pal: backRindPal, shadow: false,
                    surfaceOffset: surfOffset, surfaceScaleX: surfScaleX, surfaceScaleY: surfScaleY)
 
-        // 2. Soft creamy-mint pith band inset from the lower/side green arc (flush along top cut edge!)
-        let pithInset = max(8.5, w * 0.185)
-        let pithPath = liveWatermelonPath(topY: topY - 4.0, bottomY: bottomY - pithInset, w: w - pithInset * 0.92, lieS: lieS)
-        ctx.saveGState()
-        ctx.setFillColor(liveColor(0xCEF2B8))
-        ctx.addPath(pithPath)
-        ctx.fillPath()
-        drawPlushGrainOverlay(in: ctx, rect: bb, offset: surfOffset, scaleX: surfScaleX, scaleY: surfScaleY, alpha: 0.55)
-        ctx.restoreGState()
+        // 2. Fresh pastel-mint front plush U-band inset ~3px from outer emerald edge (flush along top edge!)
+        let mintPath = liveWatermelonPath(topY: topY - 2.0, bottomY: bottomY - 2.8, w: w - 2.6, lieS: lieS)
+        let mintPal = LiveMojoPalette(top: pal.leaf[0], mid: pal.leaf[1], bottom: pal.leaf[2],
+                                      leaf: pal.leaf, blush: pal.blush, iris: pal.iris)
+        liveVelvet(in: ctx, path: mintPath, pal: mintPal, shadow: false,
+                   surfaceOffset: surfOffset, surfaceScaleX: surfScaleX, surfaceScaleY: surfScaleY)
 
-        // 3. Juicy coral-red plush watermelon flesh inset just inside the mint pith!
-        let fleshInset = pithInset + 4.2
-        let fleshPath = liveWatermelonPath(topY: topY - 6.0, bottomY: bottomY - fleshInset, w: w - fleshInset * 0.92, lieS: lieS)
+        // 3. Juicy coral-red plush watermelon flesh meeting the pastel-mint U-band cleanly!
+        let fleshInset = max(11.0, w * 0.195)
+        let fleshPath = liveWatermelonPath(topY: topY - 4.0, bottomY: bottomY - fleshInset, w: w - fleshInset * 0.94, lieS: lieS)
         liveVelvet(in: ctx, path: fleshPath, pal: pal, shadow: false,
                    surfaceOffset: surfOffset, surfaceScaleX: surfScaleX, surfaceScaleY: surfScaleY)
 
-        // 4. Four small dark teardrop watermelon seeds tucked symmetrically near the upper corners (3D tracked)
+        // 4. TWO big bright white satin-embroidered nervous sweat teardrops (Images #14 & #16 — ZERO black seeds!)
+        //    Right drop sits noticeably higher than left drop (exact STAYREAL asymmetry!).
         ctx.saveGState()
         ctx.addPath(fleshPath)
         ctx.clip()
-        let seedPts: [(CGFloat, CGFloat, CGFloat)] = [
-            (-w * 0.58, topY + (bottomY - topY) * 0.25, -0.35),
-            (-w * 0.42, topY + (bottomY - topY) * 0.46, -0.22),
-            (w * 0.58, topY + (bottomY - topY) * 0.25, 0.35),
-            (w * 0.42, topY + (bottomY - topY) * 0.46, 0.22)
+        let drops: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [
+            (-w * 0.60, topY + h * 0.30, -0.06, 0.96),
+            ( w * 0.60, topY + h * 0.21,  0.04, 1.06)
         ]
-        ctx.setFillColor(liveColor(0x2B1416, 0.88))
-        for (sx, sy, rot) in seedPts {
+        for (dx, dy, rot, sc) in drops {
             ctx.saveGState()
-            ctx.translateBy(x: sx + surfOffset.x * 0.65, y: sy + surfOffset.y * 0.55)
+            ctx.translateBy(x: dx + surfOffset.x * 0.60, y: dy + surfOffset.y * 0.50)
             ctx.rotate(by: rot)
-            let seed = CGMutablePath()
-            seed.move(to: CGPoint(x: 0, y: -3.4))
-            seed.addCurve(to: CGPoint(x: 0, y: 3.4), control1: CGPoint(x: 2.5, y: -0.6), control2: CGPoint(x: 2.4, y: 3.2))
-            seed.addCurve(to: CGPoint(x: 0, y: -3.4), control1: CGPoint(x: -2.4, y: 3.2), control2: CGPoint(x: -2.5, y: -0.6))
-            seed.closeSubpath()
-            ctx.addPath(seed)
-            ctx.fillPath()
+            ctx.scaleBy(x: sc, y: sc)
+            let drop = CGMutablePath()
+            drop.move(to: CGPoint(x: 0.0, y: -8.5))
+            drop.addCurve(to: CGPoint(x: 4.4, y: 4.5),
+                          control1: CGPoint(x: 2.2, y: -4.0),
+                          control2: CGPoint(x: 4.8, y: 0.5))
+            drop.addCurve(to: CGPoint(x: 0.0, y: 8.2),
+                          control1: CGPoint(x: 4.0, y: 7.4),
+                          control2: CGPoint(x: 2.2, y: 8.2))
+            drop.addCurve(to: CGPoint(x: -4.4, y: 4.5),
+                          control1: CGPoint(x: -2.2, y: 8.2),
+                          control2: CGPoint(x: -4.0, y: 7.4))
+            drop.addCurve(to: CGPoint(x: 0.0, y: -8.5),
+                          control1: CGPoint(x: -4.8, y: 0.5),
+                          control2: CGPoint(x: -2.2, y: -4.0))
+            drop.closeSubpath()
+            ctx.setShadow(offset: CGSize(width: 0, height: 0.8), blur: 1.4, color: liveColor(0x6E060C, 0.28))
+            ctx.setFillColor(liveColor(0xF8FAFC))
+            ctx.addPath(drop); ctx.fillPath()
+            ctx.setShadow(offset: .zero, blur: 0, color: nil)
+            ctx.setStrokeColor(liveColor(0xD2DAE4, 0.85))
+            ctx.setLineWidth(1.1)
+            ctx.addPath(drop); ctx.strokePath()
             ctx.restoreGState()
         }
         ctx.restoreGState()
@@ -1886,7 +1901,7 @@ extension CatRenderer {
         case "shy-strawberry":
             baseW = 51.0; baseH = 92.0; topDrop = 46.0
         case "watermelon-bro":
-            baseW = 58.5; baseH = 84.0; topDrop = 42.0
+            baseW = 67.5; baseH = 90.0; topDrop = 43.0
         case "banana-bro":
             baseW = 69.5; baseH = 120.0; topDrop = 60.0
         case "cherry-twins":
@@ -3290,7 +3305,7 @@ extension CatRenderer {
         let faceScale: CGFloat
         switch id {
         case "shy-strawberry": faceY = 5.5; faceScale = 0.96
-        case "watermelon-bro": faceY = -9.5; faceScale = 0.96
+        case "watermelon-bro": faceY = -7.5; faceScale = 1.02
         case "banana-bro": faceY = 8.0; faceScale = 0.86
         case "little-chili": faceY = 2.0; faceScale = 0.94
         case "acoustic-guitar": faceY = 10.2; faceScale = 0.87
@@ -3486,14 +3501,17 @@ extension CatRenderer {
             ctx.addCurve(to: CGPoint(x: 7.5, y: mouthY), control1: CGPoint(x: -4.0, y: mouthY - 3.0), control2: CGPoint(x: 4.0, y: mouthY + 3.5))
             ctx.strokePath()
         } else if isWatermelon {
+            // Official STAYREAL Watermelon Bro (Images #14 & #16): chunky bold black 3-peak trembling zigzag mouth!
             ctx.setStrokeColor(liveMojoInkCG)
-            ctx.setLineWidth(3.3)
-            let my = mouthY - 1.5
-            ctx.move(to: CGPoint(x: -17.5, y: my + 2.5))
-            ctx.addQuadCurve(to: CGPoint(x: -8.8, y: my - 3.2), control: CGPoint(x: -13.2, y: my - 3.6))
-            ctx.addQuadCurve(to: CGPoint(x: 0.0, y: my + 3.0), control: CGPoint(x: -4.4, y: my + 3.4))
-            ctx.addQuadCurve(to: CGPoint(x: 8.8, y: my - 3.2), control: CGPoint(x: 4.4, y: my - 3.6))
-            ctx.addQuadCurve(to: CGPoint(x: 17.5, y: my + 2.5), control: CGPoint(x: 13.2, y: my + 3.4))
+            ctx.setLineWidth(4.5)
+            let my = mouthY - 0.5
+            ctx.move(to: CGPoint(x: -22.5, y: my + 4.2))
+            ctx.addQuadCurve(to: CGPoint(x: -14.8, y: my - 3.4), control: CGPoint(x: -18.5, y: my - 3.8))
+            ctx.addQuadCurve(to: CGPoint(x: -7.2, y: my + 4.0), control: CGPoint(x: -11.0, y: my + 4.6))
+            ctx.addQuadCurve(to: CGPoint(x: 0.0, y: my - 3.6), control: CGPoint(x: -3.6, y: my - 4.0))
+            ctx.addQuadCurve(to: CGPoint(x: 7.2, y: my + 4.0), control: CGPoint(x: 3.6, y: my + 4.6))
+            ctx.addQuadCurve(to: CGPoint(x: 14.8, y: my - 3.4), control: CGPoint(x: 11.0, y: my - 3.8))
+            ctx.addQuadCurve(to: CGPoint(x: 22.5, y: my + 4.2), control: CGPoint(x: 18.5, y: my + 4.4))
             ctx.strokePath()
         } else if isBanana {
             // Official STAYREAL Banana Bro (Images #11-#13): wide cheerful black crescent smile with upturned right wave
@@ -3623,9 +3641,9 @@ extension CatRenderer {
         let gazeY = max(-1.0, min(1.0, gaze.y)) * 3.2
         let grow = (hunt * 0.20 + startle * 0.12)
         let isGreenApple = (id == "green-apple")
-        let eyeSep: CGFloat = isBunny ? 16.5 : (isTwin ? 13.0 : (isBass ? 12.4 : (isShrimp ? 12.2 : (isBanana ? 11.2 : 11.2))))
-        let whiteRX = (isGreenApple ? 10.5 : (isGuitar ? 9.8 : (isBass ? 10.2 : (isShrimp ? 9.6 : (isBanana ? 9.0 : (isTwin ? 9.6 : 8.8)))))) + grow * 2.0
-        let whiteRY = (isGreenApple ? 14.5 : (isGuitar ? 13.0 : (isBass ? 14.4 : (isShrimp ? 12.8 : (isBanana ? 10.2 : (isTwin ? 11.8 : 13.8)))))) + grow * 2.0
+        let eyeSep: CGFloat = isBunny ? 16.5 : (isTwin ? 13.0 : (isWatermelon ? 13.0 : (isBass ? 12.4 : (isShrimp ? 12.2 : (isBanana ? 11.2 : 11.2)))))
+        let whiteRX = (isWatermelon ? 10.6 : (isGreenApple ? 10.5 : (isGuitar ? 9.8 : (isBass ? 10.2 : (isShrimp ? 9.6 : (isBanana ? 9.0 : (isTwin ? 9.6 : 8.8))))))) + grow * 2.0
+        let whiteRY = (isWatermelon ? 13.4 : (isGreenApple ? 14.5 : (isGuitar ? 13.0 : (isBass ? 14.4 : (isShrimp ? 12.8 : (isBanana ? 10.2 : (isTwin ? 11.8 : 13.8))))))) + grow * 2.0
         let calmWinkRight = (isChili || isBass) && !starryExcited && !fierceGrin && startle < 0.25 && dizzy < 0.28 && !happy && !squint && !sleeping && !password && open > 0.25
 
         let closedArc: (CGFloat) -> Void = { x in
@@ -3730,8 +3748,8 @@ extension CatRenderer {
             ctx.saveGState()
             ctx.addPath(CGPath(ellipseIn: eye, transform: nil))
             ctx.clip()
-            let irisRX = ((isGreenApple ? 7.2 : (isGuitar ? 7.4 : (isBass ? 7.2 : (isShrimp ? 6.8 : (isBanana ? 5.6 : (isTwin ? 6.2 : 5.2)))))) + grow * 2.2), irisRY = ((isGreenApple ? 10.5 : (isGuitar ? 10.4 : (isBass ? 11.2 : (isShrimp ? 9.8 : (isBanana ? 6.4 : (isTwin ? 7.8 : 8.8)))))) + grow * 2.8)
-            let irisCX = x + gazeX, irisCY = -3.0 + gazeY
+            let irisRX = ((isWatermelon ? 6.0 : (isGreenApple ? 7.2 : (isGuitar ? 7.4 : (isBass ? 7.2 : (isShrimp ? 6.8 : (isBanana ? 5.6 : (isTwin ? 6.2 : 5.2))))))) + grow * 2.2), irisRY = ((isWatermelon ? 7.6 : (isGreenApple ? 10.5 : (isGuitar ? 10.4 : (isBass ? 11.2 : (isShrimp ? 9.8 : (isBanana ? 6.4 : (isTwin ? 7.8 : 8.8))))))) + grow * 2.8)
+            let irisCX = x + gazeX, irisCY = -3.0 + gazeY - (isWatermelon && !starryExcited ? 1.2 : 0.0)
             let iris = CGRect(x: irisCX - irisRX, y: irisCY - irisRY, width: irisRX * 2, height: irisRY * 2)
             let irisCols: [CGColor] = starryExcited ? [liveColor(0x1D8DF2), liveColor(0x0857B8)] : [pal.iris[0], pal.iris[1]]
             if let g = liveGrad(irisCols, [0.0, 1.0]) {
@@ -3769,14 +3787,44 @@ extension CatRenderer {
                     ctx.drawRadialGradient(g, startCenter: hc, startRadius: 0, endCenter: hc, endRadius: hs, options: [])
                 }
             }
-            let effectiveOpen: CGFloat = (isWatermelon && !starryExcited && startle < 0.25 && anger < 0.20) ? min(open, 0.58) : open
-            if effectiveOpen < 0.98 {
-                liveEyelid(in: ctx, eye: eye, open: effectiveOpen, pal: pal)
+            if isWatermelon && !starryExcited && startle < 0.25 && anger < 0.20 {
+                // Official STAYREAL Watermelon Bro (Images #14 & #16): heavy coral-pink satin-embroidered worried eyelids
+                // tilted in a classic anxious `八` angle (`/ \`: left lid higher toward center, right lid higher toward center)!
+                let lidY = eye.minY + eye.height * (0.44 + (1.0 - open) * 0.44)
+                let slope: CGFloat = (x < 0) ? -2.8 : 2.8 // `/` on left eye, `\` on right eye
+                let lid = CGMutablePath()
+                lid.move(to: CGPoint(x: eye.minX - 2.0, y: eye.minY - 2.0))
+                lid.addLine(to: CGPoint(x: eye.maxX + 2.0, y: eye.minY - 2.0))
+                lid.addLine(to: CGPoint(x: eye.maxX + 2.0, y: lidY + slope))
+                lid.addLine(to: CGPoint(x: eye.minX - 2.0, y: lidY - slope))
+                lid.closeSubpath()
+                ctx.setFillColor(liveColor(0xF68599))
+                ctx.addPath(lid); ctx.fillPath()
+                // Crisp darker coral-pink satin-stitch border along the bottom lid crease + outer upper dome!
+                ctx.setStrokeColor(liveColor(0xD44862, 0.92))
+                ctx.setLineWidth(1.6)
+                ctx.move(to: CGPoint(x: eye.minX - 1.0, y: lidY - slope))
+                ctx.addLine(to: CGPoint(x: eye.maxX + 1.0, y: lidY + slope))
+                ctx.strokePath()
+                ctx.setStrokeColor(liveColor(0xFFD0D9, 0.65))
+                ctx.setLineWidth(1.2)
+                ctx.move(to: CGPoint(x: eye.minX + 1.5, y: lidY - slope - 1.5))
+                ctx.addLine(to: CGPoint(x: eye.maxX - 1.5, y: lidY + slope - 1.5))
+                ctx.strokePath()
+            } else if open < 0.98 {
+                liveEyelid(in: ctx, eye: eye, open: open, pal: pal)
             }
             ctx.restoreGState()
-            ctx.setStrokeColor(NSColor.black.withAlphaComponent(0.16).cgColor)
-            ctx.setLineWidth(0.7)
-            ctx.strokeEllipse(in: eye)
+            if isWatermelon && !starryExcited && startle < 0.25 && anger < 0.20 {
+                // Coral-pink satin outer stitch wrapping upper half of the eye dome (Images #14 & #16!)
+                ctx.setStrokeColor(liveColor(0xDC556F, 0.85))
+                ctx.setLineWidth(1.2)
+                ctx.strokeEllipse(in: eye)
+            } else {
+                ctx.setStrokeColor(NSColor.black.withAlphaComponent(0.16).cgColor)
+                ctx.setLineWidth(0.7)
+                ctx.strokeEllipse(in: eye)
+            }
         }
 
         // ---- Brows ----
@@ -3921,9 +3969,9 @@ extension CatRenderer {
                                    skin: SkinSpec) -> CGPath {
         let id = skin.mojoId
         if id == "watermelon-bro" {
-            let top = head.y - 37.0
-            let bot = min(bottomY, head.y + 52.0)
-            let w = 55.0 - startle * 1.5
+            let top = head.y - 41.0
+            let bot = min(bottomY, head.y + 53.0)
+            let w = 64.5 - startle * 1.5
             let raw = liveWatermelonPath(topY: top, bottomY: bot, w: w, lieS: 0)
             var tx = CGAffineTransform(translationX: head.x + (rumpX - head.x) * 0.20, y: 0)
             return raw.copy(using: &tx) ?? raw
