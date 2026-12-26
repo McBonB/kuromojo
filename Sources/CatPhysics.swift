@@ -2678,6 +2678,18 @@ struct SkinSpec {
 
     static func builtIn(_ coat: CatCoatTheme) -> SkinSpec { builtIns[coat] ?? builtIns[.classicBlack]! }
 
+    /// Approved launch roster (8 user-reviewed 1:1 coral-fleece plush dolls; un-reviewed members stay hidden from menus).
+    static let approvedMojoMenuRoster: [(id: String, nameZh: String, nameEn: String)] = [
+        ("bubu-orange", "橙色卜卜", "Orange Bubu"),
+        ("bubu-blue", "蓝色倔强卜", "Blue Stubborn Bubu"),
+        ("acoustic-guitar", "木吉他弟", "Acoustic Guitar"),
+        ("bass-bro", "律动人心·贝斯弟", "Bass Bro"),
+        ("golden-shrimp", "窝心暖暖·金多虾", "Golden Shrimp"),
+        ("green-apple", "野蛮甜·青苹果", "Sweet Green Apple"),
+        ("banana-bro", "四处流香·香蕉哥", "Banana Bro"),
+        ("watermelon-bro", "紧张西西·西瓜哥", "Watermelon Bro")
+    ]
+
     /// 内置 MOJO 玩偶皮肤（与 shared/SkinSpec.hpp `builtInMojo` 对齐）；未知 id 回退 bubu-orange。
     static func builtInMojo(_ id: String) -> SkinSpec {
         // Extra 1:1 live-only MOJO characters (not in legacy 12-atlas table)

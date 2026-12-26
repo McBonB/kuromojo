@@ -2213,11 +2213,11 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
                 popup.addItem(withTitle: coat.localizedName)
                 skinIds.append("coat:\(coat.rawValue)")
             }
-            // Built-in MOJO FAMILY (12 plush dolls): listed like the 4 built-in coats — not deletable (no Delete button,
+            // Built-in MOJO FAMILY (8 approved 1:1 plush dolls): listed like the 4 built-in coats — not deletable (no Delete button,
             // not in SkinLibrary / batch manage), persisted as customSkin = "mojo:<id>".
             popup.menu?.addItem(.separator())
             skinIds.append("")
-            for info in MojoAtlas.characters {
+            for info in SkinSpec.approvedMojoMenuRoster {
                 popup.addItem(withTitle: CatSettings.shared.appLanguage == .zh ? info.nameZh : info.nameEn)
                 skinIds.append("mojo:\(info.id)")
             }

@@ -43,6 +43,7 @@
   var state = KR.createDefaultState();
   state.forceStarry = false;
   state.coverEyes = 0;
+  state.shrimpUncoil = 0;
   state.skinSwap = null;
 
   var pressedCaps = new Map();
@@ -594,6 +595,15 @@
       var dzCur = state.dizzyVisual || 0;
       var dzRate = dzTarget > dzCur ? 1.45 : 2.4;
       state.dizzyVisual = dzCur + (dzTarget - dzCur) * Math.min(1, dt * dzRate);
+      // Smooth 60fps uncoiling spine for Golden Shrimp tail typing (fast uncoil, elastic recoil!)
+      var isShrimpTyping = activeDollId === 'golden-shrimp'
+        && (effectivePose === 'typing' || effectivePose === 'anger' || state.leftPawActive || state.rightPawActive)
+        && (state.coverEyes || 0) < 0.05 && (state.dizzyIntensity || 0) < 0.35;
+      var suTarget = isShrimpTyping ? 1 : 0;
+      var suCur = state.shrimpUncoil || 0;
+      var suRate = suTarget > suCur ? 22.0 : 11.0;
+      state.shrimpUncoil = suCur + (suTarget - suCur) * Math.min(1, dt * suRate);
+      if (state.shrimpUncoil < 0.002 && suTarget === 0) state.shrimpUncoil = 0;
       // Restore animated open-mouth yawn right after stepPhysicsExtras (upstream zeroes yawnAmount)
       state.yawnAmount = curYawn;
       if (forcedPose === 'fierce') {

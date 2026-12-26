@@ -48,7 +48,7 @@
     return { x: x1 * p, y: y2 * p, z: z2 };
   }
 
-  // ---- All 12 STAYREAL MOJO FAMILY Palettes & Metadata ----
+  // ---- 8 User-Approved 1:1 STAYREAL MOJO FAMILY Palettes & Metadata ----
   var DOLL_PALETTES = {
     'bubu-orange': {
       no: '01', zh: '橙色卜卜', en: 'Orange Bubu',
@@ -64,77 +64,51 @@
       blush: [0x6D86F0, 0.40], iris: [0x26A4FF, 0x0966CC],
       stick: 0x38BDF8, stubbornBrows: true
     },
-    'red-apple': {
-      no: '03', zh: '幸福刚好红苹果', en: 'Red Apple',
-      top: 0xF4363A, mid: 0xD61B20, bottom: 0x9E0D12,
-      leaf: [0x5EC848, 0x329426, 0x1B6014],
-      blush: [0xFFA0A8, 0.85], iris: [0x24201E, 0x12100F],
-      stick: 0xFF5E7E
-    },
-    'green-apple': {
-      no: '04', zh: '野蛮甜青苹果', en: 'Sweet Green Apple',
-      top: 0x92E23C, mid: 0x65BE1A, bottom: 0x3D880B,
-      leaf: [0x52C242, 0x2B8D22, 0x185A12],
-      blush: [0xFF9F5A, 0.80], iris: [0x24201E, 0x12100F],
-      stick: 0x4ADE80
-    },
-    'sweet-peach': {
-      no: '05', zh: '桃你喜欢蜜桃桃', en: 'Sweet Peach',
-      top: 0xFFD6DA, mid: 0xF9B2BC, bottom: 0xDF8492,
-      leaf: [0xA8E24E, 0x76BE24, 0x4B860F],
-      blush: [0xE86A74, 0.88], iris: [0x24201E, 0x12100F],
-      stick: 0xF472B6
-    },
-    'shy-strawberry': {
-      no: '06', zh: '羞羞答答小草莓', en: 'Shy Strawberry',
-      top: 0xEA2448, mid: 0xC61234, bottom: 0x8D0722,
-      leaf: [0x5EC846, 0x329424, 0x1C6413],
-      blush: [0xFF92A8, 0.86], iris: [0x24201E, 0x12100F],
-      stick: 0xFB7185
-    },
-    'watermelon-bro': {
-      no: '07', zh: '紧张西西西瓜哥', en: 'Watermelon Bro',
-      top: 0xF74E4E, mid: 0xDE2C30, bottom: 0xB31820,
-      leaf: [0x62C24C, 0x3B982A, 0x226816],
-      arm: [0x62C24C, 0x3B982A, 0x226816],
-      blush: [0xFF8C94, 0.34], iris: [0x24201E, 0x12100F],
-      stick: 0x22C55E
-    },
-    'banana-bro': {
-      no: '08', zh: '四处流香香蕉哥', en: 'Banana Bro',
-      top: 0xFFE43E, mid: 0xF5C414, bottom: 0xC68C06,
-      leaf: [0x885630, 0x60381C, 0x3D210E],
-      stem: [0x8A5832, 0x623A1D, 0x3F220F],
-      blush: [0xFF8E66, 0.42], iris: [0x24201E, 0x12100F],
-      stick: 0xFACC15
-    },
-    'cherry-twins': {
-      no: '09', zh: '红得发紫樱桃姐妹', en: 'Cherry Twins',
-      top: 0xD83A96, mid: 0xAC1E74, bottom: 0x761050,
-      leaf: [0x62CA46, 0x369824, 0x1E6614],
-      blush: [0xFF9AC8, 0.56], iris: [0x24201E, 0x12100F],
-      stick: 0xD946EF
-    },
-    'little-chili': {
-      no: '10', zh: '心甜手辣小辣椒', en: 'Little Chili',
-      top: 0xF4222C, mid: 0xCC0E1A, bottom: 0x8E050E,
-      leaf: [0x40BE52, 0x208C32, 0x105E1E],
-      blush: [0xEE8298, 0.90], iris: [0x24201E, 0x12100F],
-      stick: 0xEF4444
+    'acoustic-guitar': {
+      no: '03', zh: '木吉他弟', en: 'Acoustic Guitar',
+      top: 0xFFD23A, mid: 0xF49E0E, bottom: 0xC66E04,
+      leaf: [0x8E5D3E, 0x663E25, 0x3F2313],
+      stem: [0x784B30, 0x52301B, 0x361C0E],
+      blush: [0xFF8C52, 0.36], iris: [0x16A64E, 0x066B2E],
+      stick: 0x34D399
     },
     'bass-bro': {
-      no: '11', zh: '律动人心贝斯弟', en: 'Bass Bro',
-      top: 0xE82848, mid: 0xBA1432, bottom: 0x82081E,
-      leaf: [0x38343A, 0x242026, 0x141216],
-      blush: [0xFF7B94, 0.45], iris: [0x2496F7, 0x0A5EC8],
+      no: '04', zh: '律动人心·贝斯弟', en: 'Bass Bro',
+      top: 0xCE1032, mid: 0xA40824, bottom: 0x6E0416,
+      leaf: [0x28262C, 0x17161A, 0x0B0A0E],
+      blush: [0xFF6B86, 0.38], iris: [0x168BF6, 0x095BC4],
       stick: 0x3B82F6
     },
-    'pure-bunny': {
-      no: '12', zh: '纯真兔', en: 'Pure Bunny',
-      top: 0xFFFFFF, mid: 0xEFF2F7, bottom: 0xCBD4E2,
-      leaf: [0xFFFFFF, 0xEDF1F7, 0xC8D2E1],
-      blush: [0xF682A6, 0.85], iris: [0x24201E, 0x12100F],
-      stick: 0x0EA5E9
+    'golden-shrimp': {
+      no: '05', zh: '窝心暖暖·金多虾', en: 'Golden Shrimp',
+      top: 0xFFE03E, mid: 0xFFC416, bottom: 0xE29606,
+      leaf: [0xFA4C3A, 0xDE2618, 0xA4120A],
+      blush: [0xFF8832, 0.42], iris: [0x1E1C1E, 0x0B0A0C],
+      stick: 0xFF9F1C
+    },
+    'green-apple': {
+      no: '06', zh: '野蛮甜·青苹果', en: 'Sweet Green Apple',
+      top: 0x8EE82E, mid: 0x66C416, bottom: 0x3D9008,
+      leaf: [0x34965A, 0x1F7442, 0x114B28],
+      stem: [0x845638, 0x5E3820, 0x3C2010],
+      blush: [0xF0A414, 0.96], iris: [0x1E1C1E, 0x0B0A0C],
+      stick: 0x4ADE80
+    },
+    'banana-bro': {
+      no: '07', zh: '四处流香·香蕉哥', en: 'Banana Bro',
+      top: 0xFFE648, mid: 0xF8C81C, bottom: 0xD89A08,
+      leaf: [0x7C634A, 0x5C4734, 0x3D2E20],
+      stem: [0x7C634A, 0x5C4734, 0x3D2E20],
+      blush: [0xFF9666, 0.38], iris: [0x1E1C1E, 0x0B0A0C],
+      stick: 0xFACC15
+    },
+    'watermelon-bro': {
+      no: '08', zh: '紧张西西·西瓜哥', en: 'Watermelon Bro',
+      top: 0xFA383C, mid: 0xDE1E24, bottom: 0xAE0D16,
+      leaf: [0x88E8A6, 0x5FD484, 0x36A45A],
+      arm: [0x88E8A6, 0x5FD484, 0x36A45A],
+      blush: [0xFF8C94, 0.30], iris: [0x1E1C1E, 0x0B0A0C],
+      stick: 0x22C55E
     }
   };
 
@@ -339,69 +313,145 @@
     traceSmoothClosed(ctx, pts);
   }
 
+  function traceRealApplePath(ctx, topY, botY, w, lieS) {
+    var h = botY - topY;
+    var dimpleY = topY + h * (0.034 - lieS * 0.012);
+    var cheekY = topY + h * (0.48 + lieS * 0.04);
+    ctx.beginPath();
+    ctx.moveTo(0, dimpleY);
+    ctx.bezierCurveTo(w * 0.15, dimpleY, w * 0.28, topY, w * 0.44, topY);
+    ctx.bezierCurveTo(w * 0.78, topY, w * 1.02, topY + h * 0.22, w * 1.01, cheekY);
+    ctx.bezierCurveTo(w * 1.00, topY + h * 0.78, w * 0.56, botY + 1, 0, botY);
+    ctx.bezierCurveTo(-w * 0.56, botY + 1, -w * 1.00, topY + h * 0.78, -w * 1.01, cheekY);
+    ctx.bezierCurveTo(-w * 1.02, topY + h * 0.22, -w * 0.78, topY, -w * 0.44, topY);
+    ctx.bezierCurveTo(-w * 0.28, topY, -w * 0.15, dimpleY, 0, dimpleY);
+    ctx.closePath();
+  }
+
   function traceWatermelonPath(ctx, topY, botY, w, lieS) {
     var h = botY - topY;
-    var topMidY = topY + h * (0.08 + lieS * 0.06);
+    var topMidY = topY + h * (0.04 + lieS * 0.05);
     var cornerY = topMidY + h * 0.14;
+    var drop = botY - cornerY;
     ctx.beginPath();
-    ctx.moveTo(-w * 0.88, topMidY + 3);
-    ctx.quadraticCurveTo(0, topMidY - 7, w * 0.88, topMidY + 3);
-    ctx.bezierCurveTo(w * 0.99, topMidY + 4, w * 1.02, cornerY - 2, w, cornerY + 6);
-    ctx.bezierCurveTo(w * 0.96, botY - h * 0.20, w * 0.56, botY, 0, botY);
-    ctx.bezierCurveTo(-w * 0.56, botY, -w * 0.96, botY - h * 0.20, -w, cornerY + 6);
-    ctx.bezierCurveTo(-w * 1.02, cornerY - 2, -w * 0.99, topMidY + 4, -w * 0.88, topMidY + 3);
+    ctx.moveTo(-w * 0.90, topMidY + 1.5);
+    ctx.quadraticCurveTo(0, topMidY - 2.5, w * 0.90, topMidY + 1.5);
+    ctx.bezierCurveTo(w * 0.99, topMidY + 2, w * 1.01, cornerY - 4, w, cornerY);
+    ctx.bezierCurveTo(w * 0.99, cornerY + drop * 0.56, w * 0.55, botY, 0, botY);
+    ctx.bezierCurveTo(-w * 0.55, botY, -w * 0.99, cornerY + drop * 0.56, -w, cornerY);
+    ctx.bezierCurveTo(-w * 1.01, cornerY - 4, -w * 0.99, topMidY + 2, -w * 0.90, topMidY + 1.5);
     ctx.closePath();
   }
 
   function traceBananaPath(ctx, topY, botY, w, lieS) {
     var h = botY - topY;
-    var dipY = topY + h * (0.36 + lieS * 0.08);
-    var lx = -w * 1.00, ly = topY + h * (0.20 + lieS * 0.14);
-    var rx = w * 0.72, ry = topY + h * (0.04 + lieS * 0.12);
+    var ltx = -w * 0.86, lty = topY + h * (0.55 + lieS * 0.08);
+    var lbx = -w * 0.88, lby = topY + h * (0.67 + lieS * 0.06);
+    var nlx = w * 0.36, nly = topY + h * (0.08 + lieS * 0.08);
+    var nrx = w * 0.72, nry = topY + h * (0.08 + lieS * 0.08);
+    var slimBot = botY - h * 0.065;
     ctx.beginPath();
-    ctx.moveTo(lx + 3, ly - 4);
-    ctx.bezierCurveTo(-w * 0.42, dipY + 5, w * 0.34, dipY + 4, rx - 11, ry + 1);
-    ctx.quadraticCurveTo(rx + 4, ry - 3, rx + 11, ry + 8);
-    ctx.bezierCurveTo(w * 0.96, topY + h * 0.62, w * 0.62, botY + 1, 4, botY);
-    ctx.bezierCurveTo(-w * 0.56, botY - 1, -w * 0.96, topY + h * 0.66, lx - 1.5, ly + 8.5);
-    ctx.quadraticCurveTo(lx - 5, ly + 1, lx + 3, ly - 4);
+    ctx.moveTo(ltx, lty);
+    ctx.bezierCurveTo(-w * 0.44, topY + h * (0.63 + lieS * 0.06), -w * 0.04, topY + h * (0.60 + lieS * 0.06), w * 0.14, topY + h * (0.48 + lieS * 0.06));
+    ctx.bezierCurveTo(w * 0.28, topY + h * (0.37 + lieS * 0.06), w * 0.36, topY + h * (0.22 + lieS * 0.07), nlx, nly);
+    ctx.quadraticCurveTo(w * 0.54, topY + h * (0.05 + lieS * 0.08), nrx, nry);
+    ctx.bezierCurveTo(w * 0.84, topY + h * (0.24 + lieS * 0.06), w * 0.84, topY + h * (0.37 + lieS * 0.05), w * 0.74, topY + h * (0.50 + lieS * 0.04));
+    ctx.bezierCurveTo(w * 0.62, topY + h * 0.79, w * 0.34, slimBot + 1, -w * 0.04, slimBot);
+    ctx.bezierCurveTo(-w * 0.44, slimBot - 1, -w * 0.76, topY + h * 0.81, lbx, lby);
+    ctx.quadraticCurveTo(-w * 0.93, (lty + lby) * 0.5, ltx, lty);
     ctx.closePath();
   }
 
-  function traceChiliPath(ctx, topY, botY, w, lieS) {
+  function traceAcousticGuitarPath(ctx, topY, botY, w, lieS) {
     var h = botY - topY;
-    var cy = topY + h * (0.44 + lieS * 0.06);
-    var hUp = cy - topY, hLo = botY - cy;
-    var n = 64, pts = [];
-    for (var i = 0; i < n; i++) {
-      var th = (i / n) * Math.PI * 2;
-      var s = Math.sin(th), c = Math.cos(th);
-      var taper = c >= 0 ? (0.98 - 0.04 * c) : (0.98 - 0.26 * Math.pow(-c, 1.25) * (1 - lieS * 0.45));
-      var curveX = c < 0 ? Math.pow(-c, 1.6) * 4.5 * (1 - lieS * 0.7) : 0;
-      var rx = w * taper, ry = c >= 0 ? hUp : hLo;
-      var fuzz = 0.50 + 0.30 * Math.sin(i * 2.7 + 0.4) + 0.20 * Math.cos(i * 5.3);
-      var bump = (i % 2 === 0) ? (0.16 + fuzz * 0.14) : -(0.05 + fuzz * 0.04);
-      pts.push({ x: s * (rx + bump) + curveX, y: cy - c * (ry + bump) });
+    var upperY = topY + h * (0.20 + lieS * 0.04);
+    var waistY = topY + h * 0.43;
+    var lowerY = topY + h * 0.74;
+    ctx.beginPath();
+    ctx.moveTo(0, topY);
+    ctx.bezierCurveTo(w * 0.56, topY, w * 0.84, topY + h * 0.07, w * 0.82, upperY);
+    ctx.bezierCurveTo(w * 0.80, topY + h * 0.33, w * 0.64, topY + h * 0.38, w * 0.66, waistY);
+    ctx.bezierCurveTo(w * 0.70, topY + h * 0.50, w * 1.02, topY + h * 0.56, w * 1.02, lowerY);
+    ctx.bezierCurveTo(w * 1.01, botY - h * 0.04, w * 0.52, botY + 1, 0, botY);
+    ctx.bezierCurveTo(-w * 0.52, botY + 1, -w * 1.01, botY - h * 0.04, -w * 1.02, lowerY);
+    ctx.bezierCurveTo(-w * 1.02, topY + h * 0.56, -w * 0.70, topY + h * 0.50, -w * 0.66, waistY);
+    ctx.bezierCurveTo(-w * 0.64, topY + h * 0.38, -w * 0.80, topY + h * 0.33, -w * 0.82, upperY);
+    ctx.bezierCurveTo(-w * 0.84, topY + h * 0.07, -w * 0.56, topY, 0, topY);
+    ctx.closePath();
+  }
+
+  function shrimpUncoilState(state, w, topY, botY) {
+    var h = botY - topY;
+    var rIn = { x: w * 0.24, y: topY + h * 0.28 }, rOut = { x: w * 0.65, y: topY + h * 0.18 };
+    var rC = { x: (rIn.x + rOut.x) * 0.5, y: (rIn.y + rOut.y) * 0.5 };
+    var rAng = -1.72;
+    var dizzy = state.dizzyVisual !== undefined ? state.dizzyVisual : (state.dizzyIntensity || 0);
+    var cover = state.coverEyes || 0, scruff = state.scruffDrag || 0;
+    var typing = (dizzy < 0.35 && cover < 0.01 && scruff < 0.25) && (state.leftPawActive || state.rightPawActive || Math.abs(state.kbImpactY || 0) > 0.35);
+    var rawU = (dizzy < 0.35 && cover < 0.01 && scruff < 0.25) ? Math.max(state.shrimpUncoil || 0, typing ? 1 : 0) : 0;
+    var u = rawU * rawU * (3 - 2 * rawU);
+    if (u < 0.005) return { u: 0, tipCenter: rC, tipAngle: rAng, innerTip: rIn, outerTip: rOut };
+    var tPt = state.rightPawActive ? (state.rightPaw || RIGHT_PAW_REST) : (state.leftPaw || RIGHT_PAW_REST);
+    var keyBiasX = clamp((tPt.x - 208) * 0.40, -14, 22);
+    var whip = Math.sin((state.time || 0) * 28) * 3.0 * u;
+    var sC = { x: w * 0.78 + keyBiasX, y: botY - 3 + whip * 0.4 };
+    var sAng = 0.56 - keyBiasX * 0.006 + whip * 0.02;
+    var ang = rAng + (sAng - rAng) * u;
+    var curC = { x: rC.x + (sC.x - rC.x) * u + Math.sin(u * Math.PI) * w * 0.24, y: rC.y + (sC.y - rC.y) * u - Math.sin(u * Math.PI) * h * 0.04 };
+    var hw = w * 0.21 + (w * 0.235 - w * 0.21) * u;
+    var nx = Math.sin(ang), ny = -Math.cos(ang);
+    return { u: u, tipCenter: curC, tipAngle: ang, innerTip: { x: curC.x + nx * hw, y: curC.y + ny * hw }, outerTip: { x: curC.x - nx * hw, y: curC.y - ny * hw } };
+  }
+
+  function traceGoldenShrimpPath(ctx, topY, botY, w, lieS, u, tipIn, tipOut) {
+    var h = botY - topY;
+    function mix(ax, ay, bx, by, t) { return [ax + (bx - ax) * t, ay + (by - ay) * t]; }
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.42, topY);
+    if (!u || u < 0.005) {
+      ctx.bezierCurveTo(-w * 0.06, topY + h * 0.01, w * 0.09, topY + h * 0.14, w * 0.05, topY + h * 0.30);
+      ctx.bezierCurveTo(w * 0.03, topY + h * 0.42, -w * 0.02, topY + h * 0.48, -w * 0.01, topY + h * 0.55);
+      ctx.bezierCurveTo(w * 0.01, topY + h * 0.65, w * 0.22, topY + h * 0.65, w * 0.25, topY + h * 0.53);
+      ctx.bezierCurveTo(w * 0.29, topY + h * 0.44, w * 0.28, topY + h * 0.35, w * 0.24, topY + h * 0.28);
+      ctx.bezierCurveTo(w * 0.38, topY + h * 0.22, w * 0.54, topY + h * 0.18, w * 0.65, topY + h * 0.18);
+      var eqY = topY + h * (0.49 + lieS * 0.03), drop = botY - eqY;
+      ctx.bezierCurveTo(w * 0.85, topY + h * 0.23, w * 0.97, eqY - drop * 0.34, w * 0.97, eqY);
+      ctx.bezierCurveTo(w * 0.97, eqY + drop * 0.56, w * 0.54, botY, 0, botY);
+      ctx.bezierCurveTo(-w * 0.54, botY, -w * 0.97, eqY + drop * 0.56, -w * 0.97, eqY);
+      ctx.bezierCurveTo(-w * 0.97, topY + h * 0.20, -w * 0.76, topY - h * 0.01, -w * 0.42, topY);
+    } else {
+      var sIn = tipIn, sOut = tipOut;
+      var ce = mix(w * 0.05, topY + h * 0.30, w * 0.14, topY + h * 0.36, u);
+      var c2 = mix(w * 0.09, topY + h * 0.14, w * 0.11, topY + h * 0.16, u);
+      ctx.bezierCurveTo(-w * 0.04, topY + h * 0.01, c2[0], c2[1], ce[0], ce[1]);
+      var d1 = mix(w * 0.02, topY + h * 0.62, w * 0.26, topY + h * 0.58, u);
+      var d2 = mix(w * 0.28, topY + h * 0.52, sIn.x - w * 0.24, sIn.y - h * 0.14, u);
+      ctx.bezierCurveTo(d1[0], d1[1], d2[0], d2[1], sIn.x, sIn.y);
+      ctx.lineTo(sOut.x, sOut.y);
+      var nx = -w * 0.12, ny = botY + 1.5, eqY2 = topY + h * 0.48, drop2 = ny - eqY2;
+      ctx.bezierCurveTo(sOut.x - w * 0.34, sOut.y + h * 0.03, nx + w * 0.38, ny + 1, nx, ny);
+      ctx.bezierCurveTo(nx - w * 0.48, ny - 1.2, -w * 0.97, eqY2 + drop2 * 0.56, -w * 0.97, eqY2);
+      ctx.bezierCurveTo(-w * 0.97, topY + h * 0.20, -w * 0.76, topY - h * 0.01, -w * 0.42, topY);
     }
-    traceSmoothClosed(ctx, pts);
+    ctx.closePath();
   }
 
   function traceBassBodyPath(ctx, topY, botY, w, lieS) {
     var h = botY - topY;
-    var neckY = topY + h * (0.20 + lieS * 0.06);
+    var neckY = topY + h * (0.21 + lieS * 0.05);
     var waistY = topY + h * 0.48;
     var boutY = topY + h * 0.74;
     ctx.beginPath();
-    ctx.moveTo(-11, neckY);
-    ctx.lineTo(11, neckY);
-    ctx.bezierCurveTo(18, neckY, w * 0.48, topY + h * 0.04, w * 0.78, topY + h * 0.10);
-    ctx.bezierCurveTo(w * 1.00, topY + h * 0.16, w * 0.86, topY + h * 0.36, w * 0.76, waistY);
-    ctx.bezierCurveTo(w * 0.74, waistY + h * 0.10, w * 1.04, waistY + h * 0.14, w * 1.02, boutY);
-    ctx.bezierCurveTo(w * 1.00, botY - h * 0.04, w * 0.50, botY, 0, botY);
-    ctx.bezierCurveTo(-w * 0.50, botY, -w * 1.00, botY - h * 0.04, -w * 1.02, boutY);
-    ctx.bezierCurveTo(-w * 1.04, waistY + h * 0.14, -w * 0.72, waistY + h * 0.10, -w * 0.74, waistY);
-    ctx.bezierCurveTo(-w * 0.86, topY + h * 0.32, -w * 1.02, topY + h * 0.10, -w * 0.80, topY + h * 0.02);
-    ctx.bezierCurveTo(-w * 0.52, topY - h * 0.03, -18, neckY, -11, neckY);
+    ctx.moveTo(-7.5, neckY);
+    ctx.lineTo(14.5, neckY + 2);
+    ctx.bezierCurveTo(24, neckY + 3, w * 0.62, topY + h * 0.12, w * 0.84, topY + h * 0.19);
+    ctx.bezierCurveTo(w * 1.04, topY + h * 0.27, w * 0.84, topY + h * 0.39, w * 0.74, waistY);
+    ctx.bezierCurveTo(w * 0.70, waistY + h * 0.10, w * 1.02, waistY + h * 0.14, w * 0.98, boutY);
+    ctx.bezierCurveTo(w * 0.96, botY - h * 0.03, w * 0.46, botY + 1, 0, botY);
+    ctx.bezierCurveTo(-w * 0.46, botY + 1, -w * 1.00, botY - h * 0.03, -w * 1.02, boutY);
+    ctx.bezierCurveTo(-w * 1.04, waistY + h * 0.14, -w * 0.78, waistY + h * 0.08, -w * 0.78, waistY);
+    ctx.bezierCurveTo(-w * 0.94, topY + h * 0.30, -w * 0.96, topY + h * 0.04, -w * 0.62, topY - h * 0.01);
+    ctx.bezierCurveTo(-w * 0.30, topY - h * 0.05, -16, neckY + 2, -7.5, neckY);
     ctx.closePath();
   }
 
@@ -860,295 +910,227 @@
       ctx.stroke();
     }
 
-    // Red Apple & Green Apple
-    if (id === 'red-apple' || id === 'green-apple') {
-      var crownY = (-44.5 + scruff * 4) + lieS * 10.5;
-      var base = projectHead3D(0, crownY, -1, yawRad, pitchRad);
+    // Green Apple (1:1 STAYREAL): soft plush cocoa stem + BIG forest-emerald leaf w/ branching V-veins!
+    if (id === 'green-apple') {
+      var crownY = (-42 + scruff * 4) + lieS * 10.5;
+      var base = projectHead3D(-1.5, crownY, -1, yawRad, pitchRad);
+      var lBase = projectHead3D(4.5, crownY - 4.5, -0.5, yawRad, pitchRad);
       var sway = Math.sin(t * 2.55) * 0.08 + Math.sin(t * 4.9 + 0.5) * 0.02;
-      var stemRot = -0.14 + twitch * 1.4 + sway * 0.45 + musicBounce * 0.4;
-      var leafRot = (id === 'red-apple' ? 0.96 : 0.90) + foldOut * 0.38 + squashLag * 0.55 - twitch * 3.8 + sway + musicBounce;
-      var lLen = 35 * liftScale, lHW = 14.5 * liftScale;
+      var stemRot = -0.09 + twitch * 1.3 + sway * 0.40 + musicBounce * 0.35;
+      var leafRot = 1.44 + foldOut * 0.24 + squashLag * 0.40 - twitch * 3.4 + sway + musicBounce;
+      var lLen = 65 * liftScale, lHW = 25.2 * liftScale;
       var traceStem = function () {
         ctx.beginPath();
-        ctx.moveTo(-4.4, 5);
-        ctx.quadraticCurveTo(-5.4, -8 * liftScale, -4, -19.5 * liftScale);
-        ctx.quadraticCurveTo(0.4, -22.5 * liftScale, 4.8, -19 * liftScale);
-        ctx.quadraticCurveTo(3.4, -7 * liftScale, 4.2, 5);
+        ctx.moveTo(-6.2 * liftScale, 6);
+        ctx.bezierCurveTo(-6.5 * liftScale, -5 * liftScale, -7.6 * liftScale, -16 * liftScale, -6.4 * liftScale, -25 * liftScale);
+        ctx.bezierCurveTo(-3.6 * liftScale, -29.8 * liftScale, 3.6 * liftScale, -29.2 * liftScale, 6.0 * liftScale, -24.2 * liftScale);
+        ctx.bezierCurveTo(5.4 * liftScale, -14 * liftScale, 5.5 * liftScale, -4 * liftScale, 5.8 * liftScale, 6);
         ctx.closePath();
       };
       ctx.save();
       ctx.translate(center.x + base.x, center.y + base.y);
       ctx.rotate(stemRot);
       if (outlineOnly) { traceStem(); strokeWhite(); }
-      else drawPlushStem(ctx, traceStem, { x: -6, y: -23 * liftScale, w: 12, h: 28 * liftScale }, pal.stem);
+      else drawPlushStem(ctx, traceStem, { x: -8 * liftScale, y: -30 * liftScale, w: 16 * liftScale, h: 36 * liftScale }, pal.stem);
       ctx.restore();
 
       ctx.save();
-      ctx.translate(center.x + base.x + 3, center.y + base.y - 3.5);
+      ctx.translate(center.x + lBase.x, center.y + lBase.y);
       ctx.rotate(leafRot);
       var trLeaf = function () { traceOvalLeaf(ctx, lLen, lHW); };
       if (outlineOnly) { trLeaf(); strokeWhite(); }
-      else drawThickLeaf(ctx, trLeaf, lLen, lHW, pal.leaf, true, true, 1);
-      ctx.restore();
-      return;
-    }
-
-    // Sweet Peach
-    if (id === 'sweet-peach') {
-      var crownY = (-46 + scruff * 4) + lieS * 10.5;
-      var base = projectHead3D(0, crownY, -0.5, yawRad, pitchRad);
-      var lSway = Math.sin(t * 2.65) * 0.075, rSway = -Math.sin(t * 2.40 + 0.9) * 0.075;
-      var lRot = -(1.28 + foldOut * 0.25 + squashLag * 0.4) + twitch * 3.5 + lSway - musicBounce * 0.8;
-      var rRot = +(1.28 + foldOut * 0.25 + squashLag * 0.4) - twitch * 3.5 + rSway + musicBounce * 0.8;
-      var lLen = 31 * liftScale, lHW = 13 * liftScale;
-      var trLeaf = function () { traceOvalLeaf(ctx, lLen, lHW); };
-      var pairs = [[-2, lRot], [2, rRot]];
-      for (var i = 0; i < 2; i++) {
-        ctx.save();
-        ctx.translate(center.x + base.x + pairs[i][0], center.y + base.y + 4);
-        ctx.rotate(pairs[i][1]);
-        if (outlineOnly) { trLeaf(); strokeWhite(); }
-        else drawThickLeaf(ctx, trLeaf, lLen, lHW, pal.leaf, false, true, 1);
-        ctx.restore();
-      }
-      ctx.save();
-      ctx.translate(center.x + base.x, center.y + base.y - 4.5);
-      var trNub = function () { roundedRectPath(ctx, -6.2, -13.5 * liftScale, 12.4, 13.5 * liftScale, 5.6); };
-      if (outlineOnly) { trNub(); strokeWhite(); }
-      else drawPlushStem(ctx, trNub, { x: -7, y: -14 * liftScale, w: 14, h: 14 * liftScale }, pal.stem);
-      ctx.restore();
-      return;
-    }
-
-    // Shy Strawberry (back stem + side petals; front draping calyx draws in drawFace)
-    if (id === 'shy-strawberry') {
-      var crownY = (-43.5 + scruff * 4) + lieS * 10.5;
-      var base = projectHead3D(0, crownY, 2, yawRad * 0.72, pitchRad * 0.72);
-      var sway = Math.sin(t * 2.6) * 0.065;
-      var stemRot = twitch * 2.2 + sway + musicBounce * 0.65;
-      var flair = foldOut * 0.24 + squashLag * 0.35;
-      var trStem = function () { roundedRectPath(ctx, -5.4, -19.5 * liftScale, 10.8, 21.5 * liftScale, 4.5); };
-      ctx.save();
-      ctx.translate(center.x + base.x, center.y + base.y);
-      ctx.rotate(stemRot);
-      if (outlineOnly) { trStem(); strokeWhite(); }
-      else drawThickLeaf(ctx, trStem, 20 * liftScale, 5.5, pal.leaf, false, false, 1);
-      ctx.restore();
-
-      var sides = [[-3, -(1.32 - flair) + twitch * 2.6 + sway], [3, (1.32 - flair) - twitch * 2.6 - sway]];
-      for (var i = 0; i < 2; i++) {
-        ctx.save();
-        ctx.translate(center.x + base.x + sides[i][0], center.y + base.y + 1);
-        ctx.rotate(sides[i][1]);
-        var trP = function () { traceOvalLeaf(ctx, 42 * liftScale, 14.2 * liftScale); };
-        if (outlineOnly) { trP(); strokeWhite(); }
-        else drawThickLeaf(ctx, trP, 42 * liftScale, 14.2 * liftScale, pal.leaf, false, true, 1);
-        ctx.restore();
-      }
-      return;
-    }
-
-    // Banana Bro
-    if (id === 'banana-bro') {
-      var crownY = (-38 + scruff * 3.5) + lieS * 12;
-      var base = projectHead3D(42, crownY, 0, yawRad * 0.5, pitchRad * 0.5);
-      var rot = 0.28 + twitch * 2.6 + Math.sin(t * 2.4) * 0.07 + musicBounce * 0.6;
-      var trStalk = function () {
-        ctx.beginPath();
-        ctx.moveTo(-10.5, 5);
-        ctx.bezierCurveTo(-9.5, -5, -13, -12, -11.5, -17 * liftScale);
-        ctx.quadraticCurveTo(0, -23 * liftScale, 11.5, -17 * liftScale);
-        ctx.bezierCurveTo(13, -12, 9.5, -5, 10.5, 5);
-        ctx.closePath();
-      };
-      ctx.save();
-      ctx.translate(center.x + base.x, center.y + base.y);
-      ctx.rotate(rot);
-      if (outlineOnly) { trStalk(); strokeWhite(); }
-      else drawPlushStem(ctx, trStalk, { x: -13, y: -23 * liftScale, w: 26, h: 28 * liftScale }, pal.stem);
-      ctx.restore();
-      return;
-    }
-
-    // Cherry Twins
-    if (id === 'cherry-twins') {
-      var crownY = (-17 - scruff * 6) + lieS * 11;
-      var sway = Math.sin(t * 2.55) * 0.08 + musicBounce * 0.55;
-      var apex = projectHead3D(6 + sway * 14, crownY - 40 * liftScale, 0, yawRad * 0.6, pitchRad * 0.6);
-      var lRoot = projectHead3D(-26.5, crownY + 2, 0, yawRad * 0.5, pitchRad * 0.5);
-      var rRoot = projectHead3D(26.5, crownY + 2, 0, yawRad * 0.5, pitchRad * 0.5);
-      var stemW = 10 * liftScale;
-      var strokeStems = function (color, lw) {
-        ctx.strokeStyle = color;
-        ctx.lineWidth = lw;
+      else {
+        drawThickLeaf(ctx, trLeaf, lLen, lHW, pal.leaf, false, true, 1);
+        ctx.save(); trLeaf(); ctx.clip();
         ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(center.x + lRoot.x, center.y + lRoot.y);
-        ctx.quadraticCurveTo(center.x + lRoot.x * 0.68, center.y + crownY - 24 * liftScale, center.x + apex.x, center.y + apex.y);
-        ctx.moveTo(center.x + rRoot.x, center.y + rRoot.y);
-        ctx.quadraticCurveTo(center.x + rRoot.x * 0.72, center.y + crownY - 24 * liftScale, center.x + apex.x, center.y + apex.y);
-        ctx.stroke();
-      };
-      var lLen = 31 * liftScale, lHW = 12.2 * liftScale;
-      var leafRot = -(1.12 + foldOut * 0.35 + squashLag * 0.45) + twitch * 3.8 + sway;
-      var trLeaf = function () { traceOvalLeaf(ctx, lLen, lHW); };
-      if (outlineOnly) {
-        strokeStems('#FFFFFF', stemW + WHITE_OUTLINE_W * 2);
-        ctx.save();
-        ctx.translate(center.x + apex.x - 1, center.y + apex.y + 4);
-        ctx.rotate(leafRot);
-        trLeaf(); strokeWhite();
+        var drawVeins = function (col, lw, dy) {
+          ctx.strokeStyle = col; ctx.lineWidth = lw;
+          ctx.beginPath();
+          ctx.moveTo(0, -lLen * 0.16 + dy); ctx.lineTo(0, -lLen * 0.78 + dy);
+          ctx.moveTo(-1.8, -lLen * 0.34 + dy); ctx.lineTo(-lHW * 0.56, -lLen * 0.50 + dy);
+          ctx.moveTo(1.8, -lLen * 0.34 + dy); ctx.lineTo(lHW * 0.56, -lLen * 0.50 + dy);
+          ctx.moveTo(-1.6, -lLen * 0.54 + dy); ctx.lineTo(-lHW * 0.48, -lLen * 0.69 + dy);
+          ctx.moveTo(1.6, -lLen * 0.54 + dy); ctx.lineTo(lHW * 0.48, -lLen * 0.69 + dy);
+          ctx.stroke();
+        };
+        drawVeins('rgba(82,184,122,0.32)', 3.4, 1.0);
+        drawVeins('rgba(13,64,32,0.88)', 2.1, 0);
         ctx.restore();
-        return;
       }
-      strokeStems(hexRgba(pal.leaf[2]), stemW + 1.2);
-      strokeStems(hexRgba(pal.leaf[1]), stemW - 1.2);
-      strokeStems(hexRgba(pal.leaf[0]), stemW * 0.45);
-      ctx.save();
-      ctx.translate(center.x + apex.x - 1, center.y + apex.y + 4);
-      ctx.rotate(leafRot);
-      drawThickLeaf(ctx, trLeaf, lLen, lHW, pal.leaf, true, true, 1);
       ctx.restore();
       return;
     }
 
-    // Little Chili
-    if (id === 'little-chili') {
-      var crownY = (-46 + scruff * 4) + lieS * 10.5;
-      var base = projectHead3D(0, crownY, 0, yawRad * 0.72, pitchRad * 0.72);
-      var rot = 0.08 + twitch * 2.8 + Math.sin(t * 2.75) * 0.08 + musicBounce * 0.65;
+    // Banana Bro (1:1 STAYREAL): wide blocky cocoa-taupe crown stalk + plump lower-left tip nub!
+    if (id === 'banana-bro') {
+      var bS = liftScale * 1.15;
+      var crownY = (-50 + scruff * 5) + lieS * 12;
+      var base = projectHead3D(37.5, crownY, 0, yawRad * 0.5, pitchRad * 0.5);
+      var tipBase = projectHead3D(-59.5, 9 + lieS * 8, 0, yawRad * 0.45, pitchRad * 0.45);
+      var rot = -0.06 + twitch * 2.4 + Math.sin(t * 2.4) * 0.06 + musicBounce * 0.55;
       var trStalk = function () {
         ctx.beginPath();
-        ctx.moveTo(-5, 4);
-        ctx.quadraticCurveTo(-6.5, -10 * liftScale, -2, -23 * liftScale);
-        ctx.quadraticCurveTo(4, -27.5 * liftScale, 9, -21 * liftScale);
-        ctx.quadraticCurveTo(4.5, -9 * liftScale, 5, 4);
+        ctx.moveTo(-11.5 * bS, 4.5);
+        ctx.bezierCurveTo(-13.2 * bS, -2 * bS, -17.4 * bS, -10.5 * bS, -15.4 * bS, -16.8 * bS);
+        ctx.bezierCurveTo(-9.8 * bS, -23 * bS, 9.5 * bS, -24 * bS, 15.2 * bS, -17.8 * bS);
+        ctx.bezierCurveTo(17.6 * bS, -11.2 * bS, 13.8 * bS, -2 * bS, 11.8 * bS, 4.5);
         ctx.closePath();
       };
-      var bowCols = [0xFF4452, 0xDF1828, 0x9C0814];
-      var trBow = function () { traceOvalLeaf(ctx, 20 * liftScale, 10.5 * liftScale); };
-      var trKnot = function () { ctx.beginPath(); ctx.ellipse(0, -10 * liftScale, 6, 5.5, 0, 0, Math.PI * 2); };
-      ctx.save();
-      ctx.translate(center.x + base.x, center.y + base.y);
-      ctx.rotate(rot);
-      if (outlineOnly) {
-        trStalk(); strokeWhite();
-        ctx.save(); ctx.translate(4, -8 * liftScale); ctx.rotate(-0.95); trBow(); strokeWhite(); ctx.restore();
-        ctx.save(); ctx.translate(6, -8 * liftScale); ctx.rotate(0.95); trBow(); strokeWhite(); ctx.restore();
-        trKnot(); strokeWhite();
-      } else {
-        drawThickLeaf(ctx, trStalk, 24 * liftScale, 6.5, pal.leaf, false, false, 1);
-        ctx.save(); ctx.translate(4, -8 * liftScale); ctx.rotate(-0.95); drawThickLeaf(ctx, trBow, 20 * liftScale, 10.5 * liftScale, bowCols, false, true, 1); ctx.restore();
-        ctx.save(); ctx.translate(6, -8 * liftScale); ctx.rotate(0.95); drawThickLeaf(ctx, trBow, 20 * liftScale, 10.5 * liftScale, bowCols, false, true, 1); ctx.restore();
-        fillVelvet(ctx, trKnot, { x: -6, y: -16 * liftScale, w: 12, h: 11 }, { top: bowCols[0], mid: bowCols[1], bottom: bowCols[2] }, 0, 0, 1, 1, true);
-      }
+      var trNub = function () {
+        ctx.beginPath();
+        ctx.moveTo(4.2, -10.2 * bS);
+        ctx.bezierCurveTo(-5.5 * bS, -12.8 * bS, -15.4 * bS, -9 * bS, -14.8 * bS, -1.8 * bS);
+        ctx.bezierCurveTo(-14.4 * bS, 6.5 * bS, -6.5 * bS, 12.6 * bS, 2, 11.2 * bS);
+        ctx.quadraticCurveTo(6.5, 0.5, 4.2, -10.2 * bS);
+        ctx.closePath();
+      };
+      ctx.save(); ctx.translate(center.x + base.x, center.y + base.y); ctx.rotate(rot);
+      if (outlineOnly) { trStalk(); strokeWhite(); }
+      else drawPlushStem(ctx, trStalk, { x: -18 * bS, y: -24 * bS, w: 36 * bS, h: 30 * bS }, pal.stem);
+      ctx.restore();
+      ctx.save(); ctx.translate(center.x + tipBase.x, center.y + tipBase.y); ctx.rotate(-0.35);
+      if (outlineOnly) { trNub(); strokeWhite(); }
+      else drawPlushStem(ctx, trNub, { x: -16 * bS, y: -13 * bS, w: 24 * bS, h: 26 * bS }, pal.stem);
       ctx.restore();
       return;
     }
 
-    // Bass Bro
-    if (id === 'bass-bro') {
-      var bSc = 1 - scruff * 0.25;
-      var crownY = (-30 + scruff * 6) + lieS * 10.5;
-      var base = projectHead3D(0, crownY, -0.5, yawRad * 0.55, pitchRad * 0.55);
-      var rot = 0.04 + twitch * 2.4 + yawRad * 0.16 + Math.sin(t * 2.4) * 0.055 + musicBounce * 0.95;
-      var neckH = 34 * bSc;
-      var hsY = -neckH;
+    // Acoustic Guitar (1:1 STAYREAL): chocolate fretboard (2 white frets, 4 white strings) + symmetric 6-peg headstock!
+    if (id === 'acoustic-guitar') {
+      var gSc = 1 - scruff * 0.20;
+      var crownY = (-39 + scruff * 7) + lieS * 10;
+      var base = projectHead3D(0, crownY, -0.5, yawRad * 0.5, pitchRad * 0.5);
+      var rot = twitch * 2.2 + yawRad * 0.14 + Math.sin(t * 2.3) * 0.045 + musicBounce * 0.85;
+      var neckH = 38 * gSc, hsY = -neckH;
       var trNeck = function () {
         ctx.beginPath();
-        ctx.moveTo(-10.5, 10); ctx.lineTo(-7.8, hsY); ctx.lineTo(7.8, hsY); ctx.lineTo(10.5, 10);
+        ctx.moveTo(-11.5 * gSc, 14 * gSc);
+        ctx.lineTo(-9.2 * gSc, hsY + 1);
+        ctx.lineTo(9.2 * gSc, hsY + 1);
+        ctx.lineTo(11.5 * gSc, 14 * gSc);
+        ctx.closePath();
+      };
+      var trHead = function () {
+        roundedRectPath(ctx, -14.8 * gSc, hsY - 31 * gSc, 29.6 * gSc, 33 * gSc, 7.2 * gSc);
+      };
+      ctx.save(); ctx.translate(center.x + base.x, center.y + base.y); ctx.rotate(rot);
+      if (outlineOnly) { trNeck(); strokeWhite(); trHead(); strokeWhite(); }
+      else {
+        fillVelvet(ctx, trNeck, { x: -12 * gSc, y: hsY, w: 24 * gSc, h: neckH + 14 * gSc }, { top: pal.leaf[0], mid: pal.leaf[1], bottom: pal.leaf[2] }, 0, 0, 1, 1, false);
+        ctx.save(); trNeck(); ctx.clip();
+        ctx.strokeStyle = 'rgba(255,255,255,0.88)'; ctx.lineWidth = 1.4;
+        var gFrets = [0.28, 0.64];
+        for (var gf = 0; gf < 2; gf++) {
+          var fy = 8 * gSc - gFrets[gf] * (neckH + 4 * gSc);
+          ctx.beginPath(); ctx.moveTo(-12, fy); ctx.lineTo(12, fy); ctx.stroke();
+        }
+        ctx.lineWidth = 1.2;
+        for (var gs = 0; gs < 4; gs++) {
+          var u = (gs - 1.5) / 1.5;
+          ctx.beginPath(); ctx.moveTo(u * 6.5 * gSc, 14 * gSc); ctx.lineTo(u * 5.2 * gSc, hsY); ctx.stroke();
+        }
+        ctx.restore();
+        fillVelvet(ctx, trHead, { x: -15 * gSc, y: hsY - 31 * gSc, w: 30 * gSc, h: 33 * gSc }, { top: pal.leaf[0], mid: pal.leaf[1], bottom: pal.leaf[2] }, 0, 0, 1, 1, true);
+        for (var row = 0; row < 3; row++) {
+          var py = hsY - (6.8 + row * 9.0) * gSc;
+          for (var col = -1; col <= 1; col += 2) {
+            var px = col * 7.2 * gSc;
+            ctx.fillStyle = '#3A281E'; ctx.beginPath(); ctx.arc(px, py, 3.2 * gSc, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#E2E6EE'; ctx.beginPath(); ctx.arc(px, py, 2.3 * gSc, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#9BA4B0'; ctx.beginPath(); ctx.arc(px, py, 1.0 * gSc, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+      ctx.restore();
+      return;
+    }
+
+    // Golden Shrimp (1:1 STAYREAL): plump coral-red heart tail fin w/ 3 dark crimson vertical pills!
+    if (id === 'golden-shrimp') {
+      var sSc = (1 - scruff * 0.16) * 1.12;
+      var st = shrimpUncoilState(state, 58.5, -47, 48);
+      var ox, oy, finRot;
+      if (st.u > 0.005) {
+        ox = center.x + st.tipCenter.x; oy = center.y + st.tipCenter.y;
+        finRot = st.tipAngle + Math.PI * 0.5;
+      } else {
+        var b = projectHead3D(23, (-27 + scruff * 4) + lieS * 9.5, -1.5, yawRad * 0.6, pitchRad * 0.6);
+        ox = center.x + b.x; oy = center.y + b.y;
+        finRot = -0.15 + twitch * 3.2 + yawRad * 0.18 + Math.sin(t * 2.55) * 0.085 + musicBounce * 1.15;
+      }
+      var trHeart = function () {
+        ctx.beginPath();
+        ctx.moveTo(0, 12 * sSc);
+        ctx.bezierCurveTo(-14 * sSc, 7 * sSc, -27.5 * sSc, 1 * sSc, -24.5 * sSc, -10 * sSc);
+        ctx.bezierCurveTo(-22.5 * sSc, -21 * sSc, -17.5 * sSc, -27.5 * sSc, -11 * sSc, -26.5 * sSc);
+        ctx.bezierCurveTo(-4.5 * sSc, -25.5 * sSc, -2 * sSc, -20.5 * sSc, 0, -17 * sSc);
+        ctx.bezierCurveTo(2.5 * sSc, -21.5 * sSc, 7.5 * sSc, -28.5 * sSc, 14.5 * sSc, -28 * sSc);
+        ctx.bezierCurveTo(22.5 * sSc, -27.5 * sSc, 27.5 * sSc, -19.5 * sSc, 24.5 * sSc, -9.5 * sSc);
+        ctx.bezierCurveTo(21.5 * sSc, 2 * sSc, 11 * sSc, 8.5 * sSc, 0, 12 * sSc);
+        ctx.closePath();
+      };
+      ctx.save(); ctx.translate(ox, oy); ctx.rotate(finRot);
+      if (outlineOnly) { trHeart(); strokeWhite(); }
+      else {
+        fillVelvet(ctx, trHeart, { x: -26 * sSc, y: -29 * sSc, w: 52 * sSc, h: 42 * sSc }, { top: pal.leaf[0], mid: pal.leaf[1], bottom: pal.leaf[2] }, 0, 0, 1, 1, true);
+        var pills = [[-9.5 * sSc, -7 * sSc, -0.46, 10.5 * sSc], [0.5 * sSc, -9.5 * sSc, -0.14, 9.2 * sSc], [10 * sSc, -10.5 * sSc, 0.24, 11.2 * sSc]];
+        ctx.fillStyle = 'rgba(142,12,12,0.90)';
+        for (var pi = 0; pi < 3; pi++) {
+          ctx.save(); ctx.translate(pills[pi][0], pills[pi][1]); ctx.rotate(pills[pi][2]);
+          roundedRectPath(ctx, -2 * sSc, -pills[pi][3] * 0.5, 4 * sSc, pills[pi][3], 2 * sSc); ctx.fill();
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+      return;
+    }
+
+    // Bass Bro (1:1 STAYREAL): right-slanted jet-black 3-string/3-fret fretboard + curved crimson Fender headstock w/ 3 silver pegs!
+    if (id === 'bass-bro') {
+      var bSc = 1 - scruff * 0.22;
+      var crownY = (-28.5 + scruff * 7) + lieS * 10.5;
+      var base = projectHead3D(3.5, crownY, -0.5, yawRad * 0.55, pitchRad * 0.55);
+      var rot = 0.13 + twitch * 2.4 + yawRad * 0.16 + Math.sin(t * 2.4) * 0.052 + musicBounce * 0.95;
+      var neckH = 35 * bSc, hsY = -neckH;
+      var trNeck = function () {
+        ctx.beginPath();
+        ctx.moveTo(-11.5 * bSc, 12 * bSc); ctx.lineTo(-9 * bSc, hsY); ctx.lineTo(9 * bSc, hsY); ctx.lineTo(11.5 * bSc, 12 * bSc);
         ctx.closePath();
       };
       var trHead = function () {
         ctx.beginPath();
-        ctx.moveTo(-8.2, hsY + 2);
-        ctx.bezierCurveTo(-13, hsY - 5 * bSc, -14.5, hsY - 15 * bSc, -12, hsY - 22 * bSc);
-        ctx.bezierCurveTo(-8, hsY - 31 * bSc, 4.5, hsY - 33.5 * bSc, 9.5, hsY - 29 * bSc);
-        ctx.bezierCurveTo(15, hsY - 25 * bSc, 15.5, hsY - 15 * bSc, 12, hsY - 10 * bSc);
-        ctx.bezierCurveTo(10, hsY - 5 * bSc, 9, hsY - 1 * bSc, 8.2, hsY + 2);
+        ctx.moveTo(-9.5 * bSc, hsY + 2.5 * bSc);
+        ctx.bezierCurveTo(-14.8 * bSc, hsY - 4 * bSc, -15.6 * bSc, hsY - 12 * bSc, -13.5 * bSc, hsY - 19 * bSc);
+        ctx.bezierCurveTo(-11 * bSc, hsY - 29 * bSc, -5 * bSc, hsY - 35.5 * bSc, 3.5 * bSc, hsY - 34.5 * bSc);
+        ctx.bezierCurveTo(12 * bSc, hsY - 33.5 * bSc, 16.5 * bSc, hsY - 27 * bSc, 14.5 * bSc, hsY - 20.5 * bSc);
+        ctx.bezierCurveTo(12 * bSc, hsY - 15 * bSc, 14.8 * bSc, hsY - 10.5 * bSc, 12.5 * bSc, hsY - 6 * bSc);
+        ctx.bezierCurveTo(10.5 * bSc, hsY - 2 * bSc, 9.8 * bSc, hsY + 0.5 * bSc, 9.5 * bSc, hsY + 2.5 * bSc);
         ctx.closePath();
       };
-      ctx.save();
-      ctx.translate(center.x + base.x, center.y + base.y);
-      ctx.rotate(rot);
-      if (outlineOnly) {
-        trNeck(); strokeWhite();
-        trHead(); strokeWhite();
-      } else {
-        fillVelvet(ctx, trNeck, { x: -11, y: hsY, w: 22, h: neckH + 10 }, { top: pal.leaf[0], mid: pal.leaf[1], bottom: pal.leaf[2] }, 0, 0, 1, 1, false);
+      ctx.save(); ctx.translate(center.x + base.x, center.y + base.y); ctx.rotate(rot);
+      if (outlineOnly) { trNeck(); strokeWhite(); trHead(); strokeWhite(); }
+      else {
+        fillVelvet(ctx, trNeck, { x: -12 * bSc, y: hsY, w: 24 * bSc, h: neckH + 12 * bSc }, { top: pal.leaf[0], mid: pal.leaf[1], bottom: pal.leaf[2] }, 0, 0, 1, 1, false);
         ctx.save(); trNeck(); ctx.clip();
-        ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.0;
-        var frets = [0.22, 0.50, 0.78];
+        ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 1.55;
+        var frets = [0.18, 0.48, 0.78];
         for (var f = 0; f < 3; f++) {
-          var fy = 6 - frets[f] * (neckH + 4);
-          ctx.beginPath(); ctx.moveTo(-11, fy); ctx.lineTo(11, fy); ctx.stroke();
+          var fy = 9 * bSc - frets[f] * (neckH + 8 * bSc);
+          ctx.beginPath(); ctx.moveTo(-13, fy); ctx.lineTo(13, fy); ctx.stroke();
         }
-        ctx.strokeStyle = 'rgba(255,255,255,0.68)'; ctx.lineWidth = 0.85;
-        for (var k = 0; k < 4; k++) {
-          var s = (k - 1.5) / 1.5;
-          ctx.beginPath(); ctx.moveTo(s * 6.2, 10); ctx.lineTo(s * 4.6, hsY); ctx.stroke();
+        for (var k = -1; k <= 1; k++) {
+          ctx.beginPath(); ctx.moveTo(k * 5.8 * bSc, 12.5 * bSc); ctx.lineTo(k * 4.7 * bSc, hsY - 1); ctx.stroke();
         }
         ctx.restore();
-        fillVelvet(ctx, trHead, { x: -15, y: hsY - 34 * bSc, w: 30, h: 36 * bSc }, { top: pal.top, mid: pal.mid, bottom: pal.bottom }, 0, 0, 1, 1, true);
+        fillVelvet(ctx, trHead, { x: -16 * bSc, y: hsY - 36 * bSc, w: 33 * bSc, h: 39 * bSc }, { top: pal.top, mid: pal.mid, bottom: pal.bottom }, 0, 0, 1, 1, true);
         for (var p = 0; p < 3; p++) {
-          var py = hsY - (8.5 + p * 7.8) * bSc, px = -2 + p * 1.4;
-          ctx.fillStyle = '#464C56'; ctx.beginPath(); ctx.arc(px, py, 3.3, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#D4DAE4'; ctx.beginPath(); ctx.arc(px, py, 2.3, 0, Math.PI * 2); ctx.fill();
+          var py = hsY - (8.8 + p * 9.0) * bSc, px = (-3.6 + p * 2.2) * bSc;
+          ctx.fillStyle = '#464B54'; ctx.beginPath(); ctx.arc(px, py, 3.6 * bSc, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#E2E6EE'; ctx.beginPath(); ctx.arc(px, py, 2.6 * bSc, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#A6AEBA'; ctx.beginPath(); ctx.arc(px, py, 1.2 * bSc, 0, Math.PI * 2); ctx.fill();
         }
       }
       ctx.restore();
-      return;
-    }
-
-    // Pure Bunny
-    if (id === 'pure-bunny') {
-      var crownY = (-42 + scruff * 4) + lieS * 10.5;
-      var lBase = projectHead3D(-16.5, crownY + 2, -1, yawRad, pitchRad);
-      var rBase = projectHead3D(16.5, crownY + 2, -1, yawRad, pitchRad);
-      var lRot = -(0.22 + foldOut * 0.58 + squashLag * 0.55) + twitch * 4.2 + Math.sin(t * 2.65) * 0.075 - musicBounce;
-      var rRot = +(0.22 + foldOut * 0.58 + squashLag * 0.55) - twitch * 4.0 - Math.sin(t * 2.40 + 0.95) * 0.08 + musicBounce;
-      var earLen = 46 * liftScale * (1 - foldOut * 0.06), earHW = 12.2 * liftScale;
-      var trEar = function () {
-        ctx.beginPath();
-        ctx.moveTo(-earHW * 0.72, 4);
-        ctx.bezierCurveTo(-earHW * 0.92, -earLen * 0.16, -earHW * 1.06, -earLen * 0.40, -earHW, -earLen * 0.62);
-        ctx.bezierCurveTo(-earHW * 0.96, -earLen * 0.90, -earHW * 0.52, -earLen, 0, -earLen);
-        ctx.bezierCurveTo(earHW * 0.52, -earLen, earHW * 0.96, -earLen * 0.90, earHW, -earLen * 0.62);
-        ctx.bezierCurveTo(earHW * 1.06, -earLen * 0.40, earHW * 0.92, -earLen * 0.16, earHW * 0.72, 4);
-        ctx.closePath();
-      };
-      var ears = [[lBase, lRot], [rBase, rRot]];
-      for (var i = 0; i < 2; i++) {
-        ctx.save();
-        ctx.translate(center.x + ears[i][0].x, center.y + ears[i][0].y);
-        ctx.rotate(ears[i][1]);
-        if (outlineOnly) {
-          trEar(); strokeWhite();
-          if (i === 0) {
-            ctx.save(); ctx.translate(-5.5, -15.5 * liftScale); ctx.rotate(-0.35);
-            ctx.beginPath(); ctx.ellipse(-0.5, 0.2, 11, 6.8, 0, 0, Math.PI * 2); strokeWhite();
-            ctx.restore();
-          }
-        } else {
-          fillVelvet(ctx, trEar, { x: -earHW, y: -earLen, w: earHW * 2, h: earLen + 4 }, { top: pal.top, mid: pal.mid, bottom: pal.bottom, edge: pal.bottom }, 0, 0, 1, 1, false);
-          // Mini STAYREAL Bubu carrot hairclip on left ear!
-          if (i === 0) {
-            ctx.save();
-            ctx.translate(-5.5, -15.5 * liftScale);
-            ctx.rotate(-0.35);
-            var leafAngs = [[-4, 0.65], [0, 1.55], [4, 2.35]];
-            for (var k = 0; k < 3; k++) {
-              ctx.save(); ctx.translate(9, leafAngs[k][0]); ctx.rotate(leafAngs[k][1]);
-              drawThickLeaf(ctx, function () { traceOvalLeaf(ctx, 8.5, 3.4); }, 8.5, 3.4, [0x5AC846, 0x2E9022, 0x185C12], false, false, 1);
-              ctx.restore();
-            }
-            var trClip = function () { ctx.beginPath(); ctx.ellipse(-0.5, 0.2, 11, 6.8, 0, 0, Math.PI * 2); };
-            fillVelvet(ctx, trClip, { x: -12, y: -7, w: 23, h: 14 }, { top: 0xFF9632, mid: 0xEE6E10, bottom: 0xC24804 }, 0, 0, 1, 1, true);
-            ctx.restore();
-          }
-        }
-        ctx.restore();
-      }
       return;
     }
 
@@ -1194,60 +1176,54 @@
   // ---- Body Silhouette + Character Interior Details ----
   function bodyMetricsFor(id) {
     switch (id) {
-      case 'red-apple': case 'green-apple': return { baseW: 51.5, baseH: 92, topDrop: 46.5 };
-      case 'sweet-peach': return { baseW: 53, baseH: 90, topDrop: 45.5 };
-      case 'shy-strawberry': return { baseW: 51, baseH: 92, topDrop: 46 };
-      case 'watermelon-bro': return { baseW: 58.5, baseH: 84, topDrop: 42 };
-      case 'banana-bro': return { baseW: 60, baseH: 88, topDrop: 44 };
-      case 'cherry-twins': return { baseW: 59, baseH: 80, topDrop: 36 };
-      case 'little-chili': return { baseW: 46, baseH: 96, topDrop: 48 };
-      case 'bass-bro': return { baseW: 52, baseH: 94, topDrop: 46 };
-      case 'pure-bunny': return { baseW: 50.5, baseH: 93, topDrop: 46.5 };
+      case 'green-apple': return { baseW: 55.5, baseH: 92, topDrop: 46 };
+      case 'watermelon-bro': return { baseW: 67.5, baseH: 90, topDrop: 43 };
+      case 'banana-bro': return { baseW: 69.5, baseH: 120, topDrop: 60 };
+      case 'acoustic-guitar': return { baseW: 49, baseH: 98, topDrop: 48 };
+      case 'bass-bro': return { baseW: 50, baseH: 96, topDrop: 47 };
+      case 'golden-shrimp': return { baseW: 58.5, baseH: 95, topDrop: 47 };
       default: return { baseW: 51, baseH: 95, topDrop: 48 };
     }
   }
 
-  function traceBodyById(ctx, id, topY, botY, w, lieS) {
-    if (id === 'red-apple' || id === 'green-apple') traceApplePath(ctx, topY, botY, w, lieS, 5.5);
-    else if (id === 'sweet-peach') traceApplePath(ctx, topY, botY, w, lieS, 3.5);
-    else if (id === 'shy-strawberry') traceStrawberryPath(ctx, topY, botY, w, lieS);
+  function traceBodyById(ctx, id, topY, botY, w, lieS, state) {
+    if (id === 'green-apple') traceRealApplePath(ctx, topY, botY, w, lieS);
     else if (id === 'watermelon-bro') traceWatermelonPath(ctx, topY, botY, w, lieS);
     else if (id === 'banana-bro') traceBananaPath(ctx, topY, botY, w, lieS);
-    else if (id === 'little-chili') traceChiliPath(ctx, topY, botY, w, lieS);
+    else if (id === 'acoustic-guitar') traceAcousticGuitarPath(ctx, topY, botY, w, lieS);
     else if (id === 'bass-bro') traceBassBodyPath(ctx, topY, botY, w, lieS);
-    else traceBallPath(ctx, topY, botY, w, lieS);
+    else if (id === 'golden-shrimp') {
+      var st = state ? shrimpUncoilState(state, w, topY, botY) : { u: 0 };
+      traceGoldenShrimpPath(ctx, topY, botY, w, lieS, st.u, st.innerTip, st.outerTip);
+    } else traceBallPath(ctx, topY, botY, w, lieS);
   }
 
   function drawWatermelonInterior(ctx, topY, botY, w, lieS, pal, sx, sy, sSX, sSY) {
-    var bb = { x: -w, y: topY, w: w * 2, h: botY - topY };
+    var bb = { x: -w, y: topY, w: w * 2, h: botY - topY }, h = botY - topY;
     var trOuter = function () { traceWatermelonPath(ctx, topY, botY, w, lieS); };
-    ctx.save();
-    trOuter();
-    ctx.clip();
-    fillVelvet(ctx, trOuter, bb, { top: pal.leaf[0], mid: pal.leaf[1], bottom: pal.leaf[2] }, sx, sy, sSX, sSY, false);
-    var pithInset = Math.max(8.5, w * 0.185);
-    var trPith = function () { traceWatermelonPath(ctx, topY - 4, botY - pithInset, w - pithInset * 0.92, lieS); };
-    ctx.save(); trPith(); ctx.fillStyle = '#CEF2B8'; ctx.fill(); ctx.clip();
-    drawPlushGrain(ctx, bb, sx, sy, sSX, sSY, 0.55, 'soft-light');
-    ctx.restore();
-    var fleshInset = pithInset + 4.2;
-    var trFlesh = function () { traceWatermelonPath(ctx, topY - 6, botY - fleshInset, w - fleshInset * 0.92, lieS); };
+    ctx.save(); trOuter(); ctx.clip();
+    fillVelvet(ctx, trOuter, bb, { top: 0x38A852, mid: 0x238238, bottom: 0x145B24 }, sx, sy, sSX, sSY, false);
+    var trMint = function () { traceWatermelonPath(ctx, topY - 2, botY - 2.8, w - 2.6, lieS); };
+    fillVelvet(ctx, trMint, bb, { top: pal.leaf[0], mid: pal.leaf[1], bottom: pal.leaf[2] }, sx, sy, sSX, sSY, false);
+    var fIn = Math.max(11, w * 0.195);
+    var trFlesh = function () { traceWatermelonPath(ctx, topY - 4, botY - fIn, w - fIn * 0.94, lieS); };
     fillVelvet(ctx, trFlesh, bb, { top: pal.top, mid: pal.mid, bottom: pal.bottom }, sx, sy, sSX, sSY, false);
-    // 4 teardrop seeds
+    // 2 asymmetric big bright white nervous sweat teardrops (ZERO black seeds!)
     ctx.save(); trFlesh(); ctx.clip();
-    var h = botY - topY;
-    var seeds = [[-w * 0.58, topY + h * 0.25, -0.35], [-w * 0.42, topY + h * 0.46, -0.22],
-      [w * 0.58, topY + h * 0.25, 0.35], [w * 0.42, topY + h * 0.46, 0.22]];
-    ctx.fillStyle = 'rgba(43,20,22,0.88)';
-    for (var i = 0; i < seeds.length; i++) {
+    var drops = [[-w * 0.60, topY + h * 0.30, -0.06, 0.96], [w * 0.60, topY + h * 0.21, 0.04, 1.06]];
+    for (var i = 0; i < 2; i++) {
       ctx.save();
-      ctx.translate(seeds[i][0] + sx * 0.65, seeds[i][1] + sy * 0.55);
-      ctx.rotate(seeds[i][2]);
+      ctx.translate(drops[i][0] + sx * 0.60, drops[i][1] + sy * 0.50);
+      ctx.rotate(drops[i][2]); ctx.scale(drops[i][3], drops[i][3]);
       ctx.beginPath();
-      ctx.moveTo(0, -3.4);
-      ctx.bezierCurveTo(2.5, -0.6, 2.4, 3.2, 0, 3.4);
-      ctx.bezierCurveTo(-2.4, 3.2, -2.5, -0.6, 0, -3.4);
-      ctx.fill();
+      ctx.moveTo(0, -8.5);
+      ctx.bezierCurveTo(2.2, -4, 4.8, 0.5, 4.4, 4.5);
+      ctx.bezierCurveTo(4, 7.4, 2.2, 8.2, 0, 8.2);
+      ctx.bezierCurveTo(-2.2, 8.2, -4, 7.4, -4.4, 4.5);
+      ctx.bezierCurveTo(-4.8, 0.5, -2.2, -4, 0, -8.5);
+      ctx.closePath();
+      ctx.fillStyle = '#F8FAFC'; ctx.fill();
+      ctx.strokeStyle = 'rgba(210,218,228,0.85)'; ctx.lineWidth = 1.1; ctx.stroke();
       ctx.restore();
     }
     ctx.restore();
@@ -1255,61 +1231,154 @@
     ctx.save(); trOuter(); ctx.strokeStyle = hexRgba(pal.leaf[1], 0.42); ctx.lineWidth = 1.4; ctx.stroke(); ctx.restore();
   }
 
-  function drawCharacterBodyDetails(ctx, id, topY, botY, w, lieS, pal, sx, sy) {
-    var h = botY - topY;
-    if (id === 'shy-strawberry') {
-      var seeds = [[-w * 0.62, topY + h * 0.38, -0.18], [-w * 0.44, topY + h * 0.26, -0.10],
-        [-w * 0.64, topY + h * 0.62, -0.24], [-w * 0.30, topY + h * 0.80, -0.12],
-        [w * 0.62, topY + h * 0.38, 0.18], [w * 0.44, topY + h * 0.26, 0.10],
-        [w * 0.64, topY + h * 0.62, 0.24], [w * 0.30, topY + h * 0.80, 0.12], [0, topY + h * 0.86, 0]];
-      ctx.fillStyle = 'rgba(118,6,28,0.72)';
-      for (var i = 0; i < seeds.length; i++) {
-        ctx.save();
-        ctx.translate(seeds[i][0] + sx * 0.65, seeds[i][1] + sy * 0.55);
-        ctx.rotate(seeds[i][2]);
-        ctx.beginPath(); ctx.ellipse(0, 0, 1.6, 2.9, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      }
+  function drawAcousticGuitarInterior(ctx, topY, botY, w, lieS, pal, sx, sy, sSX, sSY) {
+    var bb = { x: -w * 1.05, y: topY, w: w * 2.1, h: botY - topY }, h = botY - topY;
+    var trOuter = function () { traceAcousticGuitarPath(ctx, topY, botY, w, lieS); };
+    ctx.save(); trOuter(); ctx.clip();
+    // Chocolate fuzzy plush binding outer wall
+    fillVelvet(ctx, trOuter, bb, { top: pal.leaf[0], mid: pal.leaf[1], bottom: pal.leaf[2] }, sx, sy, sSX, sSY, false);
+    // Warm honey-amber velvet top inset cleanly inside chocolate binding
+    var trTop = function () { traceAcousticGuitarPath(ctx, topY + 3.8, botY - 4.2, w - 4.2, lieS); };
+    fillVelvet(ctx, trTop, bb, { top: pal.top, mid: pal.mid, bottom: pal.bottom }, sx, sy, sSX, sSY, false);
+    ctx.save(); trTop(); ctx.clip();
+    var shX = sx * 0.45, shY = topY + h * 0.25 + sy * 0.35;
+    // 3 tortoiseshell pickguard splashes on right side of soundhole
+    ctx.fillStyle = 'rgba(66,34,16,0.92)';
+    ctx.beginPath(); ctx.ellipse(shX + 20.5, shY + 3, 5.2, 10.5, -0.22, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(shX + 14.5, shY + 14, 3.8, 5.2, 0.35, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(shX + 22, shY + 18, 2.8, 6.0, -0.10, 0, Math.PI * 2); ctx.fill();
+    // Soundhole + rosette ring + 4 white strings
+    ctx.fillStyle = '#56311A'; ctx.beginPath(); ctx.arc(shX, shY, 15.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#331A0C'; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.strokeStyle = 'rgba(232,196,144,0.65)'; ctx.lineWidth = 1.0;
+    ctx.beginPath(); ctx.arc(shX, shY, 13.0, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#6A3F24'; ctx.fillRect(shX - 9.2, topY - 4, 18.4, (shY - topY) + 5);
+    ctx.strokeStyle = 'rgba(255,255,255,0.90)'; ctx.lineWidth = 1.25;
+    for (var s = 0; s < 4; s++) {
+      var u = (s - 1.5) / 1.5;
+      ctx.beginPath(); ctx.moveTo(shX + u * 6.2, topY - 4); ctx.lineTo(shX + u * 5.8, shY + 14.5); ctx.stroke();
+    }
+    // Smiling curved embroidered acoustic bridge + dark saddle + 3 white bridge pins
+    var brY = botY - h * 0.165 + sy * 0.36;
+    ctx.beginPath();
+    ctx.moveTo(shX - 21.5, brY - 5);
+    ctx.quadraticCurveTo(shX, brY - 2, shX + 21.5, brY - 5);
+    ctx.quadraticCurveTo(shX + 22, brY + 2, shX + 15.5, brY + 4.5);
+    ctx.quadraticCurveTo(shX, brY + 12.5, shX - 15.5, brY + 4.5);
+    ctx.quadraticCurveTo(shX - 22, brY + 2, shX - 21.5, brY - 5);
+    ctx.closePath();
+    ctx.fillStyle = '#8B5939'; ctx.fill();
+    ctx.strokeStyle = '#4B2A15'; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.fillStyle = '#3B2010'; roundedRectPath(ctx, shX - 10.5, brY + 0.5, 21, 3.6, 1.6); ctx.fill();
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+    for (var p = -1; p <= 1; p++) {
+      ctx.beginPath(); ctx.moveTo(shX + p * 5.6, brY - 4); ctx.lineTo(shX + p * 5.6, brY + 0.2); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawCharacterBodyDetails(ctx, id, topY, botY, w, lieS, pal, sx, sy, state) {
+    var h = botY - topY, ox = sx * 0.45, oy = sy * 0.36;
+    if (id === 'green-apple') {
+      var dimpleY = topY + h * 0.034;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(46,116,4,0.22)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(ox, dimpleY); ctx.lineTo(ox, topY + h * 0.34); ctx.stroke();
+      ctx.strokeStyle = 'rgba(198,248,120,0.22)'; ctx.lineWidth = 1.0;
+      ctx.beginPath(); ctx.moveTo(ox + 1.4, dimpleY + 1); ctx.lineTo(ox + 1.4, topY + h * 0.32); ctx.stroke();
     } else if (id === 'banana-bro') {
-      var tipX = -w * 1.12, tipY = topY + h * (0.12 + lieS * 0.14);
-      var trTip = function () { ctx.beginPath(); ctx.ellipse(tipX + 8.75, tipY + 7.5, 8.75, 7.5, 0, 0, Math.PI * 2); };
-      drawPlushStem(ctx, trTip, { x: tipX, y: tipY, w: 17.5, h: 15 }, pal.stem);
-      ctx.strokeStyle = hexRgba(pal.bottom, 0.24);
-      ctx.lineWidth = 1.6; ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-w * 0.72, topY + h * 0.56);
-      ctx.quadraticCurveTo(0, botY - 11, w * 0.62, topY + h * 0.44);
-      ctx.stroke();
-    } else if (id === 'bass-bro') {
-      ctx.strokeStyle = 'rgba(250,91,118,0.78)'; ctx.lineWidth = 1.6;
-      roundedRectPath(ctx, -w * 0.68 + sx * 0.45, topY + h * 0.25 + sy * 0.4, w * 1.36, h * 0.62, w * 0.30);
-      ctx.stroke();
-      var bx = sx * 0.55, by = botY - h * 0.17 + sy * 0.40;
-      ctx.fillStyle = 'rgba(46,36,40,0.92)';
-      roundedRectPath(ctx, bx - 17.5, by - 4.5, 35, 8.5, 2.5); ctx.fill();
-      ctx.fillStyle = 'rgba(216,222,232,0.92)';
-      for (var k = 0; k < 4; k++) ctx.fillRect(bx - 10.5 + k * 7 - 1.1, by - 3.6, 2.2, 6.8);
-      ctx.fillStyle = 'rgba(174,182,194,0.90)';
-      ctx.fillRect(bx - 13, by + 5.8, 26, 2.8);
-    } else if (id === 'pure-bunny') {
-      var bibY = botY - h * 0.24 + sy * 0.45;
-      var trBib = function () {
+      ctx.lineCap = 'round';
+      var drawRidge = function (fn) {
+        ctx.save(); ctx.translate(0.4, 1.0);
+        fn(); ctx.strokeStyle = 'rgba(168,74,4,0.38)'; ctx.lineWidth = 3.1; ctx.stroke();
+        ctx.restore();
+        fn(); ctx.strokeStyle = 'rgba(234,120,18,0.96)'; ctx.lineWidth = 2.2; ctx.stroke();
+      };
+      drawRidge(function () {
         ctx.beginPath();
-        ctx.moveTo(-w * 1.1, botY + 6);
-        ctx.lineTo(-w * 1.1, bibY + 6);
-        ctx.quadraticCurveTo(sx * 0.5, bibY - 4.5, w * 1.1, bibY + 6);
-        ctx.lineTo(w * 1.1, botY + 6);
+        ctx.moveTo(-w * 0.76 + ox, topY + h * 0.66 + oy);
+        ctx.bezierCurveTo(-w * 0.52 + ox, botY - h * 0.14 + oy, -w * 0.04 + ox, botY - h * 0.11 + oy, w * 0.28 + ox, topY + h * 0.78 + oy);
+      });
+      drawRidge(function () {
+        ctx.beginPath();
+        ctx.moveTo(w * 0.56 + ox, topY + h * 0.16 + oy);
+        ctx.bezierCurveTo(w * 0.68 + ox, topY + h * 0.28 + oy, w * 0.70 + ox, topY + h * 0.39 + oy, w * 0.64 + ox, topY + h * 0.48 + oy);
+      });
+    } else if (id === 'bass-bro') {
+      // Sculpted raised cherry-magenta P-Bass pickguard w/ teardrop lower-right lobe
+      var trPg = function () {
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.34 + ox, topY + h * 0.24 + oy);
+        ctx.bezierCurveTo(4 + ox, topY + h * 0.30 + oy, w * 0.56 + ox, topY + h * 0.18 + oy, w * 0.74 + ox, topY + h * 0.25 + oy);
+        ctx.bezierCurveTo(w * 0.86 + ox, topY + h * 0.32 + oy, w * 0.62 + ox, topY + h * 0.42 + oy, w * 0.62 + ox, topY + h * 0.52 + oy);
+        ctx.bezierCurveTo(w * 0.64 + ox, topY + h * 0.59 + oy, w * 0.84 + ox, topY + h * 0.65 + oy, w * 0.74 + ox, topY + h * 0.72 + oy);
+        ctx.bezierCurveTo(w * 0.64 + ox, topY + h * 0.80 + oy, w * 0.48 + ox, topY + h * 0.75 + oy, w * 0.36 + ox, topY + h * 0.69 + oy);
+        ctx.bezierCurveTo(w * 0.10 + ox, topY + h * 0.64 + oy, -w * 0.28 + ox, topY + h * 0.67 + oy, -w * 0.52 + ox, topY + h * 0.66 + oy);
+        ctx.bezierCurveTo(-w * 0.72 + ox, topY + h * 0.64 + oy, -w * 0.72 + ox, topY + h * 0.54 + oy, -w * 0.64 + ox, topY + h * 0.45 + oy);
+        ctx.bezierCurveTo(-w * 0.58 + ox, topY + h * 0.34 + oy, -w * 0.52 + ox, topY + h * 0.22 + oy, -w * 0.34 + ox, topY + h * 0.24 + oy);
         ctx.closePath();
       };
-      fillVelvet(ctx, trBib, { x: -w, y: bibY - 4, w: w * 2, h: botY - bibY + 10 }, { top: 0x3B6FD6, mid: 0x2352B0, bottom: 0x16367C }, sx, sy, 1, 1, false);
-      ctx.strokeStyle = 'rgba(255,255,255,0.40)'; ctx.lineWidth = 1; ctx.setLineDash([3, 2.4]);
-      ctx.beginPath(); ctx.moveTo(-w * 0.72, bibY + 4.5); ctx.quadraticCurveTo(sx * 0.5, bibY - 1.5, w * 0.72, bibY + 4.5); ctx.stroke();
-      ctx.setLineDash([]);
-      for (var s = -1; s <= 1; s += 2) {
-        var bx2 = s * 16.5 + sx * 0.65, by2 = bibY + 7;
-        ctx.fillStyle = '#D89A08'; ctx.beginPath(); ctx.arc(bx2, by2 + 0.2, 4.4, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#FFD944'; ctx.beginPath(); ctx.arc(bx2, by2, 3.8, 0, Math.PI * 2); ctx.fill();
+      fillVelvet(ctx, trPg, { x: -w, y: topY, w: w * 2, h: h }, { top: 0xE21644, mid: 0xC20E36, bottom: 0x980828 }, sx, sy, 1, 1, false);
+      ctx.lineJoin = 'round';
+      trPg(); ctx.strokeStyle = 'rgba(116,4,28,0.62)'; ctx.lineWidth = 3.0; ctx.stroke();
+      trPg(); ctx.strokeStyle = 'rgba(238,60,104,0.90)'; ctx.lineWidth = 1.6; ctx.stroke();
+      // Jet-black 3-pole pickup + silver bridge bar
+      var bx = sx * 0.52 - 1, by = botY - h * 0.205 + oy;
+      ctx.save();
+      roundedRectPath(ctx, bx - 17.5, by - 5.5, 35, 11.2, 4.8);
+      ctx.fillStyle = '#161418'; ctx.fill(); ctx.clip();
+      ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 2.4;
+      for (var k = -1; k <= 1; k++) {
+        ctx.beginPath(); ctx.moveTo(bx + k * 7.8, by - 6.2); ctx.lineTo(bx + k * 7.8, by + 6.2); ctx.stroke();
       }
+      ctx.restore();
+      roundedRectPath(ctx, bx - 14.5, by + 8.6, 29, 3.4, 1.7);
+      ctx.fillStyle = '#C6CCD6'; ctx.fill();
+      ctx.strokeStyle = 'rgba(76,74,82,0.75)'; ctx.lineWidth = 0.85; ctx.stroke();
+    } else if (id === 'golden-shrimp') {
+      var st = state ? shrimpUncoilState(state, w, topY, botY) : { u: 0 };
+      var drawStripe = function (ax, ay, bx2, by2, tx, ty) {
+        var trS = function () {
+          ctx.beginPath();
+          ctx.moveTo(ax, ay); ctx.lineTo(bx2, by2);
+          ctx.quadraticCurveTo((bx2 + tx) * 0.5 + (ty - by2) * 0.06, (by2 + ty) * 0.5 - (tx - bx2) * 0.06, tx, ty);
+          ctx.quadraticCurveTo((ax + tx) * 0.5 - (ty - ay) * 0.06, (ay + ty) * 0.5 + (tx - ax) * 0.06, ax, ay);
+          ctx.closePath();
+        };
+        fillVelvet(ctx, trS, { x: -w, y: topY, w: w * 2, h: h }, { top: 0xFD8D20, mid: 0xF27210, bottom: 0xCC5004 }, sx, sy, 1, 1, false);
+      };
+      drawStripe(-w * 1.06 + ox, topY + h * 0.59 + oy, -w * 0.90 + ox, topY + h * 0.80 + oy, -w * 0.32 + ox, topY + h * 0.65 + oy);
+      drawStripe(-w * 0.62 + ox, botY + 6 + oy, -w * 0.24 + ox, botY + 6 + oy, -w * 0.08 + ox, topY + h * 0.71 + oy);
+      if (st.u > 0.35 && st.tipCenter) {
+        var tc = st.tipCenter, p0x = -w * 0.06, p0y = botY - h * 0.16;
+        var p1x = (p0x + tc.x) * 0.52, p1y = (p0y + tc.y) * 0.50 - h * 0.06;
+        var frs = [0.22, 0.54, 0.84];
+        for (var fi = 0; fi < 3; fi++) {
+          var tf = frs[fi], omt = 1 - tf;
+          var cx = omt * omt * p0x + 2 * omt * tf * p1x + tf * tf * tc.x + ox * 0.4;
+          var cy = omt * omt * p0y + 2 * omt * tf * p1y + tf * tf * tc.y + oy * 0.4;
+          var tgx = 2 * omt * (p1x - p0x) + 2 * tf * (tc.x - p1x);
+          var tgy = 2 * omt * (p1y - p0y) + 2 * tf * (tc.y - p1y);
+          var tlen = Math.max(1, Math.hypot(tgx, tgy)), ux = tgx / tlen, uy = tgy / tlen;
+          var nx = -uy, ny = ux, shw = fi === 0 ? 9.5 : (fi === 1 ? 8.8 : 7.5), inD = fi === 2 ? 10.5 : 13.5;
+          drawStripe(cx + nx * 24 - ux * shw, cy + ny * 24 - uy * shw, cx + nx * 24 + ux * shw, cy + ny * 24 + uy * shw, cx - nx * inD, cy - ny * inD);
+        }
+      } else {
+        drawStripe(-w * 0.02 + ox, botY + 6 + oy, w * 0.34 + ox, botY + 6 + oy, w * 0.14 + ox, topY + h * 0.68 + oy);
+        drawStripe(w * 0.62 + ox, topY + h * 0.96 + oy, w * 0.96 + ox, topY + h * 0.70 + oy, w * 0.30 + ox, topY + h * 0.63 + oy);
+        drawStripe(w * 1.06 + ox, topY + h * 0.57 + oy, w * 1.02 + ox, topY + h * 0.38 + oy, w * 0.32 + ox, topY + h * 0.46 + oy);
+      }
+      // Fluffy pale-butter-cream wavy hair cap
+      var trCap = function () {
+        ctx.beginPath();
+        ctx.moveTo(-w * 1.10 + ox, topY - 10); ctx.lineTo(w * 0.22 + ox, topY - 10); ctx.lineTo(w * 0.16 + ox, topY + h * 0.55 + oy);
+        ctx.bezierCurveTo(-w * 0.04 + ox, topY + h * 0.50 + oy, -w * 0.12 + ox, topY + h * 0.34 + oy, -w * 0.28 + ox, topY + h * 0.34 + oy);
+        ctx.bezierCurveTo(-w * 0.44 + ox, topY + h * 0.34 + oy, -w * 0.50 + ox, topY + h * 0.20 + oy, -w * 0.64 + ox, topY + h * 0.21 + oy);
+        ctx.bezierCurveTo(-w * 0.80 + ox, topY + h * 0.22 + oy, -w * 0.94 + ox, topY + h * 0.31 + oy, -w * 1.08 + ox, topY + h * 0.35 + oy);
+        ctx.closePath();
+      };
+      fillVelvet(ctx, trCap, { x: -w, y: topY, w: w * 1.4, h: h * 0.65 }, { top: 0xFFF3AC, mid: 0xFBE486, bottom: 0xE6C35A }, sx, sy, 1, 1, false);
     }
   }
 
@@ -1355,7 +1424,7 @@
       return;
     }
 
-    var tr = function () { traceBodyById(ctx, pal.id, topY, botY, w, lieS); };
+    var tr = function () { traceBodyById(ctx, pal.id, topY, botY, w, lieS, state); };
     if (outlineOnly) {
       tr();
       ctx.strokeStyle = '#FFFFFF';
@@ -1364,13 +1433,15 @@
       ctx.stroke();
     } else if (pal.id === 'watermelon-bro') {
       drawWatermelonInterior(ctx, topY, botY, w, lieS, pal, sOx, sOy, sSX, sSY);
+    } else if (pal.id === 'acoustic-guitar') {
+      drawAcousticGuitarInterior(ctx, topY, botY, w, lieS, pal, sOx, sOy, sSX, sSY);
     } else {
       var bb = { x: -w * 1.05, y: topY, w: w * 2.1, h: botY - topY };
-      fillVelvet(ctx, tr, bb, { top: pal.top, mid: pal.mid, bottom: pal.bottom, edge: pal.id === 'pure-bunny' ? pal.bottom : pal.mid }, sOx, sOy, sSX, sSY, false);
+      fillVelvet(ctx, tr, bb, { top: pal.top, mid: pal.mid, bottom: pal.bottom, edge: pal.mid }, sOx, sOy, sSX, sSY, false);
       ctx.save();
       tr();
       ctx.clip();
-      drawCharacterBodyDetails(ctx, pal.id, topY, botY, w, lieS, pal, sOx, sOy);
+      drawCharacterBodyDetails(ctx, pal.id, topY, botY, w, lieS, pal, sOx, sOy, state);
       ctx.restore();
     }
     ctx.restore();
@@ -1417,7 +1488,9 @@
     var isWatermelon = id === 'watermelon-bro', isStrawberry = id === 'shy-strawberry';
     var isApple = id === 'red-apple' || id === 'green-apple', isPeach = id === 'sweet-peach';
     var isBanana = id === 'banana-bro', isChili = id === 'little-chili';
-    var isBass = id === 'bass-bro', isBunny = id === 'pure-bunny';
+    var isBass = id === 'bass-bro', isGuitar = id === 'acoustic-guitar';
+    var isShrimp = id === 'golden-shrimp', isBunny = id === 'pure-bunny';
+    var isGreenApple = id === 'green-apple';
 
     var dizzy = clamp(state.dizzyIntensity || 0, 0, 1);
     var happy = (state.petHead || 0) > 0.35;
@@ -1431,30 +1504,24 @@
     var t = state.time || 0;
 
     var fierceGrin = anger > 0.25 && dizzy < 0.28 && !password && !sleeping && !happy && !squint && yawn < 0.05 && startle < 0.25;
-    // Starry-eyed chorus burst during music (shows clearly on webpage music mode + bursts periodically)
     var musicCycle = Math.abs(state.musicPhase || 0) % 72;
     var musicChorus = music > 0.48 && (state.forceStarry || (musicCycle >= 0.4 && musicCycle <= 26));
     var starryExcited = (musicChorus || (state.huntIntensity || 0) > 0.68) && !fierceGrin && dizzy < 0.28 && !password && !sleeping && !happy && !squint && yawn < 0.05 && startle < 0.25;
     var hunt = clamp(Math.max(state.huntIntensity || 0, state.shakeHunt || 0, startle * 0.9), 0, 1);
 
     // Blush
-    if (id === 'red-apple' || isStrawberry || isPeach) {
-      var cnt = isPeach ? 3 : 2;
-      ctx.strokeStyle = hexRgba(pal.blush[0], pal.blush[1]);
-      ctx.lineWidth = isPeach ? 1.7 : 2.1; ctx.lineCap = 'round';
-      for (var side = -1; side <= 1; side += 2) {
-        var bx = side * (isPeach ? 22.5 : 23);
-        for (var k = 0; k < cnt; k++) {
-          var dx = (k - (cnt - 1) / 2) * (isPeach ? 3.4 : 4.2) + (cnt === 2 ? (k === 0 ? -1.8 : 1.8) : 0);
-          ctx.beginPath(); ctx.moveTo(bx + dx - 1.2 * side, 10.5); ctx.lineTo(bx + dx + 1.5 * side, 5.5); ctx.stroke();
-        }
+    if (isGreenApple) {
+      // Official STAYREAL Green Apple: bold round golden-mustard embroidered cheek circles!
+      for (var gs = -1; gs <= 1; gs += 2) {
+        var gcx = gs * 29, gcy = 10.3;
+        ctx.fillStyle = 'rgba(238,158,18,0.96)';
+        ctx.beginPath(); ctx.ellipse(gcx, gcy, 5.6, 5.8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,208,74,0.48)';
+        ctx.beginPath(); ctx.ellipse(gcx - 0.6, gcy - 0.8, 3.4, 3.4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(189,114,6,0.72)'; ctx.lineWidth = 1.0;
+        ctx.beginPath(); ctx.ellipse(gcx, gcy, 5.6, 5.8, 0, 0, Math.PI * 2); ctx.stroke();
       }
-    } else if (id === 'green-apple' || isChili || isBunny) {
-      var bx2 = isBunny ? 26 : (isChili ? 24.5 : 23), bw = isChili ? 12 : 10.5, bh = isChili ? 9 : 7;
-      ctx.fillStyle = hexRgba(pal.blush[0], pal.blush[1]);
-      ctx.beginPath(); ctx.ellipse(-bx2, 6 + bh * 0.5, bw * 0.5, bh * 0.5, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(bx2, 6 + bh * 0.5, bw * 0.5, bh * 0.5, 0, 0, Math.PI * 2); ctx.fill();
-    } else if (!isWatermelon && !isBanana && !isBass) {
+    } else if (!isWatermelon && !isBanana && !isBass && !isGuitar && !isShrimp) {
       ctx.fillStyle = hexRgba(pal.blush[0], password ? Math.min(0.95, pal.blush[1] + 0.32) : pal.blush[1]);
       ctx.beginPath(); ctx.ellipse(-22.5, 9.8, password ? 6.5 : 5, password ? 3.8 : 2.8, 0, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.ellipse(22.5, 9.8, password ? 6.5 : 5, password ? 3.8 : 2.8, 0, 0, Math.PI * 2); ctx.fill();
@@ -1518,58 +1585,79 @@
       ctx.strokeStyle = INK; ctx.lineWidth = 3.0;
       ctx.beginPath(); ctx.moveTo(-7.5, mouthY); ctx.bezierCurveTo(-4, mouthY - 3, 4, mouthY + 3.5, 7.5, mouthY); ctx.stroke();
     } else if (isWatermelon) {
-      ctx.strokeStyle = INK; ctx.lineWidth = 3.3;
-      var my = mouthY - 1.5;
+      // Official STAYREAL Watermelon Bro: chunky bold black 3-peak trembling zigzag mouth!
+      ctx.strokeStyle = INK; ctx.lineWidth = 4.5;
+      var my = mouthY - 0.5;
       ctx.beginPath();
-      ctx.moveTo(-17.5, my + 2.5);
-      ctx.quadraticCurveTo(-13.2, my - 3.6, -8.8, my - 3.2);
-      ctx.quadraticCurveTo(-4.4, my + 3.4, 0, my + 3);
-      ctx.quadraticCurveTo(4.4, my - 3.6, 8.8, my - 3.2);
-      ctx.quadraticCurveTo(13.2, my + 3.4, 17.5, my + 2.5);
+      ctx.moveTo(-22.5, my + 4.2);
+      ctx.quadraticCurveTo(-18.5, my - 3.8, -14.8, my - 3.4);
+      ctx.quadraticCurveTo(-11.0, my + 4.6, -7.2, my + 4.0);
+      ctx.quadraticCurveTo(-3.6, my - 4.0, 0.0, my - 3.6);
+      ctx.quadraticCurveTo(3.6, my + 4.6, 7.2, my + 4.0);
+      ctx.quadraticCurveTo(11.0, my - 3.8, 14.8, my - 3.4);
+      ctx.quadraticCurveTo(18.5, my + 4.4, 22.5, my + 4.2);
       ctx.stroke();
     } else if (isBanana) {
-      ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
-      ctx.beginPath(); ctx.moveTo(-15.5, mouthY - 4); ctx.quadraticCurveTo(1.5, mouthY + 8.5, 16.5, mouthY - 6); ctx.stroke();
+      // Official STAYREAL Banana Bro: cheerful crescent smile + iconic straight vertical turquoise snot bar!
+      var bmy = mouthY - 2.5;
+      ctx.strokeStyle = INK; ctx.lineWidth = 4.0;
       ctx.beginPath();
-      ctx.moveTo(-1.5, mouthY + 1);
-      ctx.bezierCurveTo(1, mouthY + 6.5, -1, mouthY + 13.5, -5.5, mouthY + 12.5);
-      ctx.bezierCurveTo(-9.5, mouthY + 11.5, -5.5, mouthY + 4.5, -1.5, mouthY + 1);
-      ctx.fillStyle = '#46C8FF'; ctx.fill();
-      ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.stroke();
-    } else if (isChili) {
-      ctx.strokeStyle = INK; ctx.lineWidth = 3.6;
-      ctx.beginPath(); ctx.moveTo(-10.5, mouthY - 2); ctx.quadraticCurveTo(-1, mouthY + 6.2, 8.5, mouthY - 1.5); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(11.5, mouthY - 4.5); ctx.quadraticCurveTo(6.5, mouthY - 0.8, 10.5, mouthY + 3.2); ctx.stroke();
+      ctx.moveTo(-18.0, bmy - 8.0);
+      ctx.bezierCurveTo(-16.5, bmy + 4.8, -4.5, bmy + 7.2, 4.5, bmy + 5.8);
+      ctx.quadraticCurveTo(12.0, bmy + 3.2, 18.5, bmy - 4.0);
+      ctx.stroke();
+      ctx.save();
+      ctx.translate(-1.4, bmy - 5.5); ctx.rotate(0.05);
+      roundedRectPath(ctx, -2.4, 0, 4.8, 21.0, 2.4);
+      ctx.fillStyle = '#28C4D4'; ctx.fill();
+      ctx.strokeStyle = 'rgba(20,138,152,0.88)'; ctx.lineWidth = 1.1; ctx.stroke();
+      ctx.fillStyle = 'rgba(136,236,244,0.55)'; ctx.fillRect(-0.9, 2.2, 1.4, 15.5);
+      ctx.restore();
+    } else if (isGuitar) {
+      // Official STAYREAL Acoustic Guitar: relaxed handlebar wavy mustache `~⌒~`
+      var glift = (happy ? 1.2 : 0) + (squint ? 0.8 : 0);
+      var gmy = mouthY - 2.0 - glift;
+      ctx.strokeStyle = INK; ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.moveTo(-14.8, gmy - 0.6);
+      ctx.quadraticCurveTo(-11.2, gmy + 2.6, -6.2, gmy + 1.4);
+      ctx.quadraticCurveTo(-2.8, gmy - 2.0, 0.0, gmy - 2.0);
+      ctx.quadraticCurveTo(2.8, gmy - 2.0, 6.2, gmy + 1.4);
+      ctx.quadraticCurveTo(11.2, gmy + 2.6, 14.8, gmy - 0.6);
+      ctx.stroke();
     } else if (isBass) {
+      // Official STAYREAL Bass Bro: crisp slanted smirk + single white triangular tooth on right corner + left cheek tick!
+      var smy = mouthY - 0.6;
       ctx.beginPath();
-      ctx.moveTo(-11.5, mouthY + 2.5);
-      ctx.quadraticCurveTo(1, mouthY - 1.5, 12, mouthY - 4.8);
-      ctx.bezierCurveTo(14.2, mouthY - 3, 14, mouthY + 2.2, 11.2, mouthY + 3.2);
-      ctx.quadraticCurveTo(0, mouthY + 4.2, -11.5, mouthY + 2.5);
+      ctx.moveTo(-2.2, smy - 0.8); ctx.lineTo(13.5, smy - 5.2);
+      ctx.quadraticCurveTo(15.2, smy + 0.8, 11.8, smy + 5.6);
+      ctx.quadraticCurveTo(4.5, smy + 3.6, -2.2, smy - 0.8);
       ctx.closePath();
       ctx.fillStyle = '#FFFFFF'; ctx.fill();
-      ctx.strokeStyle = INK; ctx.lineWidth = 3.0; ctx.stroke();
-    } else if (isApple || isStrawberry) {
-      var lift = (happy ? 1.4 : 0) + (squint ? 1 : 0);
-      ctx.strokeStyle = INK; ctx.lineWidth = 3.6;
+      ctx.strokeStyle = INK; ctx.lineWidth = 3.3; ctx.stroke();
+      ctx.lineWidth = 3.4;
       ctx.beginPath();
-      ctx.moveTo(-6.8, mouthY - 2.6 - lift);
-      ctx.quadraticCurveTo(-3.2, mouthY + 3.4 - lift, 0, mouthY + 3.2 - lift);
-      ctx.quadraticCurveTo(3.2, mouthY + 3.4 - lift, 6.8, mouthY - 2.6 - lift);
+      ctx.moveTo(-12.6, smy + 1.8); ctx.lineTo(-1.8, smy - 0.9);
+      ctx.moveTo(-13.8, smy + 2.8); ctx.lineTo(-10.8, smy - 1.6);
       ctx.stroke();
-    } else if (isPeach || isTwin) {
-      var lift2 = (happy ? 1.4 : 0) + (squint ? 1 : 0);
-      ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
-      ctx.beginPath(); ctx.moveTo(-6.5, mouthY - 2.4 - lift2); ctx.quadraticCurveTo(0, mouthY + 5.2 - lift2, 6.5, mouthY - 2.4 - lift2); ctx.stroke();
-    } else if (isBunny) {
-      // Cute bunny nose + Y-w smile
-      ctx.fillStyle = '#F28AA8';
-      ctx.beginPath(); ctx.ellipse(0, mouthY - 7.5, 4.2, 2.8, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = INK; ctx.lineWidth = 2.8;
-      ctx.beginPath(); ctx.moveTo(0, mouthY - 4.5); ctx.lineTo(0, mouthY + 1.5); ctx.stroke();
+    } else if (isGreenApple) {
+      // Official STAYREAL Green Apple: wide thick rounded black `v`-wave smile!
+      var alift = (happy ? 1.4 : 0) + (squint ? 1.0 : 0);
+      var amy = mouthY - 1.5 - alift;
+      ctx.strokeStyle = INK; ctx.lineWidth = 4.1;
       ctx.beginPath();
-      ctx.moveTo(-8.5, mouthY + 1.8); ctx.quadraticCurveTo(-4.2, mouthY + 7.2, 0, mouthY + 1.5);
-      ctx.quadraticCurveTo(4.2, mouthY + 7.2, 8.5, mouthY + 1.8);
+      ctx.moveTo(-11.5, amy - 1.0);
+      ctx.quadraticCurveTo(-5.2, amy - 0.6, 0.0, amy + 4.4);
+      ctx.quadraticCurveTo(5.2, amy - 0.6, 11.5, amy - 1.0);
+      ctx.stroke();
+    } else if (isShrimp) {
+      // Official STAYREAL Golden Shrimp: compact rounded thick black `u` smile!
+      var shlift = (happy ? 1.2 : 0) + (squint ? 0.8 : 0);
+      var shmy = mouthY - 3.6 - shlift;
+      ctx.strokeStyle = INK; ctx.lineWidth = 4.0;
+      ctx.beginPath();
+      ctx.moveTo(-5.8, shmy - 1.2);
+      ctx.quadraticCurveTo(0.0, shmy + 7.2, 5.8, shmy - 1.2);
       ctx.stroke();
     } else {
       // Classic STAYREAL Bubu thick `ω` mouth!
@@ -1586,13 +1674,13 @@
     var blink = clamp(state.blinkProgress || 0, 0, 1);
     var sleepClose = clamp((state.sleepiness || 0) * 1.15, 0, 1);
     var open = clamp(1 - Math.max(blink, sleepClose), 0, 1);
-    var gazeX = clamp(state.eyeGazeX || 0, -1, 1) * 3.0;
+    var gazeX = clamp(state.eyeGazeX || 0, -1, 1) * 2.4;
     var gazeY = clamp(state.eyeGazeY || 0, -1, 1) * 3.2;
     var grow = hunt * 0.20 + startle * 0.12;
-    var eyeSep = isBunny ? 16.5 : (isTwin ? 13.0 : 11.2);
-    var whiteRX = (isTwin ? 9.6 : 8.8) + grow * 2.0;
-    var whiteRY = (isTwin ? 11.8 : 13.8) + grow * 2.0;
-    var calmWinkRight = (isChili || isBass) && !starryExcited && !fierceGrin && startle < 0.25 && dizzy < 0.28 && !happy && !squint && !sleeping && open > 0.25;
+    var eyeSep = isWatermelon ? 13.0 : (isBass ? 12.4 : (isShrimp ? 12.2 : 11.2));
+    var whiteRX = (isWatermelon ? 10.6 : (isGreenApple ? 10.5 : (isGuitar ? 9.8 : (isBass ? 10.2 : (isShrimp ? 9.6 : (isBanana ? 9.0 : 8.8)))))) + grow * 2.0;
+    var whiteRY = (isWatermelon ? 13.4 : (isGreenApple ? 14.5 : (isGuitar ? 13.0 : (isBass ? 14.4 : (isShrimp ? 12.8 : (isBanana ? 10.2 : 13.8)))))) + grow * 2.0;
+    var calmWinkRight = isBass && !starryExcited && !fierceGrin && startle < 0.25 && dizzy < 0.28 && !happy && !squint && !sleeping && !password && open > 0.25;
 
     var xs = [-eyeSep, eyeSep];
     for (var ei = 0; ei < 2; ei++) {
@@ -1624,23 +1712,13 @@
         ctx.restore(); continue;
       }
       if (calmWinkRight && x > 0) {
-        ctx.save(); ctx.translate(x + 1, -2);
-        ctx.strokeStyle = INK; ctx.lineWidth = 3.6;
+        // Exact STAYREAL Bass Bro double-layered chunky curved wink + parallel arched brow!
+        ctx.save(); ctx.translate(x + 0.5, -1.5);
+        ctx.strokeStyle = INK; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
         ctx.beginPath();
-        if (isBass) {
-          ctx.moveTo(7.5, -5.5); ctx.quadraticCurveTo(0, -3, -6.5, 0); ctx.quadraticCurveTo(0, 3, 7.5, 5.5);
-        } else {
-          ctx.moveTo(-7.8, 1.5); ctx.quadraticCurveTo(0.2, -7.2, 8.2, 2.5);
-        }
+        ctx.moveTo(-8.6, 1.6); ctx.quadraticCurveTo(1.8, -5.4, 9.6, 6.2);
+        ctx.moveTo(-8.2, -3.4); ctx.quadraticCurveTo(1.4, -10.8, 9.0, -0.4);
         ctx.stroke(); ctx.restore(); continue;
-      }
-      if (isBunny && !starryExcited) {
-        var bx = x + gazeX * 0.85, by = -3 + gazeY * 0.85;
-        var bRx = 6.2 + grow * 1.4, bRy = 9.4 + grow * 1.6;
-        ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(bx, by, bRx, bRy, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.beginPath(); ctx.ellipse(bx - bRx * 0.3, by - bRy * 0.36, 1.6, 2.0, 0, 0, Math.PI * 2); ctx.fill();
-        if (open < 0.98) drawEyelid(ctx, bx, by, bRx, bRy, open, pal);
-        continue;
       }
 
       // White embroidered eye oval
@@ -1652,8 +1730,9 @@
 
       ctx.save();
       ctx.beginPath(); ctx.ellipse(x, -3, whiteRX, whiteRY, 0, 0, Math.PI * 2); ctx.clip();
-      var irisRX = (isTwin ? 6.2 : 5.2) + grow * 2.2, irisRY = (isTwin ? 7.8 : 8.8) + grow * 2.8;
-      var icx = x + gazeX, icy = -3 + gazeY;
+      var irisRX = (isWatermelon ? 6.0 : (isGreenApple ? 7.2 : (isGuitar ? 7.4 : (isBass ? 7.2 : (isShrimp ? 6.8 : (isBanana ? 5.6 : 5.2)))))) + grow * 2.2;
+      var irisRY = (isWatermelon ? 7.6 : (isGreenApple ? 10.5 : (isGuitar ? 10.4 : (isBass ? 11.2 : (isShrimp ? 9.8 : (isBanana ? 6.4 : 8.8)))))) + grow * 2.8;
+      var icx = x + gazeX, icy = -3 + gazeY - (isWatermelon && !starryExcited ? 1.2 : 0);
       var iCols = starryExcited ? [0x1D8DF2, 0x0857B8] : pal.iris;
       var ig = ctx.createLinearGradient(icx, icy - irisRY, icx, icy + irisRY);
       ig.addColorStop(0, hexRgba(iCols[0])); ig.addColorStop(1, hexRgba(iCols[1]));
@@ -1679,8 +1758,22 @@
         hg.addColorStop(0, '#FFFFFF'); hg.addColorStop(1, 'rgba(255,255,255,0)');
         ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(hcx, hcy, hr, 0, Math.PI * 2); ctx.fill();
       }
-      var effOpen = (isWatermelon && !starryExcited && startle < 0.25 && anger < 0.20) ? Math.min(open, 0.58) : open;
-      if (effOpen < 0.98) drawEyelid(ctx, x, -3, whiteRX, whiteRY, effOpen, pal);
+      if (isWatermelon && !starryExcited && startle < 0.25 && anger < 0.20) {
+        // Official STAYREAL Watermelon Bro: heavy coral-pink satin-embroidered worried `八`-tilt eyelids!
+        var lidY = (-3 - whiteRY) + whiteRY * 2 * (0.44 + (1 - open) * 0.44);
+        var slope = x < 0 ? -2.8 : 2.8;
+        ctx.beginPath();
+        ctx.moveTo(x - whiteRX - 2, -3 - whiteRY - 2);
+        ctx.lineTo(x + whiteRX + 2, -3 - whiteRY - 2);
+        ctx.lineTo(x + whiteRX + 2, lidY + slope);
+        ctx.lineTo(x - whiteRX - 2, lidY - slope);
+        ctx.closePath();
+        ctx.fillStyle = '#F68599'; ctx.fill();
+        ctx.strokeStyle = 'rgba(212,72,98,0.92)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(x - whiteRX - 1, lidY - slope); ctx.lineTo(x + whiteRX + 1, lidY + slope); ctx.stroke();
+      } else if (open < 0.98) {
+        drawEyelid(ctx, x, -3, whiteRX, whiteRY, open, pal);
+      }
       ctx.restore();
       ctx.strokeStyle = 'rgba(0,0,0,0.16)'; ctx.lineWidth = 0.7;
       ctx.beginPath(); ctx.ellipse(x, -3, whiteRX, whiteRY, 0, 0, Math.PI * 2); ctx.stroke();
@@ -1755,16 +1848,17 @@
       ctx.restore();
       return;
     }
-    var faceX = pal.id === 'banana-bro' ? 3.5 : 0;
+    var faceX = pal.id === 'banana-bro' ? 21.0 : (pal.id === 'bass-bro' ? 1.5 : (pal.id === 'golden-shrimp' ? -26.0 : 0));
     var faceY = -5.5, faceScale = 1.0;
-    if (pal.id === 'shy-strawberry') { faceY = 5.5; faceScale = 0.96; }
-    else if (pal.id === 'watermelon-bro') { faceY = -9.5; faceScale = 0.96; }
-    else if (pal.id === 'banana-bro') { faceY = 7.5; faceScale = 0.84; }
-    else if (pal.id === 'little-chili') { faceY = 2.0; faceScale = 0.94; }
-    else if (pal.id === 'bass-bro') { faceY = -1.5; faceScale = 0.92; }
-    else if (pal.id === 'pure-bunny') { faceY = -7.5; faceScale = 0.98; }
+    if (pal.id === 'watermelon-bro') { faceY = -7.5; faceScale = 1.02; }
+    else if (pal.id === 'banana-bro') { faceY = 8.0; faceScale = 0.86; }
+    else if (pal.id === 'acoustic-guitar') { faceY = 10.2; faceScale = 0.87; }
+    else if (pal.id === 'bass-bro') { faceY = -1.2; faceScale = 0.90; }
+    else if (pal.id === 'golden-shrimp') { faceY = -1.5; faceScale = 0.83; }
+    else if (pal.id === 'green-apple') { faceY = -1.5; faceScale = 0.98; }
     var fp2 = projectHead3D(faceX, faceY, 24, yawRad * 0.72, pitchRad * 0.78);
     ctx.translate(fp2.x, fp2.y);
+    if (pal.id === 'golden-shrimp' || pal.id === 'banana-bro') ctx.rotate(0.07);
     ctx.scale(faceScale * Math.max(0.35, Math.cos(yawRad)), faceScale * Math.max(0.55, Math.cos(pitchRad)));
     drawFaceUnit(ctx, state, pal, scruffStartle, false, true);
     ctx.restore();
@@ -1838,7 +1932,16 @@
     ctx.restore();
   }
 
+  function armSpecFor(id) {
+    if (id === 'bass-bro') return { shX: 44.5, idleX: 38.5 };
+    if (id === 'watermelon-bro') return { shX: 44.5, idleX: 37.5 };
+    if (id === 'banana-bro') return { shX: 42.5, idleX: 35.5 };
+    return { shX: 35.5, idleX: 28.0 };
+  }
+
   function drawArms(ctx, seatX, seatY, state, pal, outlineOnly, holdingGamepad) {
+    // Golden Shrimp uncoils its intact coral-red heart tail onto the keyboard (ZERO cat arms!)
+    if (pal.id === 'golden-shrimp') return;
     var lieS = smoothstep(0, 1, clamp(state.lieIntensity || 0, 0, 1));
     if (lieS > 0.76) return;
     var dizzy = clamp(state.dizzyVisual !== undefined ? state.dizzyVisual : (state.dizzyIntensity || 0), 0, 1);
@@ -1847,7 +1950,8 @@
     if (outlineOnly && dizzy > 0.40) return;
     ctx.save();
     if (!outlineOnly && dizzyFade < 0.999) ctx.globalAlpha *= dizzyFade;
-    var shX = 34.5;
+    var as = armSpecFor(pal.id);
+    var shX = as.shX;
     var sy = seatY - 22 + lieS * 10;
     var ls = { x: seatX - shX, y: sy };
     var rs = { x: seatX + shX, y: sy };
@@ -1856,10 +1960,10 @@
     var lActive = state.leftPawActive || holdingGamepad || Math.hypot(lPos.x - LEFT_PAW_REST.x, lPos.y - LEFT_PAW_REST.y) > 5;
     var rActive = state.rightPawActive || holdingGamepad || Math.hypot(rPos.x - RIGHT_PAW_REST.x, rPos.y - RIGHT_PAW_REST.y) > 5;
 
-    var lTip = lActive ? lPos : { x: seatX - 26, y: seatY + 1 + lieS * 6 };
-    var rTip = rActive ? rPos : { x: seatX + 26, y: seatY + 1 + lieS * 6 };
-    var lMid = { x: (ls.x + lTip.x) * 0.5 - (lActive ? 6 : 6), y: (ls.y + lTip.y) * 0.5 - (lActive ? 5 : 0) };
-    var rMid = { x: (rs.x + rTip.x) * 0.5 + (rActive ? 6 : 6), y: (rs.y + rTip.y) * 0.5 - (rActive ? 5 : 0) };
+    var lTip = lActive ? lPos : { x: seatX - as.idleX, y: seatY + 1 + lieS * 6 };
+    var rTip = rActive ? rPos : { x: seatX + as.idleX, y: seatY + 1 + lieS * 6 };
+    var lMid = { x: (ls.x + lTip.x) * 0.5 - 6, y: (ls.y + lTip.y) * 0.5 - (lActive ? 5 : 0) };
+    var rMid = { x: (rs.x + rTip.x) * 0.5 + 6, y: (rs.y + rTip.y) * 0.5 - (rActive ? 5 : 0) };
     drawPlushArm(ctx, ls, lMid, lTip, 17.5, 14.2, pal, outlineOnly);
     drawPlushArm(ctx, rs, rMid, rTip, 17.5, 14.2, pal, outlineOnly);
     ctx.restore();
@@ -2000,10 +2104,12 @@
       ctx.restore();
     }
     var swing = clamp(state.scruffSwing || 0, -0.55, 0.55);
-    var head = { x: SEAT_ANCHOR.x + (state.bodyShiftX || 0), y: 122 - scruff * 10 };
+    var tallDrop = (pal.id === 'acoustic-guitar' || pal.id === 'bass-bro') ? 18 : 0;
+    var head = { x: SEAT_ANCHOR.x + (state.bodyShiftX || 0), y: 122 - scruff * 10 + tallDrop };
     var yawRad = (state.headYaw || 0) * RIG.yawPerUnit * 0.5;
     var pitchRad = (state.headPitch || 0) * RIG.pitchPerUnit * 0.5;
     var t = state.time || 0;
+    var noArms = pal.id === 'golden-shrimp';
 
     ctx.save();
     ctx.translate(head.x, head.y - 42);
@@ -2013,18 +2119,22 @@
     // White outline pass
     drawTopAccessory(ctx, head, state, pal, true, yawRad, pitchRad, 0.35, 0);
     drawScruffBody(ctx, head, state, pal, true);
-    // Dangling arms outline
     var sway = Math.sin(t * 4.5) * 6 + swing * 18;
-    var ls = { x: head.x - 32, y: head.y + 18 }, rs = { x: head.x + 32, y: head.y + 18 };
-    var lt = { x: head.x - 38 + sway, y: head.y + 62 }, rt = { x: head.x + 38 + sway, y: head.y + 62 };
-    drawPlushArm(ctx, ls, { x: (ls.x + lt.x) * 0.5 - 3, y: (ls.y + lt.y) * 0.5 }, lt, 15, 12.5, pal, true);
-    drawPlushArm(ctx, rs, { x: (rs.x + rt.x) * 0.5 + 3, y: (rs.y + rt.y) * 0.5 }, rt, 15, 12.5, pal, true);
+    var shW = armSpecFor(pal.id).shX;
+    var ls = { x: head.x - shW, y: head.y + 18 }, rs = { x: head.x + shW, y: head.y + 18 };
+    var lt = { x: head.x - (shW + 5) + sway, y: head.y + 62 }, rt = { x: head.x + (shW + 5) + sway, y: head.y + 62 };
+    if (!noArms) {
+      drawPlushArm(ctx, ls, { x: (ls.x + lt.x) * 0.5 - 3, y: (ls.y + lt.y) * 0.5 }, lt, 15, 12.5, pal, true);
+      drawPlushArm(ctx, rs, { x: (rs.x + rt.x) * 0.5 + 3, y: (rs.y + rt.y) * 0.5 }, rt, 15, 12.5, pal, true);
+    }
 
     // Fill pass
     drawTopAccessory(ctx, head, state, pal, false, yawRad, pitchRad, 0.35, 0);
     drawScruffBody(ctx, head, state, pal, false);
-    drawPlushArm(ctx, ls, { x: (ls.x + lt.x) * 0.5 - 3, y: (ls.y + lt.y) * 0.5 }, lt, 15, 12.5, pal, false);
-    drawPlushArm(ctx, rs, { x: (rs.x + rt.x) * 0.5 + 3, y: (rs.y + rt.y) * 0.5 }, rt, 15, 12.5, pal, false);
+    if (!noArms) {
+      drawPlushArm(ctx, ls, { x: (ls.x + lt.x) * 0.5 - 3, y: (ls.y + lt.y) * 0.5 }, lt, 15, 12.5, pal, false);
+      drawPlushArm(ctx, rs, { x: (rs.x + rt.x) * 0.5 + 3, y: (rs.y + rt.y) * 0.5 }, rt, 15, 12.5, pal, false);
+    }
     drawFace(ctx, head, state, pal, yawRad, pitchRad, scruff);
     drawMaydayLightstick(ctx, head, state, pal);
     ctx.restore();
@@ -2032,36 +2142,26 @@
 
   function drawScruffBody(ctx, head, state, pal, outlineOnly) {
     var topY = -43.5, botY = 58, w = 46.5;
-    if (pal.id === 'watermelon-bro') { topY = -37; botY = 52; w = 55; }
-    else if (pal.id === 'banana-bro') { topY = -38; botY = 54; w = 56; }
-    else if (pal.id === 'cherry-twins') { topY = -26; botY = 46; w = 54; }
+    if (pal.id === 'watermelon-bro') { topY = -41; botY = 53; w = 64.5; }
+    else if (pal.id === 'banana-bro') { topY = -54; botY = 62; w = 66.5; }
+    else if (pal.id === 'acoustic-guitar') { topY = -48; botY = 52; w = 48; }
     else if (pal.id === 'bass-bro') { topY = -40; botY = 58; w = 49; }
-    else if (pal.id === 'little-chili') { topY = -43; botY = 62; w = 44; }
-    else if (pal.id === 'shy-strawberry') { topY = -42; botY = 59; w = 47; }
+    else if (pal.id === 'golden-shrimp') { topY = -44; botY = 50; w = 56; }
+    else if (pal.id === 'green-apple') { topY = -44; botY = 52; w = 54.5; }
 
     ctx.save();
     ctx.translate(head.x, head.y);
-    if (pal.id === 'cherry-twins') {
-      var rx = w * 0.54, ry = 31, cy = botY - ry, sep = rx * 0.87;
-      for (var s = -1; s <= 1; s += 2) {
-        ctx.save(); ctx.translate(s * sep, 0);
-        var tr = function () { traceBallPath(ctx, cy - ry, cy + ry, rx, 0); };
-        if (outlineOnly) { tr(); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = WHITE_OUTLINE_W * 2; ctx.stroke(); }
-        else fillVelvet(ctx, tr, { x: -rx, y: cy - ry, w: rx * 2, h: ry * 2 }, { top: pal.top, mid: pal.mid, bottom: pal.bottom }, 0, 0, 1, 1, s > 0);
-        ctx.restore();
-      }
-      ctx.restore();
-      return;
-    }
-    var tr2 = function () { traceBodyById(ctx, pal.id, topY, botY, w, 0); };
+    var tr2 = function () { traceBodyById(ctx, pal.id, topY, botY, w, 0, null); };
     if (outlineOnly) {
       tr2(); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = WHITE_OUTLINE_W * 2; ctx.lineJoin = 'round'; ctx.stroke();
     } else if (pal.id === 'watermelon-bro') {
       drawWatermelonInterior(ctx, topY, botY, w, 0, pal, 0, 0, 1, 1);
+    } else if (pal.id === 'acoustic-guitar') {
+      drawAcousticGuitarInterior(ctx, topY, botY, w, 0, pal, 0, 0, 1, 1);
     } else {
-      fillVelvet(ctx, tr2, { x: -w * 1.05, y: topY, w: w * 2.1, h: botY - topY }, { top: pal.top, mid: pal.mid, bottom: pal.bottom, edge: pal.id === 'pure-bunny' ? pal.bottom : pal.mid }, 0, 0, 1, 1, false);
+      fillVelvet(ctx, tr2, { x: -w * 1.05, y: topY, w: w * 2.1, h: botY - topY }, { top: pal.top, mid: pal.mid, bottom: pal.bottom, edge: pal.mid }, 0, 0, 1, 1, false);
       ctx.save(); tr2(); ctx.clip();
-      drawCharacterBodyDetails(ctx, pal.id, topY, botY, w, 0, pal, 0, 0);
+      drawCharacterBodyDetails(ctx, pal.id, topY, botY, w, 0, pal, 0, 0, null);
       ctx.restore();
     }
     ctx.restore();
@@ -2176,15 +2276,28 @@
   }
 
   // ---- Shy Eye-Covering Paws (passwordFieldFocused / coverEyes 0..1) ----
+  function coverEyeGoalsFor(id) {
+    switch (id) {
+      case 'acoustic-guitar': return [{ x: -10.5, y: 7.5 }, { x: 10.5, y: 7.5 }];
+      case 'bass-bro': return [{ x: -9.5, y: -3.5 }, { x: 12.5, y: -3.5 }];
+      case 'banana-bro': return [{ x: 11.5, y: 6.5 }, { x: 30.5, y: 6.5 }];
+      case 'watermelon-bro': return [{ x: -12.5, y: -11.5 }, { x: 12.5, y: -11.5 }];
+      case 'green-apple': return [{ x: -11.5, y: -4.5 }, { x: 11.5, y: -4.5 }];
+      default: return [{ x: -13.5, y: -13.5 }, { x: 13.5, y: -13.5 }];
+    }
+  }
+
   function drawCoverEyesPaws(ctx, seatX, seatY, head, state, pal, coverP) {
-    if (coverP < 0.01) return;
+    if (coverP < 0.01 || pal.id === 'golden-shrimp') return;
     var s = coverP * coverP * (3 - 2 * coverP);
-    var ls = { x: seatX - 34.5, y: seatY - 22 };
-    var rs = { x: seatX + 34.5, y: seatY - 22 };
-    var lRest = { x: seatX - 26, y: seatY + 1 };
-    var rRest = { x: seatX + 26, y: seatY + 1 };
-    var lEye = { x: head.x - 13.5, y: head.y - 12.5 };
-    var rEye = { x: head.x + 13.5, y: head.y - 12.5 };
+    var as = armSpecFor(pal.id);
+    var ls = { x: seatX - as.shX, y: seatY - 22 };
+    var rs = { x: seatX + as.shX, y: seatY - 22 };
+    var lRest = { x: seatX - as.idleX, y: seatY + 1 };
+    var rRest = { x: seatX + as.idleX, y: seatY + 1 };
+    var goals = coverEyeGoalsFor(pal.id);
+    var lEye = { x: head.x + goals[0].x, y: head.y + goals[0].y };
+    var rEye = { x: head.x + goals[1].x, y: head.y + goals[1].y };
     var lTip = { x: lRest.x + (lEye.x - lRest.x) * s, y: lRest.y + (lEye.y - lRest.y) * s };
     var rTip = { x: rRest.x + (rEye.x - rRest.x) * s, y: rRest.y + (rEye.y - rRest.y) * s };
     var lMid = { x: (ls.x + lTip.x) * 0.5 - 10 * s, y: (ls.y + lTip.y) * 0.5 + 3 };
@@ -2351,6 +2464,21 @@
       ctx.translate(seatX + fallShiftX, seatY + fallShiftY);
       ctx.rotate(fallAngle);
       ctx.translate(-seatX, -seatY);
+    } else if (pal.id === 'golden-shrimp') {
+      var coverP = clamp(state.coverEyes || 0, 0, 1);
+      var shAng = 0, shDx = 0, shDy = 0;
+      if (coverP > 0.001) {
+        var ct = coverP * coverP * (3 - 2 * coverP);
+        shAng = -0.22 * ct; shDx = -3.0 * ct; shDy = 22.0 * ct;
+      } else if ((state.shrimpUncoil || 0) > 0.05) {
+        var u = clamp(state.shrimpUncoil || 0, 0, 1);
+        shAng = 0.04 * u; shDx = -8.0 * u; shDy = (5.0 + Math.sin(t * 28.0) * 1.8) * u;
+      }
+      if (Math.abs(shAng) > 0.001 || Math.abs(shDx) > 0.01 || Math.abs(shDy) > 0.01) {
+        ctx.translate(head.x + shDx, head.y + shDy);
+        ctx.rotate(shAng);
+        ctx.translate(-head.x, -head.y);
+      }
     }
 
     drawDollBodyUnit(ctx, seatX, seatY, head, state, pal, yawRad, pitchRad, holdingGamepad, 0);

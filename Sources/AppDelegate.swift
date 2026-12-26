@@ -948,16 +948,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             coatMenu.addItem(item)
         }
         coatMenu.addItem(.separator())
-        // MOJO FAMILY — 12 built-in plush dolls (SkinSpec.builtInMojo, persisted as customSkin = "mojo:<id>").
+        // MOJO FAMILY — 8 user-approved 1:1 plush dolls (SkinSpec.builtInMojo, persisted as customSkin = "mojo:<id>").
         let mojoMenu = NSMenu()
-        for info in MojoAtlas.characters {
-            let item = NSMenuItem(title: mojoDisplayName(info), action: #selector(selectMojoSkin(_:)), keyEquivalent: "")
+        for info in SkinSpec.approvedMojoMenuRoster {
+            let title = settings.appLanguage == .zh ? info.nameZh : info.nameEn
+            let item = NSMenuItem(title: title, action: #selector(selectMojoSkin(_:)), keyEquivalent: "")
             item.target = self
             item.representedObject = info.id
             item.state = settings.customSkin == "mojo:\(info.id)" ? .on : .off
             mojoMenu.addItem(item)
         }
-        let mojoParent = NSMenuItem(title: tr("MOJO 玩偶家族 (12)", "MOJO Family (12)", "Семейство MOJO (12)"), action: nil, keyEquivalent: "")
+        let mojoParent = NSMenuItem(title: tr("MOJO 玩偶家族 (8)", "MOJO Family (8)", "Семейство MOJO (8)"), action: nil, keyEquivalent: "")
         mojoParent.submenu = mojoMenu
         coatMenu.addItem(mojoParent)
         if !library.skins.isEmpty {
