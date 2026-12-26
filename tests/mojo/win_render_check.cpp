@@ -36,7 +36,7 @@ int main() {
     ULONG_PTR token = 0;
     Gdiplus::GdiplusStartup(&token, &si, nullptr);
 
-    constexpr int cols = 4, rows = 2;
+    constexpr int cols = 4, rows = 3;
     constexpr int cellW = 360, cellH = 320;
     constexpr float scale = 1.5f;
     const int outW = (int)(cols * cellW * scale);
@@ -54,18 +54,43 @@ int main() {
     settings.keyboardMarquee = false;
     KeyboardSkinSpec kbSkin = KeyboardSkinSpec::builtInTheme(0);
 
+    // Rows 0-1: all 8 approved dolls in idle
     for (size_t i = 0; i < SkinSpec::kApprovedMojoCount; ++i) {
         const auto& c = SkinSpec::kApprovedMojoRoster[i];
         SkinSpec skin = SkinSpec::builtInMojo(c.id);
         CatPhysics physics;
         physics.time = 1.2f;
-        physics.leftPaw.value = CatPhysics::LeftPawRest;
-        physics.rightPaw.value = CatPhysics::RightPawRest;
 
         int col = (int)(i % cols);
         int row = (int)(i / cols);
         Gdiplus::GraphicsState st = g.Save();
         g.TranslateTransform(col * cellW * scale, row * cellH * scale);
+        g.ScaleTransform(scale, scale);
+        CatRenderer::draw(g, physics, settings, skin, kbSkin);
+        g.Restore(st);
+    }
+
+    // Row 2: pose & gaze verification on Orange Bubu (Look Up / Look Down / Typing Reach / Pet Happy)
+    for (int col = 0; col < 4; ++col) {
+        SkinSpec skin = SkinSpec::builtInMojo("bubu-orange");
+        CatPhysics physics;
+        physics.time = 1.2f;
+        if (col == 0) { // Looking UP (cursor above pet -> negative pitch & negative gaze.y)
+            physics.headPitch.value = -0.85f;
+            physics.eyeGaze.x.value = 0.0f;
+            physics.eyeGaze.y.value = -0.85f;
+        } else if (col == 1) { // Looking DOWN (cursor below pet -> positive pitch & positive gaze.y)
+            physics.headPitch.value = 0.85f;
+            physics.eyeGaze.x.value = 0.0f;
+            physics.eyeGaze.y.value = 0.85f;
+        } else if (col == 2) { // Typing with both paws reaching keys
+            physics.leftPaw.x.value = 232.0f; physics.leftPaw.y.value = 258.0f; physics.leftPawTyping = true;
+            physics.rightPaw.x.value = 256.0f; physics.rightPaw.y.value = 266.0f; physics.rightPawTyping = true;
+        } else { // Pet happy ^ ^
+            physics.petHeadIntensity = 1.0f;
+        }
+        Gdiplus::GraphicsState st = g.Save();
+        g.TranslateTransform(col * cellW * scale, 2 * cellH * scale);
         g.ScaleTransform(scale, scale);
         CatRenderer::draw(g, physics, settings, skin, kbSkin);
         g.Restore(st);
