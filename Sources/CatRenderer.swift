@@ -1047,7 +1047,7 @@ enum CatRenderer {
 
         // 6. Hind Foot (3rd simultaneous key easter egg!)
         if holdingGamepad {
-            drawFrontPaws(in: ctx, seatX: seatX, seatY: seatY, breath: breath, physics: physics, skin: skin)
+            drawFrontPaws(in: ctx, seatX: seatX, seatY: seatY, breath: breath, physics: physics, skin: skin, headCenter: localHeadCenter)
             drawGamepad(in: ctx, seatX: seatX, physics: physics, outline: showWhiteOutline)
             drawGamepadTail(in: ctx, seatX: seatX, seatY: seatY, physics: physics, skin: skin, front: true)
             if !skin.decorations.isEmpty {
@@ -1059,7 +1059,7 @@ enum CatRenderer {
             if physics.hindFootActive.value > 0.03 {
                 drawHindFoot(in: ctx, seatX: seatX, seatY: seatY, physics: physics, skin: skin)
             }
-            drawFrontPaws(in: ctx, seatX: seatX, seatY: seatY, breath: breath, physics: physics, skin: skin)
+            drawFrontPaws(in: ctx, seatX: seatX, seatY: seatY, breath: breath, physics: physics, skin: skin, headCenter: localHeadCenter)
             if physics.isTabletActive && physics.leftPawOnMouse && scruff <= 0.25 && dizzy <= 0.35 && lie <= 0.45 {
                 drawHeldStylus(in: ctx, physics: physics, theme: keyboardTheme, eyeTheme: eyeTheme)
             }
@@ -5767,55 +5767,35 @@ enum CatRenderer {
         let armSp = skin.shape.armSpacing
         let armLen = skin.shape.armLength
         let armRY = skin.shape.armRootY
-        // Golden Shrimp uses two cute slender plush shrimp arms (细长虾手) sprouting from its lower curled belly!
         let isShrimpLimb = skin.isLiveMojo && skin.mojoId == "golden-shrimp"
-
-        // Per-character arm width tuning for wide silhouettes:
-        // - Bass Bro: flank the lower bout so pickup & pickguard stay unobstructed
-        // - Golden Shrimp: slender shrimp legs sprouting neatly beneath the curled C-belly right above the keyboard
-        let liveShX: CGFloat
-        let liveIdleBotX: CGFloat
-        if skin.isLiveMojo {
-            switch skin.mojoId {
-            case "bass-bro":
-                liveShX = 44.5; liveIdleBotX = 38.5
-            case "watermelon-bro":
-                liveShX = 44.5; liveIdleBotX = 37.5
-            case "banana-bro":
-                liveShX = 42.5; liveIdleBotX = 35.5
-            case "golden-shrimp":
-                liveShX = 31.0; liveIdleBotX = 27.0
-            default:
-                liveShX = 35.5; liveIdleBotX = 28.0
-            }
-        } else {
-            liveShX = 35.5; liveIdleBotX = 28.0
-        }
-        let shX: CGFloat = skin.isLiveMojo ? liveShX * bw : bd.shoulderX * bw * armSp
         let approved = !skin.colorpoint && skin.palette.belly != nil && skin.palette.belly == skin.palette.legs && !skin.idleLegsTinted && !skin.marks.isEmpty
         let shoulderDepth: CGFloat = max(16.0, (approved ? 43.0 : 49.0) - armRY)
-        let liveShoulderY: CGFloat = seatY - (isShrimpLimb ? 14.0 : 26.0) + lieS * 10.0
         let tiltChinDrop: CGFloat = abs(sin(physics.headTilt.value)) * 20.0 * skin.shape.cheekFullness * skin.shape.headScale + max(0, skin.shape.headScale - 1.0) * 32.0
         let faceClearance: CGFloat = (approved ? 52.0 : 51.0) + tiltChinDrop
         let faceBottom = headBottom + faceClearance
+        let shX: CGFloat = bd.shoulderX * bw * armSp
         func shoulder(_ x: CGFloat) -> CGPoint {
             let sy = physics.bodySquash.value * (1.0 - lieS * KuroRig.lieSquash)
             let sx = (1.0 + (1.0 - physics.bodySquash.value) * KuroRig.squashWiden) * (1.0 + lieS * KuroRig.lieWiden)
             let c = cos(physics.bodyTilt.value), s = sin(physics.bodyTilt.value)
-            if skin.isLiveMojo {
-                return CGPoint(x: seatX + x*sx*c + 6.0*sy*s, y: max(liveShoulderY + x*sx*s*0.10, faceBottom - 14.0))
-            }
             return CGPoint(x: seatX + x*sx*c + shoulderDepth*sy*s,
                            y: max(seatY + x*sx*s - shoulderDepth*sy*c, faceBottom - max(0, -armRY) * 0.6))
         }
-        let leftShoulder = shoulder(-shX)
-        let rightShoulder = shoulder(shX)
-        // Align idle sitting forearm root with typing shoulder(±shX) when awake; keep inward/downward tuck during sleep.
-        let leftIdleTop = CGPoint(x: leftShoulder.x + lieS * 5.0, y: leftShoulder.y + lieS * 16.0)
-        let rightIdleTop = CGPoint(x: rightShoulder.x - lieS * 5.0, y: rightShoulder.y + lieS * 16.0)
-        let idleBotX: CGFloat = (skin.isLiveMojo ? liveIdleBotX : bd.idleBotX * bw * armSp) - lieS * 4.5
+        let hcForMojo = headCenter ?? CGPoint(
+            x: seatX + physics.bodyTilt.value * 36.0 + physics.headYaw.value * KuroRig.headShiftPerYaw - lieS * 4.0,
+            y: headBottom
+        )
+        let mojoSh = skin.isLiveMojo
+            ? liveMojoBodyShoulders(seatX: seatX, seatY: seatY, head: hcForMojo, breath: breath, physics: physics, skin: skin)
+            : nil
+        let leftShoulder = mojoSh?.left ?? shoulder(-shX)
+        let rightShoulder = mojoSh?.right ?? shoulder(shX)
+        // Align idle sitting forearm root with typing shoulder when awake; keep inward/downward tuck during sleep.
+        let leftIdleTop = CGPoint(x: leftShoulder.x + lieS * 5.0, y: leftShoulder.y + lieS * 12.0)
+        let rightIdleTop = CGPoint(x: rightShoulder.x - lieS * 5.0, y: rightShoulder.y + lieS * 12.0)
+        let idleBotX: CGFloat = (mojoSh?.idleBotX ?? (bd.idleBotX * bw * armSp)) - lieS * 4.5
         let idleBotY: CGFloat = skin.isLiveMojo
-            ? seatY + 4.0 + lieS * 6.0
+            ? max(max(leftIdleTop.y, rightIdleTop.y) + 12.0, seatY + 4.0 + lieS * 6.0)
             : max(max(leftIdleTop.y, rightIdleTop.y) + 14.0, (seatY + 12.0 + (armLen - 1.0) * 16.0) + lieS * 12.0)
         // Live MOJO plush: tuck/hide arms cleanly as the doll flops sideways onto the keyboard while dizzy.
         let liveDizzy = skin.isLiveMojo ? max(0, min(1, physics.dizzyIntensity.value)) : 0
@@ -10668,10 +10648,8 @@ enum CatRenderer {
             ctx.setAlpha(catLayerAlpha)
             ctx.beginTransparencyLayer(auxiliaryInfo: nil)
         }
-        if !isShrimpNoArms {
-            drawDragLimb(frontLeftLimb)
-            drawDragLimb(frontRightLimb)
-        }
+        drawDragLimb(frontLeftLimb)
+        drawDragLimb(frontRightLimb)
 
         // 7. Skin stickers / decorations stay anchored cleanly to the lifted cat's head and neck!
         if !skin.decorations.isEmpty {

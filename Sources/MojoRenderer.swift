@@ -1845,6 +1845,77 @@ extension CatRenderer {
     }
 
     /// Seated live MOJO plush body bridging the crown to just behind the keyboard.
+    /// Shared silhouette geometry parameters for every live MOJO doll — used by BOTH `drawLiveMojoSilhouette`
+    /// and `liveMojoBodyShoulders` so arms are 100% mathematically welded inside the plush body silhouette across
+    /// all head pitch/yaw/breath/squash/sleep motions (zero floating shoulders!).
+    static func liveMojoBodyMetrics(id: String) -> (baseW: CGFloat, baseH: CGFloat, topDrop: CGFloat) {
+        switch id {
+        case "red-apple": return (51.5, 92.0, 46.5)
+        case "green-apple": return (55.5, 92.0, 46.0)
+        case "sweet-peach": return (53.0, 90.0, 45.5)
+        case "shy-strawberry": return (51.0, 92.0, 46.0)
+        case "watermelon-bro": return (67.5, 90.0, 43.0)
+        case "banana-bro": return (69.5, 120.0, 60.0)
+        case "cherry-twins": return (59.0, 80.0, 36.0)
+        case "little-chili": return (46.0, 96.0, 48.0)
+        case "acoustic-guitar": return (49.0, 98.0, 48.0)
+        case "bass-bro": return (50.0, 96.0, 47.0)
+        case "golden-shrimp": return (58.5, 95.0, 47.0)
+        case "pure-bunny": return (50.5, 93.0, 46.5)
+        default: return (51.0, 95.0, 48.0)
+        }
+    }
+
+    /// Exact world-space left/right shoulder roots buried squarely INSIDE each doll's real body silhouette!
+    static func liveMojoBodyShoulders(
+        seatX: CGFloat, seatY: CGFloat, head: CGPoint, breath: CGFloat,
+        physics: CatPhysics, skin: SkinSpec
+    ) -> (left: CGPoint, right: CGPoint, idleBotX: CGFloat) {
+        let lieS = smoothstep(0.0, 1.0, max(0, min(1, physics.lieIntensity.value)))
+        let squash = physics.bodySquash.value
+        let sy = squash * (1.0 - lieS * KuroRig.lieSquash)
+        let sx = (1.0 + (1.0 - squash) * KuroRig.squashWiden) * (1.0 + lieS * 0.08)
+        let hs = skin.shape.headScale
+        let id = skin.mojoId
+        let m = liveMojoBodyMetrics(id: id)
+        let w = m.baseW * hs * (1.0 + lieS * 0.09) / sx
+        let ballH = (m.baseH - lieS * 22.0) * hs
+        let topY = ((head.y - seatY) - (m.topDrop - lieS * 10.5) * hs + breath * (1.0 - lieS) * 0.5) / max(0.3, sy)
+        let botY = topY + ballH / max(0.3, sy)
+        let h = botY - topY
+
+        let lFracX: CGFloat, lFracY: CGFloat, rFracX: CGFloat, rFracY: CGFloat, idleBotX: CGFloat
+        switch id {
+        case "banana-bro":
+            // Asymmetric J-crescent: anchor BOTH shoulders deeply inside the lower curved yellow belly!
+            lFracX = -0.44; lFracY = 0.74; rFracX = 0.42; rFracY = 0.72; idleBotX = 31.0
+        case "bass-bro":
+            lFracX = -0.74; lFracY = 0.72; rFracX = 0.74; rFracY = 0.72; idleBotX = 36.5
+        case "watermelon-bro":
+            lFracX = -0.60; lFracY = 0.68; rFracX = 0.60; rFracY = 0.68; idleBotX = 36.0
+        case "acoustic-guitar":
+            lFracX = -0.66; lFracY = 0.72; rFracX = 0.66; rFracY = 0.72; idleBotX = 29.0
+        case "green-apple":
+            lFracX = -0.60; lFracY = 0.69; rFracX = 0.60; rFracY = 0.69; idleBotX = 28.5
+        case "golden-shrimp":
+            // Slender shrimp legs sprout cleanly from the underside of the curled golden belly!
+            lFracX = -0.48; lFracY = 0.82; rFracX = 0.48; rFracY = 0.82; idleBotX = 26.5
+        default:
+            lFracX = -0.62; lFracY = 0.68; rFracX = 0.62; rFracY = 0.68; idleBotX = 28.0
+        }
+
+        let c = cos(physics.bodyTilt.value), s = sin(physics.bodyTilt.value)
+        func toWorld(_ lx: CGFloat, _ ly: CGFloat) -> CGPoint {
+            let px = lx * sx, py = ly * sy
+            return CGPoint(x: seatX + px * c - py * s, y: seatY + px * s + py * c)
+        }
+        return (
+            left: toWorld(w * lFracX, topY + h * lFracY),
+            right: toWorld(w * rFracX, topY + h * rFracY),
+            idleBotX: idleBotX
+        )
+    }
+
     static func drawLiveMojoSilhouette(in ctx: CGContext, seatX: CGFloat, seatY: CGFloat, head: CGPoint,
                                        physics: CatPhysics, skin: SkinSpec, outlineOnly: Bool) {
         let lieS = smoothstep(0.0, 1.0, max(0, min(1, physics.lieIntensity.value)))
@@ -1855,38 +1926,10 @@ extension CatRenderer {
         let hs = skin.shape.headScale
         let id = skin.mojoId
 
-        // Per-character silhouette proportions (bubu-orange / bubu-blue kept 100% identical to approved prototype!)
-        let baseW: CGFloat
-        let baseH: CGFloat
-        let topDrop: CGFloat
-        switch id {
-        case "red-apple":
-            baseW = 51.5; baseH = 92.0; topDrop = 46.5
-        case "green-apple":
-            baseW = 55.5; baseH = 92.0; topDrop = 46.0
-        case "sweet-peach":
-            baseW = 53.0; baseH = 90.0; topDrop = 45.5
-        case "shy-strawberry":
-            baseW = 51.0; baseH = 92.0; topDrop = 46.0
-        case "watermelon-bro":
-            baseW = 67.5; baseH = 90.0; topDrop = 43.0
-        case "banana-bro":
-            baseW = 69.5; baseH = 120.0; topDrop = 60.0
-        case "cherry-twins":
-            baseW = 59.0; baseH = 80.0; topDrop = 36.0
-        case "little-chili":
-            baseW = 46.0; baseH = 96.0; topDrop = 48.0
-        case "acoustic-guitar":
-            baseW = 49.0; baseH = 98.0; topDrop = 48.0
-        case "bass-bro":
-            baseW = 50.0; baseH = 96.0; topDrop = 47.0
-        case "golden-shrimp":
-            baseW = 58.5; baseH = 95.0; topDrop = 47.0
-        case "pure-bunny":
-            baseW = 50.5; baseH = 93.0; topDrop = 46.5
-        default:
-            baseW = 51.0; baseH = 95.0; topDrop = 48.0
-        }
+        let m = liveMojoBodyMetrics(id: id)
+        let baseW = m.baseW
+        let baseH = m.baseH
+        let topDrop = m.topDrop
 
         let w = baseW * hs * (1.0 + lieS * 0.09) / sx
         let ballH = (baseH - lieS * 22.0) * hs
@@ -4213,8 +4256,9 @@ extension CatRenderer {
     static func drawLiveMojoArm(in ctx: CGContext, arm: CGPath, left: [CGPoint], right: [CGPoint], paw: CGRect, skin: SkinSpec, frontPaw: Bool) {
         let pal = livePalette(skin)
         let bb = arm.boundingBox
+        // Subtle downward-only shadow so the shoulder root blends organically into the plush body (no hard dark cut seam!)
         ctx.saveGState()
-        ctx.setShadow(offset: CGSize(width: 0, height: 2.0), blur: 4.0, color: NSColor.black.withAlphaComponent(0.18).cgColor)
+        ctx.setShadow(offset: CGSize(width: 0, height: 2.2), blur: 3.0, color: NSColor.black.withAlphaComponent(0.10).cgColor)
         ctx.setFillColor(pal.armMid)
         ctx.addPath(arm)
         ctx.fillPath()

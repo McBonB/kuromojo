@@ -1921,15 +1921,41 @@
     ctx.restore();
   }
 
-  function armSpecFor(id) {
-    if (id === 'bass-bro') return { shX: 44.5, idleX: 38.5, shYOff: 22, w0: 17.5, w1: 14.2, flare: 6 };
-    if (id === 'watermelon-bro') return { shX: 44.5, idleX: 37.5, shYOff: 22, w0: 17.5, w1: 14.2, flare: 6 };
-    if (id === 'banana-bro') return { shX: 42.5, idleX: 35.5, shYOff: 22, w0: 17.5, w1: 14.2, flare: 6 };
-    if (id === 'golden-shrimp') return { shX: 31.0, idleX: 27.0, shYOff: 12, w0: 10.2, w1: 8.2, flare: 11 };
-    return { shX: 35.5, idleX: 28.0, shYOff: 22, w0: 17.5, w1: 14.2, flare: 6 };
+  function bodyShouldersFor(seatX, seatY, head, state, id) {
+    var lieS = smoothstep(0, 1, clamp(state.lieIntensity || 0, 0, 1));
+    var squash = state.bodySquash || 1;
+    var sy = squash * (1 - lieS * RIG.lieSquash);
+    var sx = (1 + (1 - squash) * RIG.squashWiden) * (1 + lieS * 0.08);
+    var breath = Math.sin((state.time || 0) * 2.1) * 1.6 * (1 - lieS);
+    var m = bodyMetricsFor(id);
+    var w = m.baseW * (1 + lieS * 0.09) / sx;
+    var ballH = m.baseH - lieS * 22;
+    var topY = ((head.y - seatY) - (m.topDrop - lieS * 10.5) + breath * 0.5) / Math.max(0.3, sy);
+    var botY = topY + ballH / Math.max(0.3, sy), h = botY - topY;
+    var lfX = -0.62, lfY = 0.68, rfX = 0.62, rfY = 0.68, idleX = 28.0, w0 = 17.5, w1 = 14.2, flare = 6;
+    if (id === 'banana-bro') { lfX = -0.44; lfY = 0.74; rfX = 0.42; rfY = 0.72; idleX = 31.0; }
+    else if (id === 'bass-bro') { lfX = -0.74; lfY = 0.72; rfX = 0.74; rfY = 0.72; idleX = 36.5; }
+    else if (id === 'watermelon-bro') { lfX = -0.60; lfY = 0.68; rfX = 0.60; rfY = 0.68; idleX = 36.0; }
+    else if (id === 'acoustic-guitar') { lfX = -0.66; lfY = 0.72; rfX = 0.66; rfY = 0.72; idleX = 29.0; }
+    else if (id === 'green-apple') { lfX = -0.60; lfY = 0.69; rfX = 0.60; rfY = 0.69; idleX = 28.5; }
+    else if (id === 'golden-shrimp') { lfX = -0.48; lfY = 0.82; rfX = 0.48; rfY = 0.82; idleX = 26.5; w0 = 10.2; w1 = 8.2; flare = 11; }
+    var c = Math.cos(state.bodyTilt || 0), s = Math.sin(state.bodyTilt || 0);
+    function toW(lx, ly) {
+      var px = lx * sx, py = ly * sy;
+      return { x: seatX + px * c - py * s, y: seatY + px * s + py * c };
+    }
+    return { ls: toW(w * lfX, topY + h * lfY), rs: toW(w * rfX, topY + h * rfY), idleX: idleX, w0: w0, w1: w1, flare: flare };
   }
 
-  function drawArms(ctx, seatX, seatY, state, pal, outlineOnly, holdingGamepad) {
+  function armSpecFor(id) {
+    if (id === 'bass-bro') return { shX: 37.0, idleX: 36.5, shYOff: 22, w0: 17.5, w1: 14.2, flare: 6 };
+    if (id === 'watermelon-bro') return { shX: 40.0, idleX: 36.0, shYOff: 22, w0: 17.5, w1: 14.2, flare: 6 };
+    if (id === 'banana-bro') return { shX: 31.0, idleX: 31.0, shYOff: 18, w0: 17.5, w1: 14.2, flare: 6 };
+    if (id === 'golden-shrimp') return { shX: 28.0, idleX: 26.5, shYOff: 12, w0: 10.2, w1: 8.2, flare: 11 };
+    return { shX: 32.0, idleX: 28.0, shYOff: 22, w0: 17.5, w1: 14.2, flare: 6 };
+  }
+
+  function drawArms(ctx, seatX, seatY, head, state, pal, outlineOnly, holdingGamepad) {
     var lieS = smoothstep(0, 1, clamp(state.lieIntensity || 0, 0, 1));
     if (lieS > 0.76) return;
     var dizzy = clamp(state.dizzyVisual !== undefined ? state.dizzyVisual : (state.dizzyIntensity || 0), 0, 1);
@@ -1938,22 +1964,20 @@
     if (outlineOnly && dizzy > 0.40) return;
     ctx.save();
     if (!outlineOnly && dizzyFade < 0.999) ctx.globalAlpha *= dizzyFade;
-    var as = armSpecFor(pal.id);
-    var shX = as.shX;
-    var sy = seatY - as.shYOff + lieS * 10;
-    var ls = { x: seatX - shX, y: sy };
-    var rs = { x: seatX + shX, y: sy };
+    var bs = bodyShouldersFor(seatX, seatY, head, state, pal.id);
+    var ls = bs.ls, rs = bs.rs;
     var lPos = state.leftPaw || LEFT_PAW_REST;
     var rPos = state.rightPaw || RIGHT_PAW_REST;
     var lActive = state.leftPawActive || holdingGamepad || Math.hypot(lPos.x - LEFT_PAW_REST.x, lPos.y - LEFT_PAW_REST.y) > 5;
     var rActive = state.rightPawActive || holdingGamepad || Math.hypot(rPos.x - RIGHT_PAW_REST.x, rPos.y - RIGHT_PAW_REST.y) > 5;
 
-    var lTip = lActive ? lPos : { x: seatX - as.idleX, y: seatY + 1 + lieS * 6 };
-    var rTip = rActive ? rPos : { x: seatX + as.idleX, y: seatY + 1 + lieS * 6 };
-    var lMid = { x: (ls.x + lTip.x) * 0.5 - as.flare, y: (ls.y + lTip.y) * 0.5 - (lActive ? 7 : 0) };
-    var rMid = { x: (rs.x + rTip.x) * 0.5 + as.flare, y: (rs.y + rTip.y) * 0.5 - (rActive ? 7 : 0) };
-    drawPlushArm(ctx, ls, lMid, lTip, as.w0, as.w1, pal, outlineOnly);
-    drawPlushArm(ctx, rs, rMid, rTip, as.w0, as.w1, pal, outlineOnly);
+    var idleBotY = Math.max(Math.max(ls.y, rs.y) + 12, seatY + 1 + lieS * 6);
+    var lTip = lActive ? lPos : { x: seatX - bs.idleX, y: idleBotY };
+    var rTip = rActive ? rPos : { x: seatX + bs.idleX, y: idleBotY };
+    var lMid = { x: (ls.x + lTip.x) * 0.5 - bs.flare, y: (ls.y + lTip.y) * 0.5 - (lActive ? 7 : 0) };
+    var rMid = { x: (rs.x + rTip.x) * 0.5 + bs.flare, y: (rs.y + rTip.y) * 0.5 - (rActive ? 7 : 0) };
+    drawPlushArm(ctx, ls, lMid, lTip, bs.w0, bs.w1, pal, outlineOnly);
+    drawPlushArm(ctx, rs, rMid, rTip, bs.w0, bs.w1, pal, outlineOnly);
     ctx.restore();
   }
 
@@ -2290,11 +2314,10 @@
   function drawCoverEyesPaws(ctx, seatX, seatY, head, state, pal, coverP) {
     if (coverP < 0.01) return;
     var s = coverP * coverP * (3 - 2 * coverP);
-    var as = armSpecFor(pal.id);
-    var ls = { x: seatX - as.shX, y: seatY - as.shYOff };
-    var rs = { x: seatX + as.shX, y: seatY - as.shYOff };
-    var lRest = { x: seatX - as.idleX, y: seatY + 1 };
-    var rRest = { x: seatX + as.idleX, y: seatY + 1 };
+    var bs = bodyShouldersFor(seatX, seatY, head, state, pal.id);
+    var ls = bs.ls, rs = bs.rs;
+    var lRest = { x: seatX - bs.idleX, y: seatY + 1 };
+    var rRest = { x: seatX + bs.idleX, y: seatY + 1 };
     var goals = coverEyeGoalsFor(pal.id);
     var lEye = { x: head.x + goals[0].x, y: head.y + goals[0].y };
     var rEye = { x: head.x + goals[1].x, y: head.y + goals[1].y };
@@ -2315,17 +2338,17 @@
     // Pass 1: White sticker outline
     drawTopAccessory(ctx, head, state, pal, true, yawRad, pitchRad, state.earFold || 0, (state.earTwitch || 0) * 0.045);
     drawSilhouette(ctx, seatX, seatY, head, state, pal, true);
-    if (coverP < 0.02) drawArms(ctx, seatX, seatY, state, pal, true, holdingGamepad);
+    if (coverP < 0.02) drawArms(ctx, seatX, seatY, head, state, pal, true, holdingGamepad);
 
     // Pass 2: Coral-fleece plush layers
     drawTopAccessory(ctx, head, state, pal, false, yawRad, pitchRad, state.earFold || 0, (state.earTwitch || 0) * 0.045);
     drawSilhouette(ctx, seatX, seatY, head, state, pal, false);
     if (coverP < 0.02) {
       if (holdingGamepad) {
-        drawArms(ctx, seatX, seatY, state, pal, false, true);
+        drawArms(ctx, seatX, seatY, head, state, pal, false, true);
         drawGamepad(ctx, seatX, state, pal.stick);
       } else {
-        drawArms(ctx, seatX, seatY, state, pal, false, false);
+        drawArms(ctx, seatX, seatY, head, state, pal, false, false);
       }
     }
     drawFace(ctx, head, state, pal, yawRad, pitchRad, forceStartle || 0);
