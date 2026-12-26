@@ -612,11 +612,13 @@ extension CatRenderer {
                                    blush: liveColor(0xFFA0A8, 0.85),
                                    iris: [liveColor(0x24201E), liveColor(0x12100F)])
         case "green-apple":
-            // Official STAYREAL plush green apple (mojo_09.jpg): vibrant apple green, emerald leaf, warm orange round blush.
-            return LiveMojoPalette(top: liveColor(0x92E23C), mid: liveColor(0x65BE1A), bottom: liveColor(0x3D880B),
-                                   leaf: [liveColor(0x52C242), liveColor(0x2B8D22), liveColor(0x185A12)],
-                                   blush: liveColor(0xFF9F5A, 0.80),
-                                   iris: [liveColor(0x24201E), liveColor(0x12100F)])
+            // Official STAYREAL plush Green Apple (Images #8-#10): vivid lime-apple green velvet,
+            // deep forest-emerald embroidered-vein leaf, chunky cocoa stem, bold round mustard-orange cheeks!
+            return LiveMojoPalette(top: liveColor(0x8EE82E), mid: liveColor(0x66C416), bottom: liveColor(0x3D9008),
+                                   leaf: [liveColor(0x34965A), liveColor(0x1F7442), liveColor(0x114B28)],
+                                   blush: liveColor(0xF0A414, 0.96),
+                                   iris: [liveColor(0x1E1C1E), liveColor(0x0B0A0C)],
+                                   stem: [liveColor(0x845638), liveColor(0x5E3820), liveColor(0x3C2010)])
         case "sweet-peach":
             // Official STAYREAL plush sweet peach (mojo_01.jpg): baby pink plush ball, twin flat lime leaves, coral hatch blush.
             return LiveMojoPalette(top: liveColor(0xFFD6DA), mid: liveColor(0xF9B2BC), bottom: liveColor(0xDF8492),
@@ -1372,6 +1374,41 @@ extension CatRenderer {
         ctx.restoreGState()
     }
 
+    /// Soft cotton-stuffed plush apple cushion silhouette (STAYREAL Images #8-#10):
+    /// chubby wider-than-tall plush doll shape with ONLY a gentle ~3px fabric tuck under the stem (NOT a deep real-fruit cleft!).
+    private static func liveRealApplePath(topY: CGFloat, bottomY: CGFloat, w: CGFloat, lieS: CGFloat) -> CGPath {
+        let h = bottomY - topY
+        let dimpleY = topY + h * (0.034 - lieS * 0.012)
+        let cheekY = topY + h * (0.48 + lieS * 0.04)
+        let p = CGMutablePath()
+        // Gentle plush fabric tuck at top-center where the stem is sewn in
+        p.move(to: CGPoint(x: 0.0, y: dimpleY))
+        // Soft pillowy upper-right shoulder curving smoothly into chubby plush cheek
+        p.addCurve(to: CGPoint(x: w * 0.44, y: topY),
+                   control1: CGPoint(x: w * 0.15, y: dimpleY),
+                   control2: CGPoint(x: w * 0.28, y: topY))
+        p.addCurve(to: CGPoint(x: w * 1.01, y: cheekY),
+                   control1: CGPoint(x: w * 0.78, y: topY),
+                   control2: CGPoint(x: w * 1.02, y: topY + h * 0.22))
+        // Plump cotton-stuffed rounded bottom
+        p.addCurve(to: CGPoint(x: 0.0, y: bottomY),
+                   control1: CGPoint(x: w * 1.00, y: topY + h * 0.78),
+                   control2: CGPoint(x: w * 0.56, y: bottomY + 1.0))
+        // Mirror left lower belly -> chubby left plush cheek
+        p.addCurve(to: CGPoint(x: -w * 1.01, y: cheekY),
+                   control1: CGPoint(x: -w * 0.56, y: bottomY + 1.0),
+                   control2: CGPoint(x: -w * 1.00, y: topY + h * 0.78))
+        // Soft pillowy upper-left shoulder back into the gentle plush stem tuck
+        p.addCurve(to: CGPoint(x: -w * 0.44, y: topY),
+                   control1: CGPoint(x: -w * 1.02, y: topY + h * 0.22),
+                   control2: CGPoint(x: -w * 0.78, y: topY))
+        p.addCurve(to: CGPoint(x: 0.0, y: dimpleY),
+                   control1: CGPoint(x: -w * 0.28, y: topY),
+                   control2: CGPoint(x: -w * 0.15, y: dimpleY))
+        p.closeSubpath()
+        return p
+    }
+
     /// Official STAYREAL plush electric bass guitar body (Images #3-#5): tall plump left P-Bass horn,
     /// shorter rounded right cutaway horn, soft ergonomic waist, and chunky rounded lower bout!
     private static func liveBassBodyPath(topY: CGFloat, bottomY: CGFloat, w: CGFloat, lieS: CGFloat) -> CGPath {
@@ -1788,8 +1825,10 @@ extension CatRenderer {
         let baseH: CGFloat
         let topDrop: CGFloat
         switch id {
-        case "red-apple", "green-apple":
+        case "red-apple":
             baseW = 51.5; baseH = 92.0; topDrop = 46.5
+        case "green-apple":
+            baseW = 55.5; baseH = 92.0; topDrop = 46.0
         case "sweet-peach":
             baseW = 53.0; baseH = 90.0; topDrop = 45.5
         case "shy-strawberry":
@@ -1861,8 +1900,11 @@ extension CatRenderer {
 
         let path: CGPath
         switch id {
-        case "red-apple", "green-apple":
+        case "red-apple":
             path = liveApplePath(topY: topY, bottomY: botY, w: w, lieS: lieS, dimple: 5.5)
+        case "green-apple":
+            // Official STAYREAL Green Apple (Images #8-#10): smooth plump real apple silhouette with concave top stem dimple & zero sharp side corners!
+            path = liveRealApplePath(topY: topY, bottomY: botY, w: w, lieS: lieS)
         case "sweet-peach":
             path = liveApplePath(topY: topY, bottomY: botY, w: w, lieS: lieS, dimple: 3.5)
         case "shy-strawberry":
@@ -1905,7 +1947,25 @@ extension CatRenderer {
             } else {
                 liveVelvet(in: ctx, path: path, pal: pal, shadow: false,
                            surfaceOffset: surfOffset, surfaceScaleX: surfScaleX, surfaceScaleY: surfScaleY)
-                if id == "shy-strawberry" {
+                if id == "green-apple" {
+                    // Subtle plush fabric center seam running down from the sewn stem (official STAYREAL Image #10!)
+                    ctx.saveGState()
+                    ctx.addPath(path); ctx.clip()
+                    let sx0 = surfOffset.x * 0.45
+                    let dimpleY = topY + (botY - topY) * 0.034
+                    ctx.setStrokeColor(liveColor(0x2E7404, 0.22))
+                    ctx.setLineWidth(1.4)
+                    ctx.setLineCap(.round)
+                    ctx.move(to: CGPoint(x: sx0, y: dimpleY))
+                    ctx.addLine(to: CGPoint(x: sx0, y: topY + (botY - topY) * 0.34))
+                    ctx.strokePath()
+                    ctx.setStrokeColor(liveColor(0xC6F878, 0.22))
+                    ctx.setLineWidth(1.0)
+                    ctx.move(to: CGPoint(x: sx0 + 1.4, y: dimpleY + 1.0))
+                    ctx.addLine(to: CGPoint(x: sx0 + 1.4, y: topY + (botY - topY) * 0.32))
+                    ctx.strokePath()
+                    ctx.restoreGState()
+                } else if id == "shy-strawberry" {
                     drawLiveStrawberrySeeds(in: ctx, path: path, topY: topY, bottomY: botY, w: w, surfOffset: surfOffset)
                 } else if id == "banana-bro" {
                     // Dark-brown plush left tip cap + soft curved banana ridge seam clipped cleanly inside banana body
@@ -2136,8 +2196,92 @@ extension CatRenderer {
         let musicBounce = sin(physics.musicPhase * 2.0) * 0.14 * max(0, min(1, physics.musicIntensity))
         let squashLag = (1.0 - physics.bodySquash.value) * 0.60
 
-        // ---- Red Apple & Green Apple: visible plump curved brown stem (leaning slightly left) + ONE big plush emerald leaf right ----
-        if id == "red-apple" || id == "green-apple" {
+        // ---- Green Apple (1:1 STAYREAL Images #8-#10): tall chunky curved cocoa stem rising out of the concave apple dimple +
+        //      BIG plush forest-emerald leaf resting atop the upper-right shoulder with embroidered branching V-veins! ----
+        if id == "green-apple" {
+            let crownY: CGFloat = (-42.0 + scruff * 4.0) + lieS * 10.5
+            let base = projectHead3D(x: -1.5, y: crownY, z: -1.0, yawRad: yawRad, pitchRad: pitchRad).pt
+            let leafBase = projectHead3D(x: 4.5, y: crownY - 4.5, z: -0.5, yawRad: yawRad, pitchRad: pitchRad).pt
+            let sway = sin(physics.time * 2.55) * 0.08 + sin(physics.time * 4.9 + 0.5) * 0.02
+            let stemRot = -0.09 + twitch * 1.3 + sway * 0.40 + musicBounce * 0.35
+            let leafRot = 1.44 + foldOut * 0.24 + squashLag * 0.40 - twitch * 3.4 + sway + musicBounce
+            let leafLen: CGFloat = 65.0 * liftScale, leafHW: CGFloat = 25.2 * liftScale
+            // Plump soft stuffed cocoa-brown plush stem tube matching the big plush leaf (STAYREAL Image #8 & #10!)
+            let stemPath = CGMutablePath()
+            stemPath.move(to: CGPoint(x: -6.2 * liftScale, y: 6.0))
+            stemPath.addCurve(to: CGPoint(x: -6.4 * liftScale, y: -25.0 * liftScale),
+                              control1: CGPoint(x: -6.5 * liftScale, y: -5.0 * liftScale),
+                              control2: CGPoint(x: -7.6 * liftScale, y: -16.0 * liftScale))
+            stemPath.addCurve(to: CGPoint(x: 6.0 * liftScale, y: -24.2 * liftScale),
+                              control1: CGPoint(x: -3.6 * liftScale, y: -29.8 * liftScale),
+                              control2: CGPoint(x: 3.6 * liftScale, y: -29.2 * liftScale))
+            stemPath.addCurve(to: CGPoint(x: 5.8 * liftScale, y: 6.0),
+                              control1: CGPoint(x: 5.4 * liftScale, y: -14.0 * liftScale),
+                              control2: CGPoint(x: 5.5 * liftScale, y: -4.0 * liftScale))
+            stemPath.closeSubpath()
+            let leafPath = livePlushOvalLeafPath(len: leafLen, hw: leafHW)
+
+            if outlineOnly {
+                guard whiteOutlineEnabled() else { return }
+                ctx.saveGState()
+                ctx.setStrokeColor(blackOutlineColor.cgColor)
+                ctx.setLineWidth(blackOutlineWidth * 2.0)
+                ctx.setLineJoin(.round)
+                ctx.saveGState()
+                ctx.translateBy(x: center.x + base.x, y: center.y + base.y)
+                ctx.rotate(by: stemRot)
+                ctx.addPath(stemPath); ctx.strokePath()
+                ctx.restoreGState()
+                ctx.saveGState()
+                ctx.translateBy(x: center.x + leafBase.x, y: center.y + leafBase.y)
+                ctx.rotate(by: leafRot)
+                ctx.addPath(leafPath); ctx.strokePath()
+                ctx.restoreGState()
+                ctx.restoreGState()
+                return
+            }
+            ctx.saveGState()
+            ctx.translateBy(x: center.x + base.x, y: center.y + base.y)
+            ctx.rotate(by: stemRot)
+            drawPlushStem(in: ctx, path: stemPath, pal: pal)
+            ctx.restoreGState()
+
+            ctx.saveGState()
+            ctx.translateBy(x: center.x + leafBase.x, y: center.y + leafBase.y)
+            ctx.rotate(by: leafRot)
+            drawThickPlushLeaf(in: ctx, path: leafPath, len: leafLen, hw: leafHW, pal: pal, drawCrease: false, dropShadow: true)
+            // Signature embroidered dark forest-green central vein + 2 pairs of branching V-veins (STAYREAL Images #8 & #10!)
+            ctx.saveGState()
+            ctx.addPath(leafPath); ctx.clip()
+            ctx.setLineCap(.round)
+            // Soft debossed shadow highlight under veins
+            let drawVeins: (CGColor, CGFloat, CGFloat) -> Void = { col, lw, dy in
+                ctx.setStrokeColor(col)
+                ctx.setLineWidth(lw)
+                // Central midrib vein
+                ctx.move(to: CGPoint(x: 0, y: -leafLen * 0.16 + dy))
+                ctx.addLine(to: CGPoint(x: 0, y: -leafLen * 0.78 + dy))
+                // Pair 1 (lower branching V-veins)
+                ctx.move(to: CGPoint(x: -1.8, y: -leafLen * 0.34 + dy))
+                ctx.addLine(to: CGPoint(x: -leafHW * 0.56, y: -leafLen * 0.50 + dy))
+                ctx.move(to: CGPoint(x: 1.8, y: -leafLen * 0.34 + dy))
+                ctx.addLine(to: CGPoint(x: leafHW * 0.56, y: -leafLen * 0.50 + dy))
+                // Pair 2 (upper branching V-veins)
+                ctx.move(to: CGPoint(x: -1.6, y: -leafLen * 0.54 + dy))
+                ctx.addLine(to: CGPoint(x: -leafHW * 0.48, y: -leafLen * 0.69 + dy))
+                ctx.move(to: CGPoint(x: 1.6, y: -leafLen * 0.54 + dy))
+                ctx.addLine(to: CGPoint(x: leafHW * 0.48, y: -leafLen * 0.69 + dy))
+                ctx.strokePath()
+            }
+            drawVeins(liveColor(0x52B87A, 0.32), 3.4, 1.0)
+            drawVeins(liveColor(0x0D4020, 0.88), 2.1, 0.0)
+            ctx.restoreGState()
+            ctx.restoreGState()
+            return
+        }
+
+        // ---- Red Apple: visible plump curved brown stem (leaning slightly left) + ONE big plush emerald leaf right ----
+        if id == "red-apple" {
             let crownY: CGFloat = (-44.5 + scruff * 4.0) + lieS * 10.5
             let base = projectHead3D(x: 0.0, y: crownY, z: -1.0, yawRad: yawRad, pitchRad: pitchRad).pt
             let sway = sin(physics.time * 2.55) * 0.08 + sin(physics.time * 4.9 + 0.5) * 0.02
@@ -3028,6 +3172,8 @@ extension CatRenderer {
             return (CGPoint(x: -11.5, y: 0.0), CGPoint(x: 11.5, y: 0.0))
         case "watermelon-bro":
             return (CGPoint(x: -12.5, y: -11.5), CGPoint(x: 12.5, y: -11.5))
+        case "green-apple":
+            return (CGPoint(x: -11.5, y: -4.5), CGPoint(x: 11.5, y: -4.5))
         default:
             return (CGPoint(x: -13.5, y: -13.5), CGPoint(x: 13.5, y: -13.5))
         }
@@ -3074,6 +3220,7 @@ extension CatRenderer {
         case "acoustic-guitar": faceY = 10.2; faceScale = 0.87
         case "bass-bro": faceY = -1.2; faceScale = 0.90
         case "golden-shrimp": faceY = -1.5; faceScale = 0.83
+        case "green-apple": faceY = -1.5; faceScale = 0.98
         case "pure-bunny": faceY = -7.5; faceScale = 0.98
         default: faceY = -5.5; faceScale = 1.0
         }
@@ -3142,9 +3289,23 @@ extension CatRenderer {
                     ctx.strokePath()
                 }
             }
-        } else if id == "green-apple" || isChili || isBunny {
-            // Bold round plush cheek ovals (`mojo_09.jpg` Green Apple orange, `mojo_12.jpg` Chili pink, `ref_0_00.jpg` Bunny rosy pink)
-            let bx: CGFloat = isBunny ? 26.0 : (isChili ? 24.5 : 23.0)
+        } else if id == "green-apple" {
+            // Official STAYREAL Green Apple (Images #8-#10): bold round golden-mustard embroidered cheek circles!
+            let bx: CGFloat = 29.0
+            let bw: CGFloat = 11.2, bh: CGFloat = 11.6
+            for side in [-1.0, 1.0] as [CGFloat] {
+                let r = CGRect(x: side * bx - bw * 0.5, y: 4.5, width: bw, height: bh)
+                ctx.setFillColor(liveColor(0xEE9E12, 0.96))
+                ctx.fillEllipse(in: r)
+                ctx.setFillColor(liveColor(0xFFD04A, 0.48))
+                ctx.fillEllipse(in: r.insetBy(dx: 2.2, dy: 2.4).offsetBy(dx: -0.6, dy: -0.8))
+                ctx.setStrokeColor(liveColor(0xBD7206, 0.72))
+                ctx.setLineWidth(1.0)
+                ctx.strokeEllipse(in: r)
+            }
+        } else if isChili || isBunny {
+            // Bold round plush cheek ovals (`mojo_12.jpg` Chili pink, `ref_0_00.jpg` Bunny rosy pink)
+            let bx: CGFloat = isBunny ? 26.0 : 24.5
             let bw: CGFloat = isChili ? 12.0 : 10.5
             let bh: CGFloat = isChili ? 9.0 : 7.0
             ctx.setFillColor(pal.blush)
@@ -3322,6 +3483,16 @@ extension CatRenderer {
             ctx.move(to: CGPoint(x: -13.8, y: my + 2.8))
             ctx.addLine(to: CGPoint(x: -10.8, y: my - 1.6))
             ctx.strokePath()
+        } else if id == "green-apple" {
+            // Official STAYREAL Green Apple (Images #8-#10): wide thick rounded black `v`-wave smile!
+            let lift: CGFloat = (happy ? 1.4 : 0.0) + (squint ? 1.0 : 0.0)
+            let my = mouthY - 1.5 - lift
+            ctx.setStrokeColor(liveMojoInkCG)
+            ctx.setLineWidth(4.1)
+            ctx.move(to: CGPoint(x: -11.5, y: my - 1.0))
+            ctx.addQuadCurve(to: CGPoint(x: 0.0, y: my + 4.4), control: CGPoint(x: -5.2, y: my - 0.6))
+            ctx.addQuadCurve(to: CGPoint(x: 11.5, y: my - 1.0), control: CGPoint(x: 5.2, y: my - 0.6))
+            ctx.strokePath()
         } else if isApple || isStrawberry {
             let lift: CGFloat = (happy ? 1.4 : 0.0) + (squint ? 1.0 : 0.0)
             ctx.setStrokeColor(liveMojoInkCG)
@@ -3366,9 +3537,10 @@ extension CatRenderer {
         let gazeX = max(-1.0, min(1.0, gaze.x)) * 2.4
         let gazeY = max(-1.0, min(1.0, gaze.y)) * 3.2
         let grow = (hunt * 0.20 + startle * 0.12)
-        let eyeSep: CGFloat = isBunny ? 16.5 : (isTwin ? 13.0 : (isBass ? 12.4 : (isShrimp ? 12.2 : 11.2)))
-        let whiteRX = (isGuitar ? 9.8 : (isBass ? 10.2 : (isShrimp ? 9.6 : (isTwin ? 9.6 : 8.8)))) + grow * 2.0
-        let whiteRY = (isGuitar ? 13.0 : (isBass ? 14.4 : (isShrimp ? 12.8 : (isTwin ? 11.8 : 13.8)))) + grow * 2.0
+        let isGreenApple = (id == "green-apple")
+        let eyeSep: CGFloat = isBunny ? 16.5 : (isTwin ? 13.0 : (isBass ? 12.4 : (isShrimp ? 12.2 : (isGreenApple ? 11.2 : 11.2))))
+        let whiteRX = (isGreenApple ? 10.5 : (isGuitar ? 9.8 : (isBass ? 10.2 : (isShrimp ? 9.6 : (isTwin ? 9.6 : 8.8))))) + grow * 2.0
+        let whiteRY = (isGreenApple ? 14.5 : (isGuitar ? 13.0 : (isBass ? 14.4 : (isShrimp ? 12.8 : (isTwin ? 11.8 : 13.8))))) + grow * 2.0
         let calmWinkRight = (isChili || isBass) && !starryExcited && !fierceGrin && startle < 0.25 && dizzy < 0.28 && !happy && !squint && !sleeping && !password && open > 0.25
 
         let closedArc: (CGFloat) -> Void = { x in
@@ -3473,7 +3645,7 @@ extension CatRenderer {
             ctx.saveGState()
             ctx.addPath(CGPath(ellipseIn: eye, transform: nil))
             ctx.clip()
-            let irisRX = ((isGuitar ? 7.4 : (isBass ? 7.2 : (isShrimp ? 6.8 : (isTwin ? 6.2 : 5.2)))) + grow * 2.2), irisRY = ((isGuitar ? 10.4 : (isBass ? 11.2 : (isShrimp ? 9.8 : (isTwin ? 7.8 : 8.8)))) + grow * 2.8)
+            let irisRX = ((isGreenApple ? 7.2 : (isGuitar ? 7.4 : (isBass ? 7.2 : (isShrimp ? 6.8 : (isTwin ? 6.2 : 5.2))))) + grow * 2.2), irisRY = ((isGreenApple ? 10.5 : (isGuitar ? 10.4 : (isBass ? 11.2 : (isShrimp ? 9.8 : (isTwin ? 7.8 : 8.8))))) + grow * 2.8)
             let irisCX = x + gazeX, irisCY = -3.0 + gazeY
             let iris = CGRect(x: irisCX - irisRX, y: irisCY - irisRY, width: irisRX * 2, height: irisRY * 2)
             let irisCols: [CGColor] = starryExcited ? [liveColor(0x1D8DF2), liveColor(0x0857B8)] : [pal.iris[0], pal.iris[1]]
@@ -3707,6 +3879,13 @@ extension CatRenderer {
             let top = head.y - 44.0
             let bot = min(bottomY, head.y + 50.0)
             let raw = liveGoldenShrimpPath(topY: top, bottomY: bot, w: 56.0 - startle * 1.4, lieS: 0)
+            var tx = CGAffineTransform(translationX: head.x + (rumpX - head.x) * 0.20, y: 0)
+            return raw.copy(using: &tx) ?? raw
+        }
+        if id == "green-apple" {
+            let top = head.y - 44.0
+            let bot = min(bottomY, head.y + 52.0)
+            let raw = liveRealApplePath(topY: top, bottomY: bot, w: 54.5 - startle * 1.4, lieS: 0)
             var tx = CGAffineTransform(translationX: head.x + (rumpX - head.x) * 0.20, y: 0)
             return raw.copy(using: &tx) ?? raw
         }
