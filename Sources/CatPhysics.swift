@@ -500,7 +500,7 @@ final class CatSettings {
         let savedEye = d.string(forKey: "KuroCat.EyeTheme") ?? ""
         eyeTheme = EyeColorTheme.saved(savedEye)
         overrideSkinIris = d.object(forKey: "KuroCat.OverrideSkinIris") as? Bool ?? false
-        customSkin = d.string(forKey: "KuroCat.CustomSkin") ?? ""
+        customSkin = d.string(forKey: "KuroCat.CustomSkin") ?? "mojo:bubu-orange"
         customKeyboard = d.string(forKey: "KuroCat.CustomKeyboard") ?? ""
         customSkinsDirectory = d.string(forKey: SkinLibrary.customDirectoryKey) ?? ""
     }

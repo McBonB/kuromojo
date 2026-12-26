@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
-APP_NAME="KuroCat"
+APP_NAME="KuroMojo"
 APP_BUNDLE="$ROOT/${APP_NAME}.app"
 CONTENTS="$APP_BUNDLE/Contents"
 MACOS_DIR="$CONTENTS/MacOS"
@@ -115,9 +115,9 @@ fi
 sign_bundle() {
     local identity="$1"
     codesign --force --sign "$identity" "$FRAMEWORKS_DIR/MediaRemoteAdapter.framework"
-    codesign --force --sign "$identity" --identifier "com.chanke.kurocat.mediaremote-testclient" \
+    codesign --force --sign "$identity" --identifier "com.kuromojo.app.mediaremote-testclient" \
         "$MACOS_DIR/MediaRemoteAdapterTestClient"
-    codesign --force --sign "$identity" --identifier "com.chanke.kurocat" "$APP_BUNDLE"
+    codesign --force --sign "$identity" --identifier "com.kuromojo.app" "$APP_BUNDLE"
 }
 
 if [ -n "$SIGN_IDENTITY" ]; then
@@ -133,7 +133,7 @@ else
     fi
     sign_bundle -
 fi
-echo "==> Designated requirement (what macOS uses to recognise KuroCat across updates):"
+echo "==> Designated requirement (what macOS uses to recognise KuroMojo across updates):"
 codesign -d -r- "$APP_BUNDLE" 2>&1 | grep -i designated || true
 
 echo "==> Built successfully: $APP_BUNDLE"

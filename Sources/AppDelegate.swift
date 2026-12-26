@@ -884,7 +884,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = statusItem.button {
             button.image = makeMenuBarCatIcon()
-            button.toolTip = L("KuroCat 黑猫键盘桌宠", "KuroCat Desktop Pet", "KuroCat — питомец-котик")
+            button.toolTip = L("KuroMojo · STAYREAL MOJO 家族毛绒桌宠", "KuroMojo · MOJO Family Plush Pet", "KuroMojo — плюшевый питомец MOJO")
         }
         let menu = NSMenu()
         menu.delegate = self
@@ -918,7 +918,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(statusItem)
         } else {
             let summaryTitle = L(
-                "🟢 监听中 · 今日 \(engine.totalKeystrokesToday) 键 · KPM \(engine.currentKPM) · 摸猫 \(physics.totalPetSessions)",
+                "🟢 监听中 · 今日 \(engine.totalKeystrokesToday) 键 · KPM \(engine.currentKPM) · 摸头 \(physics.totalPetSessions)",
                 "🟢 Active · Today \(engine.totalKeystrokesToday) · KPM \(engine.currentKPM) · Pets \(physics.totalPetSessions)",
                 "🟢 Активно · Сегодня \(engine.totalKeystrokesToday) · KPM \(engine.currentKPM) · Погладили \(physics.totalPetSessions)"
             )
@@ -934,58 +934,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         visItem.target = self
         menu.addItem(visItem)
 
-        // 3. Cat Skin submenu (4 built-in + imported + Import / Open Skins Folder / Workshop)
-        let coatMenu = NSMenu()
+        // 3. MOJO Dolls top-level menu (8 approved 1:1 plush dolls directly at level 1 + imported custom skins)
+        let dollMenu = NSMenu()
         let library = SkinLibrary.shared
-        let customActive = library.skin(id: settings.customSkin) != nil
-        let mojoActive = settings.customSkin.hasPrefix("mojo:")
-        for coat in CatCoatTheme.allCases {
-            let coatTitle = coat.localizedName
-            let item = NSMenuItem(title: coatTitle, action: #selector(selectCoatTheme(_:)), keyEquivalent: "")
-            item.target = self
-            item.representedObject = coat.rawValue
-            item.state = !customActive && !mojoActive && settings.coatTheme == coat ? .on : .off
-            coatMenu.addItem(item)
-        }
-        coatMenu.addItem(.separator())
-        // MOJO FAMILY — 8 user-approved 1:1 plush dolls (SkinSpec.builtInMojo, persisted as customSkin = "mojo:<id>").
-        let mojoMenu = NSMenu()
         for info in SkinSpec.approvedMojoMenuRoster {
             let title = settings.appLanguage == .zh ? info.nameZh : info.nameEn
             let item = NSMenuItem(title: title, action: #selector(selectMojoSkin(_:)), keyEquivalent: "")
             item.target = self
             item.representedObject = info.id
             item.state = settings.customSkin == "mojo:\(info.id)" ? .on : .off
-            mojoMenu.addItem(item)
+            dollMenu.addItem(item)
         }
-        let mojoParent = NSMenuItem(title: tr("MOJO 玩偶家族 (8)", "MOJO Family (8)", "Семейство MOJO (8)"), action: nil, keyEquivalent: "")
-        mojoParent.submenu = mojoMenu
-        coatMenu.addItem(mojoParent)
         if !library.skins.isEmpty {
-            coatMenu.addItem(.separator())
+            dollMenu.addItem(.separator())
             for skin in library.skins {
                 let item = NSMenuItem(title: library.displayName(for: skin), action: #selector(selectCustomSkin(_:)), keyEquivalent: "")
                 item.target = self
                 item.representedObject = skin.id
                 item.state = settings.customSkin == skin.id ? .on : .off
                 if !skin.author.isEmpty { item.toolTip = tr("作者：\(skin.author)", "Author: \(skin.author)", "Автор: \(skin.author)") }
-                coatMenu.addItem(item)
+                dollMenu.addItem(item)
             }
         }
-        coatMenu.addItem(.separator())
+        dollMenu.addItem(.separator())
         let importItem = NSMenuItem(title: tr("导入皮肤…", "Import Skin…", "Импорт скина…"), action: #selector(promptImportSkinFiles), keyEquivalent: "")
         importItem.target = self
-        coatMenu.addItem(importItem)
+        dollMenu.addItem(importItem)
         let openDirItem = NSMenuItem(title: tr("打开皮肤目录", "Open Skins Folder", "Открыть папку скинов"), action: #selector(openSkinsFolder), keyEquivalent: "")
         openDirItem.target = self
-        coatMenu.addItem(openDirItem)
-        let workshopItem = NSMenuItem(title: tr("打开皮肤工坊…", "Open Skin Workshop…", "Открыть мастерскую скинов…"), action: #selector(openSkinWorkshop), keyEquivalent: "")
-        workshopItem.target = self
-        coatMenu.addItem(workshopItem)
+        dollMenu.addItem(openDirItem)
 
-        let coatParent = NSMenuItem(title: tr("猫咪皮肤 🐱", "Cat Skin 🐱", "Скин кота 🐱"), action: nil, keyEquivalent: "")
-        coatParent.submenu = coatMenu
-        menu.addItem(coatParent)
+        let dollParent = NSMenuItem(title: tr("MOJO 玩偶 🥕", "MOJO Dolls 🥕", "Куклы MOJO 🥕"), action: nil, keyEquivalent: "")
+        dollParent.submenu = dollMenu
+        menu.addItem(dollParent)
 
         // 4. Plugins (.kuroplugin v1) submenu
         let pluginMenu = NSMenu()
@@ -1078,8 +1059,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         menu.addItem(.separator())
 
-        // 8. Quit KuroCat
-        let quitItem = NSMenuItem(title: tr("退出 KuroCat", "Quit KuroCat", "Выйти из KuroCat"), action: #selector(quitApp), keyEquivalent: "q")
+        // 8. Quit KuroMojo
+        let quitItem = NSMenuItem(title: tr("退出 KuroMojo", "Quit KuroMojo", "Выйти из KuroMojo"), action: #selector(quitApp), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
 
@@ -1365,10 +1346,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let alert = NSAlert()
             alert.messageText = L("已授权，键盘监听启动失败", "Permission granted, but keyboard monitoring failed to start", "Доступ выдан, но отслеживание клавиатуры не запустилось")
             alert.informativeText = L(
-                "请重启 KuroCat，让系统重新建立键盘监听。\n当前程序位置：\(Bundle.main.bundlePath)",
-                "Restart KuroCat so macOS can set up keyboard monitoring again.\nApp location: \(Bundle.main.bundlePath)",
-                "Перезапустите KuroCat, чтобы macOS заново включила отслеживание клавиатуры.\nРасположение приложения: \(Bundle.main.bundlePath)")
-            alert.addButton(withTitle: L("重启 KuroCat", "Restart KuroCat", "Перезапустить KuroCat"))
+                "请重启 KuroMojo，让系统重新建立键盘监听。\n当前程序位置：\(Bundle.main.bundlePath)",
+                "Restart KuroMojo so macOS can set up keyboard monitoring again.\nApp location: \(Bundle.main.bundlePath)",
+                "Перезапустите KuroMojo, чтобы macOS заново включила отслеживание клавиатуры.\nРасположение приложения: \(Bundle.main.bundlePath)")
+            alert.addButton(withTitle: L("重启 KuroMojo", "Restart KuroMojo", "Перезапустить KuroMojo"))
             alert.addButton(withTitle: L("打开输入监控", "Open Input Monitoring", "Открыть «Мониторинг ввода»"))
             alert.addButton(withTitle: L("取消", "Cancel", "Отмена"))
             let response = runModalAlert(alert)
@@ -1384,9 +1365,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func updateStatusItemToolTip() {
         guard let button = statusItem?.button else { return }
         if isPetVisible {
-            button.toolTip = L("KuroCat 黑猫键盘桌宠", "KuroCat Desktop Pet", "KuroCat — питомец-котик")
+            button.toolTip = L("KuroMojo · STAYREAL MOJO 家族毛绒桌宠", "KuroMojo · MOJO Family Plush Pet", "KuroMojo — плюшевый питомец MOJO")
         } else {
-            button.toolTip = L("KuroCat 黑猫键盘桌宠（已隐藏 · 点击菜单「显示桌宠」唤回）", "KuroCat (Hidden — Click to Show Pet)", "KuroCat (скрыт — выберите «Показать питомца» в меню)")
+            button.toolTip = L("KuroMojo（已隐藏 · 点击菜单「显示桌宠」唤回）", "KuroMojo (Hidden — Click to Show Pet)", "KuroMojo (скрыт — выберите «Показать питомца» в меню)")
         }
     }
 
@@ -1498,7 +1479,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var launchAgentURL: URL {
         let dir = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/LaunchAgents", isDirectory: true)
-        return dir.appendingPathComponent("com.chanke.kurocat.plist")
+        return dir.appendingPathComponent("com.kuromojo.app.plist")
     }
 
     private func isAutoStartEnabled() -> Bool {
@@ -1514,7 +1495,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
                 let appPath = Bundle.main.bundlePath
                 let plist: [String: Any] = [
-                    "Label": "com.chanke.kurocat",
+                    "Label": "com.kuromojo.app",
                     "ProgramArguments": ["/usr/bin/open", "-a", appPath],
                     "RunAtLoad": true,
                     "KeepAlive": false
@@ -1619,7 +1600,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // MARK: - Imported skins
 
     private static let skinWorkshopURLString = "https://workshop.kurocat.cc/"
-    private static let websiteURLString = "https://kurocat.cc"
+    private static let websiteURLString = "https://mcbonb.github.io/kuromojo/"
 
     func application(_ application: NSApplication, open urls: [URL]) {
         guard !urls.isEmpty else { return }
@@ -1783,7 +1764,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func openGitHubRepo() {
-        if let url = URL(string: "https://github.com/chanke17/KuroCat") {
+        if let url = URL(string: "https://github.com/McBonB/kuromojo") {
             NSWorkspace.shared.open(url)
         }
     }
@@ -1984,7 +1965,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // * If GitHub is unreachable, the mirror may still announce a new version, but then the app only
     //   opens the download page. It never asks for an administrator password.
 
-    private static let updatePageURLString = "https://github.com/chanke17/KuroCat/releases/latest"
+    private static let updatePageURLString = "https://github.com/McBonB/kuromojo/releases"
     private static let updateMirrorPageURLString = "https://kurocat.cc/download/"
     private static let updateMirrorVersionJSONURLString = "https://kurocat.cc/download/download-manifest.json"
     private static let githubLatestReleaseAPIURLString = "https://api.github.com/repos/chanke17/KuroCat/releases/latest"
@@ -2381,7 +2362,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             "You are running KuroMojo, an unofficial fork of KuroCat with the built-in MOJO plush family.\n\nTo avoid silently overwriting this build (and losing MOJO) with the upstream chanke17/KuroCat package, in-app self-install is disabled. You can open the upstream release page to see the latest KuroCat, or follow the KuroMojo project for updates.",
             "Вы запускаете KuroMojo — неофициальный форк KuroCat со встроенной серией MOJO.\n\nЧтобы случайно не перезаписать эту сборку пакетом upstream chanke17/KuroCat, автоустановка обновлений отключена. Можно открыть страницу релизов upstream или следить за проектом KuroMojo.")
         alert.addButton(withTitle: L("好", "OK", "ОК"))
-        alert.addButton(withTitle: L("查看上游 KuroCat", "View Upstream KuroCat", "Открыть upstream KuroCat"))
+        alert.addButton(withTitle: L("打开 KuroMojo 发布页", "Open KuroMojo Releases", "Открыть релизы KuroMojo"))
         if runModalAlert(alert) == .alertSecondButtonReturn, let url = URL(string: AppDelegate.updatePageURLString) {
             NSWorkspace.shared.open(url)
         }
@@ -2889,7 +2870,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         runModalAlert(alert)
     }
 
-    // MARK: - Crisp Vector Menu Bar Cat Silhouette Icon
+    // MARK: - Crisp Vector Menu Bar Bubu Silhouette Icon
 
     private func makeMenuBarCatIcon() -> NSImage {
         let size = NSSize(width: 18, height: 18)
@@ -2897,21 +2878,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
             ctx.setFillColor(NSColor.black.cgColor)
 
-            // Cute cat head silhouette with ears
-            let path = CGMutablePath()
-            path.move(to: CGPoint(x: 3.0, y: 8.5))
-            path.addLine(to: CGPoint(x: 3.5, y: 2.5))
-            path.addLine(to: CGPoint(x: 7.2, y: 6.0))
-            path.addQuadCurve(to: CGPoint(x: 10.8, y: 6.0), control: CGPoint(x: 9.0, y: 5.5))
-            path.addLine(to: CGPoint(x: 14.5, y: 2.5))
-            path.addLine(to: CGPoint(x: 15.0, y: 8.5))
-            path.addCurve(to: CGPoint(x: 9.0, y: 15.5), control1: CGPoint(x: 16.0, y: 12.8), control2: CGPoint(x: 13.0, y: 15.5))
-            path.addCurve(to: CGPoint(x: 3.0, y: 8.5), control1: CGPoint(x: 5.0, y: 15.5), control2: CGPoint(x: 2.0, y: 12.8))
-            path.closeSubpath()
+            // 1. Three cute fanned plush radish leaves on top of Bubu's crown
+            func addLeaf(tx: CGFloat, ty: CGFloat, rot: CGFloat, rx: CGFloat, ry: CGFloat) {
+                var m = CGAffineTransform(translationX: tx, y: ty)
+                m = m.rotated(by: rot)
+                let p = CGPath(ellipseIn: CGRect(x: -rx, y: -ry * 2.0, width: rx * 2.0, height: ry * 2.0), transform: &m)
+                ctx.addPath(p)
+                ctx.fillPath()
+            }
+            addLeaf(tx: 7.4, ty: 6.7, rot: -0.52, rx: 1.55, ry: 2.35)
+            addLeaf(tx: 9.0, ty: 6.5, rot: 0.0,   rx: 1.75, ry: 2.75)
+            addLeaf(tx: 10.7, ty: 6.7, rot: 0.50, rx: 1.65, ry: 2.45)
 
-            // Punch out cute cat eyes
-            path.addEllipse(in: CGRect(x: 5.4, y: 8.8, width: 2.4, height: 2.2))
-            path.addEllipse(in: CGRect(x: 10.2, y: 8.8, width: 2.4, height: 2.2))
+            // 2. Plump round Bubu plush head with two crisp vertical oval eye cutouts
+            let path = CGMutablePath()
+            path.addEllipse(in: CGRect(x: 2.8, y: 6.0, width: 12.4, height: 10.5))
+            path.addEllipse(in: CGRect(x: 6.1, y: 9.2, width: 2.2, height: 3.4))
+            path.addEllipse(in: CGRect(x: 9.7, y: 9.2, width: 2.2, height: 3.4))
 
             ctx.addPath(path)
             ctx.fillPath(using: .evenOdd)
@@ -2940,7 +2923,7 @@ private final class UpdatePromptWindowController: NSWindowController, NSWindowDe
             backing: .buffered,
             defer: false
         )
-        win.title = L("KuroCat 更新提醒", "KuroCat Update", "Обновление KuroCat")
+        win.title = L("KuroMojo 更新提醒", "KuroMojo Update", "Обновление KuroMojo")
         win.isReleasedWhenClosed = false
         super.init(window: win)
         win.delegate = self

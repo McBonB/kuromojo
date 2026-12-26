@@ -2100,7 +2100,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         guard let win = window else { return }
         clearControlRefs()
         let s = CatSettings.shared
-        win.title = tr("KuroCat 设置", "KuroCat Settings", "Настройки KuroCat")
+        win.title = tr("KuroMojo 设置", "KuroMojo Settings", "Настройки KuroMojo")
         win.backgroundColor = KuroUITheme.windowBg
 
         let winW: CGFloat = 520
@@ -2119,7 +2119,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         let ver = AppDelegate.currentVersion
 
         // MARK: Minimal Typographic Header
-        let titleLbl = NSTextField(labelWithString: tr("KuroCat 设置", "KuroCat Settings", "Настройки KuroCat"))
+        let titleLbl = NSTextField(labelWithString: tr("KuroMojo 设置", "KuroMojo Settings", "Настройки KuroMojo"))
         titleLbl.font = .systemFont(ofSize: 17, weight: .semibold)
         titleLbl.textColor = KuroUITheme.ink
         titleLbl.frame = NSRect(x: padX, y: 10, width: 260, height: 22)
@@ -2150,7 +2150,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         tabBar.titles = [
             tr("外观与声音", "Appearance & Sound", "Вид и звук"),
             tr("互动与系统", "Interaction & System", "Поведение и система"),
-            tr("赞赏作者", "Support Author", "Поддержать")
+            tr("关于与致谢", "About & Credits", "О проекте")
         ]
         tabBar.selectedIndex = activeTab
         tabBar.onSelect = { [weak self] idx in
@@ -2206,17 +2206,10 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
             let batchW: CGFloat = customCount > 0 ? 104 : 88
             let delW: CGFloat = 52
             let popupW: CGFloat = hasCustomActive ? (360 - batchW - delW - 12) : (360 - batchW - 6)
-            card.addSubview(makeLabel(tr("猫咪皮肤", "Cat Skin", "Скин кота"), yPos: r0, rowH: rowH, width: 82))
+            card.addSubview(makeLabel(tr("MOJO 玩偶", "MOJO Doll", "Кукла MOJO"), yPos: r0, rowH: rowH, width: 82))
             let popup = NSPopUpButton(frame: NSRect(x: 104, y: r0 + 6.5, width: popupW, height: 24), pullsDown: false)
             skinIds = []
-            for coat in CatCoatTheme.allCases {
-                popup.addItem(withTitle: coat.localizedName)
-                skinIds.append("coat:\(coat.rawValue)")
-            }
-            // Built-in MOJO FAMILY (8 approved 1:1 plush dolls): listed like the 4 built-in coats — not deletable (no Delete button,
-            // not in SkinLibrary / batch manage), persisted as customSkin = "mojo:<id>".
-            popup.menu?.addItem(.separator())
-            skinIds.append("")
+            // Built-in MOJO FAMILY (8 approved 1:1 plush dolls) listed directly at the top!
             for info in SkinSpec.approvedMojoMenuRoster {
                 popup.addItem(withTitle: CatSettings.shared.appLanguage == .zh ? info.nameZh : info.nameEn)
                 skinIds.append("mojo:\(info.id)")
@@ -2232,8 +2225,8 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
             let activeToken = s.customSkin.hasPrefix("mojo:") ? s.customSkin : "custom:\(s.customSkin)"
             if !s.customSkin.isEmpty, let idx = skinIds.firstIndex(of: activeToken) {
                 popup.selectItem(at: idx)
-            } else if let idx = skinIds.firstIndex(of: "coat:\(s.coatTheme.rawValue)") {
-                popup.selectItem(at: idx)
+            } else if !skinIds.isEmpty {
+                popup.selectItem(at: 0)
             }
             popup.target = self
             popup.action = #selector(onSkinSelected)
@@ -2751,57 +2744,43 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
             }
 
         } else {
-            // MARK: Tab 2 — Support Author (Warm, restrained native card with embedded WeChat Reward QR)
+            // MARK: Tab 2 — About & Non-Commercial Credits (KuroMojo Fan Fork)
             let cardH: CGFloat = 382
             let card = SettingsCardView(frame: NSRect(x: padX, y: cardY, width: cardW, height: cardH))
             root.addSubview(card)
 
-            let heading = NSTextField(labelWithString: tr("感谢喜欢 KuroCat 🐾", "Thank you for loving KuroCat 🐾", "Спасибо за любовь к KuroCat 🐾"))
+            let heading = NSTextField(labelWithString: tr("KuroMojo · HAVE A MOJO DAY 🥕", "KuroMojo · HAVE A MOJO DAY 🥕", "KuroMojo · HAVE A MOJO DAY 🥕"))
             heading.font = .systemFont(ofSize: 16, weight: .semibold)
             heading.textColor = KuroUITheme.ink
             heading.alignment = .center
-            heading.frame = NSRect(x: 20, y: 14, width: cardW - 40, height: 22)
+            heading.frame = NSRect(x: 20, y: 26, width: cardW - 40, height: 24)
             card.addSubview(heading)
 
             let note = NSTextField(wrappingLabelWithString: tr(
-                "KuroCat 完全免费开源、无广告、零隐私收集。如果这只小猫陪伴了你的日常工作、学习与直播，欢迎微信扫码请作者喝杯咖啡，助力持续维护更新 ☕",
-                "KuroCat is free, open-source, ad-free, and zero-telemetry. If this little cat keeps you company during work, study, or streams, scan with WeChat to buy the author a coffee ☕",
-                "KuroCat полностью бесплатен, с открытым исходным кодом и без телеметрии. Если котёнок радует вас во время работы или стримов, поддержите автора через WeChat ☕"
+                "KuroMojo 是基于开源项目 chanke17/KuroCat（MIT License）二次开发的免费非官方粉丝桌宠。\n\n内置 8 位 1:1 复刻珊瑚绒 STAYREAL MOJO 家族毛绒玩偶，支持实时 3D 机械键盘敲击、2.5D 扭头追视线、五月天蓝海荧光棒听歌应援与全套互动表情。\n\n• 严禁任何商业售卖、付费打包或盈利引流\n• 与 STAYREAL、相信音乐及五月天无任何官方关联或授权\n• 如权利方存在版权关切，请通过 GitHub Issues 联系，核实后立即删除",
+                "KuroMojo is a free, open-source, unofficial fan fork of chanke17/KuroCat (MIT License).\n\nFeatures 8 hand-crafted 1:1 coral-fleece STAYREAL MOJO FAMILY plush dolls with live 3D keyboard typing, 2.5D head/eye tracking, Mayday concert lightsticks, and full reactive expressions.\n\n• Strictly non-commercial — never sold or monetized\n• Unaffiliated with STAYREAL, B'in Music, or Mayday\n• Rights holders may contact via GitHub Issues for immediate removal",
+                "KuroMojo — бесплатный неофициальный форк chanke17/KuroCat (MIT License) с 8 плюшевыми персонажами серии MOJO FAMILY.\n\n• Строго некоммерческий открытый проект\n• Не связан официально со STAYREAL, B'in Music или Mayday"
             ))
-            note.font = .systemFont(ofSize: 11.5)
+            note.font = .systemFont(ofSize: 12)
             note.textColor = KuroUITheme.secondaryInk
-            note.alignment = .center
-            note.frame = NSRect(x: 28, y: 39, width: cardW - 56, height: 42)
+            note.alignment = .left
+            note.frame = NSRect(x: 28, y: 66, width: cardW - 56, height: 210)
             card.addSubview(note)
 
-            // Crisp pure-white rounded frame so QR stays 100% scannable even in macOS Dark Mode
-            let qrFrameW: CGFloat = 240
-            let qrFrameH: CGFloat = 258
-            let qrFrame = NSView(frame: NSRect(x: (cardW - qrFrameW) * 0.5, y: 86, width: qrFrameW, height: qrFrameH))
-            qrFrame.wantsLayer = true
-            qrFrame.layer?.backgroundColor = NSColor.white.cgColor
-            qrFrame.layer?.cornerRadius = 14
-            qrFrame.layer?.borderWidth = 1
-            qrFrame.layer?.borderColor = NSColor(srgbRed: 0.89, green: 0.89, blue: 0.91, alpha: 1).cgColor
-            qrFrame.layer?.masksToBounds = true
-            card.addSubview(qrFrame)
-
-            if let qrImg = RewardQrPng.image {
-                let imgView = NSImageView(frame: NSRect(x: 6, y: 5, width: qrFrameW - 12, height: qrFrameH - 10))
-                imgView.image = qrImg
-                imgView.imageScaling = .scaleProportionallyUpOrDown
-                qrFrame.addSubview(imgView)
-            }
+            let webBtn = makeBtn(tr("打开 KuroMojo 官网", "Open KuroMojo Website", "Сайт KuroMojo"), variant: .primary, action: #selector(onTapOpenWebsite), frame: NSRect(x: 84, y: 292, width: 150, height: 30), fontSize: 12)
+            card.addSubview(webBtn)
+            let ghBtn = makeBtn(tr("访问 GitHub 仓库 ⭐", "Open GitHub Repo ⭐", "GitHub ⭐"), variant: .secondary, action: #selector(onTapOpenGitHub), frame: NSRect(x: 246, y: 292, width: 150, height: 30), fontSize: 12)
+            card.addSubview(ghBtn)
 
             let caption = NSTextField(labelWithString: tr(
-                "打开微信扫一扫赞赏 · 也欢迎去 GitHub 点颗 ⭐ Star",
-                "Scan with WeChat · Stars on GitHub are also warmly appreciated ⭐",
-                "Сканируйте в WeChat · Будем рады звёздочке на GitHub ⭐"
+                "开源上游：github.com/chanke17/KuroCat · 分支：github.com/McBonB/kuromojo",
+                "Upstream: github.com/chanke17/KuroCat · Fork: github.com/McBonB/kuromojo",
+                "Upstream: github.com/chanke17/KuroCat · Fork: github.com/McBonB/kuromojo"
             ))
-            caption.font = .systemFont(ofSize: 11)
+            caption.font = .systemFont(ofSize: 10.5)
             caption.textColor = KuroUITheme.secondaryInk
             caption.alignment = .center
-            caption.frame = NSRect(x: 20, y: 352, width: cardW - 40, height: 18)
+            caption.frame = NSRect(x: 16, y: 344, width: cardW - 32, height: 18)
             card.addSubview(caption)
         }
 
