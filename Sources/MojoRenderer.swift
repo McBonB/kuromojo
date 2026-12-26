@@ -1144,18 +1144,24 @@ extension CatRenderer {
     }
 
     /// Official STAYREAL plush Banana Bro silhouette (Images #11-#13): sleek steeply-curved upright J-crescent!
-    /// Lower-left tapered tip curves gracefully down through a silky C2 circular belly up into a tall upright right neck.
+    /// Continuous organic C2 curve from the upright right neck all the way into the softly-rounded upward-left banana tail tip
+    /// (zero separate protruding tip stub — the cocoa-taupe plush tip is painted seamlessly clipped inside this contour!).
     private static func liveBananaPath(topY: CGFloat, bottomY: CGFloat, w: CGFloat, lieS: CGFloat) -> CGPath {
         let h = bottomY - topY
-        let leftTipTop = CGPoint(x: -w * 0.86, y: topY + h * (0.55 + lieS * 0.08))
-        let leftTipBot = CGPoint(x: -w * 0.88, y: topY + h * (0.67 + lieS * 0.06))
+        let tipApex = CGPoint(x: -w * 0.96, y: topY + h * (0.54 + lieS * 0.07))
+        let tipUpperSeam = CGPoint(x: -w * 0.78, y: topY + h * (0.535 + lieS * 0.07))
         let neckLeft = CGPoint(x: w * 0.36, y: topY + h * (0.08 + lieS * 0.08))
         let neckRight = CGPoint(x: w * 0.72, y: topY + h * (0.08 + lieS * 0.08))
+        let slimBot = bottomY - h * 0.065
+        let leftBelly = CGPoint(x: -w * 0.74, y: topY + h * (0.76 + lieS * 0.04))
         let p = CGMutablePath()
-        // Left tip upper edge -> smooth deep J-shaped concave inner curve sweeping steeply up to the tall right neck!
-        p.move(to: leftTipTop)
+        // Smooth rounded upward-left banana tip apex -> upper tip shoulder -> concave inner J-curve up to right neck
+        p.move(to: tipApex)
+        p.addCurve(to: tipUpperSeam,
+                   control1: CGPoint(x: -w * 0.92, y: topY + h * (0.485 + lieS * 0.072)),
+                   control2: CGPoint(x: -w * 0.85, y: topY + h * (0.505 + lieS * 0.071)))
         p.addCurve(to: CGPoint(x: w * 0.14, y: topY + h * (0.48 + lieS * 0.06)),
-                   control1: CGPoint(x: -w * 0.44, y: topY + h * (0.63 + lieS * 0.06)),
+                   control1: CGPoint(x: -w * 0.56, y: topY + h * (0.625 + lieS * 0.062)),
                    control2: CGPoint(x: -w * 0.04, y: topY + h * (0.60 + lieS * 0.06)))
         p.addCurve(to: neckLeft,
                    control1: CGPoint(x: w * 0.28, y: topY + h * (0.37 + lieS * 0.06)),
@@ -1163,28 +1169,28 @@ extension CatRenderer {
         // Across the top-right yellow neck seam (covered snugly by the wide cocoa-taupe plush crown stalk!)
         p.addQuadCurve(to: neckRight,
                        control: CGPoint(x: w * 0.54, y: topY + h * (0.05 + lieS * 0.08)))
-        // Plump tall convex right back sweeping seamlessly into a sleeker, gently slimmed circular banana bottom!
-        let slimBot = bottomY - h * 0.065
+        // Plump tall convex right back sweeping seamlessly into a sleek circular banana bottom
         p.addCurve(to: CGPoint(x: w * 0.74, y: topY + h * (0.50 + lieS * 0.04)),
                    control1: CGPoint(x: w * 0.84, y: topY + h * (0.24 + lieS * 0.06)),
                    control2: CGPoint(x: w * 0.84, y: topY + h * (0.37 + lieS * 0.05)))
         p.addCurve(to: CGPoint(x: -w * 0.04, y: slimBot),
                    control1: CGPoint(x: w * 0.62, y: topY + h * 0.79),
                    control2: CGPoint(x: w * 0.34, y: slimBot + 1.0))
-        // Smooth sleek lower-left belly sweeping cleanly up into the tapered left tip
-        p.addCurve(to: leftTipBot,
-                   control1: CGPoint(x: -w * 0.44, y: slimBot - 1.0),
-                   control2: CGPoint(x: -w * 0.76, y: topY + h * 0.81))
-        p.addQuadCurve(to: leftTipTop,
-                       control: CGPoint(x: -w * 0.93, y: (leftTipTop.y + leftTipBot.y) * 0.5))
+        // Smooth organic lower-left belly tapering continuously up-left right back into tipApex!
+        p.addCurve(to: leftBelly,
+                   control1: CGPoint(x: -w * 0.36, y: slimBot - 0.5),
+                   control2: CGPoint(x: -w * 0.58, y: topY + h * (0.87 + lieS * 0.02)))
+        p.addCurve(to: tipApex,
+                   control1: CGPoint(x: -w * 0.87, y: topY + h * (0.68 + lieS * 0.05)),
+                   control2: CGPoint(x: -w * 1.00, y: topY + h * (0.60 + lieS * 0.065)))
         p.closeSubpath()
         return p
     }
 
     /// Official STAYREAL Banana Bro embroidered surface details (Images #11 & #12):
-    /// TWO crisp raised tangerine-orange satin-stitched peel ridge lines (lower belly sweep + upper-right back curve)!
+    /// TWO crisp raised tangerine-orange satin-stitched peel ridge lines + seamlessly integrated cocoa-taupe plush tail tip!
     private static func drawLiveBananaDetails(in ctx: CGContext, path: CGPath, topY: CGFloat, bottomY: CGFloat,
-                                              w: CGFloat, surfOffset: CGPoint) {
+                                              w: CGFloat, lieS: CGFloat, pal: LiveMojoPalette, surfOffset: CGPoint) {
         let h = bottomY - topY
         let ox = surfOffset.x * 0.42
         let oy = surfOffset.y * 0.34
@@ -1206,21 +1212,55 @@ extension CatRenderer {
             ctx.addPath(rp); ctx.strokePath()
         }
 
-        // Ridge 1: long sweeping lower belly orange peel line from left tip across bottom to under right face (Images #11 & #12!)
+        // Ridge 1: long sweeping lower belly orange peel line from cocoa tail seam across bottom to under right face
         let lowerRidge = CGMutablePath()
-        lowerRidge.move(to: CGPoint(x: -w * 0.76 + ox, y: topY + h * 0.66 + oy))
+        lowerRidge.move(to: CGPoint(x: -w * 0.74 + ox, y: topY + h * (0.68 + lieS * 0.04) + oy))
         lowerRidge.addCurve(to: CGPoint(x: w * 0.28 + ox, y: topY + h * 0.78 + oy),
-                            control1: CGPoint(x: -w * 0.52 + ox, y: bottomY - h * 0.14 + oy),
-                            control2: CGPoint(x: -w * 0.04 + ox, y: bottomY - h * 0.11 + oy))
+                            control1: CGPoint(x: -w * 0.48 + ox, y: bottomY - h * 0.145 + oy),
+                            control2: CGPoint(x: -w * 0.04 + ox, y: bottomY - h * 0.115 + oy))
         drawRidge(lowerRidge)
 
-        // Ridge 2: upper-right neck peel ridge line sweeping along the upright right back edge (Images #11 & #12!)
+        // Ridge 2: upper-right neck peel ridge line sweeping along the upright right back edge
         let upperRidge = CGMutablePath()
         upperRidge.move(to: CGPoint(x: w * 0.56 + ox, y: topY + h * 0.16 + oy))
         upperRidge.addCurve(to: CGPoint(x: w * 0.64 + ox, y: topY + h * 0.48 + oy),
                             control1: CGPoint(x: w * 0.68 + ox, y: topY + h * 0.28 + oy),
                             control2: CGPoint(x: w * 0.70 + ox, y: topY + h * 0.39 + oy))
         drawRidge(upperRidge)
+
+        // Seamlessly integrated cocoa-taupe plush tail tip (clipped strictly inside the organic tapered banana contour!)
+        let seamTop = CGPoint(x: -w * 0.75, y: topY + h * (0.46 + lieS * 0.07))
+        let seamMid = CGPoint(x: -w * 0.79, y: topY + h * (0.59 + lieS * 0.06))
+        let seamBot = CGPoint(x: -w * 0.87, y: topY + h * (0.74 + lieS * 0.05))
+        let tipCap = CGMutablePath()
+        tipCap.move(to: seamTop)
+        tipCap.addQuadCurve(to: seamBot, control: seamMid)
+        tipCap.addLine(to: CGPoint(x: -w * 1.15, y: topY + h * 0.82))
+        tipCap.addLine(to: CGPoint(x: -w * 1.15, y: topY + h * 0.38))
+        tipCap.closeSubpath()
+
+        ctx.saveGState()
+        ctx.addPath(tipCap)
+        ctx.clip()
+        let tipRect = CGRect(x: -w * 1.04, y: topY + h * (0.46 + lieS * 0.06), width: w * 0.30, height: h * 0.28)
+        if let tg = CGGradient(colorsSpace: rgbColorSpace, colors: pal.stem as CFArray, locations: [0.0, 0.52, 1.0]) {
+            ctx.drawLinearGradient(tg,
+                                   start: CGPoint(x: tipRect.minX + tipRect.width * 0.20, y: tipRect.minY),
+                                   end: CGPoint(x: tipRect.maxX, y: tipRect.maxY),
+                                   options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+        }
+        drawPlushGrainOverlay(in: ctx, rect: tipRect, offset: surfOffset, alpha: 0.86)
+        ctx.restoreGState()
+
+        // Soft sewn plush seam line between yellow banana body and cocoa-taupe tail tip
+        let seamPath = CGMutablePath()
+        seamPath.move(to: seamTop)
+        seamPath.addQuadCurve(to: seamBot, control: seamMid)
+        ctx.setStrokeColor(liveColor(0x4A3626, 0.42))
+        ctx.setLineWidth(1.5)
+        ctx.addPath(seamPath)
+        ctx.strokePath()
+
         ctx.restoreGState()
     }
 
@@ -2060,7 +2100,7 @@ extension CatRenderer {
                 } else if id == "shy-strawberry" {
                     drawLiveStrawberrySeeds(in: ctx, path: path, topY: topY, bottomY: botY, w: w, surfOffset: surfOffset)
                 } else if id == "banana-bro" {
-                    drawLiveBananaDetails(in: ctx, path: path, topY: topY, bottomY: botY, w: w, surfOffset: surfOffset)
+                    drawLiveBananaDetails(in: ctx, path: path, topY: topY, bottomY: botY, w: w, lieS: lieS, pal: pal, surfOffset: surfOffset)
                 } else if id == "bass-bro" {
                     drawLiveBassDetails(in: ctx, path: path, topY: topY, bottomY: botY, w: w, surfOffset: surfOffset)
                 } else if id == "golden-shrimp" {
@@ -2095,12 +2135,12 @@ extension CatRenderer {
         let foldOut = max(0, min(1.2, physics.earFold.value))
         let squashLag = (1.0 - physics.bodySquash.value) * 0.55
 
-        // ---- 1. Banana Bro: cocoa-taupe crown stalk + lower-left tip cap WELDED directly to liveBananaPath ends! ----
+        // ---- 1. Banana Bro: cocoa-taupe crown stalk WELDED directly to liveBananaPath's upright right neck! ----
+        // (Left cocoa-taupe tail tip is seamlessly integrated & clipped inside liveBananaPath in drawLiveBananaDetails!)
         if id == "banana-bro" {
             let bScale = (w / 69.5) * 1.15
-            // Exact seam midpoints of liveBananaPath(topY, bottomY, w, lieS)
+            // Exact neck seam midpoint of liveBananaPath(topY, bottomY, w, lieS)
             let crownAnchor = CGPoint(x: w * 0.54, y: topY + h * (0.095 + lieS * 0.08))
-            let tipAnchor = CGPoint(x: -w * 0.855, y: topY + h * (0.61 + lieS * 0.07))
             let stalk = CGMutablePath()
             stalk.move(to: CGPoint(x: -12.0 * bScale, y: 5.5))
             stalk.addCurve(to: CGPoint(x: -15.4 * bScale, y: -16.8 * bScale),
@@ -2112,51 +2152,22 @@ extension CatRenderer {
             stalk.addCurve(to: CGPoint(x: 12.2 * bScale, y: 5.5),
                            control1: CGPoint(x: 17.6 * bScale, y: -11.2 * bScale),
                            control2: CGPoint(x: 14.0 * bScale, y: -2.0 * bScale))
+            stalk.addQuadCurve(to: CGPoint(x: -12.0 * bScale, y: 5.5),
+                               control: CGPoint(x: 0.0, y: 7.4))
             stalk.closeSubpath()
 
-            // Flush tapered cocoa-taupe tip cap seated cleanly on the left banana end (ZERO mushroom overhang!)
-            let tipH = max(5.2, h * 0.056)
-            let tipL = 9.8 * (w / 69.5)
-            let nub = CGMutablePath()
-            nub.move(to: CGPoint(x: 3.0, y: -tipH))
-            nub.addCurve(to: CGPoint(x: -tipL, y: -tipH * 0.15),
-                         control1: CGPoint(x: -tipL * 0.38, y: -tipH * 0.96),
-                         control2: CGPoint(x: -tipL * 1.02, y: -tipH * 0.68))
-            nub.addCurve(to: CGPoint(x: 2.2, y: tipH),
-                         control1: CGPoint(x: -tipL * 0.98, y: tipH * 0.56),
-                         control2: CGPoint(x: -tipL * 0.34, y: tipH * 0.96))
-            nub.addQuadCurve(to: CGPoint(x: 3.0, y: -tipH),
-                             control: CGPoint(x: 4.8, y: 0.0))
-            nub.closeSubpath()
-
-            let crownRot: CGFloat = -0.05 + sin(physics.time * 2.2) * 0.025 + musicBounce * 0.25
-            let tipRot: CGFloat = -0.18
+            let crownRot: CGFloat = -0.04 + sin(physics.time * 2.2) * 0.025 + musicBounce * 0.25
             ctx.saveGState()
+            ctx.translateBy(x: crownAnchor.x, y: crownAnchor.y)
+            ctx.rotate(by: crownRot)
             if outlineOnly {
                 ctx.setStrokeColor(blackOutlineColor.cgColor)
                 ctx.setLineWidth(outlineWidth)
                 ctx.setLineJoin(.round)
-                ctx.saveGState()
-                ctx.translateBy(x: crownAnchor.x, y: crownAnchor.y)
-                ctx.rotate(by: crownRot)
-                ctx.addPath(stalk); ctx.strokePath()
-                ctx.restoreGState()
-                ctx.saveGState()
-                ctx.translateBy(x: tipAnchor.x, y: tipAnchor.y)
-                ctx.rotate(by: tipRot)
-                ctx.addPath(nub); ctx.strokePath()
-                ctx.restoreGState()
+                ctx.addPath(stalk)
+                ctx.strokePath()
             } else {
-                ctx.saveGState()
-                ctx.translateBy(x: crownAnchor.x, y: crownAnchor.y)
-                ctx.rotate(by: crownRot)
                 drawPlushStem(in: ctx, path: stalk, pal: pal)
-                ctx.restoreGState()
-                ctx.saveGState()
-                ctx.translateBy(x: tipAnchor.x, y: tipAnchor.y)
-                ctx.rotate(by: tipRot)
-                drawPlushStem(in: ctx, path: nub, pal: pal)
-                ctx.restoreGState()
             }
             ctx.restoreGState()
             return
@@ -4359,77 +4370,69 @@ extension CatRenderer {
 
     // MARK: Scruff lift
 
+    private struct LiveMojoScruffMetrics {
+        let cx: CGFloat
+        let topY: CGFloat
+        let bottomY: CGFloat
+        let w: CGFloat
+    }
+
+    /// Single source of truth for scruff-lifted body geometry `(cx, topY, bottomY, w)`.
+    /// Shared bit-for-bit across `liveMojoScruffPath`, `drawLiveMojoScruffOutline`, and `drawLiveMojoScruffBody`
+    /// so asymmetric silhouettes (`banana-bro`, `golden-shrimp`, `bass-bro`, etc.) NEVER drift off-axis from
+    /// `path.boundingBox` distortion during scruff lift!
+    private static func liveMojoScruffMetrics(head: CGPoint, rumpX: CGFloat, bottomY: CGFloat, startle: CGFloat,
+                                              skin: SkinSpec) -> LiveMojoScruffMetrics? {
+        switch skin.mojoId {
+        case "watermelon-bro":
+            return LiveMojoScruffMetrics(cx: head.x + (rumpX - head.x) * 0.20, topY: head.y - 41.0, bottomY: min(bottomY, head.y + 53.0), w: 64.5 - startle * 1.5)
+        case "banana-bro":
+            return LiveMojoScruffMetrics(cx: head.x + (rumpX - head.x) * 0.20, topY: head.y - 54.0, bottomY: min(bottomY, head.y + 62.0), w: 66.5 - startle * 1.6)
+        case "cherry-twins":
+            return LiveMojoScruffMetrics(cx: head.x + (rumpX - head.x) * 0.20, topY: head.y - 26.0, bottomY: min(bottomY, head.y + 46.0), w: 54.0)
+        case "acoustic-guitar":
+            return LiveMojoScruffMetrics(cx: head.x + (rumpX - head.x) * 0.20, topY: head.y - 48.0, bottomY: min(bottomY, head.y + 52.0), w: 48.0 - startle * 1.2)
+        case "bass-bro":
+            return LiveMojoScruffMetrics(cx: head.x + (rumpX - head.x) * 0.20, topY: head.y - 40.0, bottomY: min(bottomY, head.y + 58.0), w: 49.0 - startle * 1.2)
+        case "golden-shrimp":
+            return LiveMojoScruffMetrics(cx: head.x + (rumpX - head.x) * 0.20, topY: head.y - 44.0, bottomY: min(bottomY, head.y + 50.0), w: 56.0 - startle * 1.4)
+        case "green-apple":
+            return LiveMojoScruffMetrics(cx: head.x + (rumpX - head.x) * 0.20, topY: head.y - 44.0, bottomY: min(bottomY, head.y + 52.0), w: 54.5 - startle * 1.4)
+        case "little-chili":
+            return LiveMojoScruffMetrics(cx: head.x + (rumpX - head.x) * 0.22, topY: head.y - 43.0, bottomY: min(bottomY, head.y + 62.0), w: 44.0 - startle * 1.2)
+        case "shy-strawberry":
+            return LiveMojoScruffMetrics(cx: head.x + (rumpX - head.x) * 0.22, topY: head.y - 42.0, bottomY: min(bottomY, head.y + 59.0), w: 47.0 - startle * 1.5)
+        default:
+            return nil
+        }
+    }
+
     /// Character-tailored smooth plump fluffy scruff-lifted body (zero ghost cat tail or flat cutoff).
     static func liveMojoScruffPath(head: CGPoint, rumpX: CGFloat, bottomY: CGFloat, hipLagX: CGFloat, startle: CGFloat,
                                    skin: SkinSpec) -> CGPath {
         let id = skin.mojoId
-        if id == "watermelon-bro" {
-            let top = head.y - 41.0
-            let bot = min(bottomY, head.y + 53.0)
-            let w = 64.5 - startle * 1.5
-            let raw = liveWatermelonPath(topY: top, bottomY: bot, w: w, lieS: 0)
-            var tx = CGAffineTransform(translationX: head.x + (rumpX - head.x) * 0.20, y: 0)
-            return raw.copy(using: &tx) ?? raw
-        }
-        if id == "banana-bro" {
-            let top = head.y - 54.0
-            let bot = min(bottomY, head.y + 62.0)
-            let w = 66.5 - startle * 1.6
-            let raw = liveBananaPath(topY: top, bottomY: bot, w: w, lieS: 0)
-            var tx = CGAffineTransform(translationX: head.x + (rumpX - head.x) * 0.20, y: 0)
-            return raw.copy(using: &tx) ?? raw
-        }
-        if id == "cherry-twins" {
-            let top = head.y - 26.0
-            let bot = min(bottomY, head.y + 46.0)
-            let twins = liveCherryTwinPaths(topY: top, bottomY: bot, w: 54.0, lieS: 0)
-            let combined = CGMutablePath()
-            let tx = CGAffineTransform(translationX: head.x + (rumpX - head.x) * 0.20, y: 0)
-            combined.addPath(twins.left, transform: tx)
-            combined.addPath(twins.right, transform: tx)
-            return combined
-        }
-        if id == "acoustic-guitar" {
-            let top = head.y - 48.0
-            let bot = min(bottomY, head.y + 52.0)
-            let raw = liveAcousticGuitarPath(topY: top, bottomY: bot, w: 48.0 - startle * 1.2, lieS: 0)
-            var tx = CGAffineTransform(translationX: head.x + (rumpX - head.x) * 0.20, y: 0)
-            return raw.copy(using: &tx) ?? raw
-        }
-        if id == "bass-bro" {
-            let top = head.y - 40.0
-            let bot = min(bottomY, head.y + 58.0)
-            let raw = liveBassBodyPath(topY: top, bottomY: bot, w: 49.0 - startle * 1.2, lieS: 0)
-            var tx = CGAffineTransform(translationX: head.x + (rumpX - head.x) * 0.20, y: 0)
-            return raw.copy(using: &tx) ?? raw
-        }
-        if id == "golden-shrimp" {
-            let top = head.y - 44.0
-            let bot = min(bottomY, head.y + 50.0)
-            let raw = liveGoldenShrimpPath(topY: top, bottomY: bot, w: 56.0 - startle * 1.4, lieS: 0)
-            var tx = CGAffineTransform(translationX: head.x + (rumpX - head.x) * 0.20, y: 0)
-            return raw.copy(using: &tx) ?? raw
-        }
-        if id == "green-apple" {
-            let top = head.y - 44.0
-            let bot = min(bottomY, head.y + 52.0)
-            let raw = liveRealApplePath(topY: top, bottomY: bot, w: 54.5 - startle * 1.4, lieS: 0)
-            var tx = CGAffineTransform(translationX: head.x + (rumpX - head.x) * 0.20, y: 0)
-            return raw.copy(using: &tx) ?? raw
-        }
-        if id == "little-chili" {
-            let top = head.y - 43.0
-            let bot = min(bottomY, head.y + 62.0)
-            let raw = liveChiliPath(topY: top, bottomY: bot, w: 44.0 - startle * 1.2, lieS: 0)
-            var tx = CGAffineTransform(translationX: head.x + (rumpX - head.x) * 0.22, y: 0)
-            return raw.copy(using: &tx) ?? raw
-        }
-        if id == "shy-strawberry" {
-            let top = head.y - 42.0
-            let bot = min(bottomY, head.y + 59.0)
-            let w = 47.0 - startle * 1.5
-            let raw = liveStrawberryPath(topY: top, bottomY: bot, w: w, lieS: 0)
-            var tx = CGAffineTransform(translationX: head.x + (rumpX - head.x) * 0.22, y: 0)
+        if let m = liveMojoScruffMetrics(head: head, rumpX: rumpX, bottomY: bottomY, startle: startle, skin: skin) {
+            if id == "cherry-twins" {
+                let twins = liveCherryTwinPaths(topY: m.topY, bottomY: m.bottomY, w: m.w, lieS: 0)
+                let combined = CGMutablePath()
+                let tx = CGAffineTransform(translationX: m.cx, y: 0)
+                combined.addPath(twins.left, transform: tx)
+                combined.addPath(twins.right, transform: tx)
+                return combined
+            }
+            let raw: CGPath
+            switch id {
+            case "watermelon-bro":  raw = liveWatermelonPath(topY: m.topY, bottomY: m.bottomY, w: m.w, lieS: 0)
+            case "banana-bro":      raw = liveBananaPath(topY: m.topY, bottomY: m.bottomY, w: m.w, lieS: 0)
+            case "acoustic-guitar": raw = liveAcousticGuitarPath(topY: m.topY, bottomY: m.bottomY, w: m.w, lieS: 0)
+            case "bass-bro":        raw = liveBassBodyPath(topY: m.topY, bottomY: m.bottomY, w: m.w, lieS: 0)
+            case "golden-shrimp":   raw = liveGoldenShrimpPath(topY: m.topY, bottomY: m.bottomY, w: m.w, lieS: 0)
+            case "green-apple":     raw = liveRealApplePath(topY: m.topY, bottomY: m.bottomY, w: m.w, lieS: 0)
+            case "little-chili":    raw = liveChiliPath(topY: m.topY, bottomY: m.bottomY, w: m.w, lieS: 0)
+            case "shy-strawberry":  raw = liveStrawberryPath(topY: m.topY, bottomY: m.bottomY, w: m.w, lieS: 0)
+            default:                raw = liveBallPath(topY: m.topY, bottomY: m.bottomY, w: m.w, lieS: 0)
+            }
+            var tx = CGAffineTransform(translationX: m.cx, y: 0)
             return raw.copy(using: &tx) ?? raw
         }
         let top = head.y - 43.5
@@ -4462,10 +4465,15 @@ extension CatRenderer {
         return p
     }
 
-    static func drawLiveMojoScruffOutline(in ctx: CGContext, path: CGPath, head: CGPoint, physics: CatPhysics, skin: SkinSpec, outlineWidth: CGFloat) {
+    static func drawLiveMojoScruffOutline(in ctx: CGContext, path: CGPath, head: CGPoint, rumpX: CGFloat, bottomY: CGFloat, startle: CGFloat, physics: CatPhysics, skin: SkinSpec, outlineWidth: CGFloat) {
         let id = skin.mojoId
         let pal = livePalette(skin)
         let bb = path.boundingBox
+        let m = liveMojoScruffMetrics(head: head, rumpX: rumpX, bottomY: bottomY, startle: startle, skin: skin)
+        let cx = m?.cx ?? bb.midX
+        let topY = m?.topY ?? bb.minY
+        let botY = m?.bottomY ?? bb.maxY
+        let w = m?.w ?? (bb.width * 0.5)
         ctx.saveGState()
         ctx.translateBy(x: head.x, y: head.y)
         ctx.rotate(by: physics.headTilt.value * 0.35)
@@ -4475,8 +4483,8 @@ extension CatRenderer {
         ctx.setLineJoin(.round)
         if id == "banana-bro" || id == "acoustic-guitar" || id == "bass-bro" || id == "golden-shrimp" || id == "green-apple" {
             ctx.saveGState()
-            ctx.translateBy(x: bb.midX, y: 0)
-            drawLiveMojoBodyAttachments(in: ctx, id: id, topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0,
+            ctx.translateBy(x: cx, y: 0)
+            drawLiveMojoBodyAttachments(in: ctx, id: id, topY: topY, bottomY: botY, w: w, lieS: 0,
                                         physics: physics, pal: pal, surfOffset: .zero,
                                         outlineOnly: true, outlineWidth: outlineWidth, isScruff: true)
             ctx.restoreGState()
@@ -4486,7 +4494,7 @@ extension CatRenderer {
         ctx.restoreGState()
     }
 
-    static func drawLiveMojoScruffBody(in ctx: CGContext, path: CGPath, head: CGPoint, physics: CatPhysics, skin: SkinSpec) {
+    static func drawLiveMojoScruffBody(in ctx: CGContext, path: CGPath, head: CGPoint, rumpX: CGFloat, bottomY: CGFloat, startle: CGFloat, physics: CatPhysics, skin: SkinSpec) {
         let yawRad = physics.headYaw.value * KuroRig.yawPerUnit
         let pitchRad = physics.headPitch.value * KuroRig.pitchPerUnit
         let surfProj = projectHead3D(x: 0.0, y: 0.0, z: 32.0, yawRad: yawRad * 0.72, pitchRad: pitchRad * 0.78).pt
@@ -4499,27 +4507,32 @@ extension CatRenderer {
         ctx.rotate(by: physics.headTilt.value * 0.35)
         ctx.translateBy(x: -head.x, y: -head.y)
         let bb = path.boundingBox
+        let m = liveMojoScruffMetrics(head: head, rumpX: rumpX, bottomY: bottomY, startle: startle, skin: skin)
+        let cx = m?.cx ?? bb.midX
+        let topY = m?.topY ?? bb.minY
+        let botY = m?.bottomY ?? bb.maxY
+        let w = m?.w ?? (bb.width * 0.5)
         if bodyAttachBeforeFill {
             ctx.saveGState()
-            ctx.translateBy(x: bb.midX, y: 0)
-            drawLiveMojoBodyAttachments(in: ctx, id: id, topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0,
+            ctx.translateBy(x: cx, y: 0)
+            drawLiveMojoBodyAttachments(in: ctx, id: id, topY: topY, bottomY: botY, w: w, lieS: 0,
                                         physics: physics, pal: pal, surfOffset: surfProj,
                                         outlineOnly: false, outlineWidth: blackOutlineWidth * 2.0, isScruff: true)
             ctx.restoreGState()
         }
         if id == "watermelon-bro" {
             ctx.saveGState()
-            ctx.translateBy(x: bb.midX, y: 0)
-            let localPath = liveWatermelonPath(topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0)
-            drawLiveWatermelonInterior(in: ctx, path: localPath, topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0,
+            ctx.translateBy(x: cx, y: 0)
+            let localPath = liveWatermelonPath(topY: topY, bottomY: botY, w: w, lieS: 0)
+            drawLiveWatermelonInterior(in: ctx, path: localPath, topY: topY, bottomY: botY, w: w, lieS: 0,
                                        pal: pal, surfOffset: surfProj, surfScaleX: max(0.72, cos(yawRad * 0.65)),
                                        surfScaleY: max(0.78, cos(pitchRad * 0.55)))
             drawSoftPlushEdge(in: ctx, path: localPath, edgeCol: pal.leaf[1], rimWidth: 1.5)
             ctx.restoreGState()
         } else if id == "cherry-twins" {
             ctx.saveGState()
-            ctx.translateBy(x: bb.midX, y: 0)
-            let twins = liveCherryTwinPaths(topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0)
+            ctx.translateBy(x: cx, y: 0)
+            let twins = liveCherryTwinPaths(topY: topY, bottomY: botY, w: w, lieS: 0)
             liveVelvet(in: ctx, path: twins.left, pal: pal, shadow: false, surfaceOffset: surfProj)
             drawSoftPlushEdge(in: ctx, path: twins.left, edgeCol: pal.mid, rimWidth: 1.4)
             liveVelvet(in: ctx, path: twins.right, pal: pal, shadow: false, surfaceOffset: surfProj)
@@ -4527,9 +4540,9 @@ extension CatRenderer {
             ctx.restoreGState()
         } else if id == "acoustic-guitar" {
             ctx.saveGState()
-            ctx.translateBy(x: bb.midX, y: 0)
-            let localPath = liveAcousticGuitarPath(topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0)
-            drawLiveAcousticGuitarBody(in: ctx, path: localPath, topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0,
+            ctx.translateBy(x: cx, y: 0)
+            let localPath = liveAcousticGuitarPath(topY: topY, bottomY: botY, w: w, lieS: 0)
+            drawLiveAcousticGuitarBody(in: ctx, path: localPath, topY: topY, bottomY: botY, w: w, lieS: 0,
                                        pal: pal, surfOffset: surfProj, surfScaleX: max(0.72, cos(yawRad * 0.65)),
                                        surfScaleY: max(0.78, cos(pitchRad * 0.55)))
             drawSoftPlushEdge(in: ctx, path: localPath, edgeCol: pal.leaf[2], rimWidth: 1.5)
@@ -4540,41 +4553,41 @@ extension CatRenderer {
                        surfaceScaleY: max(0.78, cos(pitchRad * 0.55)))
             if id == "shy-strawberry" {
                 ctx.saveGState()
-                ctx.translateBy(x: bb.midX, y: 0)
-                let localPath = liveStrawberryPath(topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0)
-                drawLiveStrawberrySeeds(in: ctx, path: localPath, topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, surfOffset: surfProj)
+                ctx.translateBy(x: cx, y: 0)
+                let localPath = liveStrawberryPath(topY: topY, bottomY: botY, w: w, lieS: 0)
+                drawLiveStrawberrySeeds(in: ctx, path: localPath, topY: topY, bottomY: botY, w: w, surfOffset: surfProj)
                 ctx.restoreGState()
             } else if id == "banana-bro" {
                 ctx.saveGState()
-                ctx.translateBy(x: bb.midX, y: 0)
-                let localPath = liveBananaPath(topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0)
-                drawLiveBananaDetails(in: ctx, path: localPath, topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, surfOffset: surfProj)
+                ctx.translateBy(x: cx, y: 0)
+                let localPath = liveBananaPath(topY: topY, bottomY: botY, w: w, lieS: 0)
+                drawLiveBananaDetails(in: ctx, path: localPath, topY: topY, bottomY: botY, w: w, lieS: 0, pal: pal, surfOffset: surfProj)
                 ctx.restoreGState()
             } else if id == "bass-bro" {
                 ctx.saveGState()
-                ctx.translateBy(x: bb.midX, y: 0)
-                let localPath = liveBassBodyPath(topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0)
-                drawLiveBassDetails(in: ctx, path: localPath, topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, surfOffset: surfProj)
+                ctx.translateBy(x: cx, y: 0)
+                let localPath = liveBassBodyPath(topY: topY, bottomY: botY, w: w, lieS: 0)
+                drawLiveBassDetails(in: ctx, path: localPath, topY: topY, bottomY: botY, w: w, surfOffset: surfProj)
                 ctx.restoreGState()
             } else if id == "golden-shrimp" {
                 ctx.saveGState()
-                ctx.translateBy(x: bb.midX, y: 0)
-                let localPath = liveGoldenShrimpPath(topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0)
-                drawLiveGoldenShrimpDetails(in: ctx, path: localPath, topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, surfOffset: surfProj)
+                ctx.translateBy(x: cx, y: 0)
+                let localPath = liveGoldenShrimpPath(topY: topY, bottomY: botY, w: w, lieS: 0)
+                drawLiveGoldenShrimpDetails(in: ctx, path: localPath, topY: topY, bottomY: botY, w: w, surfOffset: surfProj)
                 ctx.restoreGState()
             } else if id == "pure-bunny" {
                 ctx.saveGState()
-                ctx.translateBy(x: bb.midX, y: 0)
-                let localPath = liveBallPath(topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0)
-                drawLiveBunnyOveralls(in: ctx, path: localPath, topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, surfOffset: surfProj)
+                ctx.translateBy(x: cx, y: 0)
+                let localPath = liveBallPath(topY: topY, bottomY: botY, w: w, lieS: 0)
+                drawLiveBunnyOveralls(in: ctx, path: localPath, topY: topY, bottomY: botY, w: w, surfOffset: surfProj)
                 ctx.restoreGState()
             }
             drawSoftPlushEdge(in: ctx, path: path, edgeCol: id == "pure-bunny" ? pal.bottom : pal.mid, rimWidth: 1.5)
         }
         if bodyAttachAfterFill {
             ctx.saveGState()
-            ctx.translateBy(x: bb.midX, y: 0)
-            drawLiveMojoBodyAttachments(in: ctx, id: id, topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0,
+            ctx.translateBy(x: cx, y: 0)
+            drawLiveMojoBodyAttachments(in: ctx, id: id, topY: topY, bottomY: botY, w: w, lieS: 0,
                                         physics: physics, pal: pal, surfOffset: surfProj,
                                         outlineOnly: false, outlineWidth: blackOutlineWidth * 2.0, isScruff: true)
             ctx.restoreGState()

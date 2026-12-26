@@ -345,20 +345,22 @@
 
   function traceBananaPath(ctx, topY, botY, w, lieS) {
     var h = botY - topY;
-    var ltx = -w * 0.86, lty = topY + h * (0.55 + lieS * 0.08);
-    var lbx = -w * 0.88, lby = topY + h * (0.67 + lieS * 0.06);
+    var tax = -w * 0.96, tay = topY + h * (0.54 + lieS * 0.07);
+    var tusx = -w * 0.78, tusy = topY + h * (0.535 + lieS * 0.07);
     var nlx = w * 0.36, nly = topY + h * (0.08 + lieS * 0.08);
     var nrx = w * 0.72, nry = topY + h * (0.08 + lieS * 0.08);
     var slimBot = botY - h * 0.065;
+    var lbx = -w * 0.74, lby = topY + h * (0.76 + lieS * 0.04);
     ctx.beginPath();
-    ctx.moveTo(ltx, lty);
-    ctx.bezierCurveTo(-w * 0.44, topY + h * (0.63 + lieS * 0.06), -w * 0.04, topY + h * (0.60 + lieS * 0.06), w * 0.14, topY + h * (0.48 + lieS * 0.06));
+    ctx.moveTo(tax, tay);
+    ctx.bezierCurveTo(-w * 0.92, topY + h * (0.485 + lieS * 0.072), -w * 0.85, topY + h * (0.505 + lieS * 0.071), tusx, tusy);
+    ctx.bezierCurveTo(-w * 0.56, topY + h * (0.625 + lieS * 0.062), -w * 0.04, topY + h * (0.60 + lieS * 0.06), w * 0.14, topY + h * (0.48 + lieS * 0.06));
     ctx.bezierCurveTo(w * 0.28, topY + h * (0.37 + lieS * 0.06), w * 0.36, topY + h * (0.22 + lieS * 0.07), nlx, nly);
     ctx.quadraticCurveTo(w * 0.54, topY + h * (0.05 + lieS * 0.08), nrx, nry);
     ctx.bezierCurveTo(w * 0.84, topY + h * (0.24 + lieS * 0.06), w * 0.84, topY + h * (0.37 + lieS * 0.05), w * 0.74, topY + h * (0.50 + lieS * 0.04));
     ctx.bezierCurveTo(w * 0.62, topY + h * 0.79, w * 0.34, slimBot + 1, -w * 0.04, slimBot);
-    ctx.bezierCurveTo(-w * 0.44, slimBot - 1, -w * 0.76, topY + h * 0.81, lbx, lby);
-    ctx.quadraticCurveTo(-w * 0.93, (lty + lby) * 0.5, ltx, lty);
+    ctx.bezierCurveTo(-w * 0.36, slimBot - 0.5, -w * 0.58, topY + h * (0.87 + lieS * 0.02), lbx, lby);
+    ctx.bezierCurveTo(-w * 0.87, topY + h * (0.68 + lieS * 0.05), -w * 1.00, topY + h * (0.60 + lieS * 0.065), tax, tay);
     ctx.closePath();
   }
 
@@ -1062,14 +1064,41 @@
       };
       drawRidge(function () {
         ctx.beginPath();
-        ctx.moveTo(-w * 0.76 + ox, topY + h * 0.66 + oy);
-        ctx.bezierCurveTo(-w * 0.52 + ox, botY - h * 0.14 + oy, -w * 0.04 + ox, botY - h * 0.11 + oy, w * 0.28 + ox, topY + h * 0.78 + oy);
+        ctx.moveTo(-w * 0.74 + ox, topY + h * (0.68 + lieS * 0.04) + oy);
+        ctx.bezierCurveTo(-w * 0.48 + ox, botY - h * 0.145 + oy, -w * 0.04 + ox, botY - h * 0.115 + oy, w * 0.28 + ox, topY + h * 0.78 + oy);
       });
       drawRidge(function () {
         ctx.beginPath();
         ctx.moveTo(w * 0.56 + ox, topY + h * 0.16 + oy);
         ctx.bezierCurveTo(w * 0.68 + ox, topY + h * 0.28 + oy, w * 0.70 + ox, topY + h * 0.39 + oy, w * 0.64 + ox, topY + h * 0.48 + oy);
       });
+      // Seamlessly integrated cocoa-taupe plush tail tip clipped inside liveBananaPath
+      var stx = -w * 0.75, sty = topY + h * (0.46 + lieS * 0.07);
+      var smx = -w * 0.79, smy = topY + h * (0.59 + lieS * 0.06);
+      var sbx = -w * 0.87, sby = topY + h * (0.74 + lieS * 0.05);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(stx, sty);
+      ctx.quadraticCurveTo(smx, smy, sbx, sby);
+      ctx.lineTo(-w * 1.15, topY + h * 0.82);
+      ctx.lineTo(-w * 1.15, topY + h * 0.38);
+      ctx.closePath();
+      ctx.clip();
+      var trBB = { x: -w * 1.04, y: topY + h * (0.46 + lieS * 0.06), w: w * 0.30, h: h * 0.28 };
+      var tg = ctx.createLinearGradient(trBB.x + trBB.w * 0.20, trBB.y, trBB.x + trBB.w, trBB.y + trBB.h);
+      tg.addColorStop(0, hexRgba(pal.stem[0]));
+      tg.addColorStop(0.52, hexRgba(pal.stem[1]));
+      tg.addColorStop(1, hexRgba(pal.stem[2]));
+      ctx.fillStyle = tg;
+      ctx.fillRect(trBB.x - 4, trBB.y - 4, trBB.w + 8, trBB.h + 8);
+      drawPlushGrain(ctx, trBB, sx, sy, 0.85, 0.85, 0.86, 'soft-light');
+      ctx.restore();
+      ctx.beginPath();
+      ctx.moveTo(stx, sty);
+      ctx.quadraticCurveTo(smx, smy, sbx, sby);
+      ctx.strokeStyle = 'rgba(74,54,38,0.42)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
     } else if (id === 'bass-bro') {
       // Sculpted raised cherry-magenta P-Bass pickguard w/ teardrop lower-right lobe
       var trPg = function () {
@@ -1161,32 +1190,19 @@
     if (id === 'banana-bro') {
       var bS = (w / 69.5) * 1.15;
       var crownX = w * 0.54, crownY = topY + h * (0.095 + lieS * 0.08);
-      var tipX = -w * 0.855, tipY = topY + h * (0.61 + lieS * 0.07);
-      var crownRot = -0.05 + Math.sin(t * 2.2) * 0.025 + musicBounce * 0.25;
+      var crownRot = -0.04 + Math.sin(t * 2.2) * 0.025 + musicBounce * 0.25;
       var trStalk = function () {
         ctx.beginPath();
         ctx.moveTo(-12.0 * bS, 5.5);
         ctx.bezierCurveTo(-13.4 * bS, -2 * bS, -17.4 * bS, -10.5 * bS, -15.4 * bS, -16.8 * bS);
         ctx.bezierCurveTo(-9.8 * bS, -23 * bS, 9.5 * bS, -24 * bS, 15.2 * bS, -17.8 * bS);
         ctx.bezierCurveTo(17.6 * bS, -11.2 * bS, 14.0 * bS, -2 * bS, 12.2 * bS, 5.5);
-        ctx.closePath();
-      };
-      var tipH = Math.max(5.2, h * 0.056), tipL = 9.8 * (w / 69.5);
-      var trNub = function () {
-        ctx.beginPath();
-        ctx.moveTo(3.0, -tipH);
-        ctx.bezierCurveTo(-tipL * 0.38, -tipH * 0.96, -tipL * 1.02, -tipH * 0.68, -tipL, -tipH * 0.15);
-        ctx.bezierCurveTo(-tipL * 0.98, tipH * 0.56, -tipL * 0.34, tipH * 0.96, 2.2, tipH);
-        ctx.quadraticCurveTo(4.8, 0, 3.0, -tipH);
+        ctx.quadraticCurveTo(0, 7.4, -12.0 * bS, 5.5);
         ctx.closePath();
       };
       ctx.save(); ctx.translate(crownX, crownY); ctx.rotate(crownRot);
       if (outlineOnly) { trStalk(); strokeWhite(); }
-      else drawPlushStem(ctx, trStalk, { x: -18 * bS, y: -24 * bS, w: 36 * bS, h: 30 * bS }, pal.stem);
-      ctx.restore();
-      ctx.save(); ctx.translate(tipX, tipY); ctx.rotate(-0.18);
-      if (outlineOnly) { trNub(); strokeWhite(); }
-      else drawPlushStem(ctx, trNub, { x: -tipL - 2, y: -tipH - 2, w: tipL + 8, h: tipH * 2 + 4 }, pal.stem);
+      else drawPlushStem(ctx, trStalk, { x: -18 * bS, y: -24 * bS, w: 36 * bS, h: 32 * bS }, pal.stem);
       ctx.restore();
       return;
     }
