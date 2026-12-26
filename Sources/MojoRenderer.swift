@@ -1616,17 +1616,16 @@ extension CatRenderer {
     static func goldenShrimpTailUncoil(physics: CatPhysics, w: CGFloat, topY: CGFloat, bottomY: CGFloat)
         -> (u: CGFloat, tipCenter: CGPoint, tipAngle: CGFloat, innerTip: CGPoint, outerTip: CGPoint) {
         let h = bottomY - topY
-        let rIn = CGPoint(x: w * 0.24, y: topY + h * 0.28)
-        let rOut = CGPoint(x: w * 0.65, y: topY + h * 0.18)
+        // Slim, progressively tapered shrimp tail neck entering the coral-red heart fin (natural prawn taper!)
+        let rIn = CGPoint(x: w * 0.36, y: topY + h * 0.30)
+        let rOut = CGPoint(x: w * 0.64, y: topY + h * 0.24)
         let rCenter = CGPoint(x: (rIn.x + rOut.x) * 0.5, y: (rIn.y + rOut.y) * 0.5)
-        let rAngle: CGFloat = -1.72 // pointing up-slightly-left (fin rot = rAngle + pi/2 = -0.15)
+        let rAngle: CGFloat = -1.78 // pointing up-slightly-left into the flaring heart tail fin
         return (0, rCenter, rAngle, rIn, rOut)
     }
 
     /// Official STAYREAL plush Golden Shrimp body (Images #6 & #7):
-    /// - At rest (`u = 0`): plump curled C-shaped shrimp with upright left head, cozy U-hollow, and ascending right tail.
-    /// - When typing (`u -> 1`): ONE continuous, plump, C1-smooth prawn arch flows seamlessly from the steady upright left head
-    ///   out along the uncurling tail — ZERO sharp L-kink or skinny stick!
+    /// Plump upright left head -> cozy curved belly -> progressively SLIMMER tapered right tail entering the red heart fin!
     private static func liveGoldenShrimpPath(topY: CGFloat, bottomY: CGFloat, w: CGFloat, lieS: CGFloat,
                                              uncoil u: CGFloat = 0,
                                              tipIn: CGPoint? = nil, tipOut: CGPoint? = nil) -> CGPath {
@@ -1639,38 +1638,39 @@ extension CatRenderer {
         p.move(to: CGPoint(x: -w * 0.42, y: topY))
 
         if u < 0.005 {
-            // Exact STAYREAL resting C-shrimp silhouette (Images #6 & #7) with a PURE circular-elliptical outer U-arc
-            // (exact horizontal/vertical Bezier tangents = ZERO flat bottom, ZERO corner bumps!)
+            // Plump left head curving down into the cozy inner C-hollow, then tapering progressively thinner toward the tail!
             p.addCurve(to: CGPoint(x: w * 0.05, y: topY + h * 0.30),
                        control1: CGPoint(x: -w * 0.06, y: topY + h * 0.01),
                        control2: CGPoint(x: w * 0.09, y: topY + h * 0.14))
-            p.addCurve(to: CGPoint(x: -w * 0.01, y: topY + h * 0.55),
+            p.addCurve(to: CGPoint(x: 0.0, y: topY + h * 0.56),
                        control1: CGPoint(x: w * 0.03, y: topY + h * 0.42),
-                       control2: CGPoint(x: -w * 0.02, y: topY + h * 0.48))
-            p.addCurve(to: CGPoint(x: w * 0.25, y: topY + h * 0.53),
-                       control1: CGPoint(x: w * 0.01, y: topY + h * 0.65),
-                       control2: CGPoint(x: w * 0.22, y: topY + h * 0.65))
-            p.addCurve(to: CGPoint(x: w * 0.24, y: topY + h * 0.28),
-                       control1: CGPoint(x: w * 0.29, y: topY + h * 0.44),
-                       control2: CGPoint(x: w * 0.28, y: topY + h * 0.35))
-            p.addCurve(to: CGPoint(x: w * 0.65, y: topY + h * 0.18),
-                       control1: CGPoint(x: w * 0.38, y: topY + h * 0.22),
-                       control2: CGPoint(x: w * 0.54, y: topY + h * 0.18))
-            // Smooth upper-right tail entry into the pure circular outer equator at (+w*0.97, midY)
-            let eqY = topY + h * (0.49 + lieS * 0.03)
+                       control2: CGPoint(x: -w * 0.01, y: topY + h * 0.49))
+            // Smooth inner U-hollow sweeping up into a SLIMMER inner tail edge (x = +0.36w)
+            p.addCurve(to: CGPoint(x: w * 0.32, y: topY + h * 0.54),
+                       control1: CGPoint(x: w * 0.04, y: topY + h * 0.67),
+                       control2: CGPoint(x: w * 0.25, y: topY + h * 0.66))
+            p.addCurve(to: CGPoint(x: w * 0.36, y: topY + h * 0.30),
+                       control1: CGPoint(x: w * 0.38, y: topY + h * 0.46),
+                       control2: CGPoint(x: w * 0.38, y: topY + h * 0.37))
+            // Slim tapered tail tip seam (0.28w wide — noticeably narrower than belly & head!)
+            p.addCurve(to: CGPoint(x: w * 0.64, y: topY + h * 0.24),
+                       control1: CGPoint(x: w * 0.45, y: topY + h * 0.26),
+                       control2: CGPoint(x: w * 0.55, y: topY + h * 0.24))
+            // Outer right tail sweeping progressively wider down into the C2 circular lower belly!
+            let eqY = topY + h * (0.52 + lieS * 0.03)
             let drop = bottomY - eqY
-            p.addCurve(to: CGPoint(x: w * 0.97, y: eqY),
-                       control1: CGPoint(x: w * 0.85, y: topY + h * 0.23),
-                       control2: CGPoint(x: w * 0.97, y: eqY - drop * 0.34))
-            // RIGHT QUADRANT of pure circular-elliptical U-belly (C2-smooth, kappa = 0.552!)
-            p.addCurve(to: CGPoint(x: 0.0, y: bottomY),
-                       control1: CGPoint(x: w * 0.97, y: eqY + drop * 0.56),
-                       control2: CGPoint(x: w * 0.54, y: bottomY))
-            // LEFT QUADRANT of pure circular-elliptical U-belly (exact mirror tangent at bottomY!)
-            p.addCurve(to: CGPoint(x: -w * 0.97, y: eqY),
-                       control1: CGPoint(x: -w * 0.54, y: bottomY),
+            p.addCurve(to: CGPoint(x: w * 0.88, y: eqY),
+                       control1: CGPoint(x: w * 0.77, y: topY + h * 0.30),
+                       control2: CGPoint(x: w * 0.88, y: eqY - drop * 0.32))
+            // RIGHT QUADRANT of smooth circular outer belly (progressively wider from slim tail toward plump lower belly!)
+            p.addCurve(to: CGPoint(x: -w * 0.04, y: bottomY),
+                       control1: CGPoint(x: w * 0.88, y: eqY + drop * 0.58),
+                       control2: CGPoint(x: w * 0.46, y: bottomY))
+            // LEFT QUADRANT of plump rounded lower-left head & belly
+            p.addCurve(to: CGPoint(x: -w * 0.97, y: topY + h * (0.49 + lieS * 0.03)),
+                       control1: CGPoint(x: -w * 0.56, y: bottomY),
                        control2: CGPoint(x: -w * 0.97, y: eqY + drop * 0.56))
-            // Smooth left cheek rising cleanly into the butter-cream crown (vertical tangent preserved!)
+            // Smooth left cheek rising cleanly into the butter-cream crown
             p.addCurve(to: CGPoint(x: -w * 0.42, y: topY),
                        control1: CGPoint(x: -w * 0.97, y: topY + h * 0.20),
                        control2: CGPoint(x: -w * 0.76, y: topY - h * 0.01))
@@ -2114,19 +2114,23 @@ extension CatRenderer {
                            control2: CGPoint(x: 14.0 * bScale, y: -2.0 * bScale))
             stalk.closeSubpath()
 
+            // Flush tapered cocoa-taupe tip cap seated cleanly on the left banana end (ZERO mushroom overhang!)
+            let tipH = max(5.2, h * 0.056)
+            let tipL = 9.8 * (w / 69.5)
             let nub = CGMutablePath()
-            nub.move(to: CGPoint(x: 5.2, y: -10.2 * bScale))
-            nub.addCurve(to: CGPoint(x: -14.8 * bScale, y: -1.8 * bScale),
-                         control1: CGPoint(x: -5.5 * bScale, y: -12.8 * bScale),
-                         control2: CGPoint(x: -15.4 * bScale, y: -9.0 * bScale))
-            nub.addCurve(to: CGPoint(x: 2.5, y: 11.2 * bScale),
-                         control1: CGPoint(x: -14.4 * bScale, y: 6.5 * bScale),
-                         control2: CGPoint(x: -6.5 * bScale, y: 12.6 * bScale))
-            nub.addQuadCurve(to: CGPoint(x: 5.2, y: -10.2 * bScale),
-                             control: CGPoint(x: 7.4, y: 0.5))
+            nub.move(to: CGPoint(x: 3.0, y: -tipH))
+            nub.addCurve(to: CGPoint(x: -tipL, y: -tipH * 0.15),
+                         control1: CGPoint(x: -tipL * 0.38, y: -tipH * 0.96),
+                         control2: CGPoint(x: -tipL * 1.02, y: -tipH * 0.68))
+            nub.addCurve(to: CGPoint(x: 2.2, y: tipH),
+                         control1: CGPoint(x: -tipL * 0.98, y: tipH * 0.56),
+                         control2: CGPoint(x: -tipL * 0.34, y: tipH * 0.96))
+            nub.addQuadCurve(to: CGPoint(x: 3.0, y: -tipH),
+                             control: CGPoint(x: 4.8, y: 0.0))
             nub.closeSubpath()
 
             let crownRot: CGFloat = -0.05 + sin(physics.time * 2.2) * 0.025 + musicBounce * 0.25
+            let tipRot: CGFloat = -0.18
             ctx.saveGState()
             if outlineOnly {
                 ctx.setStrokeColor(blackOutlineColor.cgColor)
@@ -2139,7 +2143,7 @@ extension CatRenderer {
                 ctx.restoreGState()
                 ctx.saveGState()
                 ctx.translateBy(x: tipAnchor.x, y: tipAnchor.y)
-                ctx.rotate(by: -0.35)
+                ctx.rotate(by: tipRot)
                 ctx.addPath(nub); ctx.strokePath()
                 ctx.restoreGState()
             } else {
@@ -2150,7 +2154,7 @@ extension CatRenderer {
                 ctx.restoreGState()
                 ctx.saveGState()
                 ctx.translateBy(x: tipAnchor.x, y: tipAnchor.y)
-                ctx.rotate(by: -0.35)
+                ctx.rotate(by: tipRot)
                 drawPlushStem(in: ctx, path: nub, pal: pal)
                 ctx.restoreGState()
             }
@@ -2322,13 +2326,10 @@ extension CatRenderer {
             return
         }
 
-        // ---- 4. Golden Shrimp: coral-red heart tail fin WELDED to exact shrimp tail tip (idle, typing, sleep, scruff)! ----
+        // ---- 4. Golden Shrimp: coral-red heart tail fin WELDED to slim tapered shrimp tail tip! ----
         if id == "golden-shrimp" {
-            let tailScale: CGFloat = (isScruff ? 0.96 : 1.12) * (w / 58.5)
-            let st = isScruff
-                ? (u: CGFloat(0), tipCenter: CGPoint(x: w * 0.445, y: topY + h * 0.23), tipAngle: CGFloat(-1.72),
-                   innerTip: CGPoint(x: w * 0.24, y: topY + h * 0.28), outerTip: CGPoint(x: w * 0.65, y: topY + h * 0.18))
-                : goldenShrimpTailUncoil(physics: physics, w: w, topY: topY, bottomY: bottomY)
+            let tailScale: CGFloat = (isScruff ? 0.94 : 1.06) * (w / 58.5)
+            let st = goldenShrimpTailUncoil(physics: physics, w: w, topY: topY, bottomY: bottomY)
             let idleSway = (st.u < 0.005) ? (sin(physics.time * 2.55) * 0.065 + twitch * 1.8 + musicBounce * 0.85) : 0.0
             let finRot = st.tipAngle + .pi * 0.5 + idleSway
             if outlineOnly {

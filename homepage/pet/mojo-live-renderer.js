@@ -382,9 +382,9 @@
 
   function shrimpUncoilState(state, w, topY, botY) {
     var h = botY - topY;
-    var rIn = { x: w * 0.24, y: topY + h * 0.28 }, rOut = { x: w * 0.65, y: topY + h * 0.18 };
+    var rIn = { x: w * 0.36, y: topY + h * 0.30 }, rOut = { x: w * 0.64, y: topY + h * 0.24 };
     var rC = { x: (rIn.x + rOut.x) * 0.5, y: (rIn.y + rOut.y) * 0.5 };
-    return { u: 0, tipCenter: rC, tipAngle: -1.72, innerTip: rIn, outerTip: rOut };
+    return { u: 0, tipCenter: rC, tipAngle: -1.78, innerTip: rIn, outerTip: rOut };
   }
 
   function traceGoldenShrimpPath(ctx, topY, botY, w, lieS, u, tipIn, tipOut) {
@@ -394,14 +394,14 @@
     ctx.moveTo(-w * 0.42, topY);
     if (!u || u < 0.005) {
       ctx.bezierCurveTo(-w * 0.06, topY + h * 0.01, w * 0.09, topY + h * 0.14, w * 0.05, topY + h * 0.30);
-      ctx.bezierCurveTo(w * 0.03, topY + h * 0.42, -w * 0.02, topY + h * 0.48, -w * 0.01, topY + h * 0.55);
-      ctx.bezierCurveTo(w * 0.01, topY + h * 0.65, w * 0.22, topY + h * 0.65, w * 0.25, topY + h * 0.53);
-      ctx.bezierCurveTo(w * 0.29, topY + h * 0.44, w * 0.28, topY + h * 0.35, w * 0.24, topY + h * 0.28);
-      ctx.bezierCurveTo(w * 0.38, topY + h * 0.22, w * 0.54, topY + h * 0.18, w * 0.65, topY + h * 0.18);
-      var eqY = topY + h * (0.49 + lieS * 0.03), drop = botY - eqY;
-      ctx.bezierCurveTo(w * 0.85, topY + h * 0.23, w * 0.97, eqY - drop * 0.34, w * 0.97, eqY);
-      ctx.bezierCurveTo(w * 0.97, eqY + drop * 0.56, w * 0.54, botY, 0, botY);
-      ctx.bezierCurveTo(-w * 0.54, botY, -w * 0.97, eqY + drop * 0.56, -w * 0.97, eqY);
+      ctx.bezierCurveTo(w * 0.03, topY + h * 0.42, -w * 0.01, topY + h * 0.49, 0, topY + h * 0.56);
+      ctx.bezierCurveTo(w * 0.04, topY + h * 0.67, w * 0.25, topY + h * 0.66, w * 0.32, topY + h * 0.54);
+      ctx.bezierCurveTo(w * 0.38, topY + h * 0.46, w * 0.38, topY + h * 0.37, w * 0.36, topY + h * 0.30);
+      ctx.bezierCurveTo(w * 0.45, topY + h * 0.26, w * 0.55, topY + h * 0.24, w * 0.64, topY + h * 0.24);
+      var eqY = topY + h * (0.52 + lieS * 0.03), drop = botY - eqY;
+      ctx.bezierCurveTo(w * 0.77, topY + h * 0.30, w * 0.88, eqY - drop * 0.32, w * 0.88, eqY);
+      ctx.bezierCurveTo(w * 0.88, eqY + drop * 0.58, w * 0.46, botY, -w * 0.04, botY);
+      ctx.bezierCurveTo(-w * 0.56, botY, -w * 0.97, eqY + drop * 0.56, -w * 0.97, topY + h * (0.49 + lieS * 0.03));
       ctx.bezierCurveTo(-w * 0.97, topY + h * 0.20, -w * 0.76, topY - h * 0.01, -w * 0.42, topY);
     } else {
       var sIn = tipIn, sOut = tipOut;
@@ -1171,21 +1171,22 @@
         ctx.bezierCurveTo(17.6 * bS, -11.2 * bS, 14.0 * bS, -2 * bS, 12.2 * bS, 5.5);
         ctx.closePath();
       };
+      var tipH = Math.max(5.2, h * 0.056), tipL = 9.8 * (w / 69.5);
       var trNub = function () {
         ctx.beginPath();
-        ctx.moveTo(5.2, -10.2 * bS);
-        ctx.bezierCurveTo(-5.5 * bS, -12.8 * bS, -15.4 * bS, -9 * bS, -14.8 * bS, -1.8 * bS);
-        ctx.bezierCurveTo(-14.4 * bS, 6.5 * bS, -6.5 * bS, 12.6 * bS, 2.5, 11.2 * bS);
-        ctx.quadraticCurveTo(7.4, 0.5, 5.2, -10.2 * bS);
+        ctx.moveTo(3.0, -tipH);
+        ctx.bezierCurveTo(-tipL * 0.38, -tipH * 0.96, -tipL * 1.02, -tipH * 0.68, -tipL, -tipH * 0.15);
+        ctx.bezierCurveTo(-tipL * 0.98, tipH * 0.56, -tipL * 0.34, tipH * 0.96, 2.2, tipH);
+        ctx.quadraticCurveTo(4.8, 0, 3.0, -tipH);
         ctx.closePath();
       };
       ctx.save(); ctx.translate(crownX, crownY); ctx.rotate(crownRot);
       if (outlineOnly) { trStalk(); strokeWhite(); }
       else drawPlushStem(ctx, trStalk, { x: -18 * bS, y: -24 * bS, w: 36 * bS, h: 30 * bS }, pal.stem);
       ctx.restore();
-      ctx.save(); ctx.translate(tipX, tipY); ctx.rotate(-0.35);
+      ctx.save(); ctx.translate(tipX, tipY); ctx.rotate(-0.18);
       if (outlineOnly) { trNub(); strokeWhite(); }
-      else drawPlushStem(ctx, trNub, { x: -16 * bS, y: -13 * bS, w: 24 * bS, h: 26 * bS }, pal.stem);
+      else drawPlushStem(ctx, trNub, { x: -tipL - 2, y: -tipH - 2, w: tipL + 8, h: tipH * 2 + 4 }, pal.stem);
       ctx.restore();
       return;
     }
@@ -1278,10 +1279,8 @@
     }
 
     if (id === 'golden-shrimp') {
-      var sSc = (isScruff ? 0.96 : 1.12) * (w / 58.5);
-      var st = (isScruff || !state)
-        ? { u: 0, tipCenter: { x: w * 0.445, y: topY + h * 0.23 }, tipAngle: -1.72 }
-        : shrimpUncoilState(state, w, topY, botY);
+      var sSc = (isScruff ? 0.94 : 1.06) * (w / 58.5);
+      var st = shrimpUncoilState(state, w, topY, botY);
       var idleSway = st.u < 0.005 ? (Math.sin(t * 2.55) * 0.065 + twitch * 1.8 + musicBounce * 0.85) : 0;
       var finRot = st.tipAngle + Math.PI * 0.5 + idleSway;
       var trHeart = function () {
