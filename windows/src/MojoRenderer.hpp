@@ -30,6 +30,7 @@
 #include <string>
 #include <vector>
 #include "../../shared/MojoAtlas.hpp"
+#include "../../shared/MojoGeometry.hpp"
 #include "../../shared/SkinSpec.hpp"
 #include "CatRenderer.hpp"
 
@@ -63,67 +64,8 @@ inline Gdiplus::Color blendRgbHex(uint32_t a, uint32_t b, float t, float alpha =
     );
 }
 
-struct LivePalette {
-    const char* id;
-    uint32_t top, mid, bottom;
-    uint32_t cheek;
-    float cheekAlpha;
-    uint32_t iris[2];
-    uint32_t leaf[3];
-    uint32_t stem[3];
-    uint32_t armTop, armMid, armBottom;
-    uint32_t stick;
-};
-
-// Verbatim palette hex values from macOS `Sources/MojoRenderer.swift` `livePalette`
-inline LivePalette paletteFor(const std::string& id) {
-    if (id == "bubu-blue") {
-        return { "bubu-blue", 0x3E5ED4, 0x2442B5, 0x142A82, 0x6D86F0, 0.40f,
-                 { 0x26A4FF, 0x0966CC },
-                 { 0x203160, 0x121E42, 0x0A1129 }, { 0x203160, 0x121E42, 0x0A1129 },
-                 0x3E5ED4, 0x2442B5, 0x142A82, 0x38BDF8 };
-    }
-    if (id == "acoustic-guitar") {
-        return { "acoustic-guitar", 0xFFD23A, 0xF49E0E, 0xC66E04, 0xFF8C52, 0.36f,
-                 { 0x16A64E, 0x066B2E },
-                 { 0x8E5D3E, 0x663E25, 0x3F2313 }, { 0x784B30, 0x52301B, 0x361C0E },
-                 0xFFD23A, 0xF49E0E, 0xC66E04, 0x1EB8FF };
-    }
-    if (id == "bass-bro") {
-        return { "bass-bro", 0xCE1032, 0xA40824, 0x6E0416, 0xFF6B86, 0.38f,
-                 { 0x168BF6, 0x095BC4 },
-                 { 0x28262C, 0x17161A, 0x0B0A0E }, { 0x28262C, 0x17161A, 0x0B0A0E },
-                 0xCE1032, 0xA40824, 0x6E0416, 0x1EB8FF };
-    }
-    if (id == "golden-shrimp") {
-        return { "golden-shrimp", 0xFFE03E, 0xFFC416, 0xE29606, 0xFF8832, 0.42f,
-                 { 0x1E1C1E, 0x0B0A0C },
-                 { 0xFA4C3A, 0xDE2618, 0xA4120A }, { 0xFA4C3A, 0xDE2618, 0xA4120A },
-                 0xFFE03E, 0xFFC416, 0xE29606, 0x1EB8FF };
-    }
-    if (id == "green-apple") {
-        return { "green-apple", 0x8EE82E, 0x66C416, 0x3D9008, 0xEE9E12, 0.96f,
-                 { 0x1E1C1E, 0x0B0A0C },
-                 { 0x34965A, 0x1F7442, 0x114B28 }, { 0x845638, 0x5E3820, 0x3C2010 },
-                 0x8EE82E, 0x66C416, 0x3D9008, 0x1EB8FF };
-    }
-    if (id == "banana-bro") {
-        return { "banana-bro", 0xFFE648, 0xF8C81C, 0xD89A08, 0xFF9666, 0.38f,
-                 { 0x1E1C1E, 0x0B0A0C },
-                 { 0x7C634A, 0x5C4734, 0x3D2E20 }, { 0x7C634A, 0x5C4734, 0x3D2E20 },
-                 0xFFE648, 0xF8C81C, 0xD89A08, 0x1EB8FF };
-    }
-    if (id == "watermelon-bro") {
-        return { "watermelon-bro", 0xFA383C, 0xDE1E24, 0xAE0D16, 0xFF8C94, 0.30f,
-                 { 0x1E1C1E, 0x0B0A0C },
-                 { 0x88E8A6, 0x5FD484, 0x36A45A }, { 0x38A852, 0x238238, 0x145B24 },
-                 0x88E8A6, 0x5FD484, 0x36A45A, 0x1EB8FF };
-    }
-    return { "bubu-orange", 0xFF8822, 0xE86209, 0xBA4203, 0xFF6B78, 0.56f,
-             { 0x1D8DF2, 0x0857B8 },
-             { 0x88DA28, 0x4EA912, 0x2B6F08 }, { 0x88DA28, 0x4EA912, 0x2B6F08 },
-             0xFF8822, 0xE86209, 0xBA4203, 0x1EB8FF };
-}
+using LivePalette = mojo_geo::Palette;
+inline LivePalette paletteFor(const std::string& id) { return mojo_geo::paletteFor(id); }
 
 // MARK: - Atlas cache (for approved straight Mayday concert lightstick PNG sprite)
 
@@ -453,34 +395,31 @@ inline void buildBodyPathById(Gdiplus::GraphicsPath& p, const std::string& id, f
     else buildBallPath(p, topY, botY, w, lieS);
 }
 
+// Adapter feeding shared/MojoGeometry.hpp directly into Gdiplus::GraphicsPath (0 drift with Linux/macOS!)
+struct GdipPathSink {
+    Gdiplus::GraphicsPath& p;
+    float cx = 0.0f, cy = 0.0f;
+    void moveTo(double x, double y) { p.StartFigure(); cx = (float)x; cy = (float)y; }
+    void lineTo(double x, double y) { p.AddLine(cx, cy, (float)x, (float)y); cx = (float)x; cy = (float)y; }
+    void quadTo(double qx, double qy, double x, double y) {
+        addQuad(p, { cx, cy }, { (float)qx, (float)qy }, { (float)x, (float)y });
+        cx = (float)x; cy = (float)y;
+    }
+    void cubicTo(double c1x, double c1y, double c2x, double c2y, double x, double y) {
+        addCubic(p, cx, cy, (float)c1x, (float)c1y, (float)c2x, (float)c2y, (float)x, (float)y);
+        cx = (float)x; cy = (float)y;
+    }
+    void close() { p.CloseFigure(); }
+};
+
 inline void buildLeaf3Wave(Gdiplus::GraphicsPath& p, float len, float hw, int variant) {
-    float l1 = (variant == 0 ? 0.50f : (variant == 2 ? 0.64f : 0.58f)) * hw;
-    float l2 = (variant == 0 ? 0.92f : (variant == 2 ? 1.08f : 1.00f)) * hw;
-    float l3 = (variant == 0 ? 0.80f : (variant == 2 ? 0.98f : 0.88f)) * hw;
-    float r1 = (variant == 0 ? 0.58f : (variant == 2 ? 0.52f : 0.56f)) * hw;
-    float r2 = (variant == 0 ? 1.04f : (variant == 2 ? 0.94f : 0.98f)) * hw;
-    float r3 = (variant == 0 ? 0.92f : (variant == 2 ? 0.84f : 0.88f)) * hw;
-    float crown = (variant == 0 ? 0.58f : (variant == 2 ? 0.72f : 0.64f)) * hw;
-    float tipTilt = (variant == 0 ? -0.10f : (variant == 2 ? 0.14f : 0.05f)) * hw;
-    float stemHalf = maxF(3.0f, hw * 0.25f);
-    p.StartFigure();
-    addCubic(p, -stemHalf, 2.0f, -l1 * 0.78f, -len * 0.14f, -l2 * 0.94f, -len * 0.28f, -l2 * 0.92f, -len * 0.44f);
-    addCubic(p, -l2 * 0.92f, -len * 0.44f, -l2 * 1.12f, -len * 0.58f, -l3 * 1.10f, -len * 0.76f, -l3 * 0.86f, -len * 0.88f);
-    addCubic(p, -l3 * 0.86f, -len * 0.88f, -crown * 0.92f, -len * 1.02f, -crown * 0.34f + tipTilt, -len * 1.03f, tipTilt, -len);
-    addCubic(p, tipTilt, -len, crown * 0.38f + tipTilt, -len * 1.03f, crown * 0.95f, -len * 1.01f, r3 * 0.88f, -len * 0.87f);
-    addCubic(p, r3 * 0.88f, -len * 0.87f, r3 * 1.12f, -len * 0.75f, r2 * 1.10f, -len * 0.57f, r2 * 0.92f, -len * 0.43f);
-    addCubic(p, r2 * 0.92f, -len * 0.43f, r2 * 0.94f, -len * 0.27f, r1 * 0.82f, -len * 0.13f, stemHalf, 2.0f);
-    p.CloseFigure();
+    GdipPathSink sink{ p };
+    mojo_geo::traceLeaf3Wave(sink, len, hw, variant);
 }
 
 inline void buildOvalLeaf(Gdiplus::GraphicsPath& p, float len, float hw) {
-    float stemHalf = maxF(3.2f, hw * 0.22f);
-    p.StartFigure();
-    addCubic(p, -stemHalf, 2.0f, -hw * 0.86f, -len * 0.14f, -hw * 1.08f, -len * 0.48f, -hw * 0.78f, -len * 0.78f);
-    addCubic(p, -hw * 0.78f, -len * 0.78f, -hw * 0.50f, -len * 0.98f, -hw * 0.20f, -len * 1.02f, 0, -len);
-    addCubic(p, 0, -len, hw * 0.20f, -len * 1.02f, hw * 0.50f, -len * 0.98f, hw * 0.78f, -len * 0.78f);
-    addCubic(p, hw * 0.78f, -len * 0.78f, hw * 1.08f, -len * 0.48f, hw * 0.86f, -len * 0.14f, stemHalf, 2.0f);
-    p.CloseFigure();
+    GdipPathSink sink{ p };
+    mojo_geo::traceOvalLeaf(sink, len, hw);
 }
 
 // MARK: - Coral-Fleece Shading Primitives (1:1 macOS `liveVelvet` spherical cushion + 160->46px coral-fleece wool nap)

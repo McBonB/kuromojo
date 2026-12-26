@@ -17,6 +17,7 @@
 #pragma once
 
 #include "CatRenderer.hpp"
+#include "../../shared/MojoGeometry.hpp"
 
 #include <algorithm>
 #include <array>
@@ -48,67 +49,8 @@ inline void addStopHex(cairo_pattern_t* pat, double off, uint32_t hex, double a 
     cairo_pattern_add_color_stop_rgba(pat, off, ((hex >> 16) & 0xFF) / 255.0, ((hex >> 8) & 0xFF) / 255.0, (hex & 0xFF) / 255.0, a);
 }
 
-struct LivePalette {
-    const char* id;
-    uint32_t top, mid, bottom;
-    uint32_t cheek;
-    double cheekAlpha;
-    uint32_t iris[2];
-    uint32_t leaf[3];
-    uint32_t stem[3];
-    uint32_t armTop, armMid, armBottom;
-    uint32_t stick;
-};
-
-// Verbatim palette hex values from macOS `Sources/MojoRenderer.swift` `livePalette`
-inline LivePalette paletteFor(const std::string& id) {
-    if (id == "bubu-blue") {
-        return { "bubu-blue", 0x3E5ED4, 0x2442B5, 0x142A82, 0x6D86F0, 0.40,
-                 { 0x26A4FF, 0x0966CC },
-                 { 0x203160, 0x121E42, 0x0A1129 }, { 0x203160, 0x121E42, 0x0A1129 },
-                 0x3E5ED4, 0x2442B5, 0x142A82, 0x38BDF8 };
-    }
-    if (id == "acoustic-guitar") {
-        return { "acoustic-guitar", 0xFFD23A, 0xF49E0E, 0xC66E04, 0xFF8C52, 0.36,
-                 { 0x16A64E, 0x066B2E },
-                 { 0x8E5D3E, 0x663E25, 0x3F2313 }, { 0x784B30, 0x52301B, 0x361C0E },
-                 0xFFD23A, 0xF49E0E, 0xC66E04, 0x1EB8FF };
-    }
-    if (id == "bass-bro") {
-        return { "bass-bro", 0xCE1032, 0xA40824, 0x6E0416, 0xFF6B86, 0.38,
-                 { 0x168BF6, 0x095BC4 },
-                 { 0x28262C, 0x17161A, 0x0B0A0E }, { 0x28262C, 0x17161A, 0x0B0A0E },
-                 0xCE1032, 0xA40824, 0x6E0416, 0x1EB8FF };
-    }
-    if (id == "golden-shrimp") {
-        return { "golden-shrimp", 0xFFE03E, 0xFFC416, 0xE29606, 0xFF8832, 0.42,
-                 { 0x1E1C1E, 0x0B0A0C },
-                 { 0xFA4C3A, 0xDE2618, 0xA4120A }, { 0xFA4C3A, 0xDE2618, 0xA4120A },
-                 0xFFE03E, 0xFFC416, 0xE29606, 0x1EB8FF };
-    }
-    if (id == "green-apple") {
-        return { "green-apple", 0x8EE82E, 0x66C416, 0x3D9008, 0xEE9E12, 0.96,
-                 { 0x1E1C1E, 0x0B0A0C },
-                 { 0x34965A, 0x1F7442, 0x114B28 }, { 0x845638, 0x5E3820, 0x3C2010 },
-                 0x8EE82E, 0x66C416, 0x3D9008, 0x1EB8FF };
-    }
-    if (id == "banana-bro") {
-        return { "banana-bro", 0xFFE648, 0xF8C81C, 0xD89A08, 0xFF9666, 0.38,
-                 { 0x1E1C1E, 0x0B0A0C },
-                 { 0x7C634A, 0x5C4734, 0x3D2E20 }, { 0x7C634A, 0x5C4734, 0x3D2E20 },
-                 0xFFE648, 0xF8C81C, 0xD89A08, 0x1EB8FF };
-    }
-    if (id == "watermelon-bro") {
-        return { "watermelon-bro", 0xFA383C, 0xDE1E24, 0xAE0D16, 0xFF8C94, 0.30,
-                 { 0x1E1C1E, 0x0B0A0C },
-                 { 0x88E8A6, 0x5FD484, 0x36A45A }, { 0x38A852, 0x238238, 0x145B24 },
-                 0x88E8A6, 0x5FD484, 0x36A45A, 0x1EB8FF };
-    }
-    return { "bubu-orange", 0xFF8822, 0xE86209, 0xBA4203, 0xFF6B78, 0.56,
-             { 0x1D8DF2, 0x0857B8 },
-             { 0x88DA28, 0x4EA912, 0x2B6F08 }, { 0x88DA28, 0x4EA912, 0x2B6F08 },
-             0xFF8822, 0xE86209, 0xBA4203, 0x1EB8FF };
-}
+using LivePalette = mojo_geo::Palette;
+inline LivePalette paletteFor(const std::string& id) { return mojo_geo::paletteFor(id); }
 
 inline PtD projectHead3D(double x, double y, double z, double yawRad, double pitchRad) {
     kurorig::Vec2 q = kurorig::projectHead3D((float)x, (float)y, (float)z, (float)yawRad, (float)pitchRad);
@@ -341,36 +283,30 @@ inline void traceBodyById(cairo_t* cr, const std::string& id, double topY, doubl
     else traceBallPath(cr, topY, botY, w, lieS);
 }
 
+struct CairoPathSink {
+    cairo_t* cr;
+    double cx = 0.0, cy = 0.0;
+    void moveTo(double x, double y) { cairo_new_path(cr); cairo_move_to(cr, x, y); cx = x; cy = y; }
+    void lineTo(double x, double y) { cairo_line_to(cr, x, y); cx = x; cy = y; }
+    void quadTo(double qx, double qy, double x, double y) {
+        mojo_cairo::quadTo(cr, cx, cy, qx, qy, x, y);
+        cx = x; cy = y;
+    }
+    void cubicTo(double c1x, double c1y, double c2x, double c2y, double x, double y) {
+        cairo_curve_to(cr, c1x, c1y, c2x, c2y, x, y);
+        cx = x; cy = y;
+    }
+    void close() { cairo_close_path(cr); }
+};
+
 inline void traceLeaf3Wave(cairo_t* cr, double len, double hw, int variant) {
-    double l1 = (variant == 0 ? 0.50 : (variant == 2 ? 0.64 : 0.58)) * hw;
-    double l2 = (variant == 0 ? 0.92 : (variant == 2 ? 1.08 : 1.00)) * hw;
-    double l3 = (variant == 0 ? 0.80 : (variant == 2 ? 0.98 : 0.88)) * hw;
-    double r1 = (variant == 0 ? 0.58 : (variant == 2 ? 0.52 : 0.56)) * hw;
-    double r2 = (variant == 0 ? 1.04 : (variant == 2 ? 0.94 : 0.98)) * hw;
-    double r3 = (variant == 0 ? 0.92 : (variant == 2 ? 0.84 : 0.88)) * hw;
-    double crown = (variant == 0 ? 0.58 : (variant == 2 ? 0.72 : 0.64)) * hw;
-    double tipTilt = (variant == 0 ? -0.10 : (variant == 2 ? 0.14 : 0.05)) * hw;
-    double stemHalf = std::max(3.0, hw * 0.25);
-    cairo_new_path(cr);
-    cairo_move_to(cr, -stemHalf, 2.0);
-    cairo_curve_to(cr, -l1 * 0.78, -len * 0.14, -l2 * 0.94, -len * 0.28, -l2 * 0.92, -len * 0.44);
-    cairo_curve_to(cr, -l2 * 1.12, -len * 0.58, -l3 * 1.10, -len * 0.76, -l3 * 0.86, -len * 0.88);
-    cairo_curve_to(cr, -crown * 0.92, -len * 1.02, -crown * 0.34 + tipTilt, -len * 1.03, tipTilt, -len);
-    cairo_curve_to(cr, crown * 0.38 + tipTilt, -len * 1.03, crown * 0.95, -len * 1.01, r3 * 0.88, -len * 0.87);
-    cairo_curve_to(cr, r3 * 1.12, -len * 0.75, r2 * 1.10, -len * 0.57, r2 * 0.92, -len * 0.43);
-    cairo_curve_to(cr, r2 * 0.94, -len * 0.27, r1 * 0.82, -len * 0.13, stemHalf, 2.0);
-    cairo_close_path(cr);
+    CairoPathSink sink{ cr };
+    mojo_geo::traceLeaf3Wave(sink, len, hw, variant);
 }
 
 inline void traceOvalLeaf(cairo_t* cr, double len, double hw) {
-    double stemHalf = std::max(3.2, hw * 0.22);
-    cairo_new_path(cr);
-    cairo_move_to(cr, -stemHalf, 2.0);
-    cairo_curve_to(cr, -hw * 0.86, -len * 0.14, -hw * 1.08, -len * 0.48, -hw * 0.78, -len * 0.78);
-    cairo_curve_to(cr, -hw * 0.50, -len * 0.98, -hw * 0.20, -len * 1.02, 0, -len);
-    cairo_curve_to(cr, hw * 0.20, -len * 1.02, hw * 0.50, -len * 0.98, hw * 0.78, -len * 0.78);
-    cairo_curve_to(cr, hw * 1.08, -len * 0.48, hw * 0.86, -len * 0.14, stemHalf, 2.0);
-    cairo_close_path(cr);
+    CairoPathSink sink{ cr };
+    mojo_geo::traceOvalLeaf(sink, len, hw);
 }
 
 // MARK: - Velvet Cushion Shading & Wool Nap Grain
