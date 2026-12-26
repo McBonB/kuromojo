@@ -3231,7 +3231,7 @@ final class SkinLibrary {
     static var defaultDirectory: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support")
-        return base.appendingPathComponent("KuroCat/skins", isDirectory: true)
+        return base.appendingPathComponent("KuroMojo/skins", isDirectory: true)
     }
 
     static var directory: URL {
@@ -3518,7 +3518,7 @@ final class KeyboardSkinLibrary {
     static var directory: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support")
-        return base.appendingPathComponent("KuroCat/keyboards", isDirectory: true)
+        return base.appendingPathComponent("KuroMojo/keyboards", isDirectory: true)
     }
 
     func reload() {

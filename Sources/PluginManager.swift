@@ -46,7 +46,7 @@ final class PluginManager {
     static var directory: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support")
-        return base.appendingPathComponent("KuroCat/plugins", isDirectory: true)
+        return base.appendingPathComponent("KuroMojo/plugins", isDirectory: true)
     }
 
     private static var stateURL: URL {
