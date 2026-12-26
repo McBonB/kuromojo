@@ -92,8 +92,8 @@ struct CatSettings {
     KeyboardTheme keyboardTheme = KeyboardTheme::ClassicMilk;
     EyeColorTheme eyeTheme = EyeColorTheme::NeonChartreuse;
     bool overrideSkinIris = false;
-    // Content id of the imported .kurocat skin in use; empty = the built-in coatTheme.
-    std::string customSkin;
+    // Content id of the active skin (16 hex chars or built-in "mojo:<id>"); defaults to Orange Bubu!
+    std::string customSkin = "mojo:bubu-orange";
     // Content id of the imported .kurokb / keyboard.json skin in use; empty = the built-in keyboardTheme.
     std::string customKeyboard;
     std::string customSkinsDir;
@@ -103,10 +103,10 @@ struct CatSettings {
     static std::string configPath() {
         const char* xdg = std::getenv("XDG_CONFIG_HOME");
         std::string dir;
-        if (xdg && xdg[0]) dir = std::string(xdg) + "/kurocat";
+        if (xdg && xdg[0]) dir = std::string(xdg) + "/kuromojo";
         else {
             const char* home = std::getenv("HOME");
-            dir = std::string(home ? home : "/tmp") + "/.config/kurocat";
+            dir = std::string(home ? home : "/tmp") + "/.config/kuromojo";
         }
         return dir;
     }
@@ -174,7 +174,13 @@ struct CatSettings {
                 else if (k == "keyboardTheme") keyboardTheme = (KeyboardTheme)std::clamp(std::stoi(v), 0, 2);
                 else if (k == "eyeTheme") eyeTheme = (EyeColorTheme)std::clamp(std::stoi(v), 0, 5);
                 else if (k == "overrideSkinIris") overrideSkinIris = (std::stoi(v) != 0);
-                else if (k == "customSkin") customSkin = v.size() == 16 && v.find_first_not_of("0123456789abcdef") == std::string::npos ? v : "";
+                else if (k == "customSkin") {
+                    while (!v.empty() && (v.back() == '\r' || v.back() == ' ' || v.back() == '\t')) v.pop_back();
+                    bool isMojo = v.size() > 5 && v.compare(0, 5, "mojo:") == 0 &&
+                                  v.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789-", 5) == std::string::npos;
+                    bool isHex16 = v.size() == 16 && v.find_first_not_of("0123456789abcdef") == std::string::npos;
+                    customSkin = (isMojo || isHex16) ? v : "mojo:bubu-orange";
+                }
                 else if (k == "customKeyboard") customKeyboard = v.size() == 16 && v.find_first_not_of("0123456789abcdef") == std::string::npos ? v : "";
                 else if (k == "customSkinsDir") {
                     while (!v.empty() && (v.back() == '\r' || v.back() == ' ' || v.back() == '\t')) v.pop_back();

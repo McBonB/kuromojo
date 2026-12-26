@@ -702,6 +702,22 @@
     }
     .dl-box.hot .dl-cta { background: var(--orange); color: #fff; }
     .dl-cta:hover { transform: translateY(-2px); }
+    .dl-alt-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 12px;
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--muted);
+    }
+    .dl-box.hot .dl-alt-links { color: inherit; opacity: 0.78; }
+    .dl-alt-links a {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .dl-alt-links a:hover { color: var(--orange); opacity: 1; }
 
     .note-strip {
       margin-top: 18px;
@@ -863,8 +879,8 @@
           Fork 自开源 KuroCat 原生 2.5D 物理引擎——首批 8 位 1:1 复刻珊瑚绒毛绒玩偶，实时敲击 3D 机械键盘、2.5D 扭头追光标、12+ 活体动态表情，放歌时亮起五月天蓝海荧光棒陪你敲代码。
         </p>
         <div class="hero-actions">
-          <a class="btn-pop primary" href="https://github.com/McBonB/kuromojo/releases" target="_blank" rel="noopener" data-i18n="ctaDl">⬇ 下载桌面端 (Releases)</a>
-          <a class="btn-pop secondary" href="#roster" data-i18n="ctaRoster">🎁 打开 8 位盲盒墙</a>
+          <a class="btn-pop primary" id="heroDirectDl" href="./downloads/KuroMojo-macOS-universal.zip" download="KuroMojo-macOS-universal.zip" data-i18n="ctaDl">⬇ 直接下载桌面端</a>
+          <a class="btn-pop secondary" href="#download" data-i18n="ctaAllPlatforms">💻 全部系统安装包</a>
         </div>
         <div class="hero-meta">
           <span><i class="meta-dot" style="background:#ff6b1a"></i><em style="font-style:normal" data-i18n="meta1">macOS / Windows / Linux</em></span>
@@ -982,41 +998,53 @@
       <div class="sec-head">
         <div>
           <div class="sec-kicker">GET KUROMOJO</div>
-          <h2 data-i18n="dlTitle">免费下载与上手</h2>
+          <h2 data-i18n="dlTitle">官网直接下载</h2>
         </div>
-        <p data-i18n="dlSub">安装包托管于 GitHub Releases，源码完全开放，随时可自行编译。</p>
+        <p data-i18n="dlSub">点击即下，无需跳转外部页面——macOS / Windows / Linux 原生安装包已直链托管于本站。</p>
       </div>
 
       <div class="dl-grid">
-        <div class="dl-box hot">
+        <div class="dl-box hot" id="dlCardMac">
           <div class="dl-top">
             <h3>macOS</h3>
             <span class="dl-tag">Universal · arm64 + x64</span>
           </div>
           <p data-i18n="dlMac">纯 Swift + CoreGraphics 原生超轻量，支持 macOS 11+，首批 8 位已 1:1 复刻活体 2.5D 珊瑚绒引擎。</p>
-          <a class="dl-cta" href="https://github.com/McBonB/kuromojo/releases" target="_blank" rel="noopener" data-i18n="dlBtn">前往 Releases 下载 →</a>
+          <a class="dl-cta" href="./downloads/KuroMojo-macOS-universal.zip" download="KuroMojo-macOS-universal.zip" data-i18n="dlBtnMac">⬇ 直接下载 macOS (.zip)</a>
+          <div class="dl-alt-links">
+            <span data-i18n="dlMacNote">解压后拖入「应用程序」即可运行</span>
+          </div>
         </div>
-        <div class="dl-box">
+        <div class="dl-box" id="dlCardWin">
           <div class="dl-top">
             <h3>Windows</h3>
             <span class="dl-tag">Win32 · x64</span>
           </div>
-          <p data-i18n="dlWin">原生 Win32 + GDI+ 单文件免安装，内置 MOJO 家族玩偶与五月天蓝海荧光棒应援。</p>
-          <a class="dl-cta" href="https://github.com/McBonB/kuromojo/releases" target="_blank" rel="noopener" data-i18n="dlBtn">前往 Releases 下载 →</a>
+          <p data-i18n="dlWin">原生 Win32 + GDI+ 单文件免安装，默认启动即橙色卜卜，内置 MOJO 家族玩偶与五月天蓝海荧光棒应援。</p>
+          <a class="dl-cta" href="./downloads/KuroMojo-Windows-x64.exe" download="KuroMojo-Windows-x64.exe" data-i18n="dlBtnWin">⬇ 直接下载 Windows (.exe)</a>
+          <div class="dl-alt-links">
+            <a href="./downloads/KuroMojo-Windows-x64.zip" download="KuroMojo-Windows-x64.zip" data-i18n="dlWinZip">备用压缩包 (.zip)</a>
+          </div>
         </div>
-        <div class="dl-box">
+        <div class="dl-box" id="dlCardLinux">
           <div class="dl-top">
-            <h3>Linux</h3>
+            <h3>Linux / UOS / 麒麟</h3>
             <span class="dl-tag">GTK3 · Cairo</span>
           </div>
-          <p data-i18n="dlLinux">兼容 X11 与 Wayland，原生透明叠层窗口，内置 MOJO 家族玩偶切换菜单。</p>
-          <a class="dl-cta" href="https://github.com/McBonB/kuromojo/releases" target="_blank" rel="noopener" data-i18n="dlBtn">前往 Releases 下载 →</a>
+          <p data-i18n="dlLinux">兼容 X11 与 Wayland 及国产统信 UOS 20 / 银河麒麟 V10（glibc 2.28+），原生透明叠层窗口。</p>
+          <a class="dl-cta" href="./downloads/KuroMojo-Linux-amd64.deb" download="KuroMojo-Linux-amd64.deb" data-i18n="dlBtnLinux">⬇ 直接下载 Linux x64 (.deb)</a>
+          <div class="dl-alt-links">
+            <a href="./downloads/KuroMojo-Linux-x86_64.tar.gz" download="KuroMojo-Linux-x86_64.tar.gz">x86_64 (.tar.gz)</a>
+            <a href="./downloads/KuroMojo-Linux-arm64.deb" download="KuroMojo-Linux-arm64.deb">ARM64 (.deb)</a>
+            <a href="./downloads/KuroMojo-Linux-arm64.tar.gz" download="KuroMojo-Linux-arm64.tar.gz">ARM64 (.tar.gz)</a>
+          </div>
         </div>
       </div>
 
       <div class="note-strip">
         <div data-i18n-html="tip1"><b>macOS 首次启动放行：</b>个人免费开源未购买 Apple 年费公证，如遇拦截请右键 App 点「打开」或运行 <code>xattr -cr /Applications/KuroMojo.app</code>。</div>
         <div data-i18n-html="tip2"><b>全局按键跟随：</b>首次打开点击桌宠下方提示胶囊，在「系统设置 → 隐私与安全性 → 输入监控」勾选本应用即可。</div>
+        <div data-i18n-html="tip3"><b>文件校验：</b>所有安装包由 GitHub Actions 从公开源码自动编译，可随时核对 <a href="./downloads/SHA256SUMS.txt" download="SHA256SUMS.txt" style="text-decoration:underline;font-weight:700;">SHA256SUMS.txt</a>。</div>
       </div>
     </section>
 
@@ -1125,7 +1153,8 @@
         badge: "HAVE A MOJO DAY :) · 免费开源非官方粉丝桌宠",
         heroTitle: '把 <span class="hl-orange">MOJO 毛绒家族</span><br>搬到你的 <span class="hl-blue">键盘</span> 上。',
         heroCopy: "Fork 自开源 KuroCat 原生 2.5D 物理引擎——首批 8 位 1:1 复刻珊瑚绒毛绒玩偶，实时敲击 3D 机械键盘、2.5D 扭头追光标、12+ 活体动态表情，放歌时亮起五月天蓝海荧光棒陪你敲代码。",
-        ctaDl: "⬇ 下载桌面端 (Releases)", ctaRoster: "🎁 打开 8 位盲盒墙",
+        ctaDl: "⬇ 直接下载桌面端", ctaAllPlatforms: "💻 全部系统安装包",
+        ctaDlMac: "⬇ 直接下载 macOS 版 (.zip)", ctaDlWin: "⬇ 直接下载 Windows 版 (.exe)", ctaDlLinux: "⬇ 直接下载 Linux 版 (.deb)",
         meta1: "macOS / Windows / Linux", meta2: "MIT 开源 · 零广告零联网", meta3: "听歌蓝海荧光棒 · 12+ 活体表情",
         stageHint: "直接敲键盘 · 移鼠标追视线 · 狂甩鼠标晕倒 @ @ · 摸头 ^ ^ · 按住拎起",
         floatBtn: "放到网页角落", floatBtnDock: "收回主舞台",
@@ -1145,13 +1174,16 @@
         rosSub: "全部由桌面端原生渲染引擎实渲导出——一键切换 4 种互动姿态，点击任意玩偶打开大图检视。",
         lblCat: "分组", catAll: "全部 8 位", catBubu: "卜卜双子", catFruit: "水果家族", catSculpted: "乐队与虾虾",
         lblPose: "全员姿态", pIdle: "日常呆萌", pStarry: "星星眼+荧光棒", pFierce: "狂打咬牙", pScruff: "拎起惊吓",
-        dlTitle: "免费下载与上手", dlSub: "安装包托管于 GitHub Releases，源码完全开放，随时可自行编译。",
+        dlTitle: "官网直接下载", dlSub: "点击即下，无需跳转外部页面——macOS / Windows / Linux 原生安装包已直链托管于本站。",
         dlMac: "纯 Swift + CoreGraphics 原生超轻量，支持 macOS 11+，首批 8 位已 1:1 复刻活体 2.5D 珊瑚绒引擎。",
-        dlWin: "原生 Win32 + GDI+ 单文件免安装，内置 MOJO 家族玩偶与五月天蓝海荧光棒应援。",
-        dlLinux: "兼容 X11 与 Wayland，原生透明叠层窗口，内置 MOJO 家族玩偶切换菜单。",
-        dlBtn: "前往 Releases 下载 →",
+        dlWin: "原生 Win32 + GDI+ 单文件免安装，默认启动即橙色卜卜，内置 MOJO 家族玩偶与五月天蓝海荧光棒应援。",
+        dlLinux: "兼容 X11 与 Wayland 及国产统信 UOS 20 / 银河麒麟 V10（glibc 2.28+），原生透明叠层窗口。",
+        dlBtnMac: "⬇ 直接下载 macOS (.zip)", dlMacNote: "解压后拖入「应用程序」即可运行",
+        dlBtnWin: "⬇ 直接下载 Windows (.exe)", dlWinZip: "备用压缩包 (.zip)",
+        dlBtnLinux: "⬇ 直接下载 Linux x64 (.deb)",
         tip1: '<b>macOS 首次启动放行：</b>个人免费开源未购买 Apple 年费公证，如遇拦截请右键 App 点「打开」或运行 <code>xattr -cr /Applications/KuroMojo.app</code>。',
         tip2: '<b>全局按键跟随：</b>首次打开点击桌宠下方提示胶囊，在「系统设置 → 隐私与安全性 → 输入监控」勾选本应用即可。',
+        tip3: '<b>文件校验：</b>所有安装包由 GitHub Actions 从公开源码自动编译，可随时核对 <a href="./downloads/SHA256SUMS.txt" download="SHA256SUMS.txt" style="text-decoration:underline;font-weight:700;">SHA256SUMS.txt</a>。',
         notTitle: "上游致谢 · 严禁商业 · 侵权删除通道",
         cr1T: "🙏 开源上游与社区灵感",
         cr1A: '跨平台桌面宠物底层引擎完全 Fork 自 <a href="https://github.com/chanke17/KuroCat" target="_blank" rel="noopener">chanke17/KuroCat</a>，原样保留 MIT License 与作者版权声明。',
@@ -1169,7 +1201,8 @@
         badge: "HAVE A MOJO DAY :) · Free Open-Source Fan Pet",
         heroTitle: 'Bring the <span class="hl-orange">MOJO Plush Crew</span><br>to Your <span class="hl-blue">Keyboard</span>.',
         heroCopy: "An unofficial non-commercial fork of KuroCat's native 2.5D physics engine — 8 hand-crafted 1:1 STAYREAL MOJO FAMILY coral-fleece plush dolls typing on a 3D mechanical keyboard with Mayday concert lightsticks.",
-        ctaDl: "⬇ Download (Releases)", ctaRoster: "🎁 Open 8-Doll Shelf",
+        ctaDl: "⬇ Direct Download", ctaAllPlatforms: "💻 All Platforms",
+        ctaDlMac: "⬇ Download for macOS (.zip)", ctaDlWin: "⬇ Download for Windows (.exe)", ctaDlLinux: "⬇ Download for Linux (.deb)",
         meta1: "macOS / Windows / Linux", meta2: "MIT Open Source · 100% Local", meta3: "Mayday Lightstick · 12+ Live Moods",
         stageHint: "Type real keys · Move mouse · Shake fast to faint @ @ · Pet ^ ^ · Drag to lift",
         floatBtn: "Float on Page", floatBtnDock: "Dock Back",
@@ -1189,13 +1222,16 @@
         rosSub: "Exported directly from the native desktop engine. Flip all 8 dolls across 4 poses or click any figure to inspect.",
         lblCat: "Group", catAll: "All 8", catBubu: "Bubu Pair", catFruit: "Fruits", catSculpted: "Band & Shrimp",
         lblPose: "All Poses", pIdle: "Calm Idle", pStarry: "Starry + Stick", pFierce: "Fierce Grin", pScruff: "Scruff Lift",
-        dlTitle: "Free Download & Quick Start", dlSub: "Native builds hosted on GitHub Releases, or clone and compile in under a minute.",
+        dlTitle: "Direct Download", dlSub: "One-click direct downloads hosted right here — no redirects needed.",
         dlMac: "Pure Swift + CoreGraphics Universal Binary (macOS 11+). All 8 approved MOJO dolls run on the live 2.5D plush engine.",
-        dlWin: "Ultra-lightweight Win32 + GDI+ portable build with built-in MOJO dolls and lightstick cheering.",
-        dlLinux: "Native GTK3 + Cairo transparent overlay for X11 & Wayland with built-in MOJO menu.",
-        dlBtn: "Open GitHub Releases →",
+        dlWin: "Ultra-lightweight Win32 + GDI+ portable build with Orange Bubu on first launch and Mayday lightstick cheering.",
+        dlLinux: "Native GTK3 + Cairo transparent overlay for X11, Wayland, UOS 20 & Kylin V10 (glibc 2.28+).",
+        dlBtnMac: "⬇ Download macOS (.zip)", dlMacNote: "Unzip and drag KuroMojo.app to Applications",
+        dlBtnWin: "⬇ Download Windows (.exe)", dlWinZip: "Portable archive (.zip)",
+        dlBtnLinux: "⬇ Download Linux x64 (.deb)",
         tip1: '<b>macOS Gatekeeper:</b> Unsigned fan build — right-click the app and click Open, or run <code>xattr -cr /Applications/KuroMojo.app</code> once.',
         tip2: '<b>Global Keys:</b> Click the pill beneath the pet on first launch to enable Input Monitoring in System Settings.',
+        tip3: '<b>Checksums:</b> All builds are compiled transparently from source via GitHub Actions — verify with <a href="./downloads/SHA256SUMS.txt" download="SHA256SUMS.txt" style="text-decoration:underline;font-weight:700;">SHA256SUMS.txt</a>.',
         notTitle: "Credits · Non-Commercial · Takedown Channel",
         cr1T: "🙏 Upstream & Inspiration",
         cr1A: 'Engine forked from <a href="https://github.com/chanke17/KuroCat" target="_blank" rel="noopener">chanke17/KuroCat</a> with original MIT License and author notice preserved.',
@@ -1314,10 +1350,32 @@
         if (dict[k]) el.innerHTML = dict[k];
       });
       document.getElementById("themeToggle").textContent = theme === "day" ? dict.btnConcertDay : dict.btnConcertNight;
+      updateHeroDownloadByOS();
       updateStageTitle();
       renderDock();
       renderShelf();
       if (modalDoll) updateModal(modalDoll, document.querySelector("#mPoses .active")?.dataset.mpose || "idle");
+    }
+
+    function updateHeroDownloadByOS() {
+      const btn = document.getElementById("heroDirectDl");
+      if (!btn) return;
+      const ua = (navigator.userAgent || "").toLowerCase();
+      const plat = (navigator.platform || "").toLowerCase();
+      const dict = I18N[lang];
+      let file = "KuroMojo-macOS-universal.zip", label = dict.ctaDlMac, hotId = "dlCardMac";
+      if (ua.includes("win") || plat.includes("win")) {
+        file = "KuroMojo-Windows-x64.exe"; label = dict.ctaDlWin; hotId = "dlCardWin";
+      } else if ((ua.includes("linux") || plat.includes("linux")) && !ua.includes("android")) {
+        file = "KuroMojo-Linux-amd64.deb"; label = dict.ctaDlLinux; hotId = "dlCardLinux";
+      }
+      btn.href = "./downloads/" + file;
+      btn.setAttribute("download", file);
+      btn.textContent = label;
+      ["dlCardMac", "dlCardWin", "dlCardLinux"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hot", id === hotId);
+      });
     }
 
     // Listen to live web-pet state changes

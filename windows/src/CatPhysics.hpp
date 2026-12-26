@@ -100,8 +100,8 @@ struct CatSettings {
     KeyboardTheme keyboardTheme = KeyboardTheme::ClassicMilk;
     EyeColorTheme eyeTheme = EyeColorTheme::NeonChartreuse;
     bool overrideSkinIris = false;
-    // Content id (16 hex chars) of the imported .kurocat skin in use; empty = the built-in coatTheme.
-    std::string customSkin;
+    // Content id (16 hex chars or built-in "mojo:<id>") of the active skin; defaults to Orange Bubu!
+    std::string customSkin = "mojo:bubu-orange";
     // Content id (16 hex chars) of the imported .kurokb / keyboard.json skin in use; empty = the built-in keyboardTheme.
     std::string customKeyboard;
     // User-chosen skins directory (UTF-8); empty = default %APPDATA%\KuroCat\skins.
@@ -111,7 +111,7 @@ struct CatSettings {
 
     void loadFromRegistry() {
         HKEY hKey = nullptr;
-        if (RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\KuroCat", 0, KEY_READ, &hKey) != ERROR_SUCCESS) return;
+        if (RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\KuroMojo", 0, KEY_READ, &hKey) != ERROR_SUCCESS) return;
         auto readDword = [&](const wchar_t* name, DWORD defVal) -> DWORD {
             DWORD val = defVal, sz = sizeof(val);
             if (RegQueryValueExW(hKey, name, nullptr, nullptr, (LPBYTE)&val, &sz) == ERROR_SUCCESS) return val;
@@ -231,16 +231,26 @@ struct CatSettings {
             }
         }
         {
-            wchar_t buf[32] = {0};
+            wchar_t buf[64] = {0};
             DWORD type = 0, sz = sizeof(buf) - sizeof(wchar_t);
-            customSkin.clear();
             if (RegQueryValueExW(hKey, L"CustomSkin", nullptr, &type, (LPBYTE)buf, &sz) == ERROR_SUCCESS && type == REG_SZ) {
-                for (int i = 0; buf[i] && i < 16; ++i) {
+                std::string raw;
+                for (int i = 0; buf[i] && i < 60; ++i) {
                     wchar_t c = buf[i];
-                    if (!((c >= L'0' && c <= L'9') || (c >= L'a' && c <= L'f'))) { customSkin.clear(); break; }
-                    customSkin += (char)c;
+                    if (c < 0x20 || c > 0x7E) { raw.clear(); break; }
+                    raw += (char)c;
                 }
-                if (customSkin.size() != 16) customSkin.clear();
+                bool isMojo = raw.size() > 5 && raw.compare(0, 5, "mojo:") == 0;
+                if (isMojo) {
+                    for (size_t i = 5; i < raw.size(); ++i) {
+                        char c = raw[i];
+                        if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-')) { isMojo = false; break; }
+                    }
+                }
+                bool isHex16 = raw.size() == 16 && raw.find_first_not_of("0123456789abcdef") == std::string::npos;
+                if (isMojo || isHex16 || raw.empty()) {
+                    customSkin = raw.empty() ? "mojo:bubu-orange" : raw;
+                }
             }
         }
         {
@@ -278,7 +288,7 @@ struct CatSettings {
 
     void saveToRegistry() const {
         HKEY hKey = nullptr;
-        if (RegCreateKeyExW(HKEY_CURRENT_USER, L"Software\\KuroCat", 0, nullptr, 0, KEY_WRITE, nullptr, &hKey, nullptr) != ERROR_SUCCESS) return;
+        if (RegCreateKeyExW(HKEY_CURRENT_USER, L"Software\\KuroMojo", 0, nullptr, 0, KEY_WRITE, nullptr, &hKey, nullptr) != ERROR_SUCCESS) return;
         auto writeDword = [&](const wchar_t* name, DWORD val) {
             RegSetValueExW(hKey, name, 0, REG_DWORD, (const BYTE*)&val, sizeof(val));
         };

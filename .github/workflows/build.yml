@@ -1,4 +1,4 @@
-name: Build KuroCat (macOS, Windows & Linux/UOS)
+name: Build KuroMojo (macOS, Windows & Linux/UOS)
 
 on:
   push:
@@ -91,7 +91,7 @@ jobs:
       - name: Upload Windows binary artifact
         uses: actions/upload-artifact@v4
         with:
-          name: KuroCat-Windows-x64
+          name: KuroMojo-Windows-x64
           path: windows/KuroCat.exe
 
   build-macos:
@@ -173,18 +173,18 @@ jobs:
           rm -f "$RUNNER_TEMP/kurocat-signing.p12"
           echo "KUROCAT_SIGN_IDENTITY=KuroCat Code Signing" >> "$GITHUB_ENV"
 
-      - name: Build Universal KuroCat.app (Apple Silicon + Intel)
+      - name: Build Universal KuroMojo.app (Apple Silicon + Intel)
         run: |
           chmod +x build.sh
           ./build.sh
-          ditto -c -k --sequesterRsrc --keepParent KuroCat.app KuroCat-macOS-universal.zip
-          ls -lh KuroCat-macOS-universal.zip
+          ditto -c -k --sequesterRsrc --keepParent KuroMojo.app KuroMojo-macOS-universal.zip
+          ls -lh KuroMojo-macOS-universal.zip
 
       - name: Upload macOS universal app artifact
         uses: actions/upload-artifact@v4
         with:
-          name: KuroCat-macOS-universal
-          path: KuroCat-macOS-universal.zip
+          name: KuroMojo-macOS-universal
+          path: KuroMojo-macOS-universal.zip
 
   build-linux:
     strategy:
@@ -238,32 +238,37 @@ jobs:
           if command -v udevadm >/dev/null 2>&1 && udevadm verify --help >/dev/null 2>&1; then
             udevadm verify linux/99-kurocat-input-uaccess.rules
           fi
-          ls -lh "linux/KuroCat-Linux-${{ matrix.arch }}.deb" "linux/KuroCat-Linux-${{ matrix.tar_arch }}.tar.gz"
+          mv "linux/KuroCat-Linux-${{ matrix.arch }}.deb" "linux/KuroMojo-Linux-${{ matrix.arch }}.deb"
+          mv "linux/KuroCat-Linux-${{ matrix.tar_arch }}.tar.gz" "linux/KuroMojo-Linux-${{ matrix.tar_arch }}.tar.gz"
+          ls -lh "linux/KuroMojo-Linux-${{ matrix.arch }}.deb" "linux/KuroMojo-Linux-${{ matrix.tar_arch }}.tar.gz"
 
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: KuroCat-Linux-${{ matrix.arch }}
+          name: KuroMojo-Linux-${{ matrix.arch }}
           path: |
-            linux/KuroCat-Linux-${{ matrix.arch }}.deb
-            linux/KuroCat-Linux-${{ matrix.tar_arch }}.tar.gz
+            linux/KuroMojo-Linux-${{ matrix.arch }}.deb
+            linux/KuroMojo-Linux-${{ matrix.tar_arch }}.tar.gz
 
   release:
     needs: [ build-windows, build-macos, build-linux ]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
     steps:
       - name: Download release artifacts
         uses: actions/download-artifact@v4
         with:
-          pattern: KuroCat-*
+          pattern: KuroMojo-*
           path: dist
           merge-multiple: true
 
       - name: Rename and zip Windows binary
         run: |
-          mv dist/KuroCat.exe dist/KuroCat-Windows-x64.exe
-          (cd dist && zip -q KuroCat-Windows-x64.zip KuroCat-Windows-x64.exe)
+          mv dist/KuroCat.exe dist/KuroMojo-Windows-x64.exe
+          (cd dist && zip -q KuroMojo-Windows-x64.zip KuroMojo-Windows-x64.exe)
 
       - name: Generate SHA256SUMS.txt
         run: |
@@ -271,13 +276,13 @@ jobs:
             cd dist
             rm -f SHA256SUMS.txt
             LC_ALL=C sha256sum \
-              KuroCat-macOS-universal.zip \
-              KuroCat-Windows-x64.exe \
-              KuroCat-Windows-x64.zip \
-              KuroCat-Linux-amd64.deb \
-              KuroCat-Linux-x86_64.tar.gz \
-              KuroCat-Linux-arm64.deb \
-              KuroCat-Linux-arm64.tar.gz \
+              KuroMojo-macOS-universal.zip \
+              KuroMojo-Windows-x64.exe \
+              KuroMojo-Windows-x64.zip \
+              KuroMojo-Linux-amd64.deb \
+              KuroMojo-Linux-x86_64.tar.gz \
+              KuroMojo-Linux-arm64.deb \
+              KuroMojo-Linux-arm64.tar.gz \
               > SHA256SUMS.txt
             sha256sum -c SHA256SUMS.txt
             if grep -vqE '^[0-9a-f]{64}  [^/[:space:]]+$' SHA256SUMS.txt; then
@@ -292,11 +297,17 @@ jobs:
         with:
           generate_release_notes: true
           files: |
-            dist/KuroCat-macOS-universal.zip
-            dist/KuroCat-Windows-x64.exe
-            dist/KuroCat-Windows-x64.zip
-            dist/KuroCat-Linux-amd64.deb
-            dist/KuroCat-Linux-x86_64.tar.gz
-            dist/KuroCat-Linux-arm64.deb
-            dist/KuroCat-Linux-arm64.tar.gz
+            dist/KuroMojo-macOS-universal.zip
+            dist/KuroMojo-Windows-x64.exe
+            dist/KuroMojo-Windows-x64.zip
+            dist/KuroMojo-Linux-amd64.deb
+            dist/KuroMojo-Linux-x86_64.tar.gz
+            dist/KuroMojo-Linux-arm64.deb
+            dist/KuroMojo-Linux-arm64.tar.gz
             dist/SHA256SUMS.txt
+
+      - name: Trigger GitHub Pages redeploy with bundled downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run pages.yml --repo "${{ github.repository }}" --ref main || true

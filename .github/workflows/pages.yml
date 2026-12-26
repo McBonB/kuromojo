@@ -23,6 +23,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Bundle latest release packages into homepage/downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p homepage/downloads
+          if gh release download --repo "${{ github.repository }}" --dir homepage/downloads --clobber; then
+            echo "Bundled direct-download packages into homepage/downloads:"
+            ls -lh homepage/downloads
+          else
+            echo "::warning::No GitHub Release published yet; homepage/downloads will be populated once a v* release finishes."
+          fi
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload homepage artifact
