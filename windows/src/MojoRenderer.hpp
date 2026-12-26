@@ -229,14 +229,14 @@ inline Gdiplus::Bitmap* fleeceTileBitmap() {
         seed = seed * 6364136223846793005ULL + 1442695040888963407ULL;
         return (float)((seed >> 33) & 0x7FFFFFFFULL) / (float)0x7FFFFFFFULL;
     };
-    // Layer 1: tight uniform soft wool-fluff micro-puffs (1.4..2.8px)
+    // Layer 1: tight uniform soft wool-fluff micro-puffs (1.4..2.8px) — calibrated for velvety plush warmth (zero harsh snow!)
     for (int i = 0; i < 1100; ++i) {
         float x = rnd() * sz, y = rnd() * sz;
         float r = 1.4f + rnd() * 1.4f;
         bool bright = rnd() > 0.48f;
         Gdiplus::Color col = bright
-            ? Gdiplus::Color((BYTE)(28 + rnd() * 24), 255, 250, 240)
-            : Gdiplus::Color((BYTE)(22 + rnd() * 22), 28, 16, 8);
+            ? Gdiplus::Color((BYTE)(14 + rnd() * 14), 255, 248, 232)
+            : Gdiplus::Color((BYTE)(16 + rnd() * 16), 28, 16, 8);
         Gdiplus::SolidBrush br(col);
         for (int ox = -sz; ox <= sz; ox += sz) {
             for (int oy = -sz; oy <= sz; oy += sz) {
@@ -255,8 +255,8 @@ inline Gdiplus::Bitmap* fleeceTileBitmap() {
         float dx = std::cos(ang) * len, dy = std::sin(ang) * len;
         bool bright = rnd() > 0.45f;
         Gdiplus::Color col = bright
-            ? Gdiplus::Color((BYTE)(44 + rnd() * 26), 255, 252, 244)
-            : Gdiplus::Color((BYTE)(34 + rnd() * 24), 24, 14, 6);
+            ? Gdiplus::Color((BYTE)(18 + rnd() * 16), 255, 250, 238)
+            : Gdiplus::Color((BYTE)(20 + rnd() * 18), 24, 14, 6);
         Gdiplus::Pen pen(col, 0.9f + rnd() * 0.55f);
         pen.SetLineCap(Gdiplus::LineCapRound, Gdiplus::LineCapRound, Gdiplus::DashCapRound);
         for (int ox = -sz; ox <= sz; ox += sz) {
@@ -557,9 +557,9 @@ inline void fillVelvetPath(Gdiplus::Graphics& g, const Gdiplus::GraphicsPath& pa
         ao.AddEllipse(cx - rx, cy - ry, rx * 2.0f, ry * 2.0f);
         PathGradientBrush aoBr(&ao);
         aoBr.SetCenterPoint(PointF(cx, cy - ry * 0.25f));
-        Color aoCols[3] = { rgbHex(cBot, 0.44f), rgbHex(cBot, 0.28f), rgbHex(cBot, 0.0f) };
-        REAL aoPos[3] = { 0.0f, 0.18f, 0.45f };
-        aoBr.SetInterpolationColors(aoCols, aoPos, 3);
+        Color aoCols[4] = { rgbHex(cBot, 0.40f), rgbHex(cBot, 0.22f), rgbHex(cBot, 0.0f), rgbHex(cBot, 0.0f) };
+        REAL aoPos[4] = { 0.0f, 0.18f, 0.45f, 1.0f };
+        aoBr.SetInterpolationColors(aoCols, aoPos, 4);
         g.FillPath(&aoBr, &ao);
 
         GraphicsPath rim;
