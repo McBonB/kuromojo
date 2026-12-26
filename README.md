@@ -125,7 +125,6 @@ KuroMojo/
 | Project | Notes |
 | :--- | :--- |
 | **[`chanke17/KuroCat`](https://github.com/chanke17/KuroCat)** | **Code upstream**. [MIT License](LICENSE), Copyright (c) 2026 chanke17. This repository's three-platform pet engine, skin protocol and physics / rendering logic all originate from it — sincere thanks. |
-| **[`Jingjing-nx/mayday-bubu-digital-materials`](https://github.com/Jingjing-nx/mayday-bubu-digital-materials)** | **Inspiration**. A fan-curated Bubu digital-material reference project. Character art © STAYREAL; the 12 character atlases are packed by `scripts/gen-mojo-atlases.py` from the approved art (zero-fringe cut-out, quadrant split, 19-slot packing) — non-commercial fan use only. |
 
 - The MIT license in [`LICENSE`](LICENSE) **applies only to the upstream KuroCat code and the original code & scripts added by this fork**; the upstream copyright notice is preserved in full.
 - **MOJO FAMILY / Bubu character visuals, the Mayday light-stick cheering concept, and all brand / band names & trademarks are outside the scope of the MIT license.** Full details in [ASSET-NOTICE.md](ASSET-NOTICE.md).

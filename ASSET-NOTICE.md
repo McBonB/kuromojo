@@ -9,8 +9,7 @@
 
 **KuroMojo** 是一个 **非官方、非商业、由歌迷维护的开源二开项目（Fork）**：
 
-- **代码上游**：[`chanke17/KuroCat`](https://github.com/chanke17/KuroCat)（MIT License，Copyright (c) 2026 chanke17）。本仓库的 macOS / Windows / Linux 三端桌宠引擎、皮肤协议、物理与渲染逻辑均源自上游，并在其基础上新增了 `renderStyle: "mojo"` 独立玩偶渲染引擎与 12 位 MOJO FAMILY 玩偶皮肤。
-- **灵感来源**：[`Jingjing-nx/mayday-bubu-digital-materials`](https://github.com/Jingjing-nx/mayday-bubu-digital-materials)（歌迷整理的「卜卜」数字素材参考项目）。本仓库 **未搬运** 该项目的原始图片文件；全部 12 位角色图集由本仓库脚本 `scripts/gen-mojo-atlases.py` 对用户审定通过的正版 STAYREAL 2D 粗黑描边原画（`assets/mojo-sources/`）做零白边抠图、四象限拆件与 19 槽位打包生成（输出 1024×384 Indexed-256 PNG + tRNS 精灵图集与 `.kurocat` 皮肤），仅限非商业歌迷自用。
+- **代码上游**：[`chanke17/KuroCat`](https://github.com/chanke17/KuroCat)（MIT License，Copyright (c) 2026 chanke17）。本仓库的 macOS / Windows / Linux 三端桌宠引擎、皮肤协议、物理与渲染逻辑均源自上游，并在其基础上新增了 `renderStyle: "mojo"` 独立玩偶渲染引擎与 MOJO FAMILY 玩偶皮肤。
 
 **本仓库与 STAYREAL、相信音乐、五月天（Mayday）及其所属公司、团队均无任何隶属、授权或合作关系。** 所有角色名称、乐团名称与应援概念仅用于歌迷同人创作与致敬。
 
@@ -63,7 +62,6 @@
 ## 五、致谢
 
 - **上游项目**：[`chanke17/KuroCat`](https://github.com/chanke17/KuroCat) — MIT License，Copyright (c) 2026 chanke17。感谢作者开源了跨三端的原生桌宠框架。
-- **灵感参考**：[`Jingjing-nx/mayday-bubu-digital-materials`](https://github.com/Jingjing-nx/mayday-bubu-digital-materials) — 歌迷整理的卜卜数字素材参考项目，本仓库的角色设定灵感由此而来。
 - **致 STAYREAL / 相信音乐 / 五月天**：感谢多年来的作品与陪伴。本仓库仅为歌迷的私下分享，无任何商业目的；如有不妥，请随时通过上述通道告知，我们会立即处理。
 
 ---
@@ -74,8 +72,7 @@
 
 **KuroMojo** is an **unofficial, non-commercial, fan-maintained open-source fork**:
 
-- **Code upstream**: [`chanke17/KuroCat`](https://github.com/chanke17/KuroCat) (MIT License, Copyright (c) 2026 chanke17). The macOS / Windows / Linux desktop-pet engine, the skin protocol, and the physics / rendering logic all originate from upstream. This fork adds an independent doll rendering engine (`renderStyle: "mojo"`) and 12 MOJO FAMILY doll skins on top of it.
-- **Inspiration**: [`Jingjing-nx/mayday-bubu-digital-materials`](https://github.com/Jingjing-nx/mayday-bubu-digital-materials) (a fan-curated reference project of "Bubu" digital materials). **No original image files from that project were copied.** All 12 character atlases are packed by this repository's script `scripts/gen-mojo-atlases.py` from the user-approved authentic STAYREAL 2D thick-ink art (`assets/mojo-sources/`) via zero-fringe cut-out, quadrant split and 19-slot packing (output: 1024×384 Indexed-256 PNG + tRNS sprite atlases and `.kurocat` skins), for non-commercial fan use only.
+- **Code upstream**: [`chanke17/KuroCat`](https://github.com/chanke17/KuroCat) (MIT License, Copyright (c) 2026 chanke17). The macOS / Windows / Linux desktop-pet engine, the skin protocol, and the physics / rendering logic all originate from upstream. This fork adds an independent doll rendering engine (`renderStyle: "mojo"`) and MOJO FAMILY doll skins on top of it.
 
 **This repository is not affiliated with, endorsed by, or licensed by STAYREAL, B'in Music, Mayday, or any of their companies or teams.** All character names, band names and cheering concepts are used solely for fan-made tribute.
 
@@ -120,5 +117,4 @@ If **STAYREAL, B'in Music, Mayday or any rights-holder** believes that any conte
 ## 5. Acknowledgements
 
 - **Upstream**: [`chanke17/KuroCat`](https://github.com/chanke17/KuroCat) — MIT License, Copyright (c) 2026 chanke17. Thank you for open-sourcing the cross-platform native desktop-pet framework.
-- **Inspiration**: [`Jingjing-nx/mayday-bubu-digital-materials`](https://github.com/Jingjing-nx/mayday-bubu-digital-materials) — a fan-curated Bubu digital-material reference project from which this repository's character concepts are derived.
 - **To STAYREAL / B'in Music / Mayday**: thank you for the years of music and company. This repository is a fan's private, non-commercial sharing; if anything here is inappropriate, please let us know via the channel above and we will act immediately.

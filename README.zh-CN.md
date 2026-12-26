@@ -125,7 +125,6 @@ KuroMojo/
 | 项目 | 说明 |
 | :--- | :--- |
 | **[`chanke17/KuroCat`](https://github.com/chanke17/KuroCat)** | **代码上游**。[MIT License](LICENSE)，Copyright (c) 2026 chanke17。本仓库的三端桌宠引擎、皮肤协议、物理与渲染逻辑均源自该项目，在此致以诚挚感谢。 |
-| **[`Jingjing-nx/mayday-bubu-digital-materials`](https://github.com/Jingjing-nx/mayday-bubu-digital-materials)** | **灵感来源**。歌迷整理的卜卜数字素材参考项目。角色原画版权归 STAYREAL 所有；全部 12 角色图集由 `scripts/gen-mojo-atlases.py` 对已审定原画做零白边抠图、四象限拆件与 19 槽位打包生成（非商业、仅限歌迷自用）。 |
 
 - 本仓库 [`LICENSE`](LICENSE) 中的 MIT 协议 **仅适用于上游 KuroCat 代码及本 Fork 新增的原创程序代码与脚本**，已完整保留上游版权文本。
 - **MOJO FAMILY / 卜卜等角色视觉元素、五月天应援荧光棒概念、品牌 / 团名 / 商标均不属于 MIT 商业授权范围。** 完整说明见 [ASSET-NOTICE.md](ASSET-NOTICE.md)。
