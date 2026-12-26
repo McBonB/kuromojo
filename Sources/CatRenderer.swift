@@ -5767,16 +5767,12 @@ enum CatRenderer {
         let armSp = skin.shape.armSpacing
         let armLen = skin.shape.armLength
         let armRY = skin.shape.armRootY
-        // Live Bubu: short chubby arms sprout inside the lower sides of the trimmer ball (≈ ±35.5, y ≈ 200) and rest on the
-        // keyboard's back edge — zero floating gap between ball and shoulders.
-        // Golden Shrimp rocks its ENTIRE intact curled body so its heart tail taps keys (zero cat arms, zero broken tail!)
-        if skin.isLiveMojo && skin.mojoId == "golden-shrimp" {
-            return
-        }
+        // Golden Shrimp uses two cute slender plush shrimp arms (细长虾手) sprouting from its lower curled belly!
+        let isShrimpLimb = skin.isLiveMojo && skin.mojoId == "golden-shrimp"
 
         // Per-character arm width tuning for wide silhouettes:
         // - Bass Bro: flank the lower bout so pickup & pickguard stay unobstructed
-        // - Golden Shrimp: sit arms cleanly along the wide outer C-curve flanks so the 5 orange shrimp stripes shine!
+        // - Golden Shrimp: slender shrimp legs sprouting neatly beneath the curled C-belly right above the keyboard
         let liveShX: CGFloat
         let liveIdleBotX: CGFloat
         if skin.isLiveMojo {
@@ -5788,7 +5784,7 @@ enum CatRenderer {
             case "banana-bro":
                 liveShX = 42.5; liveIdleBotX = 35.5
             case "golden-shrimp":
-                liveShX = 52.0; liveIdleBotX = 45.5
+                liveShX = 31.0; liveIdleBotX = 27.0
             default:
                 liveShX = 35.5; liveIdleBotX = 28.0
             }
@@ -5798,7 +5794,7 @@ enum CatRenderer {
         let shX: CGFloat = skin.isLiveMojo ? liveShX * bw : bd.shoulderX * bw * armSp
         let approved = !skin.colorpoint && skin.palette.belly != nil && skin.palette.belly == skin.palette.legs && !skin.idleLegsTinted && !skin.marks.isEmpty
         let shoulderDepth: CGFloat = max(16.0, (approved ? 43.0 : 49.0) - armRY)
-        let liveShoulderY: CGFloat = seatY - 26.0 + lieS * 10.0
+        let liveShoulderY: CGFloat = seatY - (isShrimpLimb ? 14.0 : 26.0) + lieS * 10.0
         let tiltChinDrop: CGFloat = abs(sin(physics.headTilt.value)) * 20.0 * skin.shape.cheekFullness * skin.shape.headScale + max(0, skin.shape.headScale - 1.0) * 32.0
         let faceClearance: CGFloat = (approved ? 52.0 : 51.0) + tiltChinDrop
         let faceBottom = headBottom + faceClearance
@@ -5866,10 +5862,12 @@ enum CatRenderer {
                                y: (leftShoulder.y + lCur.y) * 0.5 + 8.0 * t)
             let rMid = CGPoint(x: (rightShoulder.x + rCur.x) * 0.5 + (11.0 + 7.0 * t) + elbowFlare * 0.45,
                                y: (rightShoulder.y + rCur.y) * 0.5 + 8.0 * t)
-            let targetCoverW = skin.isLiveMojo ? (16.5 * hs) : max(bd.limbEndW * 1.76, 25.2 * hs)
-            let endW = bd.limbEndW + (targetCoverW - bd.limbEndW) * t
-            drawLimb(in: ctx, start: leftShoulder, control: lMid, end: lCur, startWidth: bd.limbStartW, endWidth: endW, outlineOnLeftSide: false, outlineAlpha: 0.86, skin: skin, frontPaw: true, outlineOnly: outlineOnly)
-            drawLimb(in: ctx, start: rightShoulder, control: rMid, end: rCur, startWidth: bd.limbStartW, endWidth: endW, outlineOnLeftSide: true, outlineAlpha: 0.86, skin: skin, frontPaw: true, outlineOnly: outlineOnly)
+            let targetCoverW = skin.isLiveMojo ? (isShrimpLimb ? 10.5 * hs : 16.5 * hs) : max(bd.limbEndW * 1.76, 25.2 * hs)
+            let limbSW = isShrimpLimb ? 10.5 : bd.limbStartW
+            let limbEW = isShrimpLimb ? 8.6 : bd.limbEndW
+            let endW = limbEW + (targetCoverW - limbEW) * t
+            drawLimb(in: ctx, start: leftShoulder, control: lMid, end: lCur, startWidth: limbSW, endWidth: endW, outlineOnLeftSide: false, outlineAlpha: 0.86, skin: skin, frontPaw: true, outlineOnly: outlineOnly)
+            drawLimb(in: ctx, start: rightShoulder, control: rMid, end: rCur, startWidth: limbSW, endWidth: endW, outlineOnLeftSide: true, outlineAlpha: 0.86, skin: skin, frontPaw: true, outlineOnly: outlineOnly)
             if !outlineOnly && !skin.isLiveMojo {
                 drawRaisedForearmOutline(in: ctx, start: leftShoulder, control: lMid, end: lCur, startW: bd.limbStartW, endW: endW, isLeft: true, skin: skin, coverT: t, headScale: hs)
                 drawRaisedForearmOutline(in: ctx, start: rightShoulder, control: rMid, end: rCur, startW: bd.limbStartW, endW: endW, isLeft: false, skin: skin, coverT: t, headScale: hs)
@@ -5887,16 +5885,16 @@ enum CatRenderer {
             }
         } else {
             let mid = CGPoint(
-                x: (leftShoulder.x + lPos.x) * 0.5 - (physics.leftPawOnMouse ? 8 : 6) - elbowFlare,
-                y: (leftShoulder.y + lPos.y) * 0.5 - 6 + elbowFlare * 0.4
+                x: (leftShoulder.x + lPos.x) * 0.5 - (physics.leftPawOnMouse ? 8 : (isShrimpLimb ? 12 : 6)) - elbowFlare,
+                y: (leftShoulder.y + lPos.y) * 0.5 - (isShrimpLimb ? 8 : 6) + elbowFlare * 0.4
             )
             drawLimb(
                 in: ctx,
                 start: leftShoulder,
                 control: mid,
                 end: lPos,
-                startWidth: bd.limbStartW,
-                endWidth: bd.limbEndW,
+                startWidth: isShrimpLimb ? 10.8 : bd.limbStartW,
+                endWidth: isShrimpLimb ? 8.6 : bd.limbEndW,
                 outlineOnLeftSide: false,
                 outlineAlpha: 0.78,
                 skin: skin,
@@ -5915,16 +5913,16 @@ enum CatRenderer {
             }
         } else {
             let mid = CGPoint(
-                x: (rightShoulder.x + rPos.x) * 0.5 + 4 + elbowFlare,
-                y: (rightShoulder.y + rPos.y) * 0.5 - 6 + elbowFlare * 0.4
+                x: (rightShoulder.x + rPos.x) * 0.5 + (isShrimpLimb ? 12 : 4) + elbowFlare,
+                y: (rightShoulder.y + rPos.y) * 0.5 - (isShrimpLimb ? 8 : 6) + elbowFlare * 0.4
             )
             drawLimb(
                 in: ctx,
                 start: rightShoulder,
                 control: mid,
                 end: rPos,
-                startWidth: bd.limbStartW,
-                endWidth: bd.limbEndW,
+                startWidth: isShrimpLimb ? 10.8 : bd.limbStartW,
+                endWidth: isShrimpLimb ? 8.6 : bd.limbEndW,
                 outlineOnLeftSide: true,
                 outlineAlpha: 0.78,
                 skin: skin,
@@ -5939,11 +5937,16 @@ enum CatRenderer {
         if skin.isLiveMojo {
             // Same jointed plush arm as typing / mouse / pen / cover / scruff: zero visual seam between poses.
             let sign: CGFloat = isLeft ? -1.0 : 1.0
-            // Short chubby velvet arm sprouting seamlessly from the lower side of the ball onto the keyboard edge.
+            let isShrimp = skin.mojoId == "golden-shrimp"
+            // Golden Shrimp: cute slender curved shrimp legs; others: short chubby plush velvet arms.
+            let sw: CGFloat = isShrimp ? 10.6 : 22.0
+            let ew: CGFloat = isShrimp ? 8.4 : 19.0
+            let ctrlX: CGFloat = isShrimp ? (top.x + sign * 11.0) : (top.x + sign * 6.0)
+            let ctrlY: CGFloat = isShrimp ? ((top.y + bottom.y) * 0.46) : ((top.y + bottom.y) * 0.52)
             drawLimb(in: ctx, start: CGPoint(x: top.x - sign * 2.0, y: top.y),
-                     control: CGPoint(x: top.x + sign * 6.0, y: (top.y + bottom.y) * 0.52),
-                     end: CGPoint(x: bottom.x, y: bottom.y - 2.0),
-                     startWidth: 22.0, endWidth: 19.0, outlineOnLeftSide: !isLeft, outlineAlpha: 0.78,
+                     control: CGPoint(x: ctrlX, y: ctrlY),
+                     end: CGPoint(x: bottom.x, y: bottom.y - (isShrimp ? 0.5 : 2.0)),
+                     startWidth: sw, endWidth: ew, outlineOnLeftSide: !isLeft, outlineAlpha: 0.78,
                      skin: skin, frontPaw: true, outlineOnly: outlineOnly)
             return
         }
@@ -6187,7 +6190,8 @@ enum CatRenderer {
             }
             if skin.isLiveMojo {
                 ctx.addPath(limbPath); ctx.strokePath()
-                ctx.strokeEllipse(in: pawRect.insetBy(dx: -pawR * 0.22, dy: -pawR * 0.34))
+                let isShrimp = skin.mojoId == "golden-shrimp"
+                ctx.strokeEllipse(in: isShrimp ? pawRect.insetBy(dx: -pawR * 0.14, dy: -pawR * 0.24) : pawRect.insetBy(dx: -pawR * 0.22, dy: -pawR * 0.34))
             } else {
                 ctx.strokeEllipse(in: skin.renderStyle == .dazed ? pawRect.insetBy(dx: -pawR * 0.28, dy: -pawR * 0.46) : pawRect)
             }
@@ -6196,8 +6200,10 @@ enum CatRenderer {
         }
 
         if skin.isLiveMojo {
+            let isShrimp = skin.mojoId == "golden-shrimp"
             drawLiveMojoArm(in: ctx, arm: limbPath, left: leftEdge, right: rightEdge,
-                            paw: pawRect.insetBy(dx: -pawR * 0.22, dy: -pawR * 0.34), skin: skin, frontPaw: frontPaw)
+                            paw: isShrimp ? pawRect.insetBy(dx: -pawR * 0.14, dy: -pawR * 0.24) : pawRect.insetBy(dx: -pawR * 0.22, dy: -pawR * 0.34),
+                            skin: skin, frontPaw: frontPaw)
             return
         }
         if skin.renderStyle == .dazed {
@@ -9725,8 +9731,7 @@ enum CatRenderer {
         keyboardMarquee: Bool = CatSettings.shared.showsKeyboardMarquee,
         overrideSkinIris: Bool = false
     ) {
-        let isShrimpNoArms = skin.isLiveMojo && skin.mojoId == "golden-shrimp"
-        let carry = isShrimpNoArms ? 0.0 : smoothstep(0.0, 0.90, lift)
+        let carry = smoothstep(0.0, 0.90, lift)
         let liftS = smoothstep(0.0, 1.0, lift)
         let startle: CGFloat
         if physics.isScruffDragging {
@@ -9922,11 +9927,12 @@ enum CatRenderer {
 
         let shoulderY = headCenter.y + (isLive ? 36.0 : 42.0) * hs
         // Tuck front-arm roots cleanly INSIDE the torso silhouette so shoulders NEVER bulge outside the body!
-        let wideMojoExtraX: CGFloat = isLive ? (skin.mojoId == "golden-shrimp" ? 15.0 : (skin.mojoId == "bass-bro" ? 9.5 : 0.0)) : 0.0
+        let wideMojoExtraX: CGFloat = isLive ? (skin.mojoId == "bass-bro" ? 9.5 : 0.0) : 0.0
         let shoulderInX = max(12.0 * hs, min(neckHalfW * 0.72, waistHalfW * 0.56)) + wideMojoExtraX
-        let armLen: CGFloat = isLive ? 38.0 : 56.0
-        let frontW0: CGFloat = isLive ? 15.6 : 13.6
-        let frontW1: CGFloat = isLive ? 14.4 : 12.4
+        let isShrimpScruff = isLive && skin.mojoId == "golden-shrimp"
+        let armLen: CGFloat = isShrimpScruff ? 42.0 : (isLive ? 38.0 : 56.0)
+        let frontW0: CGFloat = isShrimpScruff ? 9.8 : (isLive ? 15.6 : 13.6)
+        let frontW1: CGFloat = isShrimpScruff ? 8.2 : (isLive ? 14.4 : 12.4)
         let frontLeftLimb = makeLimb(
             rootA: CGPoint(x: headCenter.x - shoulderInX + hipLagX * 0.16, y: shoulderY),
             tipA: CGPoint(x: headCenter.x - shoulderInX + 1.5 - carry * 20.0 + hipLagX * 0.30, y: shoulderY + armLen + carry * 4.0),
@@ -10207,7 +10213,7 @@ enum CatRenderer {
                 ctx.strokePath()
             }
             ctx.setLineWidth(whiteRimW)
-            let scruffOutlineLimbs: [DragLimb] = isShrimpNoArms ? [] : (isLive ? [frontLeftLimb, frontRightLimb] : [backLeftLimb, backRightLimb, frontLeftLimb, frontRightLimb])
+            let scruffOutlineLimbs: [DragLimb] = isLive ? [frontLeftLimb, frontRightLimb] : [backLeftLimb, backRightLimb, frontLeftLimb, frontRightLimb]
             for l in scruffOutlineLimbs {
                 ctx.addPath(limbGeo(l).rim)
                 ctx.strokePath()

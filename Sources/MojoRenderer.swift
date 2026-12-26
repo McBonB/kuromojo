@@ -1612,47 +1612,15 @@ extension CatRenderer {
     }
 
     /// Computes Golden Shrimp's smooth continuous tail uncoil state (`0 = curled C-shrimp`, `1 = fluidly uncoiled prawn tail slapping keys!`).
-    /// Head stays upright & steady on the left while the plump segmented shrimp body smoothly uncurls at 60fps!
+    /// Golden Shrimp keeps its iconic curled C-shape plush silhouette at all times and types with slender shrimp arms!
     static func goldenShrimpTailUncoil(physics: CatPhysics, w: CGFloat, topY: CGFloat, bottomY: CGFloat)
         -> (u: CGFloat, tipCenter: CGPoint, tipAngle: CGFloat, innerTip: CGPoint, outerTip: CGPoint) {
         let h = bottomY - topY
-        let dizzy = physics.dizzyIntensity.value
-        let coverP = physics.pluginFrontPawCoverProgress
-        let scruff = physics.scruffDrag.value
-        let typingNow = (dizzy < 0.35 && coverP < 0.01 && scruff < 0.25)
-            && (physics.leftPawTyping || physics.rightPawTyping || physics.leftPawOnMouse || abs(physics.kbImpactY.value) > 0.35)
-        let rawU: CGFloat = (dizzy < 0.35 && coverP < 0.01 && scruff < 0.25)
-            ? max(physics.shrimpUncoil, typingNow ? 1.0 : 0.0)
-            : 0.0
-        let u = rawU * rawU * (3.0 - 2.0 * rawU)
-
-        // Rest C-curve tail neck (exact STAYREAL Image #6 & #7)
         let rIn = CGPoint(x: w * 0.24, y: topY + h * 0.28)
         let rOut = CGPoint(x: w * 0.65, y: topY + h * 0.18)
         let rCenter = CGPoint(x: (rIn.x + rOut.x) * 0.5, y: (rIn.y + rOut.y) * 0.5)
         let rAngle: CGFloat = -1.72 // pointing up-slightly-left (fin rot = rAngle + pi/2 = -0.15)
-        if u < 0.005 {
-            return (0, rCenter, rAngle, rIn, rOut)
-        }
-
-        // Fast lively shrimp tail whip when typing: plump gracefully arched tail uncurls onto the pressed keycap!
-        let targetPt = physics.rightPawTyping ? physics.rightPaw.point
-            : ((physics.leftPawTyping || physics.leftPawOnMouse) ? physics.leftPaw.point : CGPoint(x: 220.0, y: 244.0))
-        let keyBiasX = max(-14.0, min(22.0, (targetPt.x - 208.0) * 0.40))
-        let fastWhip = sin(physics.time * 28.0) * 3.0 * u
-        let sCenter = CGPoint(x: w * 0.78 + keyBiasX, y: bottomY - 3.0 + fastWhip * 0.4)
-        let sAngle: CGFloat = 0.56 + (keyBiasX * -0.006) + fastWhip * 0.020 // graceful downward arch onto keyboard!
-        let halfW: CGFloat = w * 0.235 // stays plump & fleshy like a real plush shrimp (zero skinny stick!)
-
-        // Smoothly sweep tail tip along a natural circular arc from curled-UP (`rAngle`) to arched-DOWN-RIGHT (`sAngle`)!
-        let ang = rAngle + (sAngle - rAngle) * u
-        let curCenter = CGPoint(x: rCenter.x + (sCenter.x - rCenter.x) * u + sin(u * .pi) * w * 0.24,
-                                y: rCenter.y + (sCenter.y - rCenter.y) * u - sin(u * .pi) * h * 0.04)
-        let curHalfW = (w * 0.21) + (halfW - w * 0.21) * u
-        let nx = sin(ang), ny = -cos(ang)
-        let curIn = CGPoint(x: curCenter.x + nx * curHalfW, y: curCenter.y + ny * curHalfW)
-        let curOut = CGPoint(x: curCenter.x - nx * curHalfW, y: curCenter.y - ny * curHalfW)
-        return (u, curCenter, ang, curIn, curOut)
+        return (0, rCenter, rAngle, rIn, rOut)
     }
 
     /// Official STAYREAL plush Golden Shrimp body (Images #6 & #7):
@@ -3587,21 +3555,8 @@ extension CatRenderer {
 
     /// Subtle whole-body transform for Golden Shrimp:
     /// - Typing: head stays upright & steady on the left (only a tiny lively bounce) while the segmented body
-    ///   uncoils / straightens its tail out onto the keyboard to slap keys fast!
-    /// - Shy password cover: ducks gently down behind the keyboard edge, eyes tightly shut!
+    /// Golden Shrimp stays steady and curled while its two cute slender plush shrimp arms type & cover eyes!
     static func goldenShrimpBodyMotion(physics: CatPhysics, headCenter: CGPoint) -> (angle: CGFloat, dx: CGFloat, dy: CGFloat) {
-        if physics.dizzyIntensity.value >= 0.35 { return (0, 0, 0) }
-        let coverP = max(0, min(1, physics.pluginFrontPawCoverProgress))
-        if coverP > 0.001 {
-            let t = coverP * coverP * (3.0 - 2.0 * coverP)
-            return (angle: -0.22 * t, dx: -3.0 * t, dy: 22.0 * t)
-        }
-        let typing = physics.leftPawTyping || physics.rightPawTyping || physics.leftPawOnMouse
-            || abs(physics.kbImpactY.value) > 0.35
-        if typing {
-            let bounce = sin(physics.time * 28.0) * 1.8
-            return (angle: 0.04, dx: -8.0, dy: 5.0 + bounce)
-        }
         return (0, 0, 0)
     }
 
@@ -4288,6 +4243,41 @@ extension CatRenderer {
             ctx.strokePath()
         }
         ctx.restoreGState()
+
+        // Golden Shrimp: cute slender tangerine-coral plush shrimp claw mitten at the tip of the slender shrimp arm!
+        if skin.mojoId == "golden-shrimp" {
+            let clawTop = liveColor(0xFF8A38)
+            let clawMid = liveColor(0xF66424)
+            let clawBot = liveColor(0xD83A14)
+            let clawRect = paw.insetBy(dx: -0.6, dy: -0.6)
+            ctx.saveGState()
+            ctx.addPath(CGPath(ellipseIn: clawRect, transform: nil))
+            ctx.clip()
+            ctx.setFillColor(clawBot)
+            ctx.fill(clawRect)
+            if let g = CGGradient(colorsSpace: rgbColorSpace,
+                                  colors: [clawTop, clawMid, clawBot] as CFArray,
+                                  locations: [0.0, 0.55, 1.0]) {
+                let pc = CGPoint(x: clawRect.midX, y: clawRect.midY)
+                ctx.drawRadialGradient(g, startCenter: CGPoint(x: pc.x - clawRect.width * 0.16, y: pc.y - clawRect.height * 0.18),
+                                       startRadius: 0, endCenter: pc, endRadius: max(clawRect.width, clawRect.height) * 0.62, options: [.drawsAfterEndLocation])
+            }
+            drawPlushGrainOverlay(in: ctx, rect: clawRect, offset: .zero, alpha: 0.68)
+            ctx.restoreGState()
+            // Subtle cute V pincer-mitten notch + soft darker rim
+            ctx.saveGState()
+            ctx.setStrokeColor(liveAlpha(clawBot, 0.55))
+            ctx.setLineWidth(1.0)
+            ctx.strokeEllipse(in: clawRect.insetBy(dx: 0.5, dy: 0.5))
+            ctx.setLineWidth(1.15)
+            ctx.setLineCap(.round)
+            ctx.setStrokeColor(liveColor(0x9E1E0A, 0.68))
+            ctx.move(to: CGPoint(x: clawRect.midX, y: clawRect.maxY - clawRect.height * 0.34))
+            ctx.addLine(to: CGPoint(x: clawRect.midX, y: clawRect.maxY - clawRect.height * 0.08))
+            ctx.strokePath()
+            ctx.restoreGState()
+            return
+        }
 
         // round puffy cotton paw (spherical 3D radial cushion shading + plush fleece locked to paw center)
         let pawIn = paw.insetBy(dx: paw.width * 0.06, dy: paw.height * 0.06)

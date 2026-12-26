@@ -384,23 +384,7 @@
     var h = botY - topY;
     var rIn = { x: w * 0.24, y: topY + h * 0.28 }, rOut = { x: w * 0.65, y: topY + h * 0.18 };
     var rC = { x: (rIn.x + rOut.x) * 0.5, y: (rIn.y + rOut.y) * 0.5 };
-    var rAng = -1.72;
-    var dizzy = state.dizzyVisual !== undefined ? state.dizzyVisual : (state.dizzyIntensity || 0);
-    var cover = state.coverEyes || 0, scruff = state.scruffDrag || 0;
-    var typing = (dizzy < 0.35 && cover < 0.01 && scruff < 0.25) && (state.leftPawActive || state.rightPawActive || Math.abs(state.kbImpactY || 0) > 0.35);
-    var rawU = (dizzy < 0.35 && cover < 0.01 && scruff < 0.25) ? Math.max(state.shrimpUncoil || 0, typing ? 1 : 0) : 0;
-    var u = rawU * rawU * (3 - 2 * rawU);
-    if (u < 0.005) return { u: 0, tipCenter: rC, tipAngle: rAng, innerTip: rIn, outerTip: rOut };
-    var tPt = state.rightPawActive ? (state.rightPaw || RIGHT_PAW_REST) : (state.leftPaw || RIGHT_PAW_REST);
-    var keyBiasX = clamp((tPt.x - 208) * 0.40, -14, 22);
-    var whip = Math.sin((state.time || 0) * 28) * 3.0 * u;
-    var sC = { x: w * 0.78 + keyBiasX, y: botY - 3 + whip * 0.4 };
-    var sAng = 0.56 - keyBiasX * 0.006 + whip * 0.02;
-    var ang = rAng + (sAng - rAng) * u;
-    var curC = { x: rC.x + (sC.x - rC.x) * u + Math.sin(u * Math.PI) * w * 0.24, y: rC.y + (sC.y - rC.y) * u - Math.sin(u * Math.PI) * h * 0.04 };
-    var hw = w * 0.21 + (w * 0.235 - w * 0.21) * u;
-    var nx = Math.sin(ang), ny = -Math.cos(ang);
-    return { u: u, tipCenter: curC, tipAngle: ang, innerTip: { x: curC.x + nx * hw, y: curC.y + ny * hw }, outerTip: { x: curC.x - nx * hw, y: curC.y - ny * hw } };
+    return { u: 0, tipCenter: rC, tipAngle: -1.72, innerTip: rIn, outerTip: rOut };
   }
 
   function traceGoldenShrimpPath(ctx, topY, botY, w, lieS, u, tipIn, tipOut) {
@@ -1901,7 +1885,26 @@
     drawPlushGrain(ctx, { x: minX, y: minY, w: maxX - minX, h: maxY - minY }, p0.x - (minX + maxX) * 0.5, p0.y - (minY + maxY) * 0.5, 1, 1, 0.72, 'soft-light');
     ctx.restore();
 
-    // Puffy cotton paw ball
+    // Puffy cotton paw ball (or cute tangerine-coral plush shrimp claw for Golden Shrimp!)
+    if (pal.id === 'golden-shrimp') {
+      var cr = pr * 1.05;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(p2.x, p2.y, cr, 0, Math.PI * 2); ctx.clip();
+      var cg = ctx.createRadialGradient(p2.x - cr * 0.24, p2.y - cr * 0.28, 0, p2.x, p2.y, cr * 1.15);
+      cg.addColorStop(0, '#FF8A38'); cg.addColorStop(0.58, '#F66424'); cg.addColorStop(1, '#D83A14');
+      ctx.fillStyle = cg;
+      ctx.fillRect(p2.x - cr - 2, p2.y - cr - 2, cr * 2 + 4, cr * 2 + 4);
+      drawPlushGrain(ctx, { x: p2.x - cr, y: p2.y - cr, w: cr * 2, h: cr * 2 }, 0, 0, 1, 1, 0.65, 'soft-light');
+      ctx.restore();
+      ctx.save();
+      ctx.strokeStyle = 'rgba(216,58,20,0.55)'; ctx.lineWidth = 1.0;
+      ctx.beginPath(); ctx.arc(p2.x, p2.y, cr - 0.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(158,30,10,0.68)'; ctx.lineWidth = 1.15; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(p2.x, p2.y + cr * 0.28); ctx.lineTo(p2.x, p2.y + cr * 0.85); ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
     ctx.save();
     ctx.beginPath(); ctx.arc(p2.x, p2.y, pr, 0, Math.PI * 2); ctx.clip();
     var pg = ctx.createRadialGradient(p2.x - pr * 0.28, p2.y - pr * 0.34, 0, p2.x, p2.y, pr * 1.15);
@@ -1919,15 +1922,14 @@
   }
 
   function armSpecFor(id) {
-    if (id === 'bass-bro') return { shX: 44.5, idleX: 38.5 };
-    if (id === 'watermelon-bro') return { shX: 44.5, idleX: 37.5 };
-    if (id === 'banana-bro') return { shX: 42.5, idleX: 35.5 };
-    return { shX: 35.5, idleX: 28.0 };
+    if (id === 'bass-bro') return { shX: 44.5, idleX: 38.5, shYOff: 22, w0: 17.5, w1: 14.2, flare: 6 };
+    if (id === 'watermelon-bro') return { shX: 44.5, idleX: 37.5, shYOff: 22, w0: 17.5, w1: 14.2, flare: 6 };
+    if (id === 'banana-bro') return { shX: 42.5, idleX: 35.5, shYOff: 22, w0: 17.5, w1: 14.2, flare: 6 };
+    if (id === 'golden-shrimp') return { shX: 31.0, idleX: 27.0, shYOff: 12, w0: 10.2, w1: 8.2, flare: 11 };
+    return { shX: 35.5, idleX: 28.0, shYOff: 22, w0: 17.5, w1: 14.2, flare: 6 };
   }
 
   function drawArms(ctx, seatX, seatY, state, pal, outlineOnly, holdingGamepad) {
-    // Golden Shrimp uncoils its intact coral-red heart tail onto the keyboard (ZERO cat arms!)
-    if (pal.id === 'golden-shrimp') return;
     var lieS = smoothstep(0, 1, clamp(state.lieIntensity || 0, 0, 1));
     if (lieS > 0.76) return;
     var dizzy = clamp(state.dizzyVisual !== undefined ? state.dizzyVisual : (state.dizzyIntensity || 0), 0, 1);
@@ -1938,7 +1940,7 @@
     if (!outlineOnly && dizzyFade < 0.999) ctx.globalAlpha *= dizzyFade;
     var as = armSpecFor(pal.id);
     var shX = as.shX;
-    var sy = seatY - 22 + lieS * 10;
+    var sy = seatY - as.shYOff + lieS * 10;
     var ls = { x: seatX - shX, y: sy };
     var rs = { x: seatX + shX, y: sy };
     var lPos = state.leftPaw || LEFT_PAW_REST;
@@ -1948,10 +1950,10 @@
 
     var lTip = lActive ? lPos : { x: seatX - as.idleX, y: seatY + 1 + lieS * 6 };
     var rTip = rActive ? rPos : { x: seatX + as.idleX, y: seatY + 1 + lieS * 6 };
-    var lMid = { x: (ls.x + lTip.x) * 0.5 - 6, y: (ls.y + lTip.y) * 0.5 - (lActive ? 5 : 0) };
-    var rMid = { x: (rs.x + rTip.x) * 0.5 + 6, y: (rs.y + rTip.y) * 0.5 - (rActive ? 5 : 0) };
-    drawPlushArm(ctx, ls, lMid, lTip, 17.5, 14.2, pal, outlineOnly);
-    drawPlushArm(ctx, rs, rMid, rTip, 17.5, 14.2, pal, outlineOnly);
+    var lMid = { x: (ls.x + lTip.x) * 0.5 - as.flare, y: (ls.y + lTip.y) * 0.5 - (lActive ? 7 : 0) };
+    var rMid = { x: (rs.x + rTip.x) * 0.5 + as.flare, y: (rs.y + rTip.y) * 0.5 - (rActive ? 7 : 0) };
+    drawPlushArm(ctx, ls, lMid, lTip, as.w0, as.w1, pal, outlineOnly);
+    drawPlushArm(ctx, rs, rMid, rTip, as.w0, as.w1, pal, outlineOnly);
     ctx.restore();
   }
 
@@ -2095,7 +2097,8 @@
     var yawRad = (state.headYaw || 0) * RIG.yawPerUnit * 0.5;
     var pitchRad = (state.headPitch || 0) * RIG.pitchPerUnit * 0.5;
     var t = state.time || 0;
-    var noArms = pal.id === 'golden-shrimp';
+    var isSh = pal.id === 'golden-shrimp';
+    var scW0 = isSh ? 9.6 : 15, scW1 = isSh ? 8.0 : 12.5;
 
     ctx.save();
     ctx.translate(head.x, head.y - 42);
@@ -2109,18 +2112,14 @@
     var shW = armSpecFor(pal.id).shX;
     var ls = { x: head.x - shW, y: head.y + 18 }, rs = { x: head.x + shW, y: head.y + 18 };
     var lt = { x: head.x - (shW + 5) + sway, y: head.y + 62 }, rt = { x: head.x + (shW + 5) + sway, y: head.y + 62 };
-    if (!noArms) {
-      drawPlushArm(ctx, ls, { x: (ls.x + lt.x) * 0.5 - 3, y: (ls.y + lt.y) * 0.5 }, lt, 15, 12.5, pal, true);
-      drawPlushArm(ctx, rs, { x: (rs.x + rt.x) * 0.5 + 3, y: (rs.y + rt.y) * 0.5 }, rt, 15, 12.5, pal, true);
-    }
+    drawPlushArm(ctx, ls, { x: (ls.x + lt.x) * 0.5 - 3, y: (ls.y + lt.y) * 0.5 }, lt, scW0, scW1, pal, true);
+    drawPlushArm(ctx, rs, { x: (rs.x + rt.x) * 0.5 + 3, y: (rs.y + rt.y) * 0.5 }, rt, scW0, scW1, pal, true);
 
     // Fill pass
     drawTopAccessory(ctx, head, state, pal, false, yawRad, pitchRad, 0.35, 0);
     drawScruffBody(ctx, head, state, pal, false);
-    if (!noArms) {
-      drawPlushArm(ctx, ls, { x: (ls.x + lt.x) * 0.5 - 3, y: (ls.y + lt.y) * 0.5 }, lt, 15, 12.5, pal, false);
-      drawPlushArm(ctx, rs, { x: (rs.x + rt.x) * 0.5 + 3, y: (rs.y + rt.y) * 0.5 }, rt, 15, 12.5, pal, false);
-    }
+    drawPlushArm(ctx, ls, { x: (ls.x + lt.x) * 0.5 - 3, y: (ls.y + lt.y) * 0.5 }, lt, scW0, scW1, pal, false);
+    drawPlushArm(ctx, rs, { x: (rs.x + rt.x) * 0.5 + 3, y: (rs.y + rt.y) * 0.5 }, rt, scW0, scW1, pal, false);
     drawFace(ctx, head, state, pal, yawRad, pitchRad, scruff);
     drawMaydayLightstick(ctx, head, state, pal);
     ctx.restore();
@@ -2280,6 +2279,7 @@
     switch (id) {
       case 'acoustic-guitar': return [{ x: -10.5, y: 7.5 }, { x: 10.5, y: 7.5 }];
       case 'bass-bro': return [{ x: -9.5, y: -3.5 }, { x: 12.5, y: -3.5 }];
+      case 'golden-shrimp': return [{ x: -35.0, y: -4.0 }, { x: -17.0, y: -4.0 }];
       case 'banana-bro': return [{ x: 11.5, y: 6.5 }, { x: 30.5, y: 6.5 }];
       case 'watermelon-bro': return [{ x: -12.5, y: -11.5 }, { x: 12.5, y: -11.5 }];
       case 'green-apple': return [{ x: -11.5, y: -4.5 }, { x: 11.5, y: -4.5 }];
@@ -2288,11 +2288,11 @@
   }
 
   function drawCoverEyesPaws(ctx, seatX, seatY, head, state, pal, coverP) {
-    if (coverP < 0.01 || pal.id === 'golden-shrimp') return;
+    if (coverP < 0.01) return;
     var s = coverP * coverP * (3 - 2 * coverP);
     var as = armSpecFor(pal.id);
-    var ls = { x: seatX - as.shX, y: seatY - 22 };
-    var rs = { x: seatX + as.shX, y: seatY - 22 };
+    var ls = { x: seatX - as.shX, y: seatY - as.shYOff };
+    var rs = { x: seatX + as.shX, y: seatY - as.shYOff };
     var lRest = { x: seatX - as.idleX, y: seatY + 1 };
     var rRest = { x: seatX + as.idleX, y: seatY + 1 };
     var goals = coverEyeGoalsFor(pal.id);
@@ -2302,9 +2302,11 @@
     var rTip = { x: rRest.x + (rEye.x - rRest.x) * s, y: rRest.y + (rEye.y - rRest.y) * s };
     var lMid = { x: (ls.x + lTip.x) * 0.5 - 10 * s, y: (ls.y + lTip.y) * 0.5 + 3 };
     var rMid = { x: (rs.x + rTip.x) * 0.5 + 10 * s, y: (rs.y + rTip.y) * 0.5 + 3 };
+    var cw0 = pal.id === 'golden-shrimp' ? 10.2 : 16.5;
+    var cw1 = pal.id === 'golden-shrimp' ? 9.6 : 16.5;
     // Soft plush drop-shadow only (no stark white sticker seam cutting across the doll's own cheeks!)
-    drawPlushArm(ctx, ls, lMid, lTip, 16.5, 16.5, pal, false);
-    drawPlushArm(ctx, rs, rMid, rTip, 16.5, 16.5, pal, false);
+    drawPlushArm(ctx, ls, lMid, lTip, cw0, cw1, pal, false);
+    drawPlushArm(ctx, rs, rMid, rTip, cw0, cw1, pal, false);
   }
 
   // ---- Head-Butt Skin-Swap Choreography (new doll trots in from left & knocks old doll flying off right!) ----
@@ -2464,21 +2466,6 @@
       ctx.translate(seatX + fallShiftX, seatY + fallShiftY);
       ctx.rotate(fallAngle);
       ctx.translate(-seatX, -seatY);
-    } else if (pal.id === 'golden-shrimp') {
-      var coverP = clamp(state.coverEyes || 0, 0, 1);
-      var shAng = 0, shDx = 0, shDy = 0;
-      if (coverP > 0.001) {
-        var ct = coverP * coverP * (3 - 2 * coverP);
-        shAng = -0.22 * ct; shDx = -3.0 * ct; shDy = 22.0 * ct;
-      } else if ((state.shrimpUncoil || 0) > 0.05) {
-        var u = clamp(state.shrimpUncoil || 0, 0, 1);
-        shAng = 0.04 * u; shDx = -8.0 * u; shDy = (5.0 + Math.sin(t * 28.0) * 1.8) * u;
-      }
-      if (Math.abs(shAng) > 0.001 || Math.abs(shDx) > 0.01 || Math.abs(shDy) > 0.01) {
-        ctx.translate(head.x + shDx, head.y + shDy);
-        ctx.rotate(shAng);
-        ctx.translate(-head.x, -head.y);
-      }
     }
 
     drawDollBodyUnit(ctx, seatX, seatY, head, state, pal, yawRad, pitchRad, holdingGamepad, 0);
