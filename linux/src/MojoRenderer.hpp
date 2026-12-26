@@ -162,126 +162,7 @@ inline void paintFleeceGrain(cairo_t* cr, double cx, double cy, double sx, doubl
     cairo_restore(cr);
 }
 
-// MARK: - 8 Approved Character Silhouettes (1:1 with macOS MojoRenderer.swift)
-
-inline void traceBallPath(cairo_t* cr, double topY, double botY, double w, double lieS) {
-    double h = botY - topY, cy = topY + h * (0.50 + lieS * 0.04);
-    double hUp = cy - topY, hLo = botY - cy, wUp = w * (0.99 - lieS * 0.03), wLo = w;
-    constexpr int n = 64;
-    std::vector<PtD> pts; pts.reserve(n);
-    for (int i = 0; i < n; ++i) {
-        double th = (double)i / n * 6.28318530717958, s = std::sin(th), c = std::cos(th);
-        double rx = c >= 0 ? wUp : wLo, ry = c >= 0 ? hUp : hLo;
-        double fuzz = 0.50 + 0.30 * std::sin(i * 2.7 + 0.4) + 0.20 * std::cos(i * 5.3);
-        double bump = (i % 2 == 0) ? (0.16 + fuzz * 0.14) : -(0.05 + fuzz * 0.04);
-        pts.push_back({ s * (rx + bump), cy - c * (ry + bump) });
-    }
-    traceSmoothClosed(cr, pts);
-}
-
-inline void traceRealApplePath(cairo_t* cr, double topY, double botY, double w, double lieS) {
-    double h = botY - topY, dimpleY = topY + h * (0.034 - lieS * 0.012), cheekY = topY + h * (0.48 + lieS * 0.04);
-    cairo_new_path(cr);
-    cairo_move_to(cr, 0, dimpleY);
-    cairo_curve_to(cr, w * 0.15, dimpleY, w * 0.28, topY, w * 0.44, topY);
-    cairo_curve_to(cr, w * 0.78, topY, w * 1.02, topY + h * 0.22, w * 1.01, cheekY);
-    cairo_curve_to(cr, w * 1.00, topY + h * 0.78, w * 0.56, botY + 1, 0, botY);
-    cairo_curve_to(cr, -w * 0.56, botY + 1, -w * 1.00, topY + h * 0.78, -w * 1.01, cheekY);
-    cairo_curve_to(cr, -w * 1.02, topY + h * 0.22, -w * 0.78, topY, -w * 0.44, topY);
-    cairo_curve_to(cr, -w * 0.28, topY, -w * 0.15, dimpleY, 0, dimpleY);
-    cairo_close_path(cr);
-}
-
-inline void traceWatermelonPath(cairo_t* cr, double topY, double botY, double w, double lieS) {
-    double h = botY - topY, topMidY = topY + h * (0.04 + lieS * 0.05), cornerY = topMidY + h * 0.14, drop = botY - cornerY;
-    cairo_new_path(cr);
-    cairo_move_to(cr, -w * 0.90, topMidY + 1.5);
-    quadTo(cr, -w * 0.90, topMidY + 1.5, 0, topMidY - 2.5, w * 0.90, topMidY + 1.5);
-    cairo_curve_to(cr, w * 0.99, topMidY + 2, w * 1.01, cornerY - 4, w, cornerY);
-    cairo_curve_to(cr, w * 0.99, cornerY + drop * 0.56, w * 0.55, botY, 0, botY);
-    cairo_curve_to(cr, -w * 0.55, botY, -w * 0.99, cornerY + drop * 0.56, -w, cornerY);
-    cairo_curve_to(cr, -w * 1.01, cornerY - 4, -w * 0.99, topMidY + 2, -w * 0.90, topMidY + 1.5);
-    cairo_close_path(cr);
-}
-
-inline void traceBananaPath(cairo_t* cr, double topY, double botY, double w, double lieS) {
-    double h = botY - topY;
-    double tax = -w * 0.96, tay = topY + h * (0.54 + lieS * 0.07);
-    double tusx = -w * 0.78, tusy = topY + h * (0.535 + lieS * 0.07);
-    double nlx = w * 0.36, nly = topY + h * (0.08 + lieS * 0.08);
-    double nrx = w * 0.72, nry = topY + h * (0.08 + lieS * 0.08);
-    double slimBot = botY - h * 0.065;
-    double lbx = -w * 0.74, lby = topY + h * (0.76 + lieS * 0.04);
-    cairo_new_path(cr);
-    cairo_move_to(cr, tax, tay);
-    cairo_curve_to(cr, -w * 0.92, topY + h * (0.485 + lieS * 0.072), -w * 0.85, topY + h * (0.505 + lieS * 0.071), tusx, tusy);
-    cairo_curve_to(cr, -w * 0.56, topY + h * (0.625 + lieS * 0.062), -w * 0.04, topY + h * (0.60 + lieS * 0.06), w * 0.14, topY + h * (0.48 + lieS * 0.06));
-    cairo_curve_to(cr, w * 0.28, topY + h * (0.37 + lieS * 0.06), w * 0.36, topY + h * (0.22 + lieS * 0.07), nlx, nly);
-    quadTo(cr, nlx, nly, w * 0.54, topY + h * (0.05 + lieS * 0.08), nrx, nry);
-    cairo_curve_to(cr, w * 0.84, topY + h * (0.24 + lieS * 0.06), w * 0.84, topY + h * (0.37 + lieS * 0.05), w * 0.74, topY + h * (0.50 + lieS * 0.04));
-    cairo_curve_to(cr, w * 0.62, topY + h * 0.79, w * 0.34, slimBot + 1, -w * 0.04, slimBot);
-    cairo_curve_to(cr, -w * 0.36, slimBot - 0.5, -w * 0.58, topY + h * (0.87 + lieS * 0.02), lbx, lby);
-    cairo_curve_to(cr, -w * 0.87, topY + h * (0.68 + lieS * 0.05), -w * 1.00, topY + h * (0.60 + lieS * 0.065), tax, tay);
-    cairo_close_path(cr);
-}
-
-inline void traceAcousticGuitarPath(cairo_t* cr, double topY, double botY, double w, double lieS) {
-    double h = botY - topY, upperY = topY + h * (0.20 + lieS * 0.04), waistY = topY + h * 0.43, lowerY = topY + h * 0.74;
-    cairo_new_path(cr);
-    cairo_move_to(cr, 0, topY);
-    cairo_curve_to(cr, w * 0.56, topY, w * 0.84, topY + h * 0.07, w * 0.82, upperY);
-    cairo_curve_to(cr, w * 0.80, topY + h * 0.33, w * 0.64, topY + h * 0.38, w * 0.66, waistY);
-    cairo_curve_to(cr, w * 0.70, topY + h * 0.50, w * 1.02, topY + h * 0.56, w * 1.02, lowerY);
-    cairo_curve_to(cr, w * 1.01, botY - h * 0.04, w * 0.52, botY + 1, 0, botY);
-    cairo_curve_to(cr, -w * 0.52, botY + 1, -w * 1.01, botY - h * 0.04, -w * 1.02, lowerY);
-    cairo_curve_to(cr, -w * 1.02, topY + h * 0.56, -w * 0.70, topY + h * 0.50, -w * 0.66, waistY);
-    cairo_curve_to(cr, -w * 0.64, topY + h * 0.38, -w * 0.80, topY + h * 0.33, -w * 0.82, upperY);
-    cairo_curve_to(cr, -w * 0.84, topY + h * 0.07, -w * 0.56, topY, 0, topY);
-    cairo_close_path(cr);
-}
-
-inline void traceBassBodyPath(cairo_t* cr, double topY, double botY, double w, double lieS) {
-    double h = botY - topY;
-    cairo_new_path(cr);
-    cairo_move_to(cr, -w * 0.42, topY + h * (0.04 + lieS * 0.04));
-    cairo_curve_to(cr, -w * 0.24, topY + h * (0.04 + lieS * 0.04), -w * 0.20, topY + h * 0.22, -w * 0.14, topY + h * 0.24);
-    cairo_curve_to(cr, -w * 0.02, topY + h * 0.26, w * 0.16, topY + h * 0.26, w * 0.32, topY + h * 0.24);
-    cairo_curve_to(cr, w * 0.48, topY + h * 0.22, w * 0.58, topY + h * 0.12, w * 0.76, topY + h * (0.14 + lieS * 0.03));
-    cairo_curve_to(cr, w * 0.94, topY + h * 0.16, w * 0.96, topY + h * 0.32, w * 0.80, topY + h * 0.42);
-    cairo_curve_to(cr, w * 0.70, topY + h * 0.48, w * 0.70, topY + h * 0.54, w * 0.80, topY + h * 0.62);
-    cairo_curve_to(cr, w * 0.96, topY + h * 0.74, w * 0.86, botY - h * 0.02, w * 0.34, botY);
-    cairo_curve_to(cr, 0, botY + 1, -w * 0.68, botY + 2, -w * 0.94, topY + h * 0.84);
-    cairo_curve_to(cr, -w * 1.12, topY + h * 0.70, -w * 1.00, topY + h * 0.52, -w * 0.78, topY + h * 0.42);
-    cairo_curve_to(cr, -w * 0.68, topY + h * 0.34, -w * 0.80, topY + h * 0.22, -w * 0.74, topY + h * (0.12 + lieS * 0.04));
-    cairo_curve_to(cr, -w * 0.68, topY + h * (0.03 + lieS * 0.04), -w * 0.56, topY + h * (0.03 + lieS * 0.04), -w * 0.42, topY + h * (0.04 + lieS * 0.04));
-    cairo_close_path(cr);
-}
-
-inline void traceGoldenShrimpPath(cairo_t* cr, double topY, double botY, double w, double lieS) {
-    double h = botY - topY, eqY = topY + h * (0.52 + lieS * 0.03), drop = botY - eqY;
-    cairo_new_path(cr);
-    cairo_move_to(cr, -w * 0.42, topY);
-    cairo_curve_to(cr, -w * 0.06, topY + h * 0.01, w * 0.09, topY + h * 0.14, w * 0.05, topY + h * 0.30);
-    cairo_curve_to(cr, w * 0.03, topY + h * 0.42, -w * 0.01, topY + h * 0.49, 0, topY + h * 0.56);
-    cairo_curve_to(cr, w * 0.04, topY + h * 0.67, w * 0.25, topY + h * 0.66, w * 0.32, topY + h * 0.54);
-    cairo_curve_to(cr, w * 0.38, topY + h * 0.46, w * 0.38, topY + h * 0.37, w * 0.36, topY + h * 0.30);
-    cairo_curve_to(cr, w * 0.45, topY + h * 0.26, w * 0.55, topY + h * 0.24, w * 0.64, topY + h * 0.24);
-    cairo_curve_to(cr, w * 0.77, topY + h * 0.30, w * 0.88, eqY - drop * 0.32, w * 0.88, eqY);
-    cairo_curve_to(cr, w * 0.88, eqY + drop * 0.58, w * 0.46, botY, -w * 0.04, botY);
-    cairo_curve_to(cr, -w * 0.56, botY, -w * 0.97, eqY + drop * 0.56, -w * 0.97, topY + h * (0.49 + lieS * 0.03));
-    cairo_curve_to(cr, -w * 0.97, topY + h * 0.20, -w * 0.76, topY - h * 0.01, -w * 0.42, topY);
-    cairo_close_path(cr);
-}
-
-inline void traceBodyById(cairo_t* cr, const std::string& id, double topY, double botY, double w, double lieS) {
-    if (id == "green-apple") traceRealApplePath(cr, topY, botY, w, lieS);
-    else if (id == "watermelon-bro") traceWatermelonPath(cr, topY, botY, w, lieS);
-    else if (id == "banana-bro") traceBananaPath(cr, topY, botY, w, lieS);
-    else if (id == "acoustic-guitar") traceAcousticGuitarPath(cr, topY, botY, w, lieS);
-    else if (id == "bass-bro") traceBassBodyPath(cr, topY, botY, w, lieS);
-    else if (id == "golden-shrimp") traceGoldenShrimpPath(cr, topY, botY, w, lieS);
-    else traceBallPath(cr, topY, botY, w, lieS);
-}
+// MARK: - Shared Geometry Adapter (`shared/MojoGeometry.hpp` -> Cairo)
 
 struct CairoPathSink {
     cairo_t* cr;
@@ -298,6 +179,11 @@ struct CairoPathSink {
     }
     void close() { cairo_close_path(cr); }
 };
+
+inline void traceBodyById(cairo_t* cr, const std::string& id, double topY, double botY, double w, double lieS) {
+    CairoPathSink sink{ cr };
+    mojo_geo::traceBodyById(sink, id, topY, botY, w, lieS);
+}
 
 inline void traceLeaf3Wave(cairo_t* cr, double len, double hw, int variant) {
     CairoPathSink sink{ cr };
@@ -437,27 +323,20 @@ inline void drawThickLeaf(cairo_t* cr, TraceFn traceFn, double len, double hw,
 
 struct BodyMetrics { double baseW, baseH, topDrop; };
 
-inline BodyMetrics bodyMetricsFor(const std::string& id) {
-    if (id == "green-apple")     return { 55.5,  92.0, 46.0 };
-    if (id == "watermelon-bro")  return { 67.5,  90.0, 43.0 };
-    if (id == "banana-bro")      return { 69.5, 120.0, 60.0 };
-    if (id == "acoustic-guitar") return { 49.0,  98.0, 48.0 };
-    if (id == "bass-bro")        return { 50.0,  96.0, 47.0 };
-    if (id == "golden-shrimp")   return { 58.5,  95.0, 47.0 };
-    return { 51.0, 95.0, 48.0 };
-}
+using BodyMetrics = mojo_geo::BodyMetrics;
+inline BodyMetrics bodyMetricsFor(const std::string& id) { return mojo_geo::bodyMetricsFor(id); }
 
 inline void drawWatermelonInterior(cairo_t* cr, double topY, double botY, double w, double lieS,
                                    const LivePalette& pal, double sx, double sy, double sSX, double sSY) {
     double h = botY - topY;
-    auto trOuter = [&]() { traceWatermelonPath(cr, topY, botY, w, lieS); };
+    auto trOuter = [&]() { CairoPathSink s{ cr }; mojo_geo::traceWatermelonPath(s, topY, botY, w, lieS); };
     cairo_save(cr);
     trOuter(); cairo_clip(cr);
     fillVelvet(cr, trOuter, -w, topY, w * 2, h, 0x38A852, 0x238238, 0x145B24, 0x238238, sx, sy, sSX, sSY);
-    auto trMint = [&]() { traceWatermelonPath(cr, topY - 2, botY - 2.8, w - 2.6, lieS); };
+    auto trMint = [&]() { CairoPathSink s{ cr }; mojo_geo::traceWatermelonPath(s, topY - 2, botY - 2.8, w - 2.6, lieS); };
     fillVelvet(cr, trMint, -w, topY, w * 2, h, pal.leaf[0], pal.leaf[1], pal.leaf[2], pal.leaf[1], sx, sy, sSX, sSY);
     double fIn = std::max(11.0, w * 0.195);
-    auto trFlesh = [&]() { traceWatermelonPath(cr, topY - 4, botY - fIn, w - fIn * 0.94, lieS); };
+    auto trFlesh = [&]() { CairoPathSink s{ cr }; mojo_geo::traceWatermelonPath(s, topY - 4, botY - fIn, w - fIn * 0.94, lieS); };
     fillVelvet(cr, trFlesh, -w, topY, w * 2, h, pal.top, pal.mid, pal.bottom, pal.mid, sx, sy, sSX, sSY);
     trFlesh(); cairo_clip(cr);
     const double drops[2][4] = { { -w * 0.60, topY + h * 0.30, -0.06, 0.96 }, { w * 0.60, topY + h * 0.21, 0.04, 1.06 } };
@@ -465,13 +344,7 @@ inline void drawWatermelonInterior(cairo_t* cr, double topY, double botY, double
         cairo_save(cr);
         cairo_translate(cr, drops[i][0] + sx * 0.60, drops[i][1] + sy * 0.50);
         cairo_rotate(cr, drops[i][2]); cairo_scale(cr, drops[i][3], drops[i][3]);
-        cairo_new_path(cr);
-        cairo_move_to(cr, 0, -8.5);
-        cairo_curve_to(cr, 2.2, -4, 4.8, 0.5, 4.4, 4.5);
-        cairo_curve_to(cr, 4, 7.4, 2.2, 8.2, 0, 8.2);
-        cairo_curve_to(cr, -2.2, 8.2, -4, 7.4, -4.4, 4.5);
-        cairo_curve_to(cr, -4.8, 0.5, -2.2, -4, 0, -8.5);
-        cairo_close_path(cr);
+        { CairoPathSink s{ cr }; mojo_geo::traceWatermelonSweatDrop(s); }
         setHex(cr, 0xF8FAFC); cairo_fill_preserve(cr);
         setHex(cr, 0xD2DAE4, 0.85); cairo_set_line_width(cr, 1.1); cairo_stroke(cr);
         cairo_restore(cr);
@@ -483,59 +356,58 @@ inline void drawWatermelonInterior(cairo_t* cr, double topY, double botY, double
 inline void drawAcousticGuitarInterior(cairo_t* cr, double topY, double botY, double w, double lieS,
                                        const LivePalette& pal, double sx, double sy, double sSX, double sSY) {
     double h = botY - topY;
-    auto trOuter = [&]() { traceAcousticGuitarPath(cr, topY, botY, w, lieS); };
+    auto trOuter = [&]() { CairoPathSink s{ cr }; mojo_geo::traceAcousticGuitarPath(s, topY, botY, w, lieS); };
     cairo_save(cr);
     trOuter(); cairo_clip(cr);
     fillVelvet(cr, trOuter, -w * 1.05, topY, w * 2.1, h, pal.leaf[0], pal.leaf[1], pal.leaf[2], pal.leaf[2], sx, sy, sSX, sSY);
-    auto trTop = [&]() { traceAcousticGuitarPath(cr, topY + 3.8, botY - 4.2, w - 4.2, lieS); };
+    const double inset = 4.2;
+    auto trTop = [&]() { CairoPathSink s{ cr }; mojo_geo::traceAcousticGuitarPath(s, topY + inset * 0.9, botY - inset, w - inset * 0.95, lieS); };
     fillVelvet(cr, trTop, -w * 1.05, topY, w * 2.1, h, pal.top, pal.mid, pal.bottom, pal.mid, sx, sy, sSX, sSY);
     trTop(); cairo_clip(cr);
-    double shX = sx * 0.45, shY = topY + h * 0.25 + sy * 0.35;
-    auto rotOval = [&](double cx, double cy, double rx, double ry, double rad) {
-        cairo_save(cr);
-        cairo_translate(cr, cx, cy); cairo_rotate(cr, rad); cairo_scale(cr, rx, ry);
-        cairo_arc(cr, 0, 0, 1.0, 0, 6.28318530717958);
-        setHex(cr, 0x422210, 0.92); cairo_fill(cr);
-        cairo_restore(cr);
-    };
-    rotOval(shX + 20.5, shY + 3, 5.2, 10.5, -0.22);
-    rotOval(shX + 14.5, shY + 14, 3.8, 5.2, 0.35);
-    rotOval(shX + 22.0, shY + 18, 2.8, 6.0, -0.10);
-    cairo_arc(cr, shX, shY, 15.2, 0, 6.28318530717958);
-    setHex(cr, 0x56311A); cairo_fill_preserve(cr);
-    setHex(cr, 0x331A0C); cairo_set_line_width(cr, 2.2); cairo_stroke(cr);
-    cairo_arc(cr, shX, shY, 13.0, 0, 6.28318530717958);
-    setHex(cr, 0xE8C490, 0.65); cairo_set_line_width(cr, 1.0); cairo_stroke(cr);
-    setHex(cr, 0x6A3F24); cairo_rectangle(cr, shX - 9.2, topY - 4, 18.4, (shY - topY) + 5); cairo_fill(cr);
-    setHex(cr, 0xFFFFFF, 0.90); cairo_set_line_width(cr, 1.25);
-    for (int s = 0; s < 4; ++s) {
-        double u = (s - 1.5) / 1.5;
-        cairo_move_to(cr, shX + u * 6.2, topY - 4);
-        cairo_line_to(cr, shX + u * 5.8, shY + 14.5);
+    double shX = sx * 0.52, shY = topY + h * 0.25 + sy * 0.45;
+    auto trHole = [&]() { cairo_new_path(cr); cairo_arc(cr, shX, shY, 15.2, 0, 6.28318530717958); };
+    fillVelvet(cr, trHole, shX - 16, shY - 16, 32, 32, 0x70462B, 0x56341E, 0x3B2111, 0x3B2111, sx, sy, 1, 1);
+    trHole(); setHex(cr, 0x3E2312, 0.92); cairo_set_line_width(cr, 2.2); cairo_stroke(cr);
+    cairo_new_path(cr); cairo_arc(cr, shX, shY, 13.0, 0, 6.28318530717958);
+    setHex(cr, 0xD8A86C, 0.55); cairo_set_line_width(cr, 0.9); cairo_stroke(cr);
+    // 3 verbatim macOS organic curved tortoiseshell pickguard splashes
+    { CairoPathSink s{ cr }; mojo_geo::traceAcousticGuitarPickguard1(s, shX, shY); }
+    setHex(cr, 0x472615); cairo_fill_preserve(cr);
+    setHex(cr, 0x2E160A, 0.85); cairo_set_line_width(cr, 0.9); cairo_stroke(cr);
+    { CairoPathSink s{ cr }; mojo_geo::traceAcousticGuitarPickguard2(s, shX, shY); }
+    setHex(cr, 0x472615); cairo_fill(cr);
+    { CairoPathSink s{ cr }; mojo_geo::traceAcousticGuitarPickguard3(s, shX, shY); }
+    setHex(cr, 0x472615); cairo_fill(cr);
+    // Fretboard strip + top fret + 4 white strings
+    auto trFb = [&]() { roundedRect(cr, shX - 9.0, topY - 4.0, 18.0, (shY - topY) + 5.0, 2.0); };
+    fillVelvet(cr, trFb, shX - 9, topY - 4, 18, (shY - topY) + 5, pal.leaf[0], pal.leaf[1], pal.leaf[2], pal.leaf[2], sx, sy, 1, 1);
+    trFb(); setHex(cr, 0x422514, 0.85); cairo_set_line_width(cr, 1.2); cairo_stroke(cr);
+    setHex(cr, 0xFFFFFF, 0.86); cairo_set_line_width(cr, 1.1);
+    cairo_move_to(cr, shX - 8.5, shY - 7.5); cairo_line_to(cr, shX + 8.5, shY - 7.5); cairo_stroke(cr);
+    setHex(cr, 0xFFFFFF, 0.92); cairo_set_line_width(cr, 1.15);
+    for (int k = 0; k < 4; ++k) {
+        double sx2 = shX + (k - 1.5) * 4.1;
+        cairo_move_to(cr, sx2, topY - 4.0);
+        cairo_line_to(cr, sx2, shY + 14.0);
         cairo_stroke(cr);
     }
-    double brY = botY - h * 0.165 + sy * 0.36;
-    cairo_new_path(cr);
-    cairo_move_to(cr, shX - 21.5, brY - 5);
-    quadTo(cr, shX - 21.5, brY - 5, shX, brY - 2, shX + 21.5, brY - 5);
-    quadTo(cr, shX + 21.5, brY - 5, shX + 22, brY + 2, shX + 15.5, brY + 4.5);
-    quadTo(cr, shX + 15.5, brY + 4.5, shX, brY + 12.5, shX - 15.5, brY + 4.5);
-    quadTo(cr, shX - 15.5, brY + 4.5, shX - 22, brY + 2, shX - 21.5, brY - 5);
-    cairo_close_path(cr);
-    setHex(cr, 0x8B5939); cairo_fill_preserve(cr);
-    setHex(cr, 0x4B2A15); cairo_set_line_width(cr, 1.8); cairo_stroke(cr);
-    roundedRect(cr, shX - 10.5, brY + 0.5, 21, 3.6, 1.6);
-    setHex(cr, 0x3B2010); cairo_fill(cr);
-    setHex(cr, 0xFFFFFF); cairo_set_line_width(cr, 1.8); cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
+    // Verbatim macOS smiling curved acoustic bridge + saddle + 3 white bridge pins
+    double brY = botY - h * 0.135 + sy * 0.45 * 0.65;
+    { CairoPathSink s{ cr }; mojo_geo::traceAcousticGuitarBridge(s, shX, brY); }
+    setHex(cr, 0x8E5D3E); cairo_fill_preserve(cr);
+    setHex(cr, 0x462614); cairo_set_line_width(cr, 2.0); cairo_set_line_join(cr, CAIRO_LINE_JOIN_ROUND); cairo_stroke(cr);
+    roundedRect(cr, shX - 11.0, brY + 1.2, 22.0, 3.4, 1.5);
+    setHex(cr, 0x3D2111); cairo_fill(cr);
+    setHex(cr, 0xFFFFFF, 0.95); cairo_set_line_width(cr, 1.6); cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
     for (int p = -1; p <= 1; ++p) {
-        cairo_move_to(cr, shX + p * 5.6, brY - 4); cairo_line_to(cr, shX + p * 5.6, brY + 0.2); cairo_stroke(cr);
+        cairo_move_to(cr, shX + p * 5.6, brY - 4.0); cairo_line_to(cr, shX + p * 5.6, brY + 0.2); cairo_stroke(cr);
     }
     cairo_restore(cr);
 }
 
 inline void drawCharacterBodyDetails(cairo_t* cr, const std::string& id, double topY, double botY, double w, double lieS,
                                      const LivePalette& pal, double sx, double sy) {
-    double h = botY - topY, ox = sx * 0.45, oy = sy * 0.36;
+    double h = botY - topY, ox = sx * 0.45;
     if (id == "green-apple") {
         double dimpleY = topY + h * 0.034;
         cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
@@ -553,26 +425,11 @@ inline void drawCharacterBodyDetails(cairo_t* cr, const std::string& id, double 
             cairo_restore(cr);
             fn(); setHex(cr, 0xEA7812, 0.96); cairo_set_line_width(cr, 2.2); cairo_stroke(cr);
         };
-        drawRidge([&]() {
-            cairo_new_path(cr);
-            cairo_move_to(cr, -w * 0.74 + ox, topY + h * (0.68 + lieS * 0.04) + oy);
-            cairo_curve_to(cr, -w * 0.48 + ox, botY - h * 0.145 + oy, -w * 0.04 + ox, botY - h * 0.115 + oy, w * 0.28 + ox, topY + h * 0.78 + oy);
-        });
-        drawRidge([&]() {
-            cairo_new_path(cr);
-            cairo_move_to(cr, w * 0.56 + ox, topY + h * 0.16 + oy);
-            cairo_curve_to(cr, w * 0.68 + ox, topY + h * 0.28 + oy, w * 0.70 + ox, topY + h * 0.39 + oy, w * 0.64 + ox, topY + h * 0.48 + oy);
-        });
-        double stx = -w * 0.75, sty = topY + h * (0.46 + lieS * 0.07);
-        double smx = -w * 0.79, smy = topY + h * (0.59 + lieS * 0.06);
-        double sbx = -w * 0.87, sby = topY + h * (0.74 + lieS * 0.05);
+        double box = sx * 0.42, boy = sy * 0.34;
+        drawRidge([&]() { CairoPathSink s{ cr }; mojo_geo::traceBananaLowerRidge(s, topY, botY, w, lieS, box, boy); });
+        drawRidge([&]() { CairoPathSink s{ cr }; mojo_geo::traceBananaUpperRidge(s, topY, botY, w, box, boy); });
         cairo_save(cr);
-        cairo_new_path(cr);
-        cairo_move_to(cr, stx, sty);
-        quadTo(cr, stx, sty, smx, smy, sbx, sby);
-        cairo_line_to(cr, -w * 1.15, topY + h * 0.82);
-        cairo_line_to(cr, -w * 1.15, topY + h * 0.38);
-        cairo_close_path(cr);
+        { CairoPathSink s{ cr }; mojo_geo::traceBananaTailCap(s, topY, botY, w, lieS); }
         cairo_clip(cr);
         double tx0 = -w * 1.04, ty0 = topY + h * (0.46 + lieS * 0.06), tw = w * 0.30, th = h * 0.28;
         cairo_pattern_t* tg = cairo_pattern_create_linear(tx0 + tw * 0.20, ty0, tx0 + tw, ty0 + th);
@@ -580,28 +437,18 @@ inline void drawCharacterBodyDetails(cairo_t* cr, const std::string& id, double 
         cairo_set_source(cr, tg); cairo_paint(cr); cairo_pattern_destroy(tg);
         paintFleeceGrain(cr, tx0 + tw * 0.5 + sx, ty0 + th * 0.5 + sy, 0.85, 0.85);
         cairo_restore(cr);
-        cairo_new_path(cr); cairo_move_to(cr, stx, sty); quadTo(cr, stx, sty, smx, smy, sbx, sby);
+        { CairoPathSink s{ cr }; mojo_geo::traceBananaTailSeam(s, topY, botY, w, lieS); }
         setHex(cr, 0x4A3626, 0.42); cairo_set_line_width(cr, 1.5); cairo_stroke(cr);
         return;
     }
     if (id == "bass-bro") {
-        auto trPg = [&]() {
-            cairo_new_path(cr);
-            cairo_move_to(cr, -w * 0.34 + ox, topY + h * 0.24 + oy);
-            cairo_curve_to(cr, 4 + ox, topY + h * 0.30 + oy, w * 0.56 + ox, topY + h * 0.18 + oy, w * 0.74 + ox, topY + h * 0.25 + oy);
-            cairo_curve_to(cr, w * 0.86 + ox, topY + h * 0.32 + oy, w * 0.62 + ox, topY + h * 0.42 + oy, w * 0.62 + ox, topY + h * 0.52 + oy);
-            cairo_curve_to(cr, w * 0.64 + ox, topY + h * 0.59 + oy, w * 0.84 + ox, topY + h * 0.65 + oy, w * 0.74 + ox, topY + h * 0.72 + oy);
-            cairo_curve_to(cr, w * 0.64 + ox, topY + h * 0.80 + oy, w * 0.48 + ox, topY + h * 0.75 + oy, w * 0.36 + ox, topY + h * 0.69 + oy);
-            cairo_curve_to(cr, w * 0.10 + ox, topY + h * 0.64 + oy, -w * 0.28 + ox, topY + h * 0.67 + oy, -w * 0.52 + ox, topY + h * 0.66 + oy);
-            cairo_curve_to(cr, -w * 0.72 + ox, topY + h * 0.64 + oy, -w * 0.72 + ox, topY + h * 0.54 + oy, -w * 0.64 + ox, topY + h * 0.45 + oy);
-            cairo_curve_to(cr, -w * 0.58 + ox, topY + h * 0.34 + oy, -w * 0.52 + ox, topY + h * 0.22 + oy, -w * 0.34 + ox, topY + h * 0.24 + oy);
-            cairo_close_path(cr);
-        };
+        double boy = sy * 0.38;
+        auto trPg = [&]() { CairoPathSink s{ cr }; mojo_geo::traceBassPickguard(s, topY, botY, w, ox, boy); };
         fillVelvet(cr, trPg, -w, topY, w * 2, h, 0xE21644, 0xC20E36, 0x980828, 0x980828, sx, sy, 1, 1);
         cairo_set_line_join(cr, CAIRO_LINE_JOIN_ROUND);
         trPg(); setHex(cr, 0x74041C, 0.62); cairo_set_line_width(cr, 3.0); cairo_stroke(cr);
         trPg(); setHex(cr, 0xEE3C68, 0.90); cairo_set_line_width(cr, 1.6); cairo_stroke(cr);
-        double bx = sx * 0.52 - 1.0, by = botY - h * 0.205 + oy;
+        double bx = sx * 0.52 - 1.0, by = botY - h * 0.205 + boy;
         cairo_save(cr);
         roundedRect(cr, bx - 17.5, by - 5.5, 35, 11.2, 4.8);
         setHex(cr, 0x161418); cairo_fill_preserve(cr); cairo_clip(cr);
@@ -614,29 +461,17 @@ inline void drawCharacterBodyDetails(cairo_t* cr, const std::string& id, double 
         return;
     }
     if (id == "golden-shrimp") {
+        double soy = sy * 0.35;
         auto drawStripe = [&](double ax, double ay, double bx, double by, double tx, double ty) {
-            auto trS = [&]() {
-                cairo_new_path(cr);
-                cairo_move_to(cr, ax, ay); cairo_line_to(cr, bx, by);
-                quadTo(cr, bx, by, (bx + tx) * 0.5 + (ty - by) * 0.06, (by + ty) * 0.5 - (tx - bx) * 0.06, tx, ty);
-                quadTo(cr, tx, ty, (ax + tx) * 0.5 - (ty - ay) * 0.06, (ay + ty) * 0.5 + (tx - ax) * 0.06, ax, ay);
-                cairo_close_path(cr);
-            };
+            auto trS = [&]() { CairoPathSink s{ cr }; mojo_geo::traceGoldenShrimpStripe(s, ax, ay, bx, by, tx, ty); };
             fillVelvet(cr, trS, -w, topY, w * 2, h, 0xFD8D20, 0xF27210, 0xCC5004, 0xCC5004, sx, sy, 1, 1);
         };
-        drawStripe(-w * 1.06 + ox, topY + h * 0.59 + oy, -w * 0.90 + ox, topY + h * 0.80 + oy, -w * 0.32 + ox, topY + h * 0.65 + oy);
-        drawStripe(-w * 0.62 + ox, botY + 6 + oy, -w * 0.24 + ox, botY + 6 + oy, -w * 0.08 + ox, topY + h * 0.71 + oy);
-        drawStripe(-w * 0.02 + ox, botY + 6 + oy, w * 0.34 + ox, botY + 6 + oy, w * 0.14 + ox, topY + h * 0.68 + oy);
-        drawStripe(w * 0.62 + ox, topY + h * 0.96 + oy, w * 0.96 + ox, topY + h * 0.70 + oy, w * 0.30 + ox, topY + h * 0.63 + oy);
-        drawStripe(w * 1.06 + ox, topY + h * 0.57 + oy, w * 1.02 + ox, topY + h * 0.38 + oy, w * 0.32 + ox, topY + h * 0.46 + oy);
-        auto trCap = [&]() {
-            cairo_new_path(cr);
-            cairo_move_to(cr, -w * 1.10 + ox, topY - 10); cairo_line_to(cr, w * 0.22 + ox, topY - 10); cairo_line_to(cr, w * 0.16 + ox, topY + h * 0.55 + oy);
-            cairo_curve_to(cr, -w * 0.04 + ox, topY + h * 0.50 + oy, -w * 0.12 + ox, topY + h * 0.34 + oy, -w * 0.28 + ox, topY + h * 0.34 + oy);
-            cairo_curve_to(cr, -w * 0.44 + ox, topY + h * 0.34 + oy, -w * 0.50 + ox, topY + h * 0.20 + oy, -w * 0.64 + ox, topY + h * 0.21 + oy);
-            cairo_curve_to(cr, -w * 0.80 + ox, topY + h * 0.22 + oy, -w * 0.94 + ox, topY + h * 0.31 + oy, -w * 1.08 + ox, topY + h * 0.35 + oy);
-            cairo_close_path(cr);
-        };
+        drawStripe(-w * 1.06 + ox, topY + h * 0.59 + soy, -w * 0.90 + ox, topY + h * 0.80 + soy, -w * 0.32 + ox, topY + h * 0.65 + soy);
+        drawStripe(-w * 0.62 + ox, botY + 6 + soy, -w * 0.24 + ox, botY + 6 + soy, -w * 0.08 + ox, topY + h * 0.71 + soy);
+        drawStripe(-w * 0.02 + ox, botY + 6 + soy, w * 0.34 + ox, botY + 6 + soy, w * 0.14 + ox, topY + h * 0.68 + soy);
+        drawStripe(w * 0.62 + ox, topY + h * 0.96 + soy, w * 0.96 + ox, topY + h * 0.70 + soy, w * 0.30 + ox, topY + h * 0.63 + soy);
+        drawStripe(w * 1.06 + ox, topY + h * 0.57 + soy, w * 1.02 + ox, topY + h * 0.38 + soy, w * 0.32 + ox, topY + h * 0.46 + soy);
+        auto trCap = [&]() { CairoPathSink s{ cr }; mojo_geo::traceGoldenShrimpHairCap(s, topY, botY, w, ox, soy); };
         fillVelvet(cr, trCap, -w, topY, w * 1.4, h * 0.65, 0xFFF3AC, 0xFBE486, 0xE6C35A, 0xE6C35A, sx, sy, 1, 1);
     }
 }
@@ -660,15 +495,7 @@ inline void drawBodyAttachments(cairo_t* cr, const std::string& id, double topY,
         double bS = (w / 69.5) * 1.15;
         double crownX = w * 0.54, crownY = topY + h * (0.095 + lieS * 0.08);
         double crownRot = -0.04 + std::sin(t * 2.2) * 0.025 + musicBounce * 0.25;
-        auto trStalk = [&]() {
-            cairo_new_path(cr);
-            cairo_move_to(cr, -12.0 * bS, 5.5);
-            cairo_curve_to(cr, -13.4 * bS, -2 * bS, -17.4 * bS, -10.5 * bS, -15.4 * bS, -16.8 * bS);
-            cairo_curve_to(cr, -9.8 * bS, -23 * bS, 9.5 * bS, -24 * bS, 15.2 * bS, -17.8 * bS);
-            cairo_curve_to(cr, 17.6 * bS, -11.2 * bS, 14.0 * bS, -2 * bS, 12.2 * bS, 5.5);
-            quadTo(cr, 12.2 * bS, 5.5, 0, 7.4, -12.0 * bS, 5.5);
-            cairo_close_path(cr);
-        };
+        auto trStalk = [&]() { CairoPathSink s{ cr }; mojo_geo::traceBananaCrownStalk(s, bS); };
         cairo_save(cr); cairo_translate(cr, crownX, crownY); cairo_rotate(cr, crownRot);
         if (outlineOnly) { trStalk(); strokeRim(); }
         else drawPlushStem(cr, trStalk, -18 * bS, -24 * bS, 36 * bS, 32 * bS, pal.stem);
@@ -678,31 +505,29 @@ inline void drawBodyAttachments(cairo_t* cr, const std::string& id, double topY,
 
     if (id == "acoustic-guitar") {
         double gSc = isScruff ? 0.88 : 1.0, rot = std::sin(t * 2.35) * 0.032 + twitch * 1.1 + musicBounce * 0.55;
-        double neckH = 32 * gSc, hsY = -neckH;
-        auto trNeck = [&]() {
-            cairo_new_path(cr);
-            cairo_move_to(cr, -13.5, 18); cairo_curve_to(cr, -11.8, 2, -10.5, hsY + 12, -11, hsY + 2);
-            cairo_line_to(cr, 11, hsY + 2); cairo_curve_to(cr, 10.5, hsY + 12, 11.8, 2, 13.5, 18);
-            cairo_close_path(cr);
-        };
-        auto trHead = [&]() { roundedRect(cr, -15.5 * gSc, hsY - 33 * gSc, 31 * gSc, 35 * gSc, 7.5 * gSc); };
+        double neckH = 32 * gSc, hsY = -neckH, hsH = 34 * gSc;
+        auto trNeck = [&]() { CairoPathSink s{ cr }; mojo_geo::traceAcousticGuitarNeck(s, neckH); };
+        auto trHead = [&]() { CairoPathSink s{ cr }; mojo_geo::traceAcousticGuitarHeadstock(s, hsY, hsH); };
         cairo_save(cr); cairo_translate(cr, sOx * 0.30, topY + h * (0.08 + lieS * 0.04)); cairo_rotate(cr, rot);
         if (outlineOnly) { trNeck(); strokeRim(); trHead(); strokeRim(); }
         else {
             fillVelvet(cr, trNeck, -14, hsY, 28, neckH + 18, pal.leaf[0], pal.leaf[1], pal.leaf[2], pal.leaf[2], 0, 0, 1, 1);
             cairo_save(cr); trNeck(); cairo_clip(cr);
-            setHex(cr, 0xFFFFFF, 0.88); cairo_set_line_width(cr, 1.25);
+            setHex(cr, 0x8E5D3D, 0.72); cairo_rectangle(cr, -8.6, hsY, 17.2, neckH + 16.0); cairo_fill(cr);
+            setHex(cr, 0xFFFFFF, 0.84); cairo_set_line_width(cr, 1.05);
             const double frets[2] = { 0.32, 0.68 };
-            for (double f : frets) { double fy = 4 - f * (neckH + 2); cairo_move_to(cr, -10, fy); cairo_line_to(cr, 10, fy); cairo_stroke(cr); }
+            for (double f : frets) { double fy = 4 - f * (neckH + 2); cairo_move_to(cr, -9.5, fy); cairo_line_to(cr, 9.5, fy); cairo_stroke(cr); }
+            setHex(cr, 0xFFFFFF, 0.92); cairo_set_line_width(cr, 1.15);
             for (int gs = 0; gs < 4; ++gs) { double sx2 = (gs - 1.5) * 4.2; cairo_move_to(cr, sx2, 16); cairo_line_to(cr, sx2 * 0.92, hsY); cairo_stroke(cr); }
             cairo_restore(cr);
-            fillVelvet(cr, trHead, -16 * gSc, hsY - 34 * gSc, 32 * gSc, 36 * gSc, 0x7B4E31, 0x5A351F, 0x3B2011, 0x3B2011, 0, 0, 1, 1, true);
+            fillVelvet(cr, trHead, -17, hsY - hsH - 1, 34, hsH + 5, 0x7B4E31, 0x5A351F, 0x3B2011, 0x3B2011, 0, 0, 1, 1, true);
             for (int row = 0; row < 3; ++row) {
                 double py = hsY - (6.8 + row * 8.6) * gSc;
                 for (int col = -1; col <= 1; col += 2) {
                     double px = col * (6.2 + row * 0.35);
                     setHex(cr, 0xE2E8F0); cairo_arc(cr, px, py, 3.2, 0, 6.2831853); cairo_fill(cr);
                     setHex(cr, 0x5A606C); cairo_arc(cr, px, py, 2.0, 0, 6.2831853); cairo_fill(cr);
+                    setHex(cr, 0xFFFFFF, 0.65); cairo_arc(cr, px - 0.7, py - 0.9, 0.7, 0, 6.2831853); cairo_fill(cr);
                 }
             }
         }
@@ -713,22 +538,8 @@ inline void drawBodyAttachments(cairo_t* cr, const std::string& id, double topY,
     if (id == "bass-bro") {
         double bSc = isScruff ? 0.86 : 1.0, rot = 0.13 + std::sin(t * 2.4) * 0.035 + twitch * 1.2 + musicBounce * 0.65;
         double neckH = 35 * bSc, hsY = -neckH;
-        auto trNeck = [&]() {
-            cairo_new_path(cr);
-            cairo_move_to(cr, -11.5 * bSc, 12 * bSc); cairo_line_to(cr, -9 * bSc, hsY);
-            cairo_line_to(cr, 9 * bSc, hsY); cairo_line_to(cr, 11.5 * bSc, 12 * bSc);
-            cairo_close_path(cr);
-        };
-        auto trHead = [&]() {
-            cairo_new_path(cr);
-            cairo_move_to(cr, -9.5 * bSc, hsY + 2.5 * bSc);
-            cairo_curve_to(cr, -14.8 * bSc, hsY - 4 * bSc, -15.6 * bSc, hsY - 12 * bSc, -13.5 * bSc, hsY - 19 * bSc);
-            cairo_curve_to(cr, -11 * bSc, hsY - 29 * bSc, -5 * bSc, hsY - 35.5 * bSc, 3.5 * bSc, hsY - 34.5 * bSc);
-            cairo_curve_to(cr, 12 * bSc, hsY - 33.5 * bSc, 16.5 * bSc, hsY - 27 * bSc, 14.5 * bSc, hsY - 20.5 * bSc);
-            cairo_curve_to(cr, 12 * bSc, hsY - 15 * bSc, 14.8 * bSc, hsY - 10.5 * bSc, 12.5 * bSc, hsY - 6 * bSc);
-            cairo_curve_to(cr, 10.5 * bSc, hsY - 2 * bSc, 9.8 * bSc, hsY + 0.5 * bSc, 9.5 * bSc, hsY + 2.5 * bSc);
-            cairo_close_path(cr);
-        };
+        auto trNeck = [&]() { CairoPathSink s{ cr }; mojo_geo::traceBassNeck(s, bSc, neckH); };
+        auto trHead = [&]() { CairoPathSink s{ cr }; mojo_geo::traceBassHeadstock(s, bSc, hsY); };
         cairo_save(cr); cairo_translate(cr, w * 0.08 + sOx * 0.25, topY + h * (0.20 + lieS * 0.04)); cairo_rotate(cr, rot);
         if (outlineOnly) { trNeck(); strokeRim(); trHead(); strokeRim(); }
         else {
@@ -755,17 +566,7 @@ inline void drawBodyAttachments(cairo_t* cr, const std::string& id, double topY,
         double sSc = (isScruff ? 0.94 : 1.06) * (w / 58.5);
         double tipX = w * 0.50, tipY = topY + h * 0.27;
         double finRot = -1.78 + 1.5707963 + std::sin(t * 2.55) * 0.065 + twitch * 1.8 + musicBounce * 0.85;
-        auto trHeart = [&]() {
-            cairo_new_path(cr);
-            cairo_move_to(cr, 0, 12 * sSc);
-            cairo_curve_to(cr, -14 * sSc, 7 * sSc, -27.5 * sSc, 1 * sSc, -24.5 * sSc, -10 * sSc);
-            cairo_curve_to(cr, -22.5 * sSc, -21 * sSc, -17.5 * sSc, -27.5 * sSc, -11 * sSc, -26.5 * sSc);
-            cairo_curve_to(cr, -4.5 * sSc, -25.5 * sSc, -2 * sSc, -20.5 * sSc, 0, -17 * sSc);
-            cairo_curve_to(cr, 2.5 * sSc, -21.5 * sSc, 7.5 * sSc, -28.5 * sSc, 14.5 * sSc, -28 * sSc);
-            cairo_curve_to(cr, 22.5 * sSc, -27.5 * sSc, 27.5 * sSc, -19.5 * sSc, 24.5 * sSc, -9.5 * sSc);
-            cairo_curve_to(cr, 21.5 * sSc, 2 * sSc, 11 * sSc, 8.5 * sSc, 0, 12 * sSc);
-            cairo_close_path(cr);
-        };
+        auto trHeart = [&]() { CairoPathSink s{ cr }; mojo_geo::traceGoldenShrimpHeartFin(s, sSc); };
         cairo_save(cr); cairo_translate(cr, tipX, tipY); cairo_rotate(cr, finRot);
         if (outlineOnly) { trHeart(); strokeRim(); }
         else {
@@ -788,14 +589,7 @@ inline void drawBodyAttachments(cairo_t* cr, const std::string& id, double topY,
         double stemRot = -0.09 + twitch * 1.1 + sway * 0.35 + musicBounce * 0.30;
         double leafRot = 1.44 + foldOut * 0.22 + squashLag * 0.35 - twitch * 2.8 + sway + musicBounce;
         double lLen = 65 * aSc, lHW = 25.2 * aSc;
-        auto trStem = [&]() {
-            cairo_new_path(cr);
-            cairo_move_to(cr, -6.2 * aSc, 8);
-            cairo_curve_to(cr, -6.5 * aSc, -5 * aSc, -7.6 * aSc, -16 * aSc, -6.4 * aSc, -25 * aSc);
-            cairo_curve_to(cr, -3.6 * aSc, -29.8 * aSc, 3.6 * aSc, -29.2 * aSc, 6.0 * aSc, -24.2 * aSc);
-            cairo_curve_to(cr, 5.4 * aSc, -14 * aSc, 5.5 * aSc, -4 * aSc, 5.8 * aSc, 8);
-            cairo_close_path(cr);
-        };
+        auto trStem = [&]() { CairoPathSink s{ cr }; mojo_geo::traceGreenAppleStem(s, aSc); };
         cairo_save(cr); cairo_translate(cr, stX, stY); cairo_rotate(cr, stemRot);
         if (outlineOnly) { trStem(); strokeRim(); } else drawPlushStem(cr, trStem, -8 * aSc, -30 * aSc, 16 * aSc, 38 * aSc, pal.stem);
         cairo_restore(cr);
@@ -907,14 +701,8 @@ inline void drawLiveFace(cairo_t* cr, PtD head, const CatPhysics& physics, const
     bool isShrimp = (id == "golden-shrimp"), isApple = (id == "green-apple"), isBanana = (id == "banana-bro");
     bool isWatermelon = (id == "watermelon-bro");
 
-    double fOffX = isBanana ? 21.0 : (isBass ? 1.5 : (isShrimp ? -26.0 : 0.0));
-    double fOffY = -5.5, fScale = 1.0;
-    if (isWatermelon) { fOffY = -7.5; fScale = 1.02; }
-    else if (isBanana) { fOffY = 8.0; fScale = 0.86; }
-    else if (isGuitar) { fOffY = 10.2; fScale = 0.87; }
-    else if (isBass) { fOffY = -1.2; fScale = 0.90; }
-    else if (isShrimp) { fOffY = -1.5; fScale = 0.83; }
-    else if (isApple) { fOffY = -1.5; fScale = 0.98; }
+    const mojo_geo::FaceAnchor fa = mojo_geo::faceAnchorFor(id);
+    double fOffX = fa.faceX, fOffY = fa.faceY, fScale = fa.faceScale;
 
     PtD fp = projectHead3D(fOffX, fOffY, 24.0, yawRad * 0.72, pitchRad * 0.78);
     cairo_save(cr);
@@ -951,7 +739,7 @@ inline void drawLiveFace(cairo_t* cr, PtD head, const CatPhysics& physics, const
     double gazeY = clampD(physics.eyeGaze.point().y, -1, 1) * 3.2;
     double hunt = clampD(std::max((double)physics.huntIntensity.value, scruffStartle * 0.94), 0, 1);
     double grow = hunt * 0.20 + scruffStartle * 0.12;
-    double eyeSep = isWatermelon ? 13.0 : (isBass ? 12.4 : (isShrimp ? 12.2 : 11.2));
+    double eyeSep = fa.eyeSep;
     double whiteRX = (isWatermelon ? 10.6 : (isApple ? 10.5 : (isGuitar ? 9.8 : (isBass ? 10.2 : (isShrimp ? 9.6 : (isBanana ? 9.0 : 8.8)))))) + grow * 2.0;
     double whiteRY = (isWatermelon ? 13.4 : (isApple ? 14.5 : (isGuitar ? 13.0 : (isBass ? 14.4 : (isShrimp ? 12.8 : (isBanana ? 10.2 : 13.8)))))) + grow * 2.0;
     double irisRX  = (isWatermelon ? 6.0 : (isApple ? 7.2 : (isGuitar ? 7.4 : (isBass ? 7.2 : (isShrimp ? 6.8 : (isBanana ? 5.6 : 5.2)))))) + grow * 2.2;
@@ -1235,27 +1023,10 @@ inline void drawLiveFace(cairo_t* cr, PtD head, const CatPhysics& physics, const
 inline void drawPlushArm(cairo_t* cr, PtD p0, PtD p1, PtD p2, double w0, double w1,
                          const LivePalette& pal, bool outlineOnly, const RGBA& rimCol, double outlineW) {
     constexpr int steps = 12;
-    PtD left[steps + 1], right[steps + 1];
-    for (int i = 0; i <= steps; ++i) {
-        double u = (double)i / steps, v = 1.0 - u;
-        double x = v * v * p0.x + 2 * v * u * p1.x + u * u * p2.x;
-        double y = v * v * p0.y + 2 * v * u * p1.y + u * u * p2.y;
-        double tx = 2 * v * (p1.x - p0.x) + 2 * u * (p2.x - p1.x);
-        double ty = 2 * v * (p1.y - p0.y) + 2 * u * (p2.y - p1.y);
-        double tl = std::max(1.0, std::hypot(tx, ty)), nx = -ty / tl, ny = tx / tl;
-        double hw = (w0 + (w1 - w0) * u) * 0.5;
-        left[i] = { x + nx * hw, y + ny * hw };
-        right[i] = { x - nx * hw, y - ny * hw };
-    }
-    double stx = 2.0 * (p1.x - p0.x), sty = 2.0 * (p1.y - p0.y), stl = std::max(1.0, std::hypot(stx, sty));
-    PtD shCtrl = { p0.x - (stx / stl) * w0 * 0.55, p0.y - (sty / stl) * w0 * 0.55 };
+    mojo_geo::Pt2 rightE[steps + 1], leftE[steps + 1];
     auto trArm = [&]() {
-        cairo_new_path(cr);
-        cairo_move_to(cr, left[0].x, left[0].y);
-        for (int k = 1; k <= steps; ++k) cairo_line_to(cr, left[k].x, left[k].y);
-        for (int k = steps; k >= 0; --k) cairo_line_to(cr, right[k].x, right[k].y);
-        quadTo(cr, right[0].x, right[0].y, shCtrl.x, shCtrl.y, left[0].x, left[0].y);
-        cairo_close_path(cr);
+        CairoPathSink s{ cr };
+        mojo_geo::tracePlushArm(s, { p0.x, p0.y }, { p1.x, p1.y }, { p2.x, p2.y }, w0, w1, rightE, leftE);
     };
     double pr = w1 * 0.62;
     if (outlineOnly) {
@@ -1278,8 +1049,8 @@ inline void drawPlushArm(cairo_t* cr, PtD p0, PtD p1, PtD p2, double w0, double 
     paintFleeceGrain(cr, p0.x, p0.y, 1.0, 1.0);
     setHex(cr, pal.armBottom, 0.34); cairo_set_line_width(cr, 1.5); cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
     int i0 = (int)(steps * 0.40);
-    cairo_new_path(cr); cairo_move_to(cr, left[i0].x, left[i0].y);
-    for (int k = i0 + 1; k <= steps; ++k) cairo_line_to(cr, left[k].x, left[k].y);
+    cairo_new_path(cr); cairo_move_to(cr, rightE[i0].x, rightE[i0].y);
+    for (int k = i0 + 1; k <= steps; ++k) cairo_line_to(cr, rightE[k].x, rightE[k].y);
     cairo_stroke(cr);
     cairo_restore(cr);
 
@@ -1322,19 +1093,14 @@ inline BodyShoulders bodyShouldersFor(double seatX, double seatY, PtD head, cons
     double ballH = m.baseH - lieS * 22.0;
     double topY = ((head.y - seatY) - (m.topDrop - lieS * 10.5) + breath * 0.5) / std::max(0.3, sy);
     double botY = topY + ballH / std::max(0.3, sy), h = botY - topY;
-    double lfX = -0.62, lfY = 0.68, rfX = 0.62, rfY = 0.68, idleX = 28.0, w0 = 17.5, w1 = 14.2, flare = 6.0;
-    if (id == "banana-bro")       { lfX = -0.44; lfY = 0.74; rfX = 0.42; rfY = 0.72; idleX = 31.0; }
-    else if (id == "bass-bro")    { lfX = -0.74; lfY = 0.72; rfX = 0.74; rfY = 0.72; idleX = 36.5; }
-    else if (id == "watermelon-bro") { lfX = -0.60; lfY = 0.68; rfX = 0.60; rfY = 0.68; idleX = 36.0; }
-    else if (id == "acoustic-guitar") { lfX = -0.66; lfY = 0.72; rfX = 0.66; rfY = 0.72; idleX = 29.0; }
-    else if (id == "green-apple") { lfX = -0.60; lfY = 0.69; rfX = 0.60; rfY = 0.69; idleX = 28.5; }
-    else if (id == "golden-shrimp") { lfX = -0.48; lfY = 0.82; rfX = 0.48; rfY = 0.82; idleX = 26.5; w0 = 10.2; w1 = 8.2; flare = 11.0; }
+    const mojo_geo::ShoulderSpec sh = mojo_geo::shoulderSpecFor(id);
     double c = std::cos(physics.bodyTilt.value), s = std::sin(physics.bodyTilt.value);
     auto toW = [&](double lx, double ly) -> PtD {
         double px = lx * sx, py = ly * sy;
         return { seatX + px * c - py * s, seatY + px * s + py * c };
     };
-    return { toW(w * lfX, topY + h * lfY), toW(w * rfX, topY + h * rfY), idleX, w0, w1, flare };
+    return { toW(w * sh.lFracX, topY + h * sh.lFracY), toW(w * sh.rFracX, topY + h * sh.rFracY),
+             sh.idleBotX, sh.w0, sh.w1, sh.flare };
 }
 
 inline void drawBodySilhouette(cairo_t* cr, double seatX, double seatY, PtD head, const CatPhysics& physics,
@@ -1356,8 +1122,8 @@ inline void drawBodySilhouette(cairo_t* cr, double seatX, double seatY, PtD head
     double sOx = sp.x / std::max(0.5, sx), sOy = sp.y / std::max(0.5, sy);
     double sSX = std::max(0.70, std::cos(yawRad * 0.65)), sSY = std::max(0.78, std::cos(pitchRad * 0.55));
     double rimW = 6.2 / std::max(0.6, std::min(sx, sy));
-    bool attachBefore = (id == "acoustic-guitar" || id == "green-apple");
-    bool attachAfter = (id == "banana-bro" || id == "bass-bro" || id == "golden-shrimp");
+    bool attachBefore = mojo_geo::attachesBeforeFill(id);
+    bool attachAfter = mojo_geo::attachesAfterFill(id);
 
     cairo_save(cr);
     cairo_translate(cr, seatX, seatY);
@@ -1386,16 +1152,11 @@ inline void drawBodySilhouette(cairo_t* cr, double seatX, double seatY, PtD head
 inline void drawScruffBody(cairo_t* cr, PtD head, const CatPhysics& physics, const LivePalette& pal,
                            bool outlineOnly, const RGBA& rimCol) {
     std::string id = pal.id;
-    double topY = -43.5, botY = 58.0, w = 46.5;
-    if (id == "watermelon-bro")       { topY = -41.0; botY = 53.0; w = 64.5; }
-    else if (id == "banana-bro")      { topY = -54.0; botY = 62.0; w = 66.5; }
-    else if (id == "acoustic-guitar") { topY = -48.0; botY = 52.0; w = 48.0; }
-    else if (id == "bass-bro")        { topY = -40.0; botY = 58.0; w = 49.0; }
-    else if (id == "golden-shrimp")   { topY = -44.0; botY = 50.0; w = 56.0; }
-    else if (id == "green-apple")     { topY = -44.0; botY = 52.0; w = 54.5; }
+    const mojo_geo::ScruffMetrics sm = mojo_geo::scruffMetricsFor(id);
+    double topY = sm.topY, botY = sm.botY, w = sm.w;
     double rimW = 6.2;
-    bool attachBefore = (id == "acoustic-guitar" || id == "green-apple");
-    bool attachAfter = (id == "banana-bro" || id == "bass-bro" || id == "golden-shrimp");
+    bool attachBefore = mojo_geo::attachesBeforeFill(id);
+    bool attachAfter = mojo_geo::attachesAfterFill(id);
 
     cairo_save(cr);
     cairo_translate(cr, head.x, head.y);
@@ -1478,13 +1239,9 @@ inline void drawSleepZzz(cairo_t* cr, PtD head, const CatPhysics& physics) {
 }
 
 inline void coverEyeGoals(const std::string& id, PtD& lOut, PtD& rOut) {
-    if (id == "acoustic-guitar")     { lOut = { -10.5,  7.5 }; rOut = { 10.5,  7.5 }; }
-    else if (id == "bass-bro")       { lOut = {  -9.5, -3.5 }; rOut = { 12.5, -3.5 }; }
-    else if (id == "golden-shrimp")  { lOut = { -35.0, -4.0 }; rOut = { -17.0, -4.0 }; }
-    else if (id == "banana-bro")     { lOut = {  11.5,  6.5 }; rOut = { 30.5,  6.5 }; }
-    else if (id == "watermelon-bro") { lOut = { -12.5,-11.5 }; rOut = { 12.5,-11.5 }; }
-    else if (id == "green-apple")    { lOut = { -11.5, -4.5 }; rOut = { 11.5, -4.5 }; }
-    else                             { lOut = { -13.5,-13.5 }; rOut = { 13.5,-13.5 }; }
+    const mojo_geo::CoverEyeGoals cg = mojo_geo::coverEyeGoalsFor(id);
+    lOut = { cg.lx, cg.ly };
+    rOut = { cg.rx, cg.ry };
 }
 
 }  // namespace mojo_cairo
@@ -1612,7 +1369,7 @@ public:
             double pitchRad = physics.headPitch.value * kurorig::PitchPerUnit * 0.5;
             bool isSh = (id == "golden-shrimp");
             double scW0 = isSh ? 9.6 : 15.0, scW1 = isSh ? 8.0 : 12.5;
-            double shW = (id == "watermelon-bro") ? 40.0 : (id == "bass-bro" ? 37.0 : (isSh ? 28.0 : 31.5));
+            double shW = mojo_geo::scruffMetricsFor(id).shW;
             double sway = std::sin(t * 4.5) * 6.0 + swing * 18.0;
             PtD ls = { head.x - shW, head.y + 18.0 }, rs = { head.x + shW, head.y + 18.0 };
             PtD lt = { head.x - (shW + 5.0) + sway, head.y + 62.0 }, rt = { head.x + (shW + 5.0) + sway, head.y + 62.0 };

@@ -251,151 +251,8 @@ inline void addQuad(Gdiplus::GraphicsPath& p, PtF p0, PtF q, PtF p1) {
     addCubic(p, p0.x, p0.y, c1x, c1y, c2x, c2y, p1.x, p1.y);
 }
 
-inline void buildSmoothClosed(Gdiplus::GraphicsPath& p, const std::vector<PtF>& pts) {
-    size_t n = pts.size();
-    if (n < 3) return;
-    PtF prev = { (pts[n - 1].x + pts[0].x) * 0.5f, (pts[n - 1].y + pts[0].y) * 0.5f };
-    p.StartFigure();
-    for (size_t i = 0; i < n; ++i) {
-        const PtF& next = pts[(i + 1) % n];
-        PtF mid = { (pts[i].x + next.x) * 0.5f, (pts[i].y + next.y) * 0.5f };
-        addQuad(p, prev, pts[i], mid);
-        prev = mid;
-    }
-    p.CloseFigure();
-}
+// MARK: - Shared Geometry Adapter (`shared/MojoGeometry.hpp` -> Gdiplus::GraphicsPath)
 
-// MARK: - 8 Approved Character Silhouettes (1:1 with macOS MojoRenderer.swift)
-
-inline void buildBallPath(Gdiplus::GraphicsPath& p, float topY, float botY, float w, float lieS) {
-    float h = botY - topY;
-    float cy = topY + h * (0.50f + lieS * 0.04f);
-    float hUp = cy - topY, hLo = botY - cy;
-    float wUp = w * (0.99f - lieS * 0.03f), wLo = w;
-    constexpr int n = 64;
-    std::vector<PtF> pts; pts.reserve(n);
-    for (int i = 0; i < n; ++i) {
-        float th = (float)i / (float)n * 6.2831853f;
-        float s = std::sin(th), c = std::cos(th);
-        float rx = c >= 0 ? wUp : wLo, ry = c >= 0 ? hUp : hLo;
-        float fuzz = 0.50f + 0.30f * std::sin(i * 2.7f + 0.4f) + 0.20f * std::cos(i * 5.3f);
-        float bump = (i % 2 == 0) ? (0.16f + fuzz * 0.14f) : -(0.05f + fuzz * 0.04f);
-        pts.push_back({ s * (rx + bump), cy - c * (ry + bump) });
-    }
-    buildSmoothClosed(p, pts);
-}
-
-inline void buildRealApplePath(Gdiplus::GraphicsPath& p, float topY, float botY, float w, float lieS) {
-    float h = botY - topY;
-    float dimpleY = topY + h * (0.034f - lieS * 0.012f);
-    float cheekY = topY + h * (0.48f + lieS * 0.04f);
-    p.StartFigure();
-    addCubic(p, 0, dimpleY, w * 0.15f, dimpleY, w * 0.28f, topY, w * 0.44f, topY);
-    addCubic(p, w * 0.44f, topY, w * 0.78f, topY, w * 1.02f, topY + h * 0.22f, w * 1.01f, cheekY);
-    addCubic(p, w * 1.01f, cheekY, w * 1.00f, topY + h * 0.78f, w * 0.56f, botY + 1.0f, 0, botY);
-    addCubic(p, 0, botY, -w * 0.56f, botY + 1.0f, -w * 1.00f, topY + h * 0.78f, -w * 1.01f, cheekY);
-    addCubic(p, -w * 1.01f, cheekY, -w * 1.02f, topY + h * 0.22f, -w * 0.78f, topY, -w * 0.44f, topY);
-    addCubic(p, -w * 0.44f, topY, -w * 0.28f, topY, -w * 0.15f, dimpleY, 0, dimpleY);
-    p.CloseFigure();
-}
-
-inline void buildWatermelonPath(Gdiplus::GraphicsPath& p, float topY, float botY, float w, float lieS) {
-    float h = botY - topY;
-    float topMidY = topY + h * (0.04f + lieS * 0.05f);
-    float cornerY = topMidY + h * 0.14f;
-    float drop = botY - cornerY;
-    p.StartFigure();
-    addQuad(p, { -w * 0.90f, topMidY + 1.5f }, { 0, topMidY - 2.5f }, { w * 0.90f, topMidY + 1.5f });
-    addCubic(p, w * 0.90f, topMidY + 1.5f, w * 0.99f, topMidY + 2.0f, w * 1.01f, cornerY - 4.0f, w, cornerY);
-    addCubic(p, w, cornerY, w * 0.99f, cornerY + drop * 0.56f, w * 0.55f, botY, 0, botY);
-    addCubic(p, 0, botY, -w * 0.55f, botY, -w * 0.99f, cornerY + drop * 0.56f, -w, cornerY);
-    addCubic(p, -w, cornerY, -w * 1.01f, cornerY - 4.0f, -w * 0.99f, topMidY + 2.0f, -w * 0.90f, topMidY + 1.5f);
-    p.CloseFigure();
-}
-
-inline void buildBananaPath(Gdiplus::GraphicsPath& p, float topY, float botY, float w, float lieS) {
-    float h = botY - topY;
-    PtF tipApex = { -w * 0.96f, topY + h * (0.54f + lieS * 0.07f) };
-    PtF tipUpper = { -w * 0.78f, topY + h * (0.535f + lieS * 0.07f) };
-    PtF innerMid = { w * 0.14f, topY + h * (0.48f + lieS * 0.06f) };
-    PtF neckL = { w * 0.36f, topY + h * (0.08f + lieS * 0.08f) };
-    PtF neckR = { w * 0.72f, topY + h * (0.08f + lieS * 0.08f) };
-    PtF rightMid = { w * 0.74f, topY + h * (0.50f + lieS * 0.04f) };
-    float slimBot = botY - h * 0.065f;
-    PtF botMid = { -w * 0.04f, slimBot };
-    PtF leftBelly = { -w * 0.74f, topY + h * (0.76f + lieS * 0.04f) };
-    p.StartFigure();
-    addCubic(p, tipApex.x, tipApex.y, -w * 0.92f, topY + h * (0.485f + lieS * 0.072f), -w * 0.85f, topY + h * (0.505f + lieS * 0.071f), tipUpper.x, tipUpper.y);
-    addCubic(p, tipUpper.x, tipUpper.y, -w * 0.56f, topY + h * (0.625f + lieS * 0.062f), -w * 0.04f, topY + h * (0.60f + lieS * 0.06f), innerMid.x, innerMid.y);
-    addCubic(p, innerMid.x, innerMid.y, w * 0.28f, topY + h * (0.37f + lieS * 0.06f), w * 0.36f, topY + h * (0.22f + lieS * 0.07f), neckL.x, neckL.y);
-    addQuad(p, neckL, { w * 0.54f, topY + h * (0.05f + lieS * 0.08f) }, neckR);
-    addCubic(p, neckR.x, neckR.y, w * 0.84f, topY + h * (0.24f + lieS * 0.06f), w * 0.84f, topY + h * (0.37f + lieS * 0.05f), rightMid.x, rightMid.y);
-    addCubic(p, rightMid.x, rightMid.y, w * 0.62f, topY + h * 0.79f, w * 0.34f, slimBot + 1.0f, botMid.x, botMid.y);
-    addCubic(p, botMid.x, botMid.y, -w * 0.36f, slimBot - 0.5f, -w * 0.58f, topY + h * (0.87f + lieS * 0.02f), leftBelly.x, leftBelly.y);
-    addCubic(p, leftBelly.x, leftBelly.y, -w * 0.87f, topY + h * (0.68f + lieS * 0.05f), -w * 1.00f, topY + h * (0.60f + lieS * 0.065f), tipApex.x, tipApex.y);
-    p.CloseFigure();
-}
-
-inline void buildAcousticGuitarPath(Gdiplus::GraphicsPath& p, float topY, float botY, float w, float lieS) {
-    float h = botY - topY;
-    float upperY = topY + h * (0.20f + lieS * 0.04f);
-    float waistY = topY + h * 0.43f;
-    float lowerY = topY + h * 0.74f;
-    p.StartFigure();
-    addCubic(p, 0, topY, w * 0.56f, topY, w * 0.84f, topY + h * 0.07f, w * 0.82f, upperY);
-    addCubic(p, w * 0.82f, upperY, w * 0.80f, topY + h * 0.33f, w * 0.64f, topY + h * 0.38f, w * 0.66f, waistY);
-    addCubic(p, w * 0.66f, waistY, w * 0.70f, topY + h * 0.50f, w * 1.02f, topY + h * 0.56f, w * 1.02f, lowerY);
-    addCubic(p, w * 1.02f, lowerY, w * 1.01f, botY - h * 0.04f, w * 0.52f, botY + 1.0f, 0, botY);
-    addCubic(p, 0, botY, -w * 0.52f, botY + 1.0f, -w * 1.01f, botY - h * 0.04f, -w * 1.02f, lowerY);
-    addCubic(p, -w * 1.02f, lowerY, -w * 1.02f, topY + h * 0.56f, -w * 0.70f, topY + h * 0.50f, -w * 0.66f, waistY);
-    addCubic(p, -w * 0.66f, waistY, -w * 0.64f, topY + h * 0.38f, -w * 0.80f, topY + h * 0.33f, -w * 0.82f, upperY);
-    addCubic(p, -w * 0.82f, upperY, -w * 0.84f, topY + h * 0.07f, -w * 0.56f, topY, 0, topY);
-    p.CloseFigure();
-}
-
-inline void buildBassBodyPath(Gdiplus::GraphicsPath& p, float topY, float botY, float w, float lieS) {
-    float h = botY - topY;
-    p.StartFigure();
-    addCubic(p, -w * 0.42f, topY + h * (0.04f + lieS * 0.04f), -w * 0.24f, topY + h * (0.04f + lieS * 0.04f), -w * 0.20f, topY + h * 0.22f, -w * 0.14f, topY + h * 0.24f);
-    addCubic(p, -w * 0.14f, topY + h * 0.24f, -w * 0.02f, topY + h * 0.26f, w * 0.16f, topY + h * 0.26f, w * 0.32f, topY + h * 0.24f);
-    addCubic(p, w * 0.32f, topY + h * 0.24f, w * 0.48f, topY + h * 0.22f, w * 0.58f, topY + h * 0.12f, w * 0.76f, topY + h * (0.14f + lieS * 0.03f));
-    addCubic(p, w * 0.76f, topY + h * (0.14f + lieS * 0.03f), w * 0.94f, topY + h * 0.16f, w * 0.96f, topY + h * 0.32f, w * 0.80f, topY + h * 0.42f);
-    addCubic(p, w * 0.80f, topY + h * 0.42f, w * 0.70f, topY + h * 0.48f, w * 0.70f, topY + h * 0.54f, w * 0.80f, topY + h * 0.62f);
-    addCubic(p, w * 0.80f, topY + h * 0.62f, w * 0.96f, topY + h * 0.74f, w * 0.86f, botY - h * 0.02f, w * 0.34f, botY);
-    addCubic(p, w * 0.34f, botY, 0, botY + 1.0f, -w * 0.68f, botY + 2.0f, -w * 0.94f, topY + h * 0.84f);
-    addCubic(p, -w * 0.94f, topY + h * 0.84f, -w * 1.12f, topY + h * 0.70f, -w * 1.00f, topY + h * 0.52f, -w * 0.78f, topY + h * 0.42f);
-    addCubic(p, -w * 0.78f, topY + h * 0.42f, -w * 0.68f, topY + h * 0.34f, -w * 0.80f, topY + h * 0.22f, -w * 0.74f, topY + h * (0.12f + lieS * 0.04f));
-    addCubic(p, -w * 0.74f, topY + h * (0.12f + lieS * 0.04f), -w * 0.68f, topY + h * (0.03f + lieS * 0.04f), -w * 0.56f, topY + h * (0.03f + lieS * 0.04f), -w * 0.42f, topY + h * (0.04f + lieS * 0.04f));
-    p.CloseFigure();
-}
-
-inline void buildGoldenShrimpPath(Gdiplus::GraphicsPath& p, float topY, float botY, float w, float lieS) {
-    float h = botY - topY;
-    float eqY = topY + h * (0.52f + lieS * 0.03f), drop = botY - eqY;
-    p.StartFigure();
-    addCubic(p, -w * 0.42f, topY, -w * 0.06f, topY + h * 0.01f, w * 0.09f, topY + h * 0.14f, w * 0.05f, topY + h * 0.30f);
-    addCubic(p, w * 0.05f, topY + h * 0.30f, w * 0.03f, topY + h * 0.42f, -w * 0.01f, topY + h * 0.49f, 0, topY + h * 0.56f);
-    addCubic(p, 0, topY + h * 0.56f, w * 0.04f, topY + h * 0.67f, w * 0.25f, topY + h * 0.66f, w * 0.32f, topY + h * 0.54f);
-    addCubic(p, w * 0.32f, topY + h * 0.54f, w * 0.38f, topY + h * 0.46f, w * 0.38f, topY + h * 0.37f, w * 0.36f, topY + h * 0.30f);
-    addCubic(p, w * 0.36f, topY + h * 0.30f, w * 0.45f, topY + h * 0.26f, w * 0.55f, topY + h * 0.24f, w * 0.64f, topY + h * 0.24f);
-    addCubic(p, w * 0.64f, topY + h * 0.24f, w * 0.77f, topY + h * 0.30f, w * 0.88f, eqY - drop * 0.32f, w * 0.88f, eqY);
-    addCubic(p, w * 0.88f, eqY, w * 0.88f, eqY + drop * 0.58f, w * 0.46f, botY, -w * 0.04f, botY);
-    addCubic(p, -w * 0.04f, botY, -w * 0.56f, botY, -w * 0.97f, eqY + drop * 0.56f, -w * 0.97f, topY + h * (0.49f + lieS * 0.03f));
-    addCubic(p, -w * 0.97f, topY + h * (0.49f + lieS * 0.03f), -w * 0.97f, topY + h * 0.20f, -w * 0.76f, topY - h * 0.01f, -w * 0.42f, topY);
-    p.CloseFigure();
-}
-
-inline void buildBodyPathById(Gdiplus::GraphicsPath& p, const std::string& id, float topY, float botY, float w, float lieS) {
-    if (id == "green-apple") buildRealApplePath(p, topY, botY, w, lieS);
-    else if (id == "watermelon-bro") buildWatermelonPath(p, topY, botY, w, lieS);
-    else if (id == "banana-bro") buildBananaPath(p, topY, botY, w, lieS);
-    else if (id == "acoustic-guitar") buildAcousticGuitarPath(p, topY, botY, w, lieS);
-    else if (id == "bass-bro") buildBassBodyPath(p, topY, botY, w, lieS);
-    else if (id == "golden-shrimp") buildGoldenShrimpPath(p, topY, botY, w, lieS);
-    else buildBallPath(p, topY, botY, w, lieS);
-}
-
-// Adapter feeding shared/MojoGeometry.hpp directly into Gdiplus::GraphicsPath (0 drift with Linux/macOS!)
 struct GdipPathSink {
     Gdiplus::GraphicsPath& p;
     float cx = 0.0f, cy = 0.0f;
@@ -411,6 +268,17 @@ struct GdipPathSink {
     }
     void close() { p.CloseFigure(); }
 };
+
+template <typename Fn>
+inline void buildFromShared(Gdiplus::GraphicsPath& p, Fn fn) {
+    GdipPathSink sink{ p };
+    fn(sink);
+}
+
+inline void buildBodyPathById(Gdiplus::GraphicsPath& p, const std::string& id, float topY, float botY, float w, float lieS) {
+    GdipPathSink sink{ p };
+    mojo_geo::traceBodyById(sink, id, topY, botY, w, lieS);
+}
 
 inline void buildLeaf3Wave(Gdiplus::GraphicsPath& p, float len, float hw, int variant) {
     GdipPathSink sink{ p };
@@ -587,34 +455,24 @@ inline void paintThickLeaf(Gdiplus::Graphics& g, const Gdiplus::GraphicsPath& pa
     g.DrawPath(&edge, &path);
 }
 
-// MARK: - Character-Specific Body Metrics, Interior Details & Welded Attachments
+// MARK: - Character-Specific Body Metrics, Interior Details & Welded Attachments (via shared/MojoGeometry.hpp)
 
-struct BodyMetrics { float baseW, baseH, topDrop; };
-
-inline BodyMetrics bodyMetricsFor(const std::string& id) {
-    if (id == "green-apple")     return { 55.5f,  92.0f, 46.0f };
-    if (id == "watermelon-bro")  return { 67.5f,  90.0f, 43.0f };
-    if (id == "banana-bro")      return { 69.5f, 120.0f, 60.0f };
-    if (id == "acoustic-guitar") return { 49.0f,  98.0f, 48.0f };
-    if (id == "bass-bro")        return { 50.0f,  96.0f, 47.0f };
-    if (id == "golden-shrimp")   return { 58.5f,  95.0f, 47.0f };
-    return { 51.0f, 95.0f, 48.0f };
-}
+using BodyMetrics = mojo_geo::BodyMetrics;
+inline BodyMetrics bodyMetricsFor(const std::string& id) { return mojo_geo::bodyMetricsFor(id); }
 
 inline void paintWatermelonInterior(Gdiplus::Graphics& g, float topY, float botY, float w, float lieS,
                                    const LivePalette& pal, float sx, float sy, float sSX, float sSY) {
     using namespace Gdiplus;
     float h = botY - topY;
-    GraphicsPath outer; buildWatermelonPath(outer, topY, botY, w, lieS);
+    GraphicsPath outer; buildFromShared(outer, [&](auto& s) { mojo_geo::traceWatermelonPath(s, topY, botY, w, lieS); });
     GraphicsState st = g.Save();
     g.SetClip(&outer, CombineModeIntersect);
     fillVelvetPath(g, outer, 0x38A852, 0x238238, 0x145B24, 0x238238, sx, sy, sSX, sSY, false);
-    GraphicsPath mint; buildWatermelonPath(mint, topY - 2.0f, botY - 2.8f, w - 2.6f, lieS);
+    GraphicsPath mint; buildFromShared(mint, [&](auto& s) { mojo_geo::traceWatermelonPath(s, topY - 2.0f, botY - 2.8f, w - 2.6f, lieS); });
     fillVelvetPath(g, mint, pal.leaf[0], pal.leaf[1], pal.leaf[2], pal.leaf[1], sx, sy, sSX, sSY, false);
     float fIn = maxF(11.0f, w * 0.195f);
-    GraphicsPath flesh; buildWatermelonPath(flesh, topY - 4.0f, botY - fIn, w - fIn * 0.94f, lieS);
+    GraphicsPath flesh; buildFromShared(flesh, [&](auto& s) { mojo_geo::traceWatermelonPath(s, topY - 4.0f, botY - fIn, w - fIn * 0.94f, lieS); });
     fillVelvetPath(g, flesh, pal.top, pal.mid, pal.bottom, pal.mid, sx, sy, sSX, sSY, false);
-    // 2 asymmetric big bright white nervous sweat teardrops
     g.SetClip(&flesh, CombineModeIntersect);
     const float drops[2][4] = { { -w * 0.60f, topY + h * 0.30f, -3.4f, 0.96f }, { w * 0.60f, topY + h * 0.21f, 2.3f, 1.06f } };
     for (int i = 0; i < 2; ++i) {
@@ -622,13 +480,7 @@ inline void paintWatermelonInterior(Gdiplus::Graphics& g, float topY, float botY
         g.TranslateTransform(drops[i][0] + sx * 0.60f, drops[i][1] + sy * 0.50f);
         g.RotateTransform(drops[i][2]);
         g.ScaleTransform(drops[i][3], drops[i][3]);
-        GraphicsPath td;
-        td.StartFigure();
-        addCubic(td, 0, -8.5f, 2.2f, -4.0f, 4.8f, 0.5f, 4.4f, 4.5f);
-        addCubic(td, 4.4f, 4.5f, 4.0f, 7.4f, 2.2f, 8.2f, 0, 8.2f);
-        addCubic(td, 0, 8.2f, -2.2f, 8.2f, -4.0f, 7.4f, -4.4f, 4.5f);
-        addCubic(td, -4.4f, 4.5f, -4.8f, 0.5f, -2.2f, -4.0f, 0, -8.5f);
-        td.CloseFigure();
+        GraphicsPath td; buildFromShared(td, [&](auto& s) { mojo_geo::traceWatermelonSweatDrop(s); });
         SolidBrush wbr(Color(255, 248, 250, 252));
         Pen wpen(Color(216, 210, 218, 228), 1.1f);
         g.FillPath(&wbr, &td);
@@ -644,56 +496,54 @@ inline void paintAcousticGuitarInterior(Gdiplus::Graphics& g, float topY, float 
                                        const LivePalette& pal, float sx, float sy, float sSX, float sSY) {
     using namespace Gdiplus;
     float h = botY - topY;
-    GraphicsPath outer; buildAcousticGuitarPath(outer, topY, botY, w, lieS);
+    GraphicsPath outer; buildFromShared(outer, [&](auto& s) { mojo_geo::traceAcousticGuitarPath(s, topY, botY, w, lieS); });
     GraphicsState st = g.Save();
     g.SetClip(&outer, CombineModeIntersect);
     fillVelvetPath(g, outer, pal.leaf[0], pal.leaf[1], pal.leaf[2], pal.leaf[2], sx, sy, sSX, sSY, false);
-    GraphicsPath inner; buildAcousticGuitarPath(inner, topY + 3.8f, botY - 4.2f, w - 4.2f, lieS);
+    const float inset = 4.2f;
+    GraphicsPath inner; buildFromShared(inner, [&](auto& s) { mojo_geo::traceAcousticGuitarPath(s, topY + inset * 0.9f, botY - inset, w - inset * 0.95f, lieS); });
     fillVelvetPath(g, inner, pal.top, pal.mid, pal.bottom, pal.mid, sx, sy, sSX, sSY, false);
     g.SetClip(&inner, CombineModeIntersect);
-    float shX = sx * 0.45f, shY = topY + h * 0.25f + sy * 0.35f;
-    // 3 tortoiseshell pickguard splashes
-    SolidBrush pgBr(Color(235, 66, 34, 16));
-    auto drawRotOval = [&](float cx, float cy, float rx, float ry, float deg) {
-        GraphicsState rs = g.Save();
-        g.TranslateTransform(cx, cy); g.RotateTransform(deg);
-        g.FillEllipse(&pgBr, -rx, -ry, rx * 2.0f, ry * 2.0f);
-        g.Restore(rs);
-    };
-    drawRotOval(shX + 20.5f, shY + 3.0f, 5.2f, 10.5f, -12.6f);
-    drawRotOval(shX + 14.5f, shY + 14.0f, 3.8f, 5.2f, 20.0f);
-    drawRotOval(shX + 22.0f, shY + 18.0f, 2.8f, 6.0f, -5.7f);
-    // Soundhole + rosette + fretboard end + 4 white strings
-    SolidBrush holeBr(Color(255, 86, 49, 26));
-    Pen holeRim(Color(255, 51, 26, 12), 2.2f);
-    Pen rosPen(Color(166, 232, 196, 144), 1.0f);
-    g.FillEllipse(&holeBr, shX - 15.2f, shY - 15.2f, 30.4f, 30.4f);
+    float shX = sx * 0.52f, shY = topY + h * 0.25f + sy * 0.45f;
+    // Soundhole + rosette
+    GraphicsPath shP; shP.AddEllipse(shX - 15.2f, shY - 15.2f, 30.4f, 30.4f);
+    fillVelvetPath(g, shP, 0x70462B, 0x56341E, 0x3B2111, 0x3B2111, sx, sy, 1.0f, 1.0f, false);
+    Pen holeRim(Color(235, 62, 35, 18), 2.2f);
+    Pen rosPen(Color(140, 216, 168, 108), 0.9f);
     g.DrawEllipse(&holeRim, shX - 15.2f, shY - 15.2f, 30.4f, 30.4f);
     g.DrawEllipse(&rosPen, shX - 13.0f, shY - 13.0f, 26.0f, 26.0f);
-    SolidBrush fbBr(Color(255, 106, 63, 36));
-    g.FillRectangle(&fbBr, shX - 9.2f, topY - 4.0f, 18.4f, (shY - topY) + 5.0f);
-    Pen strPen(Color(230, 255, 255, 255), 1.25f);
-    for (int s = 0; s < 4; ++s) {
-        float u = ((float)s - 1.5f) / 1.5f;
-        g.DrawLine(&strPen, shX + u * 6.2f, topY - 4.0f, shX + u * 5.8f, shY + 14.5f);
+    // 3 exact macOS organic curved tortoiseshell pickguard splashes
+    SolidBrush pgBr(Color(255, 71, 38, 21));
+    Pen pgRim(Color(216, 46, 22, 10), 0.9f);
+    GraphicsPath pg1, pg2, pg3;
+    buildFromShared(pg1, [&](auto& s) { mojo_geo::traceAcousticGuitarPickguard1(s, shX, shY); });
+    buildFromShared(pg2, [&](auto& s) { mojo_geo::traceAcousticGuitarPickguard2(s, shX, shY); });
+    buildFromShared(pg3, [&](auto& s) { mojo_geo::traceAcousticGuitarPickguard3(s, shX, shY); });
+    g.FillPath(&pgBr, &pg1); g.DrawPath(&pgRim, &pg1);
+    g.FillPath(&pgBr, &pg2);
+    g.FillPath(&pgBr, &pg3);
+    // Fretboard strip descending into soundhole + white fret + 4 white strings
+    GraphicsPath fbP; addRoundedRect(fbP, shX - 9.0f, topY - 4.0f, 18.0f, (shY - topY) + 5.0f, 2.0f);
+    fillVelvetPath(g, fbP, pal.leaf[0], pal.leaf[1], pal.leaf[2], pal.leaf[2], sx, sy, 1.0f, 1.0f, false);
+    Pen fbRim(Color(216, 66, 37, 20), 1.2f); g.DrawPath(&fbRim, &fbP);
+    Pen fretPen(Color(220, 255, 255, 255), 1.1f);
+    g.DrawLine(&fretPen, shX - 8.5f, shY - 7.5f, shX + 8.5f, shY - 7.5f);
+    Pen strPen(Color(235, 255, 255, 255), 1.15f);
+    for (int k = 0; k < 4; ++k) {
+        float sx2 = shX + ((float)k - 1.5f) * 4.1f;
+        g.DrawLine(&strPen, sx2, topY - 4.0f, sx2, shY + 14.0f);
     }
-    // Smiling curved embroidered acoustic bridge + dark saddle + 3 white bridge pins
-    float brY = botY - h * 0.165f + sy * 0.36f;
-    GraphicsPath br;
-    br.StartFigure();
-    addQuad(br, { shX - 21.5f, brY - 5.0f }, { shX, brY - 2.0f }, { shX + 21.5f, brY - 5.0f });
-    addQuad(br, { shX + 21.5f, brY - 5.0f }, { shX + 22.0f, brY + 2.0f }, { shX + 15.5f, brY + 4.5f });
-    addQuad(br, { shX + 15.5f, brY + 4.5f }, { shX, brY + 12.5f }, { shX - 15.5f, brY + 4.5f });
-    addQuad(br, { shX - 15.5f, brY + 4.5f }, { shX - 22.0f, brY + 2.0f }, { shX - 21.5f, brY - 5.0f });
-    br.CloseFigure();
-    SolidBrush brFill(Color(255, 139, 89, 57));
-    Pen brStroke(Color(255, 75, 42, 21), 1.8f);
+    // Verbatim macOS smiling curved acoustic bridge + dark saddle + 3 white pins
+    float brY = botY - h * 0.135f + sy * 0.45f * 0.65f;
+    GraphicsPath br; buildFromShared(br, [&](auto& s) { mojo_geo::traceAcousticGuitarBridge(s, shX, brY); });
+    SolidBrush brFill(rgbHex(0x8E5D3E));
+    Pen brStroke(rgbHex(0x462614), 2.0f); brStroke.SetLineJoin(LineJoinRound);
     g.FillPath(&brFill, &br);
     g.DrawPath(&brStroke, &br);
-    GraphicsPath sad; addRoundedRect(sad, shX - 10.5f, brY + 0.5f, 21.0f, 3.6f, 1.6f);
-    SolidBrush sadBr(Color(255, 59, 32, 16));
+    GraphicsPath sad; addRoundedRect(sad, shX - 11.0f, brY + 1.2f, 22.0f, 3.4f, 1.5f);
+    SolidBrush sadBr(rgbHex(0x3D2111));
     g.FillPath(&sadBr, &sad);
-    Pen pinPen(Color(255, 255, 255, 255), 1.8f);
+    Pen pinPen(Color(242, 255, 255, 255), 1.6f);
     pinPen.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
     for (int p = -1; p <= 1; ++p) {
         g.DrawLine(&pinPen, shX + p * 5.6f, brY - 4.0f, shX + p * 5.6f, brY + 0.2f);
@@ -726,29 +576,13 @@ inline void paintCharacterBodyDetails(Gdiplus::Graphics& g, const std::string& i
             Pen tp(Color(245, 234, 120, 18), 2.2f); tp.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
             g.DrawPath(&tp, &rp);
         };
-        GraphicsPath lr;
-        addCubic(lr, -w * 0.74f + ox, topY + h * (0.68f + lieS * 0.04f) + oy,
-                     -w * 0.48f + ox, botY - h * 0.145f + oy,
-                     -w * 0.04f + ox, botY - h * 0.115f + oy,
-                     w * 0.28f + ox, topY + h * 0.78f + oy);
+        float box = sx * 0.42f, boy = sy * 0.34f;
+        GraphicsPath lr; buildFromShared(lr, [&](auto& s) { mojo_geo::traceBananaLowerRidge(s, topY, botY, w, lieS, box, boy); });
         drawRidge(lr);
-        GraphicsPath ur;
-        addCubic(ur, w * 0.56f + ox, topY + h * 0.16f + oy,
-                     w * 0.68f + ox, topY + h * 0.28f + oy,
-                     w * 0.70f + ox, topY + h * 0.39f + oy,
-                     w * 0.64f + ox, topY + h * 0.48f + oy);
+        GraphicsPath ur; buildFromShared(ur, [&](auto& s) { mojo_geo::traceBananaUpperRidge(s, topY, botY, w, box, boy); });
         drawRidge(ur);
 
-        // Seamlessly integrated cocoa-taupe plush tail tip clipped inside banana body!
-        PtF sTop = { -w * 0.75f, topY + h * (0.46f + lieS * 0.07f) };
-        PtF sMid = { -w * 0.79f, topY + h * (0.59f + lieS * 0.06f) };
-        PtF sBot = { -w * 0.87f, topY + h * (0.74f + lieS * 0.05f) };
-        GraphicsPath cap;
-        cap.StartFigure();
-        addQuad(cap, sTop, sMid, sBot);
-        cap.AddLine(sBot.x, sBot.y, -w * 1.15f, topY + h * 0.82f);
-        cap.AddLine(-w * 1.15f, topY + h * 0.82f, -w * 1.15f, topY + h * 0.38f);
-        cap.CloseFigure();
+        GraphicsPath cap; buildFromShared(cap, [&](auto& s) { mojo_geo::traceBananaTailCap(s, topY, botY, w, lieS); });
         {
             GraphicsState cs = g.Save();
             g.SetClip(&cap, CombineModeIntersect);
@@ -762,8 +596,7 @@ inline void paintCharacterBodyDetails(Gdiplus::Graphics& g, const std::string& i
             fillPlushGrain(g, tr, sx, sy, 0.85f, 0.85f);
             g.Restore(cs);
         }
-        GraphicsPath seam;
-        addQuad(seam, sTop, sMid, sBot);
+        GraphicsPath seam; buildFromShared(seam, [&](auto& s) { mojo_geo::traceBananaTailSeam(s, topY, botY, w, lieS); });
         Pen seamPen(Color(108, 74, 54, 38), 1.5f);
         seamPen.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
         g.DrawPath(&seamPen, &seam);
@@ -771,20 +604,11 @@ inline void paintCharacterBodyDetails(Gdiplus::Graphics& g, const std::string& i
     }
 
     if (id == "bass-bro") {
-        GraphicsPath pg;
-        pg.StartFigure();
-        addCubic(pg, -w * 0.34f + ox, topY + h * 0.24f + oy, 4 + ox, topY + h * 0.30f + oy, w * 0.56f + ox, topY + h * 0.18f + oy, w * 0.74f + ox, topY + h * 0.25f + oy);
-        addCubic(pg, w * 0.74f + ox, topY + h * 0.25f + oy, w * 0.86f + ox, topY + h * 0.32f + oy, w * 0.62f + ox, topY + h * 0.42f + oy, w * 0.62f + ox, topY + h * 0.52f + oy);
-        addCubic(pg, w * 0.62f + ox, topY + h * 0.52f + oy, w * 0.64f + ox, topY + h * 0.59f + oy, w * 0.84f + ox, topY + h * 0.65f + oy, w * 0.74f + ox, topY + h * 0.72f + oy);
-        addCubic(pg, w * 0.74f + ox, topY + h * 0.72f + oy, w * 0.64f + ox, topY + h * 0.80f + oy, w * 0.48f + ox, topY + h * 0.75f + oy, w * 0.36f + ox, topY + h * 0.69f + oy);
-        addCubic(pg, w * 0.36f + ox, topY + h * 0.69f + oy, w * 0.10f + ox, topY + h * 0.64f + oy, -w * 0.28f + ox, topY + h * 0.67f + oy, -w * 0.52f + ox, topY + h * 0.66f + oy);
-        addCubic(pg, -w * 0.52f + ox, topY + h * 0.66f + oy, -w * 0.72f + ox, topY + h * 0.64f + oy, -w * 0.72f + ox, topY + h * 0.54f + oy, -w * 0.64f + ox, topY + h * 0.45f + oy);
-        addCubic(pg, -w * 0.64f + ox, topY + h * 0.45f + oy, -w * 0.58f + ox, topY + h * 0.34f + oy, -w * 0.52f + ox, topY + h * 0.22f + oy, -w * 0.34f + ox, topY + h * 0.24f + oy);
-        pg.CloseFigure();
+        GraphicsPath pg; buildFromShared(pg, [&](auto& s) { mojo_geo::traceBassPickguard(s, topY, botY, w, ox, sy * 0.38f); });
         fillVelvetPath(g, pg, 0xE21644, 0xC20E36, 0x980828, 0x980828, sx, sy, 1.0f, 1.0f, false);
         Pen shP(Color(158, 116, 4, 28), 3.0f); shP.SetLineJoin(LineJoinRound); g.DrawPath(&shP, &pg);
         Pen hiP(Color(230, 238, 60, 104), 1.6f); hiP.SetLineJoin(LineJoinRound); g.DrawPath(&hiP, &pg);
-        float bx = sx * 0.52f - 1.0f, by = botY - h * 0.205f + oy;
+        float bx = sx * 0.52f - 1.0f, by = botY - h * 0.205f + sy * 0.38f;
         GraphicsPath pu; addRoundedRect(pu, bx - 17.5f, by - 5.5f, 35.0f, 11.2f, 4.8f);
         SolidBrush puBr(Color(255, 22, 20, 24));
         g.FillPath(&puBr, &pu);
@@ -803,29 +627,17 @@ inline void paintCharacterBodyDetails(Gdiplus::Graphics& g, const std::string& i
     }
 
     if (id == "golden-shrimp") {
+        float soy = sy * 0.35f;
         auto drawStripe = [&](float ax, float ay, float bx, float by, float tx, float ty) {
-            GraphicsPath sp;
-            sp.StartFigure();
-            sp.AddLine(ax, ay, bx, by);
-            addQuad(sp, { bx, by }, { (bx + tx) * 0.5f + (ty - by) * 0.06f, (by + ty) * 0.5f - (tx - bx) * 0.06f }, { tx, ty });
-            addQuad(sp, { tx, ty }, { (ax + tx) * 0.5f - (ty - ay) * 0.06f, (ay + ty) * 0.5f + (tx - ax) * 0.06f }, { ax, ay });
-            sp.CloseFigure();
+            GraphicsPath sp; buildFromShared(sp, [&](auto& s) { mojo_geo::traceGoldenShrimpStripe(s, ax, ay, bx, by, tx, ty); });
             fillVelvetPath(g, sp, 0xFD8D20, 0xF27210, 0xCC5004, 0xCC5004, sx, sy, 1.0f, 1.0f, false);
         };
-        drawStripe(-w * 1.06f + ox, topY + h * 0.59f + oy, -w * 0.90f + ox, topY + h * 0.80f + oy, -w * 0.32f + ox, topY + h * 0.65f + oy);
-        drawStripe(-w * 0.62f + ox, botY + 6.0f + oy, -w * 0.24f + ox, botY + 6.0f + oy, -w * 0.08f + ox, topY + h * 0.71f + oy);
-        drawStripe(-w * 0.02f + ox, botY + 6.0f + oy, w * 0.34f + ox, botY + 6.0f + oy, w * 0.14f + ox, topY + h * 0.68f + oy);
-        drawStripe(w * 0.62f + ox, topY + h * 0.96f + oy, w * 0.96f + ox, topY + h * 0.70f + oy, w * 0.30f + ox, topY + h * 0.63f + oy);
-        drawStripe(w * 1.06f + ox, topY + h * 0.57f + oy, w * 1.02f + ox, topY + h * 0.38f + oy, w * 0.32f + ox, topY + h * 0.46f + oy);
-        // Fluffy pale-butter-cream wavy hair cap
-        GraphicsPath cap;
-        cap.StartFigure();
-        cap.AddLine(-w * 1.10f + ox, topY - 10.0f, w * 0.22f + ox, topY - 10.0f);
-        cap.AddLine(w * 0.22f + ox, topY - 10.0f, w * 0.16f + ox, topY + h * 0.55f + oy);
-        addCubic(cap, w * 0.16f + ox, topY + h * 0.55f + oy, -w * 0.04f + ox, topY + h * 0.50f + oy, -w * 0.12f + ox, topY + h * 0.34f + oy, -w * 0.28f + ox, topY + h * 0.34f + oy);
-        addCubic(cap, -w * 0.28f + ox, topY + h * 0.34f + oy, -w * 0.44f + ox, topY + h * 0.34f + oy, -w * 0.50f + ox, topY + h * 0.20f + oy, -w * 0.64f + ox, topY + h * 0.21f + oy);
-        addCubic(cap, -w * 0.64f + ox, topY + h * 0.21f + oy, -w * 0.80f + ox, topY + h * 0.22f + oy, -w * 0.94f + ox, topY + h * 0.31f + oy, -w * 1.08f + ox, topY + h * 0.35f + oy);
-        cap.CloseFigure();
+        drawStripe(-w * 1.06f + ox, topY + h * 0.59f + soy, -w * 0.90f + ox, topY + h * 0.80f + soy, -w * 0.32f + ox, topY + h * 0.65f + soy);
+        drawStripe(-w * 0.62f + ox, botY + 6.0f + soy, -w * 0.24f + ox, botY + 6.0f + soy, -w * 0.08f + ox, topY + h * 0.71f + soy);
+        drawStripe(-w * 0.02f + ox, botY + 6.0f + soy, w * 0.34f + ox, botY + 6.0f + soy, w * 0.14f + ox, topY + h * 0.68f + soy);
+        drawStripe(w * 0.62f + ox, topY + h * 0.96f + soy, w * 0.96f + ox, topY + h * 0.70f + soy, w * 0.30f + ox, topY + h * 0.63f + soy);
+        drawStripe(w * 1.06f + ox, topY + h * 0.57f + soy, w * 1.02f + ox, topY + h * 0.38f + soy, w * 0.32f + ox, topY + h * 0.46f + soy);
+        GraphicsPath cap; buildFromShared(cap, [&](auto& s) { mojo_geo::traceGoldenShrimpHairCap(s, topY, botY, w, ox, soy); });
         fillVelvetPath(g, cap, 0xFFF3AC, 0xFBE486, 0xE6C35A, 0xE6C35A, sx, sy, 1.0f, 1.0f, false);
         return;
     }
@@ -850,13 +662,7 @@ inline void paintBodyAttachments(Gdiplus::Graphics& g, const std::string& id, fl
         float bS = (w / 69.5f) * 1.15f;
         float crownX = w * 0.54f, crownY = topY + h * (0.095f + lieS * 0.08f);
         float crownRot = (-0.04f + std::sin(t * 2.2f) * 0.025f + musicBounce * 0.25f) * R2D;
-        GraphicsPath stalk;
-        stalk.StartFigure();
-        addCubic(stalk, -12.0f * bS, 5.5f, -13.4f * bS, -2.0f * bS, -17.4f * bS, -10.5f * bS, -15.4f * bS, -16.8f * bS);
-        addCubic(stalk, -15.4f * bS, -16.8f * bS, -9.8f * bS, -23.0f * bS, 9.5f * bS, -24.0f * bS, 15.2f * bS, -17.8f * bS);
-        addCubic(stalk, 15.2f * bS, -17.8f * bS, 17.6f * bS, -11.2f * bS, 14.0f * bS, -2.0f * bS, 12.2f * bS, 5.5f);
-        addQuad(stalk, { 12.2f * bS, 5.5f }, { 0.0f, 7.4f }, { -12.0f * bS, 5.5f });
-        stalk.CloseFigure();
+        GraphicsPath stalk; buildFromShared(stalk, [&](auto& s) { mojo_geo::traceBananaCrownStalk(s, bS); });
         GraphicsState st = g.Save();
         g.TranslateTransform(crownX, crownY);
         g.RotateTransform(crownRot);
@@ -869,14 +675,9 @@ inline void paintBodyAttachments(Gdiplus::Graphics& g, const std::string& id, fl
     if (id == "acoustic-guitar") {
         float gSc = isScruff ? 0.88f : 1.0f;
         float rot = (std::sin(t * 2.35f) * 0.032f + twitch * 1.1f + musicBounce * 0.55f) * R2D;
-        float neckH = 32.0f * gSc, hsY = -neckH;
-        GraphicsPath neck;
-        neck.StartFigure();
-        addCubic(neck, -13.5f, 18.0f, -11.8f, 2.0f, -10.5f, hsY + 12.0f, -11.0f, hsY + 2.0f);
-        neck.AddLine(-11.0f, hsY + 2.0f, 11.0f, hsY + 2.0f);
-        addCubic(neck, 11.0f, hsY + 2.0f, 10.5f, hsY + 12.0f, 11.8f, 2.0f, 13.5f, 18.0f);
-        neck.CloseFigure();
-        GraphicsPath head; addRoundedRect(head, -15.5f * gSc, hsY - 33.0f * gSc, 31.0f * gSc, 35.0f * gSc, 7.5f * gSc);
+        float neckH = 32.0f * gSc, hsY = -neckH, hsH = 34.0f * gSc;
+        GraphicsPath neck; buildFromShared(neck, [&](auto& s) { mojo_geo::traceAcousticGuitarNeck(s, neckH); });
+        GraphicsPath head; buildFromShared(head, [&](auto& s) { mojo_geo::traceAcousticGuitarHeadstock(s, hsY, hsH); });
         GraphicsState st = g.Save();
         g.TranslateTransform(sOx * 0.30f, topY + h * (0.08f + lieS * 0.04f));
         g.RotateTransform(rot);
@@ -886,20 +687,24 @@ inline void paintBodyAttachments(Gdiplus::Graphics& g, const std::string& id, fl
             {
                 GraphicsState ns = g.Save();
                 g.SetClip(&neck, CombineModeIntersect);
-                Pen sp(Color(225, 255, 255, 255), 1.25f);
+                SolidBrush fbOv(rgbHex(0x8E5D3D, 0.72f));
+                g.FillRectangle(&fbOv, -8.6f, hsY, 17.2f, neckH + 16.0f);
+                Pen fp(Color(214, 255, 255, 255), 1.05f);
                 const float frets[2] = { 0.32f, 0.68f };
-                for (float f : frets) { float fy = 4.0f - f * (neckH + 2.0f); g.DrawLine(&sp, -10.0f, fy, 10.0f, fy); }
+                for (float f : frets) { float fy = 4.0f - f * (neckH + 2.0f); g.DrawLine(&fp, -9.5f, fy, 9.5f, fy); }
+                Pen sp(Color(235, 255, 255, 255), 1.15f);
                 for (int gs = 0; gs < 4; ++gs) { float sx2 = (gs - 1.5f) * 4.2f; g.DrawLine(&sp, sx2, 16.0f, sx2 * 0.92f, hsY); }
                 g.Restore(ns);
             }
             fillVelvetPath(g, head, 0x7B4E31, 0x5A351F, 0x3B2011, 0x3B2011, 0, 0, 1, 1, true);
-            SolidBrush pegOut(Color(255, 226, 232, 240)), pegIn(Color(255, 90, 96, 108));
+            SolidBrush pegOut(Color(255, 226, 232, 240)), pegIn(Color(255, 90, 96, 108)), pegHi(Color(166, 255, 255, 255));
             for (int row = 0; row < 3; ++row) {
                 float py = hsY - (6.8f + row * 8.6f) * gSc;
                 for (int col = -1; col <= 1; col += 2) {
                     float px = col * (6.2f + row * 0.35f);
                     g.FillEllipse(&pegOut, px - 3.2f, py - 3.2f, 6.4f, 6.4f);
-                    g.FillEllipse(&pegIn, px - 2.0f, py - 2.0f, 4.0f, 4.0f);
+                    g.FillEllipse(&pegIn,  px - 2.0f, py - 2.0f, 4.0f, 4.0f);
+                    g.FillEllipse(&pegHi,  px - 1.4f, py - 1.6f, 1.4f, 1.4f);
                 }
             }
         }
@@ -911,20 +716,8 @@ inline void paintBodyAttachments(Gdiplus::Graphics& g, const std::string& id, fl
         float bSc = isScruff ? 0.86f : 1.0f;
         float rot = (0.13f + std::sin(t * 2.4f) * 0.035f + twitch * 1.2f + musicBounce * 0.65f) * R2D;
         float neckH = 35.0f * bSc, hsY = -neckH;
-        GraphicsPath neck;
-        neck.StartFigure();
-        neck.AddLine(-11.5f * bSc, 12.0f * bSc, -9.0f * bSc, hsY);
-        neck.AddLine(-9.0f * bSc, hsY, 9.0f * bSc, hsY);
-        neck.AddLine(9.0f * bSc, hsY, 11.5f * bSc, 12.0f * bSc);
-        neck.CloseFigure();
-        GraphicsPath head;
-        head.StartFigure();
-        addCubic(head, -9.5f * bSc, hsY + 2.5f * bSc, -14.8f * bSc, hsY - 4.0f * bSc, -15.6f * bSc, hsY - 12.0f * bSc, -13.5f * bSc, hsY - 19.0f * bSc);
-        addCubic(head, -13.5f * bSc, hsY - 19.0f * bSc, -11.0f * bSc, hsY - 29.0f * bSc, -5.0f * bSc, hsY - 35.5f * bSc, 3.5f * bSc, hsY - 34.5f * bSc);
-        addCubic(head, 3.5f * bSc, hsY - 34.5f * bSc, 12.0f * bSc, hsY - 33.5f * bSc, 16.5f * bSc, hsY - 27.0f * bSc, 14.5f * bSc, hsY - 20.5f * bSc);
-        addCubic(head, 14.5f * bSc, hsY - 20.5f * bSc, 12.0f * bSc, hsY - 15.0f * bSc, 14.8f * bSc, hsY - 10.5f * bSc, 12.5f * bSc, hsY - 6.0f * bSc);
-        addCubic(head, 12.5f * bSc, hsY - 6.0f * bSc, 10.5f * bSc, hsY - 2.0f * bSc, 9.8f * bSc, hsY + 0.5f * bSc, 9.5f * bSc, hsY + 2.5f * bSc);
-        head.CloseFigure();
+        GraphicsPath neck; buildFromShared(neck, [&](auto& s) { mojo_geo::traceBassNeck(s, bSc, neckH); });
+        GraphicsPath head; buildFromShared(head, [&](auto& s) { mojo_geo::traceBassHeadstock(s, bSc, hsY); });
         GraphicsState st = g.Save();
         g.TranslateTransform(w * 0.08f + sOx * 0.25f, topY + h * (0.20f + lieS * 0.04f));
         g.RotateTransform(rot);
@@ -958,15 +751,7 @@ inline void paintBodyAttachments(Gdiplus::Graphics& g, const std::string& id, fl
         float sSc = (isScruff ? 0.94f : 1.06f) * (w / 58.5f);
         float tipX = w * 0.50f, tipY = topY + h * 0.27f;
         float finRot = (-1.78f + 1.5707963f + std::sin(t * 2.55f) * 0.065f + twitch * 1.8f + musicBounce * 0.85f) * R2D;
-        GraphicsPath heart;
-        heart.StartFigure();
-        addCubic(heart, 0, 12 * sSc, -14 * sSc, 7 * sSc, -27.5f * sSc, 1 * sSc, -24.5f * sSc, -10 * sSc);
-        addCubic(heart, -24.5f * sSc, -10 * sSc, -22.5f * sSc, -21 * sSc, -17.5f * sSc, -27.5f * sSc, -11 * sSc, -26.5f * sSc);
-        addCubic(heart, -11 * sSc, -26.5f * sSc, -4.5f * sSc, -25.5f * sSc, -2 * sSc, -20.5f * sSc, 0, -17 * sSc);
-        addCubic(heart, 0, -17 * sSc, 2.5f * sSc, -21.5f * sSc, 7.5f * sSc, -28.5f * sSc, 14.5f * sSc, -28 * sSc);
-        addCubic(heart, 14.5f * sSc, -28 * sSc, 22.5f * sSc, -27.5f * sSc, 27.5f * sSc, -19.5f * sSc, 24.5f * sSc, -9.5f * sSc);
-        addCubic(heart, 24.5f * sSc, -9.5f * sSc, 21.5f * sSc, 2 * sSc, 11 * sSc, 8.5f * sSc, 0, 12 * sSc);
-        heart.CloseFigure();
+        GraphicsPath heart; buildFromShared(heart, [&](auto& s) { mojo_geo::traceGoldenShrimpHeartFin(s, sSc); });
         GraphicsState st = g.Save();
         g.TranslateTransform(tipX, tipY);
         g.RotateTransform(finRot);
@@ -999,12 +784,7 @@ inline void paintBodyAttachments(Gdiplus::Graphics& g, const std::string& id, fl
         float stemRot = (-0.09f + twitch * 1.1f + sway * 0.35f + musicBounce * 0.30f) * R2D;
         float leafRot = (1.44f + foldOut * 0.22f + squashLag * 0.35f - twitch * 2.8f + sway + musicBounce) * R2D;
         float lLen = 65.0f * aSc, lHW = 25.2f * aSc;
-        GraphicsPath stem;
-        stem.StartFigure();
-        addCubic(stem, -6.2f * aSc, 8.0f, -6.5f * aSc, -5.0f * aSc, -7.6f * aSc, -16.0f * aSc, -6.4f * aSc, -25.0f * aSc);
-        addCubic(stem, -6.4f * aSc, -25.0f * aSc, -3.6f * aSc, -29.8f * aSc, 3.6f * aSc, -29.2f * aSc, 6.0f * aSc, -24.2f * aSc);
-        addCubic(stem, 6.0f * aSc, -24.2f * aSc, 5.4f * aSc, -14.0f * aSc, 5.5f * aSc, -4.0f * aSc, 5.8f * aSc, 8.0f);
-        stem.CloseFigure();
+        GraphicsPath stem; buildFromShared(stem, [&](auto& s) { mojo_geo::traceGreenAppleStem(s, aSc); });
         {
             GraphicsState st = g.Save();
             g.TranslateTransform(stX, stY); g.RotateTransform(stemRot);
@@ -1124,15 +904,9 @@ inline void paintLiveFace(Gdiplus::Graphics& g, PtF head, const CatPhysics& phys
     bool isShrimp = (id == "golden-shrimp"), isApple = (id == "green-apple"), isBanana = (id == "banana-bro");
     bool isWatermelon = (id == "watermelon-bro");
 
-    // Verbatim macOS `drawLiveMojoFace` coordinates & scales
-    float fOffX = isBanana ? 21.0f : (isBass ? 1.5f : (isShrimp ? -26.0f : 0.0f));
-    float fOffY = -5.5f, fScale = 1.0f;
-    if (isWatermelon) { fOffY = -7.5f; fScale = 1.02f; }
-    else if (isBanana) { fOffY = 8.0f; fScale = 0.86f; }
-    else if (isGuitar) { fOffY = 10.2f; fScale = 0.87f; }
-    else if (isBass) { fOffY = -1.2f; fScale = 0.90f; }
-    else if (isShrimp) { fOffY = -1.5f; fScale = 0.83f; }
-    else if (isApple) { fOffY = -1.5f; fScale = 0.98f; }
+    // Shared face anchor from `shared/MojoGeometry.hpp`
+    const mojo_geo::FaceAnchor fa = mojo_geo::faceAnchorFor(id);
+    float fOffX = (float)fa.faceX, fOffY = (float)fa.faceY, fScale = (float)fa.faceScale;
 
     PtF fp = projectHead3D(fOffX, fOffY, 24.0f, yawRad * 0.72f, pitchRad * 0.78f);
     GraphicsState st = g.Save();
@@ -1169,7 +943,7 @@ inline void paintLiveFace(Gdiplus::Graphics& g, PtF head, const CatPhysics& phys
     float gazeY = clampF(physics.eyeGaze.point().y, -1.0f, 1.0f) * 3.2f;
     float hunt = clampF(maxF(physics.huntIntensity.value, scruffStartle * 0.94f), 0.0f, 1.0f);
     float grow = hunt * 0.20f + scruffStartle * 0.12f;
-    float eyeSep = isWatermelon ? 13.0f : (isBass ? 12.4f : (isShrimp ? 12.2f : 11.2f));
+    float eyeSep = (float)fa.eyeSep;
     float whiteRX = (isWatermelon ? 10.6f : (isApple ? 10.5f : (isGuitar ? 9.8f : (isBass ? 10.2f : (isShrimp ? 9.6f : (isBanana ? 9.0f : 8.8f)))))) + grow * 2.0f;
     float whiteRY = (isWatermelon ? 13.4f : (isApple ? 14.5f : (isGuitar ? 13.0f : (isBass ? 14.4f : (isShrimp ? 12.8f : (isBanana ? 10.2f : 13.8f)))))) + grow * 2.0f;
     float irisRX  = (isWatermelon ? 6.0f : (isApple ? 7.2f : (isGuitar ? 7.4f : (isBass ? 7.2f : (isShrimp ? 6.8f : (isBanana ? 5.6f : 5.2f)))))) + grow * 2.2f;
@@ -1510,31 +1284,11 @@ inline void paintPlushArm(Gdiplus::Graphics& g, PtF p0, PtF p1, PtF p2, float w0
                          const LivePalette& pal, bool outlineOnly, Gdiplus::Color rimCol, float outlineW) {
     using namespace Gdiplus;
     constexpr int steps = 12;
-    PtF leftE[steps + 1], rightE[steps + 1];
-    for (int i = 0; i <= steps; ++i) {
-        float u = (float)i / (float)steps, v = 1.0f - u;
-        float x = v * v * p0.x + 2 * v * u * p1.x + u * u * p2.x;
-        float y = v * v * p0.y + 2 * v * u * p1.y + u * u * p2.y;
-        float tx = 2 * v * (p1.x - p0.x) + 2 * u * (p2.x - p1.x);
-        float ty = 2 * v * (p1.y - p0.y) + 2 * u * (p2.y - p1.y);
-        float tl = maxF(1.0f, std::hypot(tx, ty));
-        float nx = -ty / tl, ny = tx / tl;
-        float hw = (w0 + (w1 - w0) * u) * 0.5f;
-        rightE[i] = { x + nx * hw, y + ny * hw };
-        leftE[i]  = { x - nx * hw, y - ny * hw };
-    }
-    // Rounded shoulder cap matching macOS `CatRenderer.swift` lines 6140-6147 (zero rectangular cut!)
-    float stx = 2.0f * (p1.x - p0.x), sty = 2.0f * (p1.y - p0.y);
-    float stl = maxF(1.0f, std::hypot(stx, sty));
-    PtF shCapCtrl = { p0.x - (stx / stl) * w0 * 0.55f, p0.y - (sty / stl) * w0 * 0.55f };
-
+    mojo_geo::Pt2 rightE[steps + 1], leftE[steps + 1];
     GraphicsPath armPath;
-    armPath.StartFigure();
-    for (int i = 0; i < steps; ++i) armPath.AddLine(rightE[i].x, rightE[i].y, rightE[i + 1].x, rightE[i + 1].y);
-    armPath.AddLine(rightE[steps].x, rightE[steps].y, leftE[steps].x, leftE[steps].y);
-    for (int i = steps; i > 0; --i) armPath.AddLine(leftE[i].x, leftE[i].y, leftE[i - 1].x, leftE[i - 1].y);
-    addQuad(armPath, leftE[0], shCapCtrl, rightE[0]);
-    armPath.CloseFigure();
+    buildFromShared(armPath, [&](auto& s) {
+        mojo_geo::tracePlushArm(s, { p0.x, p0.y }, { p1.x, p1.y }, { p2.x, p2.y }, w0, w1, rightE, leftE);
+    });
 
     float pr = w1 * 0.62f;
     if (outlineOnly) {
@@ -1543,7 +1297,6 @@ inline void paintPlushArm(Gdiplus::Graphics& g, PtF p0, PtF p1, PtF p2, float w0
         g.DrawEllipse(&rp, p2.x - pr, p2.y - pr, pr * 2, pr * 2);
         return;
     }
-    // Subtle downward shadow only (matches macOS 0.10 alpha — blends seamlessly into body without harsh cut!)
     RectF bb; armPath.GetBounds(&bb);
     {
         GraphicsState sh = g.Save();
@@ -1560,12 +1313,11 @@ inline void paintPlushArm(Gdiplus::Graphics& g, PtF p0, PtF p1, PtF p2, float w0
         ag.SetInterpolationColors(ac, ap, 3);
         g.FillRectangle(&ag, bb.X - 2, bb.Y - 2, bb.Width + 4, bb.Height + 4);
         fillPlushGrain(g, bb, p0.x - (bb.X + bb.Width * 0.5f), p0.y - (bb.Y + bb.Height * 0.5f), 1.0f, 1.0f);
-        // Soft inner crease along lower ~60% of the arm
         Pen crPen(rgbHex(pal.armBottom, 0.34f), 1.5f);
         crPen.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
         int i0 = (int)(steps * 0.40f);
         for (int i = i0; i < steps; ++i) {
-            g.DrawLine(&crPen, rightE[i].x, rightE[i].y, rightE[i + 1].x, rightE[i + 1].y);
+            g.DrawLine(&crPen, (float)rightE[i].x, (float)rightE[i].y, (float)rightE[i + 1].x, (float)rightE[i + 1].y);
         }
         g.Restore(st);
     }
@@ -1618,23 +1370,19 @@ inline BodyShoulders bodyShouldersFor(float seatX, float seatY, PtF head, const 
     float sx = (1.0f + (1.0f - squash) * kurorig::SquashWiden) * (1.0f + lieS * 0.08f);
     float breath = std::sin(physics.time * 2.1f) * 1.6f * (1.0f - lieS);
     BodyMetrics m = bodyMetricsFor(id);
-    float w = m.baseW * (1.0f + lieS * 0.09f) / maxF(0.5f, sx);
-    float ballH = m.baseH - lieS * 22.0f;
-    float topY = ((head.y - seatY) - (m.topDrop - lieS * 10.5f) + breath * 0.5f) / maxF(0.3f, sy);
+    float w = (float)m.baseW * (1.0f + lieS * 0.09f) / maxF(0.5f, sx);
+    float ballH = (float)m.baseH - lieS * 22.0f;
+    float topY = ((head.y - seatY) - ((float)m.topDrop - lieS * 10.5f) + breath * 0.5f) / maxF(0.3f, sy);
     float botY = topY + ballH / maxF(0.3f, sy), h = botY - topY;
-    float lfX = -0.62f, lfY = 0.68f, rfX = 0.62f, rfY = 0.68f, idleX = 28.0f, w0 = 17.5f, w1 = 14.2f, flare = 6.0f;
-    if (id == "banana-bro")       { lfX = -0.44f; lfY = 0.74f; rfX = 0.42f; rfY = 0.72f; idleX = 31.0f; }
-    else if (id == "bass-bro")    { lfX = -0.74f; lfY = 0.72f; rfX = 0.74f; rfY = 0.72f; idleX = 36.5f; }
-    else if (id == "watermelon-bro") { lfX = -0.60f; lfY = 0.68f; rfX = 0.60f; rfY = 0.68f; idleX = 36.0f; }
-    else if (id == "acoustic-guitar") { lfX = -0.66f; lfY = 0.72f; rfX = 0.66f; rfY = 0.72f; idleX = 29.0f; }
-    else if (id == "green-apple") { lfX = -0.60f; lfY = 0.69f; rfX = 0.60f; rfY = 0.69f; idleX = 28.5f; }
-    else if (id == "golden-shrimp") { lfX = -0.48f; lfY = 0.82f; rfX = 0.48f; rfY = 0.82f; idleX = 26.5f; w0 = 10.2f; w1 = 8.2f; flare = 11.0f; }
+    const mojo_geo::ShoulderSpec sh = mojo_geo::shoulderSpecFor(id);
     float c = std::cos(physics.bodyTilt.value), s = std::sin(physics.bodyTilt.value);
     auto toW = [&](float lx, float ly) -> PtF {
         float px = lx * sx, py = ly * sy;
         return { seatX + px * c - py * s, seatY + px * s + py * c };
     };
-    return { toW(w * lfX, topY + h * lfY), toW(w * rfX, topY + h * rfY), idleX, w0, w1, flare };
+    return { toW(w * (float)sh.lFracX, topY + h * (float)sh.lFracY),
+             toW(w * (float)sh.rFracX, topY + h * (float)sh.rFracY),
+             (float)sh.idleBotX, (float)sh.w0, (float)sh.w1, (float)sh.flare };
 }
 
 inline void paintBodySilhouette(Gdiplus::Graphics& g, float seatX, float seatY, PtF head,
@@ -1648,9 +1396,9 @@ inline void paintBodySilhouette(Gdiplus::Graphics& g, float seatX, float seatY, 
     float sx = (1.0f + (1.0f - squash) * kurorig::SquashWiden) * (1.0f + lieS * 0.08f);
     float breath = std::sin(physics.time * 2.1f) * 1.6f * (1.0f - lieS);
     BodyMetrics m = bodyMetricsFor(id);
-    float w = m.baseW * (1.0f + lieS * 0.09f) / maxF(0.5f, sx);
-    float ballH = m.baseH - lieS * 22.0f;
-    float topY = ((head.y - seatY) - (m.topDrop - lieS * 10.5f) + breath * 0.5f) / maxF(0.3f, sy);
+    float w = (float)m.baseW * (1.0f + lieS * 0.09f) / maxF(0.5f, sx);
+    float ballH = (float)m.baseH - lieS * 22.0f;
+    float topY = ((head.y - seatY) - ((float)m.topDrop - lieS * 10.5f) + breath * 0.5f) / maxF(0.3f, sy);
     float botY = topY + ballH / maxF(0.3f, sy);
     float yawRad = physics.headYaw.value * kurorig::YawPerUnit;
     float pitchRad = physics.headPitch.value * kurorig::PitchPerUnit;
@@ -1658,8 +1406,8 @@ inline void paintBodySilhouette(Gdiplus::Graphics& g, float seatX, float seatY, 
     float sOx = sp.x / maxF(0.5f, sx), sOy = sp.y / maxF(0.5f, sy);
     float sSX = maxF(0.70f, std::cos(yawRad * 0.65f)), sSY = maxF(0.78f, std::cos(pitchRad * 0.55f));
     float rimW = 6.2f / maxF(0.6f, minF(sx, sy));
-    bool attachBefore = (id == "acoustic-guitar" || id == "green-apple");
-    bool attachAfter = (id == "banana-bro" || id == "bass-bro" || id == "golden-shrimp");
+    bool attachBefore = mojo_geo::attachesBeforeFill(id);
+    bool attachAfter = mojo_geo::attachesAfterFill(id);
 
     GraphicsPath bodyPath; buildBodyPathById(bodyPath, id, topY, botY, w, lieS);
     GraphicsState st = g.Save();
@@ -1697,16 +1445,11 @@ inline void paintScruffBody(Gdiplus::Graphics& g, PtF head, const CatPhysics& ph
                            bool outlineOnly, Gdiplus::Color rimCol) {
     using namespace Gdiplus;
     std::string id = pal.id;
-    float topY = -43.5f, botY = 58.0f, w = 46.5f;
-    if (id == "watermelon-bro")      { topY = -41.0f; botY = 53.0f; w = 64.5f; }
-    else if (id == "banana-bro")     { topY = -54.0f; botY = 62.0f; w = 66.5f; }
-    else if (id == "acoustic-guitar"){ topY = -48.0f; botY = 52.0f; w = 48.0f; }
-    else if (id == "bass-bro")       { topY = -40.0f; botY = 58.0f; w = 49.0f; }
-    else if (id == "golden-shrimp")  { topY = -44.0f; botY = 50.0f; w = 56.0f; }
-    else if (id == "green-apple")    { topY = -44.0f; botY = 52.0f; w = 54.5f; }
+    const mojo_geo::ScruffMetrics sm = mojo_geo::scruffMetricsFor(id);
+    float topY = (float)sm.topY, botY = (float)sm.botY, w = (float)sm.w;
     float rimW = 6.2f;
-    bool attachBefore = (id == "acoustic-guitar" || id == "green-apple");
-    bool attachAfter = (id == "banana-bro" || id == "bass-bro" || id == "golden-shrimp");
+    bool attachBefore = mojo_geo::attachesBeforeFill(id);
+    bool attachAfter = mojo_geo::attachesAfterFill(id);
 
     GraphicsPath bodyPath; buildBodyPathById(bodyPath, id, topY, botY, w, 0.0f);
     GraphicsState st = g.Save();
@@ -1808,13 +1551,9 @@ inline float& coverEyesSmoothState() { static float v = 0.0f; return v; }
 inline float& coverEyesLastTState() { static float v = -1.0f; return v; }
 
 inline void coverEyeGoals(const std::string& id, PtF& lOut, PtF& rOut) {
-    if (id == "acoustic-guitar")    { lOut = { -10.5f,  7.5f }; rOut = { 10.5f,  7.5f }; }
-    else if (id == "bass-bro")      { lOut = {  -9.5f, -3.5f }; rOut = { 12.5f, -3.5f }; }
-    else if (id == "golden-shrimp") { lOut = { -35.0f, -4.0f }; rOut = { -17.0f, -4.0f }; }
-    else if (id == "banana-bro")    { lOut = {  11.5f,  6.5f }; rOut = { 30.5f,  6.5f }; }
-    else if (id == "watermelon-bro"){ lOut = { -12.5f,-11.5f }; rOut = { 12.5f,-11.5f }; }
-    else if (id == "green-apple")   { lOut = { -11.5f, -4.5f }; rOut = { 11.5f, -4.5f }; }
-    else                            { lOut = { -13.5f,-13.5f }; rOut = { 13.5f,-13.5f }; }
+    const mojo_geo::CoverEyeGoals cg = mojo_geo::coverEyeGoalsFor(id);
+    lOut = { (float)cg.lx, (float)cg.ly };
+    rOut = { (float)cg.rx, (float)cg.ry };
 }
 
 }  // namespace mojo_render
@@ -2023,7 +1762,7 @@ inline void CatRenderer::drawMojoScene(Gdiplus::Graphics& g, const CatPhysics& p
         float pitchRad = physics.headPitch.value * kurorig::PitchPerUnit * 0.5f;
         bool isSh = (id == "golden-shrimp");
         float scW0 = isSh ? 9.6f : 15.0f, scW1 = isSh ? 8.0f : 12.5f;
-        float shW = (id == "watermelon-bro") ? 40.0f : (id == "bass-bro" ? 37.0f : (isSh ? 28.0f : 31.5f));
+        float shW = (float)mojo_geo::scruffMetricsFor(id).shW;
         float sway = std::sin(t * 4.5f) * 6.0f + swing * 18.0f;
         PtF ls = { head.x - shW, head.y + 18.0f }, rs = { head.x + shW, head.y + 18.0f };
         PtF lt = { head.x - (shW + 5.0f) + sway, head.y + 62.0f }, rt = { head.x + (shW + 5.0f) + sway, head.y + 62.0f };

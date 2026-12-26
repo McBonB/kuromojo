@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 #include "MojoAtlas.hpp"
+#include "MojoGeometry.hpp"
 #include "SkinSpec.hpp"
 #include "KeyboardSkinSpec.hpp"
 
@@ -104,6 +105,71 @@ int main() {
         CHECK(SkinSpec::parse(R"({"formatVersion":2,"id":"mojo-test","name":"T","palette":{"body":"#E92326"},"renderStyle":"mojo","mojoId":"little-chili"})", s, err), "parse minimal mojo skin");
         CHECK(s.renderStyle == SkinRenderStyle::Mojo && s.mojoId == "little-chili", "mojoId parsed");
         CHECK(SkinSpec::parse(R"({"formatVersion":2,"id":"mojo-test","name":"T","palette":{"body":"#E92326"},"renderStyle":"mojo"})", s, err) && s.mojoId == "bubu-orange", "missing mojoId -> bubu-orange");
+    }
+
+    // 7. Single-source-of-truth shared/MojoGeometry.hpp: every approved doll's body, leaves, details,
+    //    attachments, shoulders, scruff metrics, face anchors & plush arm ribbon must trace cleanly.
+    {
+        struct BBoxSink {
+            int moves = 0, segs = 0, closes = 0;
+            double minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+            void pt(double x, double y) {
+                if (x < minX) minX = x; if (x > maxX) maxX = x;
+                if (y < minY) minY = y; if (y > maxY) maxY = y;
+            }
+            void moveTo(double x, double y) { ++moves; pt(x, y); }
+            void lineTo(double x, double y) { ++segs; pt(x, y); }
+            void quadTo(double qx, double qy, double x, double y) { ++segs; pt(qx, qy); pt(x, y); }
+            void cubicTo(double c1x, double c1y, double c2x, double c2y, double x, double y) {
+                ++segs; pt(c1x, c1y); pt(c2x, c2y); pt(x, y);
+            }
+            void close() { ++closes; }
+            bool validClosed() const { return moves >= 1 && segs >= 2 && closes >= 1 && (maxX - minX) > 1.0 && (maxY - minY) > 1.0; }
+        };
+
+        for (size_t i = 0; i < SkinSpec::kApprovedMojoCount; ++i) {
+            const std::string id = SkinSpec::kApprovedMojoRoster[i].id;
+            const auto pal = mojo_geo::paletteFor(id);
+            const auto m = mojo_geo::bodyMetricsFor(id);
+            const auto sm = mojo_geo::scruffMetricsFor(id);
+            const auto sh = mojo_geo::shoulderSpecFor(id);
+            const auto fa = mojo_geo::faceAnchorFor(id);
+            CHECK(std::strcmp(pal.id, id.c_str()) == 0, "MojoGeometry palette id matches");
+            CHECK(m.baseW > 40.0 && m.baseH > 80.0, "MojoGeometry bodyMetrics valid");
+            CHECK(sm.w > 40.0 && sm.botY > sm.topY && sm.shW > 20.0, "MojoGeometry scruffMetrics valid");
+            CHECK(sh.lFracX < 0.0 && sh.rFracX > 0.0 && sh.w0 > 8.0, "MojoGeometry shoulderSpec valid");
+            CHECK(fa.faceScale > 0.7 && fa.eyeSep >= 11.0, "MojoGeometry faceAnchor valid");
+
+            BBoxSink body;
+            mojo_geo::traceBodyById(body, id, -48.0, 48.0, m.baseW, 0.0);
+            CHECK(body.validClosed(), ("traceBodyById valid: " + id).c_str());
+        }
+        // Verify 12-cubic 3-wave Bubu leaves + oval leaf + character attachment paths + arm ribbon
+        for (int v = 0; v < 3; ++v) {
+            BBoxSink lf; mojo_geo::traceLeaf3Wave(lf, 54.0, 15.0, v);
+            CHECK(lf.validClosed() && lf.segs >= 13, "traceLeaf3Wave has full 3-wave 12-cubic contour");
+        }
+        { BBoxSink s; mojo_geo::traceOvalLeaf(s, 65.0, 25.0); CHECK(s.validClosed(), "traceOvalLeaf"); }
+        { BBoxSink s; mojo_geo::traceWatermelonSweatDrop(s); CHECK(s.validClosed(), "traceWatermelonSweatDrop"); }
+        { BBoxSink s; mojo_geo::traceAcousticGuitarPickguard1(s, 0, 0); CHECK(s.validClosed(), "traceAcousticGuitarPickguard1"); }
+        { BBoxSink s; mojo_geo::traceAcousticGuitarPickguard2(s, 0, 0); CHECK(s.validClosed(), "traceAcousticGuitarPickguard2"); }
+        { BBoxSink s; mojo_geo::traceAcousticGuitarPickguard3(s, 0, 0); CHECK(s.validClosed(), "traceAcousticGuitarPickguard3"); }
+        { BBoxSink s; mojo_geo::traceAcousticGuitarBridge(s, 0, 30); CHECK(s.validClosed(), "traceAcousticGuitarBridge"); }
+        { BBoxSink s; mojo_geo::traceAcousticGuitarNeck(s, 32); CHECK(s.validClosed(), "traceAcousticGuitarNeck"); }
+        { BBoxSink s; mojo_geo::traceAcousticGuitarHeadstock(s, -32, 34); CHECK(s.validClosed(), "traceAcousticGuitarHeadstock"); }
+        { BBoxSink s; mojo_geo::traceBananaCrownStalk(s, 1.15); CHECK(s.validClosed(), "traceBananaCrownStalk"); }
+        { BBoxSink s; mojo_geo::traceBananaTailCap(s, -60, 60, 69.5, 0); CHECK(s.validClosed(), "traceBananaTailCap"); }
+        { BBoxSink s; mojo_geo::traceBassPickguard(s, -47, 49, 50, 0, 0); CHECK(s.validClosed(), "traceBassPickguard"); }
+        { BBoxSink s; mojo_geo::traceBassNeck(s, 1.0, 35); CHECK(s.validClosed(), "traceBassNeck"); }
+        { BBoxSink s; mojo_geo::traceBassHeadstock(s, 1.0, -35); CHECK(s.validClosed(), "traceBassHeadstock"); }
+        { BBoxSink s; mojo_geo::traceGoldenShrimpHairCap(s, -47, 48, 58.5, 0, 0); CHECK(s.validClosed(), "traceGoldenShrimpHairCap"); }
+        { BBoxSink s; mojo_geo::traceGoldenShrimpHeartFin(s, 1.06); CHECK(s.validClosed(), "traceGoldenShrimpHeartFin"); }
+        { BBoxSink s; mojo_geo::traceGreenAppleStem(s, 1.0); CHECK(s.validClosed(), "traceGreenAppleStem"); }
+        {
+            BBoxSink s; mojo_geo::Pt2 rE[13], lE[13];
+            mojo_geo::tracePlushArm(s, { -30, 180 }, { -40, 205 }, { -32, 232 }, 17.5, 14.2, rE, lE);
+            CHECK(s.validClosed(), "tracePlushArm");
+        }
     }
 
     if (failures == 0) std::printf("mojo_cpp_test: OK\n");
