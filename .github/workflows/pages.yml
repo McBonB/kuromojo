@@ -28,12 +28,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p homepage/downloads
-          if gh release download --repo "${{ github.repository }}" --dir homepage/downloads --clobber; then
-            echo "Bundled direct-download packages into homepage/downloads:"
-            ls -lh homepage/downloads
-          else
-            echo "::warning::No GitHub Release published yet; homepage/downloads will be populated once a v* release finishes."
-          fi
+          gh release download --repo "${{ github.repository }}" --pattern '*' --dir homepage/downloads --clobber
+          echo "Bundled direct-download packages into homepage/downloads:"
+          ls -lh homepage/downloads
+          test -f homepage/downloads/KuroMojo-macOS-universal.zip
+          test -f homepage/downloads/KuroMojo-Windows-x64.exe
+          test -f homepage/downloads/KuroMojo-Linux-amd64.deb
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload homepage artifact
