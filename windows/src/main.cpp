@@ -1320,55 +1320,14 @@ void ensureTrayIcon(AppState& app) {
     }
 }
 
-// Orange Bubu MOJO plush icon at the requested size (drawn in a 32x32 frame and scaled sharply).
+// Real coral-fleece Orange Bubu icon loaded directly from embedded resource `1 ICON "kurocat.ico"` (16..256px).
 HICON createCatIcon(int size) {
-    using namespace Gdiplus;
-    Bitmap bmp(size, size, PixelFormat32bppPARGB);
-    Graphics g(&bmp);
-    g.SetSmoothingMode(SmoothingModeAntiAlias);
-    g.Clear(Color(0, 0, 0, 0));
-    g.ScaleTransform(size / 32.0f, size / 32.0f);
-
-    // Two plump green carrot leaves sprouting from crown
-    SolidBrush leafBrush(Color(255, 84, 196, 42));
-    Pen leafOut(Color(255, 38, 118, 22), 1.0f);
-    GraphicsPath lLeaf;
-    lLeaf.AddBezier(15.2f, 10.5f, 9.5f, 8.2f, 7.2f, 3.0f, 11.4f, 1.8f);
-    lLeaf.AddBezier(11.4f, 1.8f, 14.5f, 1.2f, 16.0f, 6.4f, 15.8f, 10.5f);
-    lLeaf.CloseFigure();
-    g.FillPath(&leafBrush, &lLeaf); g.DrawPath(&leafOut, &lLeaf);
-
-    GraphicsPath rLeaf;
-    rLeaf.AddBezier(16.8f, 10.5f, 16.0f, 6.4f, 17.5f, 1.2f, 20.6f, 1.8f);
-    rLeaf.AddBezier(20.6f, 1.8f, 24.8f, 3.0f, 22.5f, 8.2f, 16.8f, 10.5f);
-    rLeaf.CloseFigure();
-    g.FillPath(&leafBrush, &rLeaf); g.DrawPath(&leafOut, &rLeaf);
-
-    // Coral-orange plush carrot body
-    LinearGradientBrush bodyGrad(PointF(16.0f, 8.0f), PointF(16.0f, 30.5f),
-                                 Color(255, 255, 144, 46), Color(255, 232, 86, 12));
-    Pen bodyOut(Color(255, 168, 56, 8), 1.2f);
-    g.FillEllipse(&bodyGrad, 5.0f, 8.5f, 22.0f, 22.0f);
-    g.DrawEllipse(&bodyOut, 5.0f, 8.5f, 22.0f, 22.0f);
-
-    // Glossy white sclera + dark pupils + catchlights
-    SolidBrush white(Color(255, 255, 255, 255));
-    SolidBrush ink(Color(255, 32, 24, 20));
-    g.FillEllipse(&white, 9.4f, 14.2f, 5.4f, 6.2f);
-    g.FillEllipse(&white, 17.2f, 14.2f, 5.4f, 6.2f);
-    g.FillEllipse(&ink, 10.8f, 15.6f, 3.2f, 3.8f);
-    g.FillEllipse(&ink, 18.6f, 15.6f, 3.2f, 3.8f);
-    g.FillEllipse(&white, 11.4f, 16.2f, 1.2f, 1.2f);
-    g.FillEllipse(&white, 19.2f, 16.2f, 1.2f, 1.2f);
-
-    // Cute smile arc
-    Pen smilePen(Color(255, 38, 24, 18), 1.5f);
-    smilePen.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
-    g.DrawArc(&smilePen, 12.6f, 19.6f, 6.8f, 4.4f, 18.0f, 144.0f);
-
-    HICON hIcon = nullptr;
-    bmp.GetHICON(&hIcon);
-    return hIcon;
+    if (HICON res = static_cast<HICON>(LoadImageW(
+            GetModuleHandleW(nullptr), MAKEINTRESOURCEW(1), IMAGE_ICON,
+            size, size, LR_DEFAULTCOLOR))) {
+        return res;
+    }
+    return LoadIconW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(1));
 }
 
 HICON createCatTrayIcon() {
