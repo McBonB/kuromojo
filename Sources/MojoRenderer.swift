@@ -640,12 +640,13 @@ extension CatRenderer {
                                    iris: [liveColor(0x24201E), liveColor(0x12100F)],
                                    arm: rind)
         case "banana-bro":
-            // Official STAYREAL plush crescent banana (mojo_01.jpg / mojo_09.jpg): sunny banana yellow, cocoa-brown crown & tip.
-            return LiveMojoPalette(top: liveColor(0xFFE43E), mid: liveColor(0xF5C414), bottom: liveColor(0xC68C06),
-                                   leaf: [liveColor(0x885630), liveColor(0x60381C), liveColor(0x3D210E)],
-                                   blush: liveColor(0xFF8E66, 0.42),
-                                   iris: [liveColor(0x24201E), liveColor(0x12100F)],
-                                   stem: [liveColor(0x8A5832), liveColor(0x623A1D), liveColor(0x3F220F)])
+            // Official STAYREAL plush Banana Bro (Images #11-#13): bright warm sunny banana yellow coral fleece,
+            // fuzzy cocoa-taupe crown stalk & left tip nub, glossy jet-black round irises.
+            return LiveMojoPalette(top: liveColor(0xFFE648), mid: liveColor(0xF8C81C), bottom: liveColor(0xD89A08),
+                                   leaf: [liveColor(0x7C634A), liveColor(0x5C4734), liveColor(0x3D2E20)],
+                                   blush: liveColor(0xFF9666, 0.38),
+                                   iris: [liveColor(0x1E1C1E), liveColor(0x0B0A0C)],
+                                   stem: [liveColor(0x7C634A), liveColor(0x5C4734), liveColor(0x3D2E20)])
         case "cherry-twins":
             // Official STAYREAL plush cherry twins (mojo_01.jpg / mojo_09.jpg): plump magenta-plum twins, vibrant green Y-stems & leaf.
             return LiveMojoPalette(top: liveColor(0xD83A96), mid: liveColor(0xAC1E74), bottom: liveColor(0x761050),
@@ -1127,34 +1128,85 @@ extension CatRenderer {
         ctx.restoreGState()
     }
 
-    /// Smiling curved crescent banana plush silhouette (`mojo_01.jpg` / `mojo_09.jpg`):
-    /// left tip curves upward-left with brown nub, plump yellow belly cradled behind keyboard, right peak rises up-right to crown stalk!
+    /// Official STAYREAL plush Banana Bro silhouette (Images #11-#13): sleek steeply-curved upright J-crescent!
+    /// Lower-left tapered tip curves gracefully down through a silky C2 circular belly up into a tall upright right neck.
     private static func liveBananaPath(topY: CGFloat, bottomY: CGFloat, w: CGFloat, lieS: CGFloat) -> CGPath {
         let h = bottomY - topY
-        let dipY = topY + h * (0.36 + lieS * 0.08)
-        let leftTip = CGPoint(x: -w * 1.00, y: topY + h * (0.20 + lieS * 0.14))
-        let rightPeak = CGPoint(x: w * 0.72, y: topY + h * (0.04 + lieS * 0.12))
+        let leftTipTop = CGPoint(x: -w * 0.86, y: topY + h * (0.55 + lieS * 0.08))
+        let leftTipBot = CGPoint(x: -w * 0.88, y: topY + h * (0.67 + lieS * 0.06))
+        let neckLeft = CGPoint(x: w * 0.36, y: topY + h * (0.08 + lieS * 0.08))
+        let neckRight = CGPoint(x: w * 0.72, y: topY + h * (0.08 + lieS * 0.08))
         let p = CGMutablePath()
-        // Rounded left banana tip
-        p.move(to: CGPoint(x: leftTip.x + 3.0, y: leftTip.y - 4.0))
-        // Concave smiling upper curve sweeping across from left tip to high right crown shoulder
-        p.addCurve(to: CGPoint(x: rightPeak.x - 11.0, y: rightPeak.y + 1.0),
-                   control1: CGPoint(x: -w * 0.42, y: dipY + 5.0),
-                   control2: CGPoint(x: w * 0.34, y: dipY + 4.0))
-        // Right crown top shoulder
-        p.addQuadCurve(to: CGPoint(x: rightPeak.x + 11.0, y: rightPeak.y + 8.0),
-                       control: CGPoint(x: rightPeak.x + 4.0, y: rightPeak.y - 3.0))
-        // Outer convex plump banana belly sweeping generously down-right -> bottom -> up-left to tip!
-        p.addCurve(to: CGPoint(x: 4.0, y: bottomY),
-                   control1: CGPoint(x: w * 0.96, y: topY + h * 0.62),
-                   control2: CGPoint(x: w * 0.62, y: bottomY + 1.0))
-        p.addCurve(to: CGPoint(x: leftTip.x - 1.5, y: leftTip.y + 8.5),
-                   control1: CGPoint(x: -w * 0.56, y: bottomY - 1.0),
-                   control2: CGPoint(x: -w * 0.96, y: topY + h * 0.66))
-        p.addQuadCurve(to: CGPoint(x: leftTip.x + 3.0, y: leftTip.y - 4.0),
-                       control: CGPoint(x: leftTip.x - 5.0, y: leftTip.y + 1.0))
+        // Left tip upper edge -> smooth deep J-shaped concave inner curve sweeping steeply up to the tall right neck!
+        p.move(to: leftTipTop)
+        p.addCurve(to: CGPoint(x: w * 0.14, y: topY + h * (0.48 + lieS * 0.06)),
+                   control1: CGPoint(x: -w * 0.44, y: topY + h * (0.63 + lieS * 0.06)),
+                   control2: CGPoint(x: -w * 0.04, y: topY + h * (0.60 + lieS * 0.06)))
+        p.addCurve(to: neckLeft,
+                   control1: CGPoint(x: w * 0.28, y: topY + h * (0.37 + lieS * 0.06)),
+                   control2: CGPoint(x: w * 0.36, y: topY + h * (0.22 + lieS * 0.07)))
+        // Across the top-right yellow neck seam (covered snugly by the wide cocoa-taupe plush crown stalk!)
+        p.addQuadCurve(to: neckRight,
+                       control: CGPoint(x: w * 0.54, y: topY + h * (0.05 + lieS * 0.08)))
+        // Plump tall convex right back sweeping seamlessly into a sleeker, gently slimmed circular banana bottom!
+        let slimBot = bottomY - h * 0.065
+        p.addCurve(to: CGPoint(x: w * 0.74, y: topY + h * (0.50 + lieS * 0.04)),
+                   control1: CGPoint(x: w * 0.84, y: topY + h * (0.24 + lieS * 0.06)),
+                   control2: CGPoint(x: w * 0.84, y: topY + h * (0.37 + lieS * 0.05)))
+        p.addCurve(to: CGPoint(x: -w * 0.04, y: slimBot),
+                   control1: CGPoint(x: w * 0.62, y: topY + h * 0.79),
+                   control2: CGPoint(x: w * 0.34, y: slimBot + 1.0))
+        // Smooth sleek lower-left belly sweeping cleanly up into the tapered left tip
+        p.addCurve(to: leftTipBot,
+                   control1: CGPoint(x: -w * 0.44, y: slimBot - 1.0),
+                   control2: CGPoint(x: -w * 0.76, y: topY + h * 0.81))
+        p.addQuadCurve(to: leftTipTop,
+                       control: CGPoint(x: -w * 0.93, y: (leftTipTop.y + leftTipBot.y) * 0.5))
         p.closeSubpath()
         return p
+    }
+
+    /// Official STAYREAL Banana Bro embroidered surface details (Images #11 & #12):
+    /// TWO crisp raised tangerine-orange satin-stitched peel ridge lines (lower belly sweep + upper-right back curve)!
+    private static func drawLiveBananaDetails(in ctx: CGContext, path: CGPath, topY: CGFloat, bottomY: CGFloat,
+                                              w: CGFloat, surfOffset: CGPoint) {
+        let h = bottomY - topY
+        let ox = surfOffset.x * 0.42
+        let oy = surfOffset.y * 0.34
+        ctx.saveGState()
+        ctx.addPath(path)
+        ctx.clip()
+        ctx.setLineCap(.round)
+
+        // Helper for raised satin-stitched orange peel ridge line (subtle warm groove shadow + bright tangerine thread)
+        let drawRidge: (CGPath) -> Void = { rp in
+            ctx.saveGState()
+            ctx.translateBy(x: 0.4, y: 1.0)
+            ctx.setStrokeColor(liveColor(0xA84A04, 0.38))
+            ctx.setLineWidth(3.1)
+            ctx.addPath(rp); ctx.strokePath()
+            ctx.restoreGState()
+            ctx.setStrokeColor(liveColor(0xEA7812, 0.96))
+            ctx.setLineWidth(2.2)
+            ctx.addPath(rp); ctx.strokePath()
+        }
+
+        // Ridge 1: long sweeping lower belly orange peel line from left tip across bottom to under right face (Images #11 & #12!)
+        let lowerRidge = CGMutablePath()
+        lowerRidge.move(to: CGPoint(x: -w * 0.76 + ox, y: topY + h * 0.66 + oy))
+        lowerRidge.addCurve(to: CGPoint(x: w * 0.28 + ox, y: topY + h * 0.78 + oy),
+                            control1: CGPoint(x: -w * 0.52 + ox, y: bottomY - h * 0.14 + oy),
+                            control2: CGPoint(x: -w * 0.04 + ox, y: bottomY - h * 0.11 + oy))
+        drawRidge(lowerRidge)
+
+        // Ridge 2: upper-right neck peel ridge line sweeping along the upright right back edge (Images #11 & #12!)
+        let upperRidge = CGMutablePath()
+        upperRidge.move(to: CGPoint(x: w * 0.56 + ox, y: topY + h * 0.16 + oy))
+        upperRidge.addCurve(to: CGPoint(x: w * 0.64 + ox, y: topY + h * 0.48 + oy),
+                            control1: CGPoint(x: w * 0.68 + ox, y: topY + h * 0.28 + oy),
+                            control2: CGPoint(x: w * 0.70 + ox, y: topY + h * 0.39 + oy))
+        drawRidge(upperRidge)
+        ctx.restoreGState()
     }
 
     /// Twin snuggled round plush cherries (`mojo_01.jpg` / `mojo_09.jpg`) returned as left & right spheres + union path.
@@ -1836,7 +1888,7 @@ extension CatRenderer {
         case "watermelon-bro":
             baseW = 58.5; baseH = 84.0; topDrop = 42.0
         case "banana-bro":
-            baseW = 60.0; baseH = 88.0; topDrop = 44.0
+            baseW = 69.5; baseH = 120.0; topDrop = 60.0
         case "cherry-twins":
             baseW = 59.0; baseH = 80.0; topDrop = 36.0
         case "little-chili":
@@ -1968,20 +2020,7 @@ extension CatRenderer {
                 } else if id == "shy-strawberry" {
                     drawLiveStrawberrySeeds(in: ctx, path: path, topY: topY, bottomY: botY, w: w, surfOffset: surfOffset)
                 } else if id == "banana-bro" {
-                    // Dark-brown plush left tip cap + soft curved banana ridge seam clipped cleanly inside banana body
-                    ctx.saveGState()
-                    ctx.addPath(path)
-                    ctx.clip()
-                    let tipPatch = CGPath(ellipseIn: CGRect(x: -w * 1.12, y: topY + (botY - topY) * (0.12 + lieS * 0.14), width: 17.5, height: 15.0), transform: nil)
-                    drawPlushStem(in: ctx, path: tipPatch, pal: pal)
-                    ctx.setStrokeColor(liveAlpha(pal.bottom, 0.24))
-                    ctx.setLineWidth(1.6)
-                    ctx.setLineCap(.round)
-                    ctx.move(to: CGPoint(x: -w * 0.72, y: topY + (botY - topY) * 0.56))
-                    ctx.addQuadCurve(to: CGPoint(x: w * 0.62, y: topY + (botY - topY) * 0.44),
-                                     control: CGPoint(x: 0, y: botY - 11.0))
-                    ctx.strokePath()
-                    ctx.restoreGState()
+                    drawLiveBananaDetails(in: ctx, path: path, topY: topY, bottomY: botY, w: w, surfOffset: surfOffset)
                 } else if id == "bass-bro" {
                     drawLiveBassDetails(in: ctx, path: path, topY: topY, bottomY: botY, w: w, surfOffset: surfOffset)
                 } else if id == "golden-shrimp" {
@@ -2427,27 +2466,58 @@ extension CatRenderer {
             return
         }
 
-        // ---- Banana Bro: chunky dark-brown plush crown stalk on the raised right banana peak (`mojo_01.jpg`) ----
+        // ---- Banana Bro (1:1 STAYREAL Images #11-#13): wide blocky fuzzy cocoa-taupe crown stalk atop the tall right neck
+        //      + chubby rounded cocoa-taupe plush tip nub on the lower-left tip! ----
         if id == "banana-bro" {
-            let crownY: CGFloat = (-38.0 + scruff * 3.5) + lieS * 12.0
-            let base = projectHead3D(x: 42.0, y: crownY, z: 0.0, yawRad: yawRad * 0.5, pitchRad: pitchRad * 0.5).pt
-            let sway = sin(physics.time * 2.4) * 0.07
-            let rot = 0.28 + twitch * 2.6 + sway + musicBounce * 0.6
+            let bScale: CGFloat = liftScale * 1.15
+            let crownY: CGFloat = (-50.0 + scruff * 5.0) + lieS * 12.0
+            let base = projectHead3D(x: 37.5, y: crownY, z: 0.0, yawRad: yawRad * 0.5, pitchRad: pitchRad * 0.5).pt
+            let tipBase = projectHead3D(x: -59.5, y: 9.0 + lieS * 8.0, z: 0.0, yawRad: yawRad * 0.45, pitchRad: pitchRad * 0.45).pt
+            let sway = sin(physics.time * 2.4) * 0.06
+            let rot = -0.06 + twitch * 2.4 + sway + musicBounce * 0.55
+            // Wide chubby rounded-trapezoid cocoa-taupe plush crown stalk (slightly wider than neck, Images #11 & #12!)
             let stalk = CGMutablePath()
-            stalk.move(to: CGPoint(x: -10.5, y: 5.0))
-            stalk.addCurve(to: CGPoint(x: -11.5, y: -17.0 * liftScale), control1: CGPoint(x: -9.5, y: -5.0), control2: CGPoint(x: -13.0, y: -12.0))
-            stalk.addQuadCurve(to: CGPoint(x: 11.5, y: -17.0 * liftScale), control: CGPoint(x: 0.0, y: -23.0 * liftScale))
-            stalk.addCurve(to: CGPoint(x: 10.5, y: 5.0), control1: CGPoint(x: 13.0, y: -12.0), control2: CGPoint(x: 9.5, y: -5.0))
+            stalk.move(to: CGPoint(x: -11.5 * bScale, y: 4.5))
+            stalk.addCurve(to: CGPoint(x: -15.4 * bScale, y: -16.8 * bScale),
+                           control1: CGPoint(x: -13.2 * bScale, y: -2.0 * bScale),
+                           control2: CGPoint(x: -17.4 * bScale, y: -10.5 * bScale))
+            stalk.addCurve(to: CGPoint(x: 15.2 * bScale, y: -17.8 * bScale),
+                           control1: CGPoint(x: -9.8 * bScale, y: -23.0 * bScale),
+                           control2: CGPoint(x: 9.5 * bScale, y: -24.0 * bScale))
+            stalk.addCurve(to: CGPoint(x: 11.8 * bScale, y: 4.5),
+                           control1: CGPoint(x: 17.6 * bScale, y: -11.2 * bScale),
+                           control2: CGPoint(x: 13.8 * bScale, y: -2.0 * bScale))
             stalk.closeSubpath()
+
+            // Chubby rounded cocoa-taupe plush tip cap seated flush on the lower-left banana tip (Image #11!)
+            let nub = CGMutablePath()
+            nub.move(to: CGPoint(x: 4.2, y: -10.2 * bScale))
+            nub.addCurve(to: CGPoint(x: -14.8 * bScale, y: -1.8 * bScale),
+                         control1: CGPoint(x: -5.5 * bScale, y: -12.8 * bScale),
+                         control2: CGPoint(x: -15.4 * bScale, y: -9.0 * bScale))
+            nub.addCurve(to: CGPoint(x: 2.0, y: 11.2 * bScale),
+                         control1: CGPoint(x: -14.4 * bScale, y: 6.5 * bScale),
+                         control2: CGPoint(x: -6.5 * bScale, y: 12.6 * bScale))
+            nub.addQuadCurve(to: CGPoint(x: 4.2, y: -10.2 * bScale),
+                             control: CGPoint(x: 6.5, y: 0.5))
+            nub.closeSubpath()
+
             if outlineOnly {
                 guard whiteOutlineEnabled() else { return }
                 ctx.saveGState()
                 ctx.setStrokeColor(blackOutlineColor.cgColor)
                 ctx.setLineWidth(blackOutlineWidth * 2.0)
                 ctx.setLineJoin(.round)
+                ctx.saveGState()
                 ctx.translateBy(x: center.x + base.x, y: center.y + base.y)
                 ctx.rotate(by: rot)
                 ctx.addPath(stalk); ctx.strokePath()
+                ctx.restoreGState()
+                ctx.saveGState()
+                ctx.translateBy(x: center.x + tipBase.x, y: center.y + tipBase.y)
+                ctx.rotate(by: -0.35)
+                ctx.addPath(nub); ctx.strokePath()
+                ctx.restoreGState()
                 ctx.restoreGState()
                 return
             }
@@ -2455,6 +2525,12 @@ extension CatRenderer {
             ctx.translateBy(x: center.x + base.x, y: center.y + base.y)
             ctx.rotate(by: rot)
             drawPlushStem(in: ctx, path: stalk, pal: pal)
+            ctx.restoreGState()
+
+            ctx.saveGState()
+            ctx.translateBy(x: center.x + tipBase.x, y: center.y + tipBase.y)
+            ctx.rotate(by: -0.35)
+            drawPlushStem(in: ctx, path: nub, pal: pal)
             ctx.restoreGState()
             return
         }
@@ -3165,7 +3241,7 @@ extension CatRenderer {
         case "golden-shrimp":
             return (CGPoint(x: -35.0, y: -4.0), CGPoint(x: -17.0, y: -4.0))
         case "banana-bro":
-            return (CGPoint(x: -5.5, y: 4.5), CGPoint(x: 12.5, y: 4.5))
+            return (CGPoint(x: 11.5, y: 6.5), CGPoint(x: 30.5, y: 6.5))
         case "shy-strawberry":
             return (CGPoint(x: -12.0, y: 3.5), CGPoint(x: 12.0, y: 3.5))
         case "little-chili":
@@ -3209,13 +3285,13 @@ extension CatRenderer {
             return
         }
 
-        let faceX: CGFloat = (id == "banana-bro") ? 3.5 : (id == "bass-bro" ? 1.5 : (id == "golden-shrimp" ? -26.0 : 0.0))
+        let faceX: CGFloat = (id == "banana-bro") ? 21.0 : (id == "bass-bro" ? 1.5 : (id == "golden-shrimp" ? -26.0 : 0.0))
         let faceY: CGFloat
         let faceScale: CGFloat
         switch id {
         case "shy-strawberry": faceY = 5.5; faceScale = 0.96
         case "watermelon-bro": faceY = -9.5; faceScale = 0.96
-        case "banana-bro": faceY = 7.5; faceScale = 0.84
+        case "banana-bro": faceY = 8.0; faceScale = 0.86
         case "little-chili": faceY = 2.0; faceScale = 0.94
         case "acoustic-guitar": faceY = 10.2; faceScale = 0.87
         case "bass-bro": faceY = -1.2; faceScale = 0.90
@@ -3227,7 +3303,7 @@ extension CatRenderer {
         let face = projectHead3D(x: faceX, y: faceY, z: 24.0, yawRad: yawRad * 0.72, pitchRad: pitchRad * 0.78).pt
         ctx.saveGState()
         ctx.translateBy(x: face.x, y: face.y)
-        if id == "golden-shrimp" {
+        if id == "golden-shrimp" || id == "banana-bro" {
             ctx.rotate(by: 0.07)
         }
         ctx.scaleBy(x: faceScale * max(0.35, cos(yawRad)), y: faceScale * max(0.55, cos(pitchRad)))
@@ -3420,23 +3496,32 @@ extension CatRenderer {
             ctx.addQuadCurve(to: CGPoint(x: 17.5, y: my + 2.5), control: CGPoint(x: 13.2, y: my + 3.4))
             ctx.strokePath()
         } else if isBanana {
-            // Official STAYREAL Banana Bro (`mojo_01.jpg` / `mojo_09.jpg`): wide cheeky crescent grin + glossy sky-blue drool drop!
+            // Official STAYREAL Banana Bro (Images #11-#13): wide cheerful black crescent smile with upturned right wave
+            // + iconic STRAIGHT VERTICAL turquoise-cyan embroidered snot bar (`流鼻涕`) dripping right across the smile!
+            let my = mouthY - 2.5
             ctx.setStrokeColor(liveMojoInkCG)
-            ctx.setLineWidth(3.5)
-            ctx.move(to: CGPoint(x: -15.5, y: mouthY - 4.0))
-            ctx.addQuadCurve(to: CGPoint(x: 16.5, y: mouthY - 6.0), control: CGPoint(x: 1.5, y: mouthY + 8.5))
+            ctx.setLineWidth(4.0)
+            ctx.move(to: CGPoint(x: -18.0, y: my - 8.0))
+            ctx.addCurve(to: CGPoint(x: 4.5, y: my + 5.8),
+                         control1: CGPoint(x: -16.5, y: my + 4.8),
+                         control2: CGPoint(x: -4.5, y: my + 7.2))
+            ctx.addQuadCurve(to: CGPoint(x: 18.5, y: my - 4.0),
+                             control: CGPoint(x: 12.0, y: my + 3.2))
             ctx.strokePath()
-            // Playful sky-blue drool drop hanging from the crescent smile
-            let drop = CGMutablePath()
-            drop.move(to: CGPoint(x: -1.5, y: mouthY + 1.0))
-            drop.addCurve(to: CGPoint(x: -5.5, y: mouthY + 12.5), control1: CGPoint(x: 1.0, y: mouthY + 6.5), control2: CGPoint(x: -1.0, y: mouthY + 13.5))
-            drop.addCurve(to: CGPoint(x: -1.5, y: mouthY + 1.0), control1: CGPoint(x: -9.5, y: mouthY + 11.5), control2: CGPoint(x: -5.5, y: mouthY + 4.5))
-            drop.closeSubpath()
-            ctx.setFillColor(liveColor(0x46C8FF))
-            ctx.addPath(drop); ctx.fillPath()
-            ctx.setStrokeColor(liveMojoInkCG)
-            ctx.setLineWidth(1.8)
-            ctx.addPath(drop); ctx.strokePath()
+            // Iconic straight vertical turquoise-teal embroidered snot bar (`Image #12`!)
+            ctx.saveGState()
+            ctx.translateBy(x: -1.4, y: my - 5.5)
+            ctx.rotate(by: 0.05)
+            let snot = CGPath(roundedRect: CGRect(x: -2.4, y: 0.0, width: 4.8, height: 21.0),
+                              cornerWidth: 2.4, cornerHeight: 2.4, transform: nil)
+            ctx.setFillColor(liveColor(0x28C4D4))
+            ctx.addPath(snot); ctx.fillPath()
+            ctx.setStrokeColor(liveColor(0x148A98, 0.88))
+            ctx.setLineWidth(1.1)
+            ctx.addPath(snot); ctx.strokePath()
+            ctx.setFillColor(liveColor(0x88ECF4, 0.55))
+            ctx.fill(CGRect(x: -0.9, y: 2.2, width: 1.4, height: 15.5))
+            ctx.restoreGState()
         } else if isChili {
             // Official STAYREAL Little Chili (`mojo_12.jpg`): cheeky upturned smile with cute right cheek dimple hook!
             ctx.setStrokeColor(liveMojoInkCG)
@@ -3538,9 +3623,9 @@ extension CatRenderer {
         let gazeY = max(-1.0, min(1.0, gaze.y)) * 3.2
         let grow = (hunt * 0.20 + startle * 0.12)
         let isGreenApple = (id == "green-apple")
-        let eyeSep: CGFloat = isBunny ? 16.5 : (isTwin ? 13.0 : (isBass ? 12.4 : (isShrimp ? 12.2 : (isGreenApple ? 11.2 : 11.2))))
-        let whiteRX = (isGreenApple ? 10.5 : (isGuitar ? 9.8 : (isBass ? 10.2 : (isShrimp ? 9.6 : (isTwin ? 9.6 : 8.8))))) + grow * 2.0
-        let whiteRY = (isGreenApple ? 14.5 : (isGuitar ? 13.0 : (isBass ? 14.4 : (isShrimp ? 12.8 : (isTwin ? 11.8 : 13.8))))) + grow * 2.0
+        let eyeSep: CGFloat = isBunny ? 16.5 : (isTwin ? 13.0 : (isBass ? 12.4 : (isShrimp ? 12.2 : (isBanana ? 11.2 : 11.2))))
+        let whiteRX = (isGreenApple ? 10.5 : (isGuitar ? 9.8 : (isBass ? 10.2 : (isShrimp ? 9.6 : (isBanana ? 9.0 : (isTwin ? 9.6 : 8.8)))))) + grow * 2.0
+        let whiteRY = (isGreenApple ? 14.5 : (isGuitar ? 13.0 : (isBass ? 14.4 : (isShrimp ? 12.8 : (isBanana ? 10.2 : (isTwin ? 11.8 : 13.8)))))) + grow * 2.0
         let calmWinkRight = (isChili || isBass) && !starryExcited && !fierceGrin && startle < 0.25 && dizzy < 0.28 && !happy && !squint && !sleeping && !password && open > 0.25
 
         let closedArc: (CGFloat) -> Void = { x in
@@ -3645,7 +3730,7 @@ extension CatRenderer {
             ctx.saveGState()
             ctx.addPath(CGPath(ellipseIn: eye, transform: nil))
             ctx.clip()
-            let irisRX = ((isGreenApple ? 7.2 : (isGuitar ? 7.4 : (isBass ? 7.2 : (isShrimp ? 6.8 : (isTwin ? 6.2 : 5.2))))) + grow * 2.2), irisRY = ((isGreenApple ? 10.5 : (isGuitar ? 10.4 : (isBass ? 11.2 : (isShrimp ? 9.8 : (isTwin ? 7.8 : 8.8))))) + grow * 2.8)
+            let irisRX = ((isGreenApple ? 7.2 : (isGuitar ? 7.4 : (isBass ? 7.2 : (isShrimp ? 6.8 : (isBanana ? 5.6 : (isTwin ? 6.2 : 5.2)))))) + grow * 2.2), irisRY = ((isGreenApple ? 10.5 : (isGuitar ? 10.4 : (isBass ? 11.2 : (isShrimp ? 9.8 : (isBanana ? 6.4 : (isTwin ? 7.8 : 8.8)))))) + grow * 2.8)
             let irisCX = x + gazeX, irisCY = -3.0 + gazeY
             let iris = CGRect(x: irisCX - irisRX, y: irisCY - irisRY, width: irisRX * 2, height: irisRY * 2)
             let irisCols: [CGColor] = starryExcited ? [liveColor(0x1D8DF2), liveColor(0x0857B8)] : [pal.iris[0], pal.iris[1]]
@@ -3844,9 +3929,9 @@ extension CatRenderer {
             return raw.copy(using: &tx) ?? raw
         }
         if id == "banana-bro" {
-            let top = head.y - 38.0
-            let bot = min(bottomY, head.y + 54.0)
-            let w = 56.0 - startle * 1.5
+            let top = head.y - 54.0
+            let bot = min(bottomY, head.y + 62.0)
+            let w = 66.5 - startle * 1.6
             let raw = liveBananaPath(topY: top, bottomY: bot, w: w, lieS: 0)
             var tx = CGAffineTransform(translationX: head.x + (rumpX - head.x) * 0.20, y: 0)
             return raw.copy(using: &tx) ?? raw
@@ -3984,9 +4069,9 @@ extension CatRenderer {
                 ctx.restoreGState()
             } else if id == "banana-bro" {
                 ctx.saveGState()
-                ctx.addPath(path); ctx.clip()
-                let tipPatch = CGPath(ellipseIn: CGRect(x: bb.minX - 6.0, y: bb.minY + bb.height * 0.12, width: 17.5, height: 15.0), transform: nil)
-                drawPlushStem(in: ctx, path: tipPatch, pal: pal)
+                ctx.translateBy(x: bb.midX, y: 0)
+                let localPath = liveBananaPath(topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, lieS: 0)
+                drawLiveBananaDetails(in: ctx, path: localPath, topY: bb.minY, bottomY: bb.maxY, w: bb.width * 0.5, surfOffset: surfProj)
                 ctx.restoreGState()
             } else if id == "bass-bro" {
                 ctx.saveGState()
