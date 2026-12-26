@@ -1486,20 +1486,57 @@ static GdkPixbuf* createCatTrayPixbuf() {
     cairo_paint(cr);
     cairo_set_operator(cr, CAIRO_OPERATOR_OVER);
 
-    // Matte black cat head silhouette
-    cairo_set_source_rgba(cr, 0.085, 0.085, 0.10, 1.0);
-    cairo_move_to(cr, 4, 15); cairo_line_to(cr, 6, 3); cairo_line_to(cr, 14, 11); cairo_close_path(cr); cairo_fill(cr);
-    cairo_move_to(cr, 28, 15); cairo_line_to(cr, 26, 3); cairo_line_to(cr, 18, 11); cairo_close_path(cr); cairo_fill(cr);
-    cairo_save(cr); cairo_translate(cr, 16, 18.5); cairo_scale(cr, 12.0, 10.5); cairo_arc(cr, 0, 0, 1.0, 0, 6.2832); cairo_restore(cr); cairo_fill(cr);
+    // Two plump green carrot leaves sprouting from crown
+    cairo_set_source_rgba(cr, 0.33, 0.77, 0.16, 1.0);
+    cairo_move_to(cr, 15.2, 10.5);
+    cairo_curve_to(cr, 9.5, 8.2, 7.2, 3.0, 11.4, 1.8);
+    cairo_curve_to(cr, 14.5, 1.2, 16.0, 6.4, 15.8, 10.5);
+    cairo_close_path(cr);
+    cairo_fill_preserve(cr);
+    cairo_set_source_rgba(cr, 0.15, 0.46, 0.09, 1.0);
+    cairo_set_line_width(cr, 1.0);
+    cairo_stroke(cr);
 
-    // Chartreuse glowing eyes
-    cairo_set_source_rgba(cr, 0.79, 0.95, 0.25, 1.0);
-    cairo_save(cr); cairo_translate(cr, 11.5, 17.2); cairo_scale(cr, 3.0, 2.6); cairo_arc(cr, 0, 0, 1.0, 0, 6.2832); cairo_restore(cr); cairo_fill(cr);
-    cairo_save(cr); cairo_translate(cr, 20.5, 17.2); cairo_scale(cr, 3.0, 2.6); cairo_arc(cr, 0, 0, 1.0, 0, 6.2832); cairo_restore(cr); cairo_fill(cr);
+    cairo_set_source_rgba(cr, 0.33, 0.77, 0.16, 1.0);
+    cairo_move_to(cr, 16.8, 10.5);
+    cairo_curve_to(cr, 16.0, 6.4, 17.5, 1.2, 20.6, 1.8);
+    cairo_curve_to(cr, 24.8, 3.0, 22.5, 8.2, 16.8, 10.5);
+    cairo_close_path(cr);
+    cairo_fill_preserve(cr);
+    cairo_set_source_rgba(cr, 0.15, 0.46, 0.09, 1.0);
+    cairo_stroke(cr);
 
-    cairo_set_source_rgba(cr, 0.08, 0.08, 0.10, 1.0);
-    cairo_save(cr); cairo_translate(cr, 11.5, 17.2); cairo_scale(cr, 0.9, 1.9); cairo_arc(cr, 0, 0, 1.0, 0, 6.2832); cairo_restore(cr); cairo_fill(cr);
-    cairo_save(cr); cairo_translate(cr, 20.5, 17.2); cairo_scale(cr, 0.9, 1.9); cairo_arc(cr, 0, 0, 1.0, 0, 6.2832); cairo_restore(cr); cairo_fill(cr);
+    // Coral-orange plush carrot body
+    cairo_pattern_t* pat = cairo_pattern_create_linear(16, 8, 16, 30.5);
+    cairo_pattern_add_color_stop_rgba(pat, 0.0, 1.0, 0.56, 0.18, 1.0);
+    cairo_pattern_add_color_stop_rgba(pat, 1.0, 0.91, 0.34, 0.05, 1.0);
+    cairo_set_source(cr, pat);
+    cairo_arc(cr, 16.0, 19.5, 11.0, 0, 6.2832);
+    cairo_fill_preserve(cr);
+    cairo_pattern_destroy(pat);
+    cairo_set_source_rgba(cr, 0.66, 0.22, 0.03, 1.0);
+    cairo_set_line_width(cr, 1.2);
+    cairo_stroke(cr);
+
+    // Glossy white sclera + dark pupils + catchlights
+    cairo_set_source_rgba(cr, 1.0, 1.0, 1.0, 1.0);
+    cairo_save(cr); cairo_translate(cr, 12.1, 17.3); cairo_scale(cr, 2.7, 3.1); cairo_arc(cr, 0, 0, 1.0, 0, 6.2832); cairo_restore(cr); cairo_fill(cr);
+    cairo_save(cr); cairo_translate(cr, 19.9, 17.3); cairo_scale(cr, 2.7, 3.1); cairo_arc(cr, 0, 0, 1.0, 0, 6.2832); cairo_restore(cr); cairo_fill(cr);
+
+    cairo_set_source_rgba(cr, 0.12, 0.09, 0.08, 1.0);
+    cairo_save(cr); cairo_translate(cr, 12.4, 17.5); cairo_scale(cr, 1.6, 1.9); cairo_arc(cr, 0, 0, 1.0, 0, 6.2832); cairo_restore(cr); cairo_fill(cr);
+    cairo_save(cr); cairo_translate(cr, 20.2, 17.5); cairo_scale(cr, 1.6, 1.9); cairo_arc(cr, 0, 0, 1.0, 0, 6.2832); cairo_restore(cr); cairo_fill(cr);
+
+    cairo_set_source_rgba(cr, 1.0, 1.0, 1.0, 1.0);
+    cairo_arc(cr, 11.9, 16.8, 0.6, 0, 6.2832); cairo_fill(cr);
+    cairo_arc(cr, 19.7, 16.8, 0.6, 0, 6.2832); cairo_fill(cr);
+
+    // Cute smile arc
+    cairo_set_source_rgba(cr, 0.15, 0.09, 0.07, 1.0);
+    cairo_set_line_width(cr, 1.5);
+    cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
+    cairo_arc(cr, 16.0, 21.0, 3.0, 0.35, 2.79);
+    cairo_stroke(cr);
 
     GdkPixbuf* pb = gdk_pixbuf_get_from_surface(surf, 0, 0, sz, sz);
     cairo_destroy(cr);
@@ -1523,10 +1560,8 @@ static const SkinSpec* builtInMojoIfId(const std::string& id) {
 }
 
 static const SkinSpec& activeSkin(const LinuxApp& app) {
-    if (!app.settings.customSkin.empty()) {
-        if (const SkinSpec* m = builtInMojoIfId(app.settings.customSkin)) return *m;  // built-ins are not in SkinLibrary
-        if (const SkinSpec* s = app.skins.find(app.settings.customSkin)) return *s;
-    }
+    if (const SkinSpec* m = builtInMojoIfId(app.settings.customSkin)) return *m;
+    if (const SkinSpec* defMojo = builtInMojoIfId("mojo:bubu-orange")) return *defMojo;
     return builtInSkin(app.settings.coatTheme);
 }
 
@@ -1547,13 +1582,21 @@ static void showMessage(GtkMessageType type, const char* title, const std::strin
     gtk_widget_destroy(dlg);
 }
 
-/// Name shown in the UI. Built-in coats are translated; imported skins keep their author-given name.
+/// Name shown in the UI. Approved MOJO dolls follow UI language.
+static std::string mojoDisplayName(const SkinSpec::ApprovedMojoCharacter& info) {
+    return kuro_i18n::pick(kuro_i18n::currentLanguage(), info.name_zh, info.name_en, info.name_en);
+}
 static std::string mojoDisplayName(const mojo_atlas::CharacterInfo& info) {
     return kuro_i18n::pick(kuro_i18n::currentLanguage(), info.name_zh, info.name_en, info.name_en);
 }
 
 static std::string localizedSkinName(const SkinSpec& skin) {
     if (skin.builtIn && skin.renderStyle == SkinRenderStyle::Mojo) {
+        for (size_t i = 0; i < SkinSpec::kApprovedMojoCount; ++i) {
+            if (skin.mojoId == SkinSpec::kApprovedMojoRoster[i].id) {
+                return mojoDisplayName(SkinSpec::kApprovedMojoRoster[i]);
+            }
+        }
         return mojoDisplayName(mojo_atlas::findCharacter(skin.mojoId));
     }
     if (skin.builtIn) {
@@ -2378,20 +2421,13 @@ static void refreshSettingsWindow(LinuxApp& app) {
 
     if (app.setCoatCombo) {
         gtk_combo_box_text_remove_all(GTK_COMBO_BOX_TEXT(app.setCoatCombo));
-        gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(app.setCoatCombo), tr("经典小黑猫", "Classic Black Cat", "Классический чёрный кот"));
-        gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(app.setCoatCombo), tr("挖煤暹罗猫", "Siamese Cat", "Сиамский кот"));
-        gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(app.setCoatCombo), tr("美短（银虎斑加白）", "Silver Tabby Shorthair", "Серебристый табби с белым"));
-        gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(app.setCoatCombo), tr("橘白猫", "Orange & White Cat", "Рыже-белый кот"));
-        int sel = (int)app.settings.coatTheme;
-        // Built-in MOJO FAMILY (12) — grouped right after the coats, always present, never deletable.
-        for (int i = 0; i < mojo_atlas::kCharacterCount; ++i) {
-            std::string lbl = std::string("MOJO · ") + mojoDisplayName(mojo_atlas::kCharacters[i]);
+        int sel = 0;
+        // Strictly the 8 approved coral-fleece MOJO FAMILY dolls
+        for (size_t i = 0; i < SkinSpec::kApprovedMojoCount; ++i) {
+            const auto& info = SkinSpec::kApprovedMojoRoster[i];
+            std::string lbl = mojoDisplayName(info);
             gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(app.setCoatCombo), lbl.c_str());
-            if (app.settings.customSkin == std::string("mojo:") + mojo_atlas::kCharacters[i].id) sel = 4 + i;
-        }
-        for (size_t i = 0; i < app.skins.skins.size(); ++i) {
-            gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(app.setCoatCombo), app.skins.skins[i].name.c_str());
-            if (!app.settings.customSkin.empty() && app.skins.skins[i].id == app.settings.customSkin) sel = 4 + mojo_atlas::kCharacterCount + (int)i;
+            if (app.settings.customSkin == std::string("mojo:") + info.id) sel = (int)i;
         }
         gtk_combo_box_set_active(GTK_COMBO_BOX(app.setCoatCombo), sel);
     }
@@ -2416,14 +2452,9 @@ static void refreshSettingsWindow(LinuxApp& app) {
 
     if (app.setHeaderSubLabel) {
         std::string activeName = localizedSkinName(activeSkin(app));
-        size_t cnt = app.skins.skins.size();
-        std::string sub = cnt > 0
-            ? TS("当前皮肤：" + activeName + " · 已导入 " + std::to_string(cnt) + " 款",
-                 "Active: " + activeName + " · " + std::to_string(cnt) + " imported",
-                 "Текущий: " + activeName + " · импортировано: " + std::to_string(cnt))
-            : TS("当前皮肤：" + activeName,
-                 "Active: " + activeName,
-                 "Текущий: " + activeName);
+        std::string sub = TS("当前玩偶：" + activeName,
+                             "Active Doll: " + activeName,
+                             "Текущая игрушка: " + activeName);
         gtk_label_set_text(GTK_LABEL(app.setHeaderSubLabel), sub.c_str());
     }
 
@@ -2546,7 +2577,7 @@ static void showSettingsWindow() {
 
     GtkWidget* win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     gtk_widget_set_name(win, "kuro-settings-win");
-    gtk_window_set_title(GTK_WINDOW(win), tr("KuroCat 设置", "KuroCat Settings", "Настройки KuroCat"));
+    gtk_window_set_title(GTK_WINDOW(win), tr("KuroMojo 设置", "KuroMojo Settings", "Настройки KuroMojo"));
     int defW = 524, defH = 516;
     GdkRectangle wa = { 0, 0, 1280, 800 };
     if (GdkDisplay* dpy = gdk_display_get_default()) {
@@ -2621,7 +2652,7 @@ static void showSettingsWindow() {
     // Minimal Typographic Header (no logo, no emoji)
     GtkWidget* headerRow = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     GtkWidget* headerLeft = gtk_box_new(GTK_ORIENTATION_VERTICAL, 2);
-    GtkWidget* titleLbl = gtk_label_new(tr("KuroCat 设置", "KuroCat Settings", "Настройки KuroCat"));
+    GtkWidget* titleLbl = gtk_label_new(tr("KuroMojo 设置", "KuroMojo Settings", "Настройки KuroMojo"));
     gtk_widget_set_halign(titleLbl, GTK_ALIGN_START);
     gtk_style_context_add_class(gtk_widget_get_style_context(titleLbl), "kuro-title");
     GtkWidget* subLbl = gtk_label_new("");
@@ -2670,49 +2701,23 @@ static void showSettingsWindow() {
         GtkWidget* g = makeTabGrid("appearance", tr("外观与声音", "Appearance & Sound", "Вид и звук"));
         int r = 0;
 
-        // 1. Cat Skin + Delete + Batch Manage
-        gtk_grid_attach(GTK_GRID(g), leftLabel(tr("猫咪皮肤", "Cat Skin", "Скин кота")), 0, r, 1, 1);
+        // 1. MOJO Doll (8 approved coral-fleece plush dolls; standalone KuroMojo, no skin import/delete)
+        gtk_grid_attach(GTK_GRID(g), leftLabel(tr("MOJO 玩偶", "MOJO Doll", "Игрушка MOJO")), 0, r, 1, 1);
         app.setCoatCombo = gtk_combo_box_text_new();
         gtk_widget_set_hexpand(app.setCoatCombo, TRUE);
         g_signal_connect(app.setCoatCombo, "changed", G_CALLBACK(+[](GtkComboBox* cb, gpointer) {
             if (g_app->settingsUpdating) return;
             int idx = gtk_combo_box_get_active(cb);
-            if (idx < 0) return;
-            if (idx < 4) {
-                auto coat = (CatCoatTheme)idx;
-                g_app->settings.overrideSkinIris = false;
-                g_app->settings.coatTheme = coat;
-                g_app->settings.customSkin.clear();
-                g_app->settings.eyeTheme = coat == CatCoatTheme::Siamese ? EyeColorTheme::SiameseBlue :
-                    (coat == CatCoatTheme::ClassicBlack ? EyeColorTheme::NeonChartreuse :
-                    (coat == CatCoatTheme::Shorthair ? EyeColorTheme::ReferenceHazel : EyeColorTheme::WarmAmber));
-            } else if (idx - 4 < mojo_atlas::kCharacterCount) {
-                g_app->settings.overrideSkinIris = false;
-                g_app->settings.customSkin = std::string("mojo:") + mojo_atlas::kCharacters[idx - 4].id;
-            } else if ((size_t)(idx - 4 - mojo_atlas::kCharacterCount) < g_app->skins.skins.size()) {
-                g_app->settings.overrideSkinIris = false;
-                g_app->settings.customSkin = g_app->skins.skins[idx - 4 - mojo_atlas::kCharacterCount].id;
-            }
+            if (idx < 0 || (size_t)idx >= SkinSpec::kApprovedMojoCount) return;
+            g_app->settings.overrideSkinIris = false;
+            g_app->settings.customSkin = std::string("mojo:") + SkinSpec::kApprovedMojoRoster[idx].id;
             g_app->settings.save();
             syncSkinSwapNow(*g_app);
             updateInputShape(*g_app);
             if (g_app->drawArea) gtk_widget_queue_draw(g_app->drawArea);
             refreshSettingsWindow(*g_app);
         }), nullptr);
-        gtk_grid_attach(GTK_GRID(g), app.setCoatCombo, 1, r, 1, 1);
-        GtkWidget* skinActions = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
-        app.setDeleteSkinBtn = gtk_button_new_with_label(tr("删除", "Delete", "Удалить"));
-        gtk_style_context_add_class(gtk_widget_get_style_context(app.setDeleteSkinBtn), "kuro-danger");
-        g_signal_connect(app.setDeleteSkinBtn, "clicked", G_CALLBACK(+[](GtkButton*, gpointer) {
-            if (!g_app->settings.customSkin.empty()) confirmDeleteSkin(g_app->settings.customSkin);
-        }), nullptr);
-        app.setBatchSkinsBtn = gtk_button_new_with_label(tr("批量管理…", "Manage…", "Скины…"));
-        g_signal_connect(app.setBatchSkinsBtn, "clicked", G_CALLBACK(+[](GtkButton*, gpointer) {
-            confirmBatchDeleteSkins();
-        }), nullptr);
-        gtk_box_pack_start(GTK_BOX(skinActions), app.setDeleteSkinBtn, FALSE, FALSE, 0);
-        gtk_box_pack_start(GTK_BOX(skinActions), app.setBatchSkinsBtn, FALSE, FALSE, 0);
-        gtk_grid_attach(GTK_GRID(g), skinActions, 2, r++, 1, 1);
+        gtk_grid_attach(GTK_GRID(g), app.setCoatCombo, 1, r++, 2, 1);
 
         // 2. Eye Color
         gtk_grid_attach(GTK_GRID(g), leftLabel(tr("瞳色", "Eye Color", "Глаза")), 0, r, 1, 1);
@@ -3231,12 +3236,7 @@ static void showSettingsWindow() {
                 }
             }
         }), nullptr);
-        gtk_grid_attach(GTK_GRID(g), app.setLangCombo, 1, r, 1, 1);
-        GtkWidget* plugSetBtn = gtk_button_new_with_label(tr("插件设置…", "Plugins…", "Плагины…"));
-        g_signal_connect(plugSetBtn, "clicked", G_CALLBACK(+[](GtkButton*, gpointer) {
-            showPluginSettingsWindow();
-        }), nullptr);
-        gtk_grid_attach(GTK_GRID(g), plugSetBtn, 2, r++, 1, 1);
+        gtk_grid_attach(GTK_GRID(g), app.setLangCombo, 1, r++, 2, 1);
 
         // Progressive Disclosure Card: Animation, Game & Bubble Details
         GtkWidget* detailCard = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
@@ -3458,39 +3458,21 @@ static void showSettingsWindow() {
         gtk_stack_add_titled(GTK_STACK(stack), tab2Wrap, "support", tr("赞赏作者", "Support Author", "Поддержать"));
     }
 
-    // Bottom Clean Action Bar (Website, Workshop, GitHub, Skins Dir + Import Skin…)
+    // Bottom Clean Action Bar (Website + GitHub — standalone KuroMojo)
     GtkWidget* sep = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
     gtk_box_pack_start(GTK_BOX(outer), sep, FALSE, FALSE, 2);
     GtkWidget* footerRow = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
     GtkWidget* websiteBtn = gtk_button_new_with_label(tr("官网", "Website", "Сайт"));
     g_signal_connect(websiteBtn, "clicked", G_CALLBACK(+[](GtkButton*, gpointer) {
-        openUrlInBrowser("https://kurocat.cc");
+        openUrlInBrowser("https://mcbonb.github.io/kuromojo/");
     }), nullptr);
     gtk_box_pack_start(GTK_BOX(footerRow), websiteBtn, FALSE, FALSE, 0);
 
-    GtkWidget* workshopBtn = gtk_button_new_with_label(tr("皮肤工坊", "Workshop", "Мастерская"));
-    g_signal_connect(workshopBtn, "clicked", G_CALLBACK(+[](GtkButton*, gpointer) {
-        openUrlInBrowser("https://workshop.kurocat.cc/");
-    }), nullptr);
-    gtk_box_pack_start(GTK_BOX(footerRow), workshopBtn, FALSE, FALSE, 0);
-
     GtkWidget* githubBtn = gtk_button_new_with_label("GitHub ⭐");
     g_signal_connect(githubBtn, "clicked", G_CALLBACK(+[](GtkButton*, gpointer) {
-        openUrlInBrowser("https://github.com/chanke17/KuroCat");
+        openUrlInBrowser("https://github.com/McBonB/kuromojo");
     }), nullptr);
     gtk_box_pack_start(GTK_BOX(footerRow), githubBtn, FALSE, FALSE, 0);
-
-    GtkWidget* skinsDirBtn = gtk_button_new_with_label(tr("皮肤目录", "Skins Dir", "Папка"));
-    g_signal_connect(skinsDirBtn, "clicked", G_CALLBACK(+[](GtkButton*, gpointer) {
-        SkinLibrary::ensureDir();
-        openUrlInBrowser(SkinLibrary::dir());
-    }), nullptr);
-    gtk_box_pack_start(GTK_BOX(footerRow), skinsDirBtn, FALSE, FALSE, 0);
-
-    GtkWidget* importBtn = gtk_button_new_with_label(tr("导入皮肤…", "Import Skin…", "Импорт скина…"));
-    gtk_style_context_add_class(gtk_widget_get_style_context(importBtn), "kuro-primary");
-    g_signal_connect(importBtn, "clicked", G_CALLBACK(+[](GtkButton*, gpointer) { chooseSkinFile(); }), nullptr);
-    gtk_box_pack_end(GTK_BOX(footerRow), importBtn, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(outer), footerRow, FALSE, FALSE, 0);
 
     refreshSettingsWindow(app);
@@ -4266,7 +4248,7 @@ static void showPopupMenu(LinuxApp& app, GdkEventButton* evt) {
         const std::string today = std::to_string(app.input.totalKeystrokesToday);
         const std::string kpm = std::to_string(app.input.currentKPM());
         const std::string pets = std::to_string(app.physics.totalPetSessions);
-        addDisabled(TS("🟢 监听中 · 今日 " + today + " 键 · KPM " + kpm + " · 摸猫 " + pets,
+        addDisabled(TS("🟢 监听中 · 今日 " + today + " 键 · KPM " + kpm + " · 摸头 " + pets,
                        "🟢 Active · Today " + today + " · KPM " + kpm + " · Pets " + pets,
                        "🟢 Активно · Сегодня " + today + " · KPM " + kpm + " · Погладили " + pets));
     }
@@ -4285,162 +4267,27 @@ static void showPopupMenu(LinuxApp& app, GdkEventButton* evt) {
         }
     }));
 
-    // 3. Cat Skin submenu (4 built-in + imported + Import / Open Skins Folder / Workshop)
+    // 3. Clean 1-level MOJO Doll submenu (strictly the 8 approved coral-fleece plush dolls; no cat skins, no plugins)
     {
-        GtkWidget* sub = gtk_menu_new();
-        bool customActive = app.skins.find(app.settings.customSkin) != nullptr;
-        auto addCoat = [&](const char* lbl, CatCoatTheme c) {
-            GtkWidget* it = gtk_check_menu_item_new_with_label(lbl);
-            gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(it), !customActive && app.settings.coatTheme == c);
-            g_signal_connect(it, "activate", G_CALLBACK(+[](GtkMenuItem*, gpointer p) {
-                auto coat = (CatCoatTheme)(intptr_t)p;
-                g_app->settings.overrideSkinIris = false;
-                g_app->settings.coatTheme = coat;
-                g_app->settings.customSkin.clear();
-                g_app->settings.eyeTheme = coat == CatCoatTheme::Siamese ? EyeColorTheme::SiameseBlue :
-                    (coat == CatCoatTheme::ClassicBlack ? EyeColorTheme::NeonChartreuse :
-                    (coat == CatCoatTheme::Shorthair ? EyeColorTheme::ReferenceHazel : EyeColorTheme::WarmAmber));
-                g_app->settings.save();
-                syncSkinSwapNow(*g_app);
-                updateInputShape(*g_app);
-                if (g_app->drawArea) gtk_widget_queue_draw(g_app->drawArea);
-                refreshSettingsWindow(*g_app);
-            }), (gpointer)(intptr_t)c);
-            gtk_menu_shell_append(GTK_MENU_SHELL(sub), it);
-        };
-        addCoat(tr("经典小黑猫 (原版)", "Classic Black Cat", "Классический чёрный кот"), CatCoatTheme::ClassicBlack);
-        addCoat(tr("挖煤暹罗猫", "Siamese Cat", "Сиамский кот"), CatCoatTheme::Siamese);
-        addCoat(tr("美短（银虎斑加白）", "Silver Tabby Shorthair", "Серебристый табби с белым"), CatCoatTheme::Shorthair);
-        addCoat(tr("橘白猫", "Orange & White Cat", "Рыже-белый кот"), CatCoatTheme::OrangeWhite);
-        // MOJO FAMILY — 12 built-in plush dolls (SkinSpec::builtInMojo, persisted as customSkin = "mojo:<id>").
-        {
-            if (isMojoSkinId(app.settings.customSkin)) {  // coats are mutually exclusive with the MOJO dolls
-                GList* kids = gtk_container_get_children(GTK_CONTAINER(sub));
-                for (GList* k = kids; k; k = k->next)
-                    if (GTK_IS_CHECK_MENU_ITEM(k->data)) gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(k->data), FALSE);
-                g_list_free(kids);
-            }
-            GtkWidget* mojoMenu = gtk_menu_new();
-            for (int i = 0; i < mojo_atlas::kCharacterCount; ++i) {
-                const mojo_atlas::CharacterInfo& info = mojo_atlas::kCharacters[i];
-                std::string id = std::string("mojo:") + info.id;
-                std::string lbl = mojoDisplayName(info);
-                GtkWidget* it = gtk_check_menu_item_new_with_label(lbl.c_str());
-                gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(it), app.settings.customSkin == id);
-                g_object_set_data_full(G_OBJECT(it), "skin-id", g_strdup(id.c_str()), g_free);
-                g_signal_connect(it, "activate", G_CALLBACK(+[](GtkMenuItem* item, gpointer) {
-                    selectCustomSkin(*g_app, (const char*)g_object_get_data(G_OBJECT(item), "skin-id"));
-                }), nullptr);
-                gtk_menu_shell_append(GTK_MENU_SHELL(mojoMenu), it);
-            }
-            GtkWidget* mojoParent = gtk_menu_item_new_with_label(tr("MOJO 玩偶家族 (12)", "MOJO Family (12)", "Семейство MOJO (12)"));
-            gtk_menu_item_set_submenu(GTK_MENU_ITEM(mojoParent), mojoMenu);
-            gtk_menu_shell_append(GTK_MENU_SHELL(sub), mojoParent);
-        }
-        if (!app.skins.skins.empty()) gtk_menu_shell_append(GTK_MENU_SHELL(sub), gtk_separator_menu_item_new());
-        for (const SkinSpec& s : app.skins.skins) {
-            GtkWidget* it = gtk_check_menu_item_new_with_label(s.name.c_str());
-            gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(it), app.settings.customSkin == s.id);
-            g_object_set_data_full(G_OBJECT(it), "skin-id", g_strdup(s.id.c_str()), g_free);
+        GtkWidget* mojoMenu = gtk_menu_new();
+        for (size_t i = 0; i < SkinSpec::kApprovedMojoCount; ++i) {
+            const auto& info = SkinSpec::kApprovedMojoRoster[i];
+            std::string id = std::string("mojo:") + info.id;
+            std::string lbl = mojoDisplayName(info);
+            GtkWidget* it = gtk_check_menu_item_new_with_label(lbl.c_str());
+            gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(it), app.settings.customSkin == id);
+            g_object_set_data_full(G_OBJECT(it), "skin-id", g_strdup(id.c_str()), g_free);
             g_signal_connect(it, "activate", G_CALLBACK(+[](GtkMenuItem* item, gpointer) {
                 selectCustomSkin(*g_app, (const char*)g_object_get_data(G_OBJECT(item), "skin-id"));
             }), nullptr);
-            gtk_menu_shell_append(GTK_MENU_SHELL(sub), it);
+            gtk_menu_shell_append(GTK_MENU_SHELL(mojoMenu), it);
         }
-        gtk_menu_shell_append(GTK_MENU_SHELL(sub), gtk_separator_menu_item_new());
-        GtkWidget* importItem = gtk_menu_item_new_with_label(tr("导入皮肤…", "Import Skin…", "Импорт скина…"));
-        g_signal_connect(importItem, "activate", G_CALLBACK(+[](GtkMenuItem*, gpointer) { chooseSkinFile(); }), nullptr);
-        gtk_menu_shell_append(GTK_MENU_SHELL(sub), importItem);
-
-        GtkWidget* openDirItem = gtk_menu_item_new_with_label(tr("打开皮肤目录", "Open Skins Folder", "Открыть папку скинов"));
-        g_signal_connect(openDirItem, "activate", G_CALLBACK(+[](GtkMenuItem*, gpointer) {
-            SkinLibrary::ensureDir();
-            openUrlInBrowser(SkinLibrary::dir());
-        }), nullptr);
-        gtk_menu_shell_append(GTK_MENU_SHELL(sub), openDirItem);
-
-        GtkWidget* workshopItem = gtk_menu_item_new_with_label(tr("打开皮肤工坊…", "Open Skin Workshop…", "Открыть мастерскую скинов…"));
-        g_signal_connect(workshopItem, "activate", G_CALLBACK(+[](GtkMenuItem*, gpointer) {
-            openUrlInBrowser("https://workshop.kurocat.cc/");
-        }), nullptr);
-        gtk_menu_shell_append(GTK_MENU_SHELL(sub), workshopItem);
-
-        GtkWidget* parent = gtk_menu_item_new_with_label(tr("猫咪皮肤 🐱", "Cat Skin 🐱", "Скин кота 🐱"));
-        gtk_menu_item_set_submenu(GTK_MENU_ITEM(parent), sub);
+        GtkWidget* parent = gtk_menu_item_new_with_label(tr("MOJO 玩偶 🥕", "MOJO Dolls 🥕", "Игрушки MOJO 🥕"));
+        gtk_menu_item_set_submenu(GTK_MENU_ITEM(parent), mojoMenu);
         gtk_menu_shell_append(GTK_MENU_SHELL(menu), parent);
     }
 
-    // 4. Plugins (.kuroplugin v1) submenu
-    {
-        GtkWidget* pSub = gtk_menu_new();
-        GtkWidget* cfgItem = gtk_menu_item_new_with_label(tr("⚙️ 插件设置与管理…", "⚙️ Plugin Settings…", "⚙️ Настройки плагинов…"));
-        g_signal_connect(cfgItem, "activate", G_CALLBACK(+[](GtkMenuItem*, gpointer) { showPluginSettingsWindow(); }), nullptr);
-        gtk_menu_shell_append(GTK_MENU_SHELL(pSub), cfgItem);
-        gtk_menu_shell_append(GTK_MENU_SHELL(pSub), gtk_separator_menu_item_new());
-        for (const auto& p : app.plugins.plugins) {
-            GtkWidget* it = gtk_check_menu_item_new_with_label(p.spec.manifest.localizedName(app.settings.language).c_str());
-            gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(it), p.enabled);
-            g_object_set_data_full(G_OBJECT(it), "plugin-id", g_strdup(p.spec.manifest.id.c_str()), g_free);
-            g_signal_connect(it, "toggled", G_CALLBACK(+[](GtkCheckMenuItem* item, gpointer) {
-                const char* pid = (const char*)g_object_get_data(G_OBJECT(item), "plugin-id");
-                if (pid && g_app) {
-                    g_app->plugins.setEnabled(pid, gtk_check_menu_item_get_active(item));
-                    syncPluginRuntimeAndSignals(*g_app);
-                    updateInputShape(*g_app);
-                    refreshPluginSettingsWindow();
-                    if (g_app->drawArea) gtk_widget_queue_draw(g_app->drawArea);
-                }
-            }), nullptr);
-            gtk_menu_shell_append(GTK_MENU_SHELL(pSub), it);
-        }
-        if (!app.plugins.plugins.empty()) {
-            gtk_menu_shell_append(GTK_MENU_SHELL(pSub), gtk_separator_menu_item_new());
-            GtkWidget* delSub = gtk_menu_new();
-            for (const auto& p : app.plugins.plugins) {
-                GtkWidget* di = gtk_menu_item_new_with_label(p.spec.manifest.localizedName(app.settings.language).c_str());
-                g_object_set_data_full(G_OBJECT(di), "plugin-id", g_strdup(p.spec.manifest.id.c_str()), g_free);
-                g_signal_connect(di, "activate", G_CALLBACK(+[](GtkMenuItem* item, gpointer) {
-                    const char* pid = (const char*)g_object_get_data(G_OBJECT(item), "plugin-id");
-                    if (pid && g_app) {
-                        g_app->plugins.remove(pid);
-                        syncPluginRuntimeAndSignals(*g_app);
-                        updateInputShape(*g_app);
-                        refreshPluginSettingsWindow();
-                        if (g_app->drawArea) gtk_widget_queue_draw(g_app->drawArea);
-                    }
-                }), nullptr);
-                gtk_menu_shell_append(GTK_MENU_SHELL(delSub), di);
-            }
-            GtkWidget* delParent = gtk_menu_item_new_with_label(tr("🗑 删除插件…", "🗑 Delete Plugin…", "🗑 Удалить плагин…"));
-            gtk_menu_item_set_submenu(GTK_MENU_ITEM(delParent), delSub);
-            gtk_menu_shell_append(GTK_MENU_SHELL(pSub), delParent);
-            gtk_menu_shell_append(GTK_MENU_SHELL(pSub), gtk_separator_menu_item_new());
-        }
-        GtkWidget* impItem = gtk_menu_item_new_with_label(tr("导入插件 (.kuroplugin)…", "Import Plugin (.kuroplugin)…", "Импорт плагина (.kuroplugin)…"));
-        g_signal_connect(impItem, "activate", G_CALLBACK(+[](GtkMenuItem*, gpointer) { choosePluginFile(); }), nullptr);
-        gtk_menu_shell_append(GTK_MENU_SHELL(pSub), impItem);
-
-        GtkWidget* dirItem = gtk_menu_item_new_with_label(tr("打开插件目录", "Open Plugins Folder", "Открыть папку плагинов"));
-        g_signal_connect(dirItem, "activate", G_CALLBACK(+[](GtkMenuItem*, gpointer) {
-            if (g_app) {
-                g_app->plugins.ensureDirectory();
-                openUrlInBrowser(g_app->plugins.directory());
-            }
-        }), nullptr);
-        gtk_menu_shell_append(GTK_MENU_SHELL(pSub), dirItem);
-
-        GtkWidget* mktItem = gtk_menu_item_new_with_label(tr("浏览插件市场…", "Browse Plugin Market…", "Открыть магазин плагинов…"));
-        g_signal_connect(mktItem, "activate", G_CALLBACK(+[](GtkMenuItem*, gpointer) {
-            openUrlInBrowser("https://workshop.kurocat.cc/#plugins");
-        }), nullptr);
-        gtk_menu_shell_append(GTK_MENU_SHELL(pSub), mktItem);
-
-        GtkWidget* pParent = gtk_menu_item_new_with_label(tr("插件 🧩", "Plugins 🧩", "Плагины 🧩"));
-        gtk_menu_item_set_submenu(GTK_MENU_ITEM(pParent), pSub);
-        gtk_menu_shell_append(GTK_MENU_SHELL(menu), pParent);
-    }
-
-    // 5. Full Click-Through
+    // 4. Full Click-Through
     {
         GtkWidget* ctItem = gtk_check_menu_item_new_with_label(
             tr("完全鼠标穿透（按住 Alt 拖动）", "Full Click-Through (Hold Alt)", "Сквозные клики (зажмите Alt)"));
@@ -4488,8 +4335,8 @@ static void showPopupMenu(LinuxApp& app, GdkEventButton* evt) {
 
     addSep();
 
-    // 8. Quit KuroCat
-    addAction(tr("退出 KuroCat", "Quit KuroCat", "Выйти из KuroCat"), G_CALLBACK(+[](GtkMenuItem*, gpointer) {
+    // 8. Quit KuroMojo
+    addAction(tr("退出 KuroMojo", "Quit KuroMojo", "Выйти из KuroMojo"), G_CALLBACK(+[](GtkMenuItem*, gpointer) {
         releaseSingleInstance();
         gtk_main_quit();
     }));
@@ -5636,7 +5483,7 @@ int main(int argc, char** argv) {
     G_GNUC_BEGIN_IGNORE_DEPRECATIONS
     if (GdkPixbuf* pb = createCatTrayPixbuf()) {
         app.trayIcon = gtk_status_icon_new_from_pixbuf(pb);
-        gtk_status_icon_set_tooltip_text(app.trayIcon, T("KuroCat 黑猫键盘桌宠 (右键设置)", "KuroCat Desktop Pet (right-click for settings)", "KuroCat — питомец-котик (ПКМ — настройки)"));
+        gtk_status_icon_set_tooltip_text(app.trayIcon, T("KuroMojo 桌面玩偶 (右键设置)", "KuroMojo Desktop Plush Pet (right-click for settings)", "KuroMojo — плюшевый питомец (ПКМ — настройки)"));
         g_signal_connect(app.trayIcon, "popup-menu", G_CALLBACK(+[](GtkStatusIcon*, guint, guint, gpointer) {
             showPopupMenu(*g_app, nullptr);
         }), nullptr);

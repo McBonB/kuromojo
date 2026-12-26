@@ -20,13 +20,13 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "CompanyName", "KuroCat Open Source Project\0"
-            VALUE "FileDescription", "KuroCat Desktop Keyboard Pet\0"
+            VALUE "CompanyName", "KuroMojo Fan Project (Based on KuroCat)\0"
+            VALUE "FileDescription", "KuroMojo Desktop Plush Keyboard Pet\0"
             VALUE "FileVersion", "1.10.0.0\0"
-            VALUE "InternalName", "KuroCat\0"
-            VALUE "LegalCopyright", "Copyright (c) 2026 chanke17 (MIT License)\0"
-            VALUE "OriginalFilename", "KuroCat.exe\0"
-            VALUE "ProductName", "KuroCat\0"
+            VALUE "InternalName", "KuroMojo\0"
+            VALUE "LegalCopyright", "Based on KuroCat Copyright (c) 2026 chanke17 (MIT License)\0"
+            VALUE "OriginalFilename", "KuroMojo-Windows-x64.exe\0"
+            VALUE "ProductName", "KuroMojo\0"
             VALUE "ProductVersion", "1.10.0.0\0"
         END
     END

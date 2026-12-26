@@ -1,33 +1,1445 @@
-// MARK: - MOJO FAMILY Plush Doll Renderer (renderStyle "mojo") — Linux / Cairo
+// MARK: - MOJO FAMILY 1:1 Live 2.5D Coral-Fleece Plush Renderer (renderStyle "mojo") — Linux / Cairo
 //
-// 1:1 port of Sources/MojoRenderer.swift. Independent 19-slot sprite rig (shared/MojoAtlas.hpp) sharing the exact
-// Xiao Douni V2 comic desk (keyboard / mouse / tablet) with `.douni` / `.beagle`, so `.kurokb` skins keep working.
-// Everything is drawn in V2Space (832x720) under the same desk transform. Listening to music is shown with a
-// cheering lightstick + floating notes instead of cat-ear headphones.
-//
-// The authentic STAYREAL 2D art already carries the face on `body` / `sleepBody` / `liftBody`, so this renderer
-// never overlays the eye / mouth / blush slots: only the top accessory (drawn behind the body, seated on the crown),
-// the symmetric short paws (lower half only, never covering the face), the napping bubble, the fast-typing anger
-// mark and the Mayday lightstick FX.
-//
-// Include order: this header may be included on its own (it pulls in CatRenderer.hpp first) or from the tail of
-// CatRenderer.hpp (which only forward-declares `drawMojoScene`). Both orders work; see the guard pair below.
+// Full parity port of macOS `Sources/MojoRenderer.swift` & Homepage `homepage/pet/mojo-live-renderer.js`:
+//   - All 8 approved STAYREAL MOJO FAMILY plush dolls rendered live at 60fps in 2.5D via Cairo:
+//       1. bubu-orange      (橙色卜卜)
+//       2. bubu-blue        (蓝色倔强卜)
+//       3. acoustic-guitar  (木吉他弟)
+//       4. bass-bro         (律动人心·贝斯弟)
+//       5. golden-shrimp    (窝心暖暖·金多虾)
+//       6. green-apple      (野蛮甜·青苹果)
+//       7. banana-bro       (四处流香·香蕉哥)
+//       8. watermelon-bro   (紧张西西·西瓜哥)
+//   - Procedural 48x48 coral-fleece wool nap tile locked to 3D head yaw/pitch
+//   - Native KuroCat 3D mechanical keyboard / mouse / tablet / back-view gamepad
+//   - Exact body-space welded attachments & shoulders (0px drift across yaw/pitch/sleep/scruff lift)
+//   - 12+ live expressions + approved straight Mayday concert lightstick from embedded MojoAtlas.hpp
 #pragma once
 
 #include "CatRenderer.hpp"
 
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
 #include <cstring>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 struct MojoBounds {
-    double x = 0, y = 0, w = 0, h = 0;  // opaque art bbox in sprite pixels (y-down)
+    double x = 0, y = 0, w = 0, h = 0;
 };
+
+namespace mojo_cairo {
+
+struct PtD { double x, y; };
+
+inline double clampD(double v, double lo, double hi) { return v < lo ? lo : (v > hi ? hi : v); }
+inline double smoothstepD(double e0, double e1, double x) {
+    double t = clampD((x - e0) / std::max(1e-6, e1 - e0), 0.0, 1.0);
+    return t * t * (3.0 - 2.0 * t);
+}
+
+inline void setHex(cairo_t* cr, uint32_t hex, double a = 1.0) {
+    cairo_set_source_rgba(cr, ((hex >> 16) & 0xFF) / 255.0, ((hex >> 8) & 0xFF) / 255.0, (hex & 0xFF) / 255.0, a);
+}
+inline void addStopHex(cairo_pattern_t* pat, double off, uint32_t hex, double a = 1.0) {
+    cairo_pattern_add_color_stop_rgba(pat, off, ((hex >> 16) & 0xFF) / 255.0, ((hex >> 8) & 0xFF) / 255.0, (hex & 0xFF) / 255.0, a);
+}
+
+struct LivePalette {
+    const char* id;
+    uint32_t top, mid, bottom;
+    uint32_t cheek;
+    uint32_t leaf[3];
+    uint32_t stem[3];
+    uint32_t armTop, armMid, armBottom;
+    uint32_t stick;
+};
+
+inline LivePalette paletteFor(const std::string& id) {
+    if (id == "bubu-blue") {
+        return { "bubu-blue", 0x5A8BFF, 0x3562DE, 0x1E3EA8, 0x628CF8,
+                 { 0x3A4F8A, 0x243462, 0x131D3D }, { 0x3A4F8A, 0x243462, 0x131D3D },
+                 0x5686FC, 0x325CD4, 0x1B3898, 0x38BDF8 };
+    }
+    if (id == "acoustic-guitar") {
+        return { "acoustic-guitar", 0xFFC846, 0xF5A41C, 0xC67208, 0xFF9444,
+                 { 0x7B4E31, 0x5A351F, 0x3B2011 }, { 0x7B4E31, 0x5A351F, 0x3B2011 },
+                 0xF8BA38, 0xE89618, 0xB86808, 0x1EB8FF };
+    }
+    if (id == "bass-bro") {
+        return { "bass-bro", 0xEC2B56, 0xC8143B, 0x8E0A26, 0xFF6488,
+                 { 0x2E2E36, 0x1C1C22, 0x0E0E12 }, { 0x2E2E36, 0x1C1C22, 0x0E0E12 },
+                 0xEA2852, 0xC21238, 0x8A0824, 0x1EB8FF };
+    }
+    if (id == "golden-shrimp") {
+        return { "golden-shrimp", 0xFFE66B, 0xFCC424, 0xDC8A08, 0xFF9444,
+                 { 0xFF6648, 0xF23C2C, 0xBD1D18 }, { 0xFF6648, 0xF23C2C, 0xBD1D18 },
+                 0xFFE25C, 0xF8BE22, 0xD28208, 0x1EB8FF };
+    }
+    if (id == "green-apple") {
+        return { "green-apple", 0x99F03A, 0x70D21E, 0x459A0A, 0xF5A623,
+                 { 0x26A856, 0x198240, 0x0E5728 }, { 0x8E6947, 0x725236, 0x4E3520 },
+                 0x94EB38, 0x6CCF1C, 0x42960A, 0x1EB8FF };
+    }
+    if (id == "banana-bro") {
+        return { "banana-bro", 0xFFF060, 0xFFDA22, 0xDDA206, 0xFF9F42,
+                 { 0x8A715A, 0x6E5641, 0x4F3C2C }, { 0x8A715A, 0x6E5641, 0x4F3C2C },
+                 0xFFE84C, 0xFAD01E, 0xD49A06, 0x1EB8FF };
+    }
+    if (id == "watermelon-bro") {
+        return { "watermelon-bro", 0xFF5A68, 0xEA3044, 0xB8182C, 0xFF8296,
+                 { 0xA4E8B6, 0x68CE8A, 0x3BA662 }, { 0x38A852, 0x238238, 0x145B24 },
+                 0x9EE4B2, 0x66CB86, 0x389E5E, 0x1EB8FF };
+    }
+    return { "bubu-orange", 0xFF9E3C, 0xF97416, 0xCC4B08, 0xFF6B4A,
+             { 0x95EC38, 0x56C21A, 0x2F850C }, { 0x95EC38, 0x56C21A, 0x2F850C },
+             0xFF9436, 0xF56F16, 0xBE4506, 0x1EB8FF };
+}
+
+inline PtD projectHead3D(double x, double y, double z, double yawRad, double pitchRad) {
+    double cy = std::cos(yawRad), sy = std::sin(yawRad);
+    double x1 = x * cy + z * sy;
+    double z1 = -x * sy + z * cy;
+    double cp = std::cos(pitchRad), sp = std::sin(pitchRad);
+    double y2 = y * cp - z1 * sp;
+    double z2 = y * sp + z1 * cp;
+    double k = 320.0 / std::max(180.0, 320.0 - z2);
+    return { x1 * k, y2 * k };
+}
+
+inline void quadTo(cairo_t* cr, double x0, double y0, double qx, double qy, double x1, double y1) {
+    cairo_curve_to(cr, x0 + (2.0 / 3.0) * (qx - x0), y0 + (2.0 / 3.0) * (qy - y0),
+                   x1 + (2.0 / 3.0) * (qx - x1), y1 + (2.0 / 3.0) * (qy - y1), x1, y1);
+}
+
+inline void roundedRect(cairo_t* cr, double x, double y, double w, double h, double r) {
+    double rr = std::min(r, std::min(w * 0.5, h * 0.5));
+    cairo_new_path(cr);
+    cairo_move_to(cr, x + rr, y);
+    cairo_line_to(cr, x + w - rr, y);
+    quadTo(cr, x + w - rr, y, x + w, y, x + w, y + rr);
+    cairo_line_to(cr, x + w, y + h - rr);
+    quadTo(cr, x + w, y + h - rr, x + w, y + h, x + w - rr, y + h);
+    cairo_line_to(cr, x + rr, y + h);
+    quadTo(cr, x + rr, y + h, x, y + h, x, y + h - rr);
+    cairo_line_to(cr, x, y + rr);
+    quadTo(cr, x, y + rr, x, y, x + rr, y);
+    cairo_close_path(cr);
+}
+
+inline void traceSmoothClosed(cairo_t* cr, const std::vector<PtD>& pts) {
+    size_t n = pts.size();
+    if (n < 3) return;
+    PtD prev = { (pts[n - 1].x + pts[0].x) * 0.5, (pts[n - 1].y + pts[0].y) * 0.5 };
+    cairo_new_path(cr);
+    cairo_move_to(cr, prev.x, prev.y);
+    for (size_t i = 0; i < n; ++i) {
+        const PtD& next = pts[(i + 1) % n];
+        PtD mid = { (pts[i].x + next.x) * 0.5, (pts[i].y + next.y) * 0.5 };
+        quadTo(cr, prev.x, prev.y, pts[i].x, pts[i].y, mid.x, mid.y);
+        prev = mid;
+    }
+    cairo_close_path(cr);
+}
+
+inline cairo_surface_t* fleeceTile() {
+    static cairo_surface_t* tile = nullptr;
+    if (tile) return tile;
+    constexpr int sz = 48;
+    tile = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, sz, sz);
+    cairo_t* c = cairo_create(tile);
+    cairo_set_antialias(c, CAIRO_ANTIALIAS_BEST);
+    uint32_t seed = 0x53544159u;
+    auto rnd = [&]() -> double {
+        seed = seed * 1664525u + 1013904223u;
+        return (double)((seed >> 8) & 0xFFFFFFu) / 16777216.0;
+    };
+    for (int i = 0; i < 420; ++i) {
+        double x = rnd() * sz, y = rnd() * sz, r = 0.45 + rnd() * 0.85;
+        bool bright = rnd() > 0.46;
+        double v = bright ? 1.0 : 0.08;
+        double a = bright ? (0.06 + rnd() * 0.06) : (0.05 + rnd() * 0.05);
+        cairo_set_source_rgba(c, v, v, v, a);
+        for (int ox = -sz; ox <= sz; ox += sz) {
+            for (int oy = -sz; oy <= sz; oy += sz) {
+                double px = x + ox, py = y + oy;
+                if (px + r >= -1 && px - r <= sz + 1 && py + r >= -1 && py - r <= sz + 1) {
+                    cairo_arc(c, px, py, r, 0, 6.28318530717958);
+                    cairo_fill(c);
+                }
+            }
+        }
+    }
+    cairo_set_line_cap(c, CAIRO_LINE_CAP_ROUND);
+    for (int i = 0; i < 110; ++i) {
+        double x0 = rnd() * sz, y0 = rnd() * sz, ang = rnd() * 6.28318530717958, len = 2.4 + rnd() * 3.8;
+        double dx = std::cos(ang) * len, dy = std::sin(ang) * len;
+        bool bright = rnd() > 0.48;
+        cairo_set_source_rgba(c, bright ? 1.0 : 0.1, bright ? 1.0 : 0.1, bright ? 1.0 : 0.1, bright ? 0.10 : 0.08);
+        cairo_set_line_width(c, 0.9 + rnd() * 0.5);
+        for (int ox = -sz; ox <= sz; ox += sz) {
+            for (int oy = -sz; oy <= sz; oy += sz) {
+                double sx = x0 + ox, sy = y0 + oy;
+                if (std::max(sx, sx + dx) >= -3 && std::min(sx, sx + dx) <= sz + 3 &&
+                    std::max(sy, sy + dy) >= -3 && std::min(sy, sy + dy) <= sz + 3) {
+                    cairo_move_to(c, sx, sy);
+                    cairo_line_to(c, sx + dx, sy + dy);
+                    cairo_stroke(c);
+                }
+            }
+        }
+    }
+    cairo_destroy(c);
+    return tile;
+}
+
+inline void paintFleeceGrain(cairo_t* cr, double cx, double cy, double sx, double sy) {
+    cairo_surface_t* tile = fleeceTile();
+    if (!tile) return;
+    cairo_save(cr);
+    cairo_translate(cr, cx, cy);
+    cairo_scale(cr, std::max(0.55, sx), std::max(0.55, sy));
+    cairo_pattern_t* pat = cairo_pattern_create_for_surface(tile);
+    cairo_pattern_set_extend(pat, CAIRO_EXTEND_REPEAT);
+    cairo_set_source(cr, pat);
+    cairo_paint(cr);
+    cairo_pattern_destroy(pat);
+    cairo_restore(cr);
+}
+
+// MARK: - 8 Approved Character Silhouettes (1:1 with macOS MojoRenderer.swift)
+
+inline void traceBallPath(cairo_t* cr, double topY, double botY, double w, double lieS) {
+    double h = botY - topY, cy = topY + h * (0.50 + lieS * 0.04);
+    double hUp = cy - topY, hLo = botY - cy, wUp = w * (0.99 - lieS * 0.03), wLo = w;
+    constexpr int n = 64;
+    std::vector<PtD> pts; pts.reserve(n);
+    for (int i = 0; i < n; ++i) {
+        double th = (double)i / n * 6.28318530717958, s = std::sin(th), c = std::cos(th);
+        double rx = c >= 0 ? wUp : wLo, ry = c >= 0 ? hUp : hLo;
+        double fuzz = 0.50 + 0.30 * std::sin(i * 2.7 + 0.4) + 0.20 * std::cos(i * 5.3);
+        double bump = (i % 2 == 0) ? (0.16 + fuzz * 0.14) : -(0.05 + fuzz * 0.04);
+        pts.push_back({ s * (rx + bump), cy - c * (ry + bump) });
+    }
+    traceSmoothClosed(cr, pts);
+}
+
+inline void traceRealApplePath(cairo_t* cr, double topY, double botY, double w, double lieS) {
+    double h = botY - topY, dimpleY = topY + h * (0.034 - lieS * 0.012), cheekY = topY + h * (0.48 + lieS * 0.04);
+    cairo_new_path(cr);
+    cairo_move_to(cr, 0, dimpleY);
+    cairo_curve_to(cr, w * 0.15, dimpleY, w * 0.28, topY, w * 0.44, topY);
+    cairo_curve_to(cr, w * 0.78, topY, w * 1.02, topY + h * 0.22, w * 1.01, cheekY);
+    cairo_curve_to(cr, w * 1.00, topY + h * 0.78, w * 0.56, botY + 1, 0, botY);
+    cairo_curve_to(cr, -w * 0.56, botY + 1, -w * 1.00, topY + h * 0.78, -w * 1.01, cheekY);
+    cairo_curve_to(cr, -w * 1.02, topY + h * 0.22, -w * 0.78, topY, -w * 0.44, topY);
+    cairo_curve_to(cr, -w * 0.28, topY, -w * 0.15, dimpleY, 0, dimpleY);
+    cairo_close_path(cr);
+}
+
+inline void traceWatermelonPath(cairo_t* cr, double topY, double botY, double w, double lieS) {
+    double h = botY - topY, topMidY = topY + h * (0.04 + lieS * 0.05), cornerY = topMidY + h * 0.14, drop = botY - cornerY;
+    cairo_new_path(cr);
+    cairo_move_to(cr, -w * 0.90, topMidY + 1.5);
+    quadTo(cr, -w * 0.90, topMidY + 1.5, 0, topMidY - 2.5, w * 0.90, topMidY + 1.5);
+    cairo_curve_to(cr, w * 0.99, topMidY + 2, w * 1.01, cornerY - 4, w, cornerY);
+    cairo_curve_to(cr, w * 0.99, cornerY + drop * 0.56, w * 0.55, botY, 0, botY);
+    cairo_curve_to(cr, -w * 0.55, botY, -w * 0.99, cornerY + drop * 0.56, -w, cornerY);
+    cairo_curve_to(cr, -w * 1.01, cornerY - 4, -w * 0.99, topMidY + 2, -w * 0.90, topMidY + 1.5);
+    cairo_close_path(cr);
+}
+
+inline void traceBananaPath(cairo_t* cr, double topY, double botY, double w, double lieS) {
+    double h = botY - topY;
+    double tax = -w * 0.96, tay = topY + h * (0.54 + lieS * 0.07);
+    double tusx = -w * 0.78, tusy = topY + h * (0.535 + lieS * 0.07);
+    double nlx = w * 0.36, nly = topY + h * (0.08 + lieS * 0.08);
+    double nrx = w * 0.72, nry = topY + h * (0.08 + lieS * 0.08);
+    double slimBot = botY - h * 0.065;
+    double lbx = -w * 0.74, lby = topY + h * (0.76 + lieS * 0.04);
+    cairo_new_path(cr);
+    cairo_move_to(cr, tax, tay);
+    cairo_curve_to(cr, -w * 0.92, topY + h * (0.485 + lieS * 0.072), -w * 0.85, topY + h * (0.505 + lieS * 0.071), tusx, tusy);
+    cairo_curve_to(cr, -w * 0.56, topY + h * (0.625 + lieS * 0.062), -w * 0.04, topY + h * (0.60 + lieS * 0.06), w * 0.14, topY + h * (0.48 + lieS * 0.06));
+    cairo_curve_to(cr, w * 0.28, topY + h * (0.37 + lieS * 0.06), w * 0.36, topY + h * (0.22 + lieS * 0.07), nlx, nly);
+    quadTo(cr, nlx, nly, w * 0.54, topY + h * (0.05 + lieS * 0.08), nrx, nry);
+    cairo_curve_to(cr, w * 0.84, topY + h * (0.24 + lieS * 0.06), w * 0.84, topY + h * (0.37 + lieS * 0.05), w * 0.74, topY + h * (0.50 + lieS * 0.04));
+    cairo_curve_to(cr, w * 0.62, topY + h * 0.79, w * 0.34, slimBot + 1, -w * 0.04, slimBot);
+    cairo_curve_to(cr, -w * 0.36, slimBot - 0.5, -w * 0.58, topY + h * (0.87 + lieS * 0.02), lbx, lby);
+    cairo_curve_to(cr, -w * 0.87, topY + h * (0.68 + lieS * 0.05), -w * 1.00, topY + h * (0.60 + lieS * 0.065), tax, tay);
+    cairo_close_path(cr);
+}
+
+inline void traceAcousticGuitarPath(cairo_t* cr, double topY, double botY, double w, double lieS) {
+    double h = botY - topY, upperY = topY + h * (0.20 + lieS * 0.04), waistY = topY + h * 0.43, lowerY = topY + h * 0.74;
+    cairo_new_path(cr);
+    cairo_move_to(cr, 0, topY);
+    cairo_curve_to(cr, w * 0.56, topY, w * 0.84, topY + h * 0.07, w * 0.82, upperY);
+    cairo_curve_to(cr, w * 0.80, topY + h * 0.33, w * 0.64, topY + h * 0.38, w * 0.66, waistY);
+    cairo_curve_to(cr, w * 0.70, topY + h * 0.50, w * 1.02, topY + h * 0.56, w * 1.02, lowerY);
+    cairo_curve_to(cr, w * 1.01, botY - h * 0.04, w * 0.52, botY + 1, 0, botY);
+    cairo_curve_to(cr, -w * 0.52, botY + 1, -w * 1.01, botY - h * 0.04, -w * 1.02, lowerY);
+    cairo_curve_to(cr, -w * 1.02, topY + h * 0.56, -w * 0.70, topY + h * 0.50, -w * 0.66, waistY);
+    cairo_curve_to(cr, -w * 0.64, topY + h * 0.38, -w * 0.80, topY + h * 0.33, -w * 0.82, upperY);
+    cairo_curve_to(cr, -w * 0.84, topY + h * 0.07, -w * 0.56, topY, 0, topY);
+    cairo_close_path(cr);
+}
+
+inline void traceBassBodyPath(cairo_t* cr, double topY, double botY, double w, double lieS) {
+    double h = botY - topY;
+    cairo_new_path(cr);
+    cairo_move_to(cr, -w * 0.42, topY + h * (0.04 + lieS * 0.04));
+    cairo_curve_to(cr, -w * 0.24, topY + h * (0.04 + lieS * 0.04), -w * 0.20, topY + h * 0.22, -w * 0.14, topY + h * 0.24);
+    cairo_curve_to(cr, -w * 0.02, topY + h * 0.26, w * 0.16, topY + h * 0.26, w * 0.32, topY + h * 0.24);
+    cairo_curve_to(cr, w * 0.48, topY + h * 0.22, w * 0.58, topY + h * 0.12, w * 0.76, topY + h * (0.14 + lieS * 0.03));
+    cairo_curve_to(cr, w * 0.94, topY + h * 0.16, w * 0.96, topY + h * 0.32, w * 0.80, topY + h * 0.42);
+    cairo_curve_to(cr, w * 0.70, topY + h * 0.48, w * 0.70, topY + h * 0.54, w * 0.80, topY + h * 0.62);
+    cairo_curve_to(cr, w * 0.96, topY + h * 0.74, w * 0.86, botY - h * 0.02, w * 0.34, botY);
+    cairo_curve_to(cr, 0, botY + 1, -w * 0.68, botY + 2, -w * 0.94, topY + h * 0.84);
+    cairo_curve_to(cr, -w * 1.12, topY + h * 0.70, -w * 1.00, topY + h * 0.52, -w * 0.78, topY + h * 0.42);
+    cairo_curve_to(cr, -w * 0.68, topY + h * 0.34, -w * 0.80, topY + h * 0.22, -w * 0.74, topY + h * (0.12 + lieS * 0.04));
+    cairo_curve_to(cr, -w * 0.68, topY + h * (0.03 + lieS * 0.04), -w * 0.56, topY + h * (0.03 + lieS * 0.04), -w * 0.42, topY + h * (0.04 + lieS * 0.04));
+    cairo_close_path(cr);
+}
+
+inline void traceGoldenShrimpPath(cairo_t* cr, double topY, double botY, double w, double lieS) {
+    double h = botY - topY, eqY = topY + h * (0.52 + lieS * 0.03), drop = botY - eqY;
+    cairo_new_path(cr);
+    cairo_move_to(cr, -w * 0.42, topY);
+    cairo_curve_to(cr, -w * 0.06, topY + h * 0.01, w * 0.09, topY + h * 0.14, w * 0.05, topY + h * 0.30);
+    cairo_curve_to(cr, w * 0.03, topY + h * 0.42, -w * 0.01, topY + h * 0.49, 0, topY + h * 0.56);
+    cairo_curve_to(cr, w * 0.04, topY + h * 0.67, w * 0.25, topY + h * 0.66, w * 0.32, topY + h * 0.54);
+    cairo_curve_to(cr, w * 0.38, topY + h * 0.46, w * 0.38, topY + h * 0.37, w * 0.36, topY + h * 0.30);
+    cairo_curve_to(cr, w * 0.45, topY + h * 0.26, w * 0.55, topY + h * 0.24, w * 0.64, topY + h * 0.24);
+    cairo_curve_to(cr, w * 0.77, topY + h * 0.30, w * 0.88, eqY - drop * 0.32, w * 0.88, eqY);
+    cairo_curve_to(cr, w * 0.88, eqY + drop * 0.58, w * 0.46, botY, -w * 0.04, botY);
+    cairo_curve_to(cr, -w * 0.56, botY, -w * 0.97, eqY + drop * 0.56, -w * 0.97, topY + h * (0.49 + lieS * 0.03));
+    cairo_curve_to(cr, -w * 0.97, topY + h * 0.20, -w * 0.76, topY - h * 0.01, -w * 0.42, topY);
+    cairo_close_path(cr);
+}
+
+inline void traceBodyById(cairo_t* cr, const std::string& id, double topY, double botY, double w, double lieS) {
+    if (id == "green-apple") traceRealApplePath(cr, topY, botY, w, lieS);
+    else if (id == "watermelon-bro") traceWatermelonPath(cr, topY, botY, w, lieS);
+    else if (id == "banana-bro") traceBananaPath(cr, topY, botY, w, lieS);
+    else if (id == "acoustic-guitar") traceAcousticGuitarPath(cr, topY, botY, w, lieS);
+    else if (id == "bass-bro") traceBassBodyPath(cr, topY, botY, w, lieS);
+    else if (id == "golden-shrimp") traceGoldenShrimpPath(cr, topY, botY, w, lieS);
+    else traceBallPath(cr, topY, botY, w, lieS);
+}
+
+inline void traceLeaf3Wave(cairo_t* cr, double len, double hw, int variant) {
+    double l1 = (variant == 0 ? 0.50 : (variant == 2 ? 0.64 : 0.58)) * hw;
+    double l2 = (variant == 0 ? 0.92 : (variant == 2 ? 1.08 : 1.00)) * hw;
+    double l3 = (variant == 0 ? 0.80 : (variant == 2 ? 0.98 : 0.88)) * hw;
+    double r1 = (variant == 0 ? 0.58 : (variant == 2 ? 0.52 : 0.56)) * hw;
+    double r2 = (variant == 0 ? 1.04 : (variant == 2 ? 0.94 : 0.98)) * hw;
+    double r3 = (variant == 0 ? 0.92 : (variant == 2 ? 0.84 : 0.88)) * hw;
+    double crown = (variant == 0 ? 0.58 : (variant == 2 ? 0.72 : 0.64)) * hw;
+    double tipTilt = (variant == 0 ? -0.10 : (variant == 2 ? 0.14 : 0.05)) * hw;
+    double stemHalf = std::max(3.0, hw * 0.25);
+    cairo_new_path(cr);
+    cairo_move_to(cr, -stemHalf, 2.0);
+    cairo_curve_to(cr, -l1 * 0.78, -len * 0.14, -l2 * 0.94, -len * 0.28, -l2 * 0.92, -len * 0.44);
+    cairo_curve_to(cr, -l2 * 1.12, -len * 0.58, -l3 * 1.10, -len * 0.76, -l3 * 0.86, -len * 0.88);
+    cairo_curve_to(cr, -crown * 0.92, -len * 1.02, -crown * 0.34 + tipTilt, -len * 1.03, tipTilt, -len);
+    cairo_curve_to(cr, crown * 0.38 + tipTilt, -len * 1.03, crown * 0.95, -len * 1.01, r3 * 0.88, -len * 0.87);
+    cairo_curve_to(cr, r3 * 1.12, -len * 0.75, r2 * 1.10, -len * 0.57, r2 * 0.92, -len * 0.43);
+    cairo_curve_to(cr, r2 * 0.94, -len * 0.27, r1 * 0.82, -len * 0.13, stemHalf, 2.0);
+    cairo_close_path(cr);
+}
+
+inline void traceOvalLeaf(cairo_t* cr, double len, double hw) {
+    double stemHalf = std::max(3.2, hw * 0.22);
+    cairo_new_path(cr);
+    cairo_move_to(cr, -stemHalf, 2.0);
+    cairo_curve_to(cr, -hw * 0.86, -len * 0.14, -hw * 1.08, -len * 0.48, -hw * 0.78, -len * 0.78);
+    cairo_curve_to(cr, -hw * 0.50, -len * 0.98, -hw * 0.20, -len * 1.02, 0, -len);
+    cairo_curve_to(cr, hw * 0.20, -len * 1.02, hw * 0.50, -len * 0.98, hw * 0.78, -len * 0.78);
+    cairo_curve_to(cr, hw * 1.08, -len * 0.48, hw * 0.86, -len * 0.14, stemHalf, 2.0);
+    cairo_close_path(cr);
+}
+
+// MARK: - Velvet Cushion Shading & Wool Nap Grain
+
+template <typename TraceFn>
+inline void fillVelvet(cairo_t* cr, TraceFn traceFn, double bx, double by, double bw, double bh,
+                       uint32_t cTop, uint32_t cMid, uint32_t cBot, uint32_t cEdge,
+                       double surfX, double surfY, double surfSX, double surfSY, bool withShadow = false) {
+    if (withShadow) {
+        cairo_save(cr);
+        cairo_translate(cr, 0.0, 2.8);
+        traceFn();
+        cairo_set_source_rgba(cr, 0, 0, 0, 0.16);
+        cairo_fill(cr);
+        cairo_restore(cr);
+    }
+    double cx = bx + bw * 0.5, cy = by + bh * 0.5, rad = std::max(bw, bh) * 0.74;
+    cairo_save(cr);
+    traceFn();
+    cairo_clip(cr);
+    setHex(cr, cBot);
+    cairo_paint(cr);
+    double lx = cx - bw * 0.14 + surfX * 0.35, ly = cy - bh * 0.18 + surfY * 0.25;
+    cairo_pattern_t* rg = cairo_pattern_create_radial(lx, ly, 0.0, cx, cy, rad);
+    addStopHex(rg, 0.0, cTop);
+    addStopHex(rg, 0.56, cMid);
+    addStopHex(rg, 1.0, cBot);
+    cairo_set_source(cr, rg);
+    cairo_paint(cr);
+    cairo_pattern_destroy(rg);
+
+    double px = cx - bw * 0.10 + surfX * 0.22, py = cy - bh * 0.18 + surfY * 0.16;
+    cairo_pattern_t* pf = cairo_pattern_create_radial(px, py, 0.0, px, py, bw * 0.44);
+    cairo_pattern_add_color_stop_rgba(pf, 0.0, 1, 1, 1, 0.17);
+    cairo_pattern_add_color_stop_rgba(pf, 0.55, 1, 1, 1, 0.05);
+    cairo_pattern_add_color_stop_rgba(pf, 1.0, 1, 1, 1, 0.0);
+    cairo_set_source(cr, pf);
+    cairo_paint(cr);
+    cairo_pattern_destroy(pf);
+
+    paintFleeceGrain(cr, cx + surfX, cy + surfY, surfSX, surfSY);
+    cairo_restore(cr);
+
+    cairo_save(cr);
+    traceFn();
+    setHex(cr, cEdge, 0.38);
+    cairo_set_line_width(cr, 1.4);
+    cairo_set_line_join(cr, CAIRO_LINE_JOIN_ROUND);
+    cairo_stroke(cr);
+    cairo_restore(cr);
+}
+
+template <typename TraceFn>
+inline void drawPlushStem(cairo_t* cr, TraceFn traceFn, double bx, double by, double bw, double bh, const uint32_t cols[3]) {
+    cairo_save(cr);
+    traceFn();
+    cairo_clip(cr);
+    cairo_pattern_t* lg = cairo_pattern_create_linear(bx, by, bx + bw, by + bh);
+    addStopHex(lg, 0.0, cols[0]);
+    addStopHex(lg, 0.55, cols[1]);
+    addStopHex(lg, 1.0, cols[2]);
+    cairo_set_source(cr, lg);
+    cairo_paint(cr);
+    cairo_pattern_destroy(lg);
+    paintFleeceGrain(cr, bx + bw * 0.5, by + bh * 0.5, 0.85, 0.85);
+    cairo_restore(cr);
+    cairo_save(cr);
+    traceFn();
+    setHex(cr, cols[2], 0.45);
+    cairo_set_line_width(cr, 1.15);
+    cairo_stroke(cr);
+    cairo_restore(cr);
+}
+
+template <typename TraceFn>
+inline void drawThickLeaf(cairo_t* cr, TraceFn traceFn, double len, double hw,
+                          const uint32_t cols[3], bool drawCrease, bool dropShadow, int variant) {
+    if (dropShadow) {
+        cairo_save(cr);
+        cairo_translate(cr, -1.5, 2.0);
+        traceFn();
+        setHex(cr, cols[2], 0.36);
+        cairo_fill(cr);
+        cairo_restore(cr);
+    }
+    cairo_save(cr);
+    traceFn();
+    cairo_clip(cr);
+    setHex(cr, cols[2]);
+    cairo_paint(cr);
+    cairo_save(cr);
+    cairo_translate(cr, -1.6, -1.8);
+    cairo_scale(cr, 0.86, 0.90);
+    traceFn();
+    setHex(cr, cols[1]);
+    cairo_fill(cr);
+    cairo_restore(cr);
+
+    cairo_pattern_t* dg = cairo_pattern_create_radial(-hw * 0.22, -len * 0.60, 0.0, -hw * 0.22, -len * 0.60, std::max(hw, len * 0.48));
+    addStopHex(dg, 0.0, cols[0], 1.0);
+    addStopHex(dg, 0.58, cols[1], 0.92);
+    addStopHex(dg, 1.0, cols[2], 0.0);
+    cairo_set_source(cr, dg);
+    cairo_paint(cr);
+    cairo_pattern_destroy(dg);
+
+    if (drawCrease) {
+        double bendOff = (variant == 0 ? -0.06 : (variant == 2 ? 0.08 : 0.05)) * hw;
+        cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
+        cairo_new_path(cr);
+        cairo_move_to(cr, hw * 0.04, -len * 0.08);
+        quadTo(cr, hw * 0.04, -len * 0.08, hw * 0.14 + bendOff, -len * 0.44, hw * 0.08 + bendOff, -len * 0.76);
+        setHex(cr, cols[2], 0.62); cairo_set_line_width(cr, 2.6); cairo_stroke_preserve(cr);
+        setHex(cr, cols[2], 0.82); cairo_set_line_width(cr, 1.25); cairo_stroke(cr);
+    }
+    traceFn();
+    setHex(cr, cols[2], 0.36); cairo_set_line_width(cr, 2.4); cairo_stroke(cr);
+    paintFleeceGrain(cr, 0, -len * 0.5, 0.85, 0.85);
+    cairo_restore(cr);
+
+    cairo_save(cr);
+    traceFn();
+    setHex(cr, cols[2], 0.42); cairo_set_line_width(cr, 1.35); cairo_stroke(cr);
+    cairo_restore(cr);
+}
+
+// MARK: - Character Details, Body Attachments, Bubu Leaves
+
+struct BodyMetrics { double baseW, baseH, topDrop; };
+
+inline BodyMetrics bodyMetricsFor(const std::string& id) {
+    if (id == "green-apple")     return { 55.5,  92.0, 46.0 };
+    if (id == "watermelon-bro")  return { 67.5,  90.0, 43.0 };
+    if (id == "banana-bro")      return { 69.5, 120.0, 60.0 };
+    if (id == "acoustic-guitar") return { 49.0,  98.0, 48.0 };
+    if (id == "bass-bro")        return { 50.0,  96.0, 47.0 };
+    if (id == "golden-shrimp")   return { 58.5,  95.0, 47.0 };
+    return { 51.0, 95.0, 48.0 };
+}
+
+inline void drawWatermelonInterior(cairo_t* cr, double topY, double botY, double w, double lieS,
+                                   const LivePalette& pal, double sx, double sy, double sSX, double sSY) {
+    double h = botY - topY;
+    auto trOuter = [&]() { traceWatermelonPath(cr, topY, botY, w, lieS); };
+    cairo_save(cr);
+    trOuter(); cairo_clip(cr);
+    fillVelvet(cr, trOuter, -w, topY, w * 2, h, 0x38A852, 0x238238, 0x145B24, 0x238238, sx, sy, sSX, sSY);
+    auto trMint = [&]() { traceWatermelonPath(cr, topY - 2, botY - 2.8, w - 2.6, lieS); };
+    fillVelvet(cr, trMint, -w, topY, w * 2, h, pal.leaf[0], pal.leaf[1], pal.leaf[2], pal.leaf[1], sx, sy, sSX, sSY);
+    double fIn = std::max(11.0, w * 0.195);
+    auto trFlesh = [&]() { traceWatermelonPath(cr, topY - 4, botY - fIn, w - fIn * 0.94, lieS); };
+    fillVelvet(cr, trFlesh, -w, topY, w * 2, h, pal.top, pal.mid, pal.bottom, pal.mid, sx, sy, sSX, sSY);
+    trFlesh(); cairo_clip(cr);
+    const double drops[2][4] = { { -w * 0.60, topY + h * 0.30, -0.06, 0.96 }, { w * 0.60, topY + h * 0.21, 0.04, 1.06 } };
+    for (int i = 0; i < 2; ++i) {
+        cairo_save(cr);
+        cairo_translate(cr, drops[i][0] + sx * 0.60, drops[i][1] + sy * 0.50);
+        cairo_rotate(cr, drops[i][2]); cairo_scale(cr, drops[i][3], drops[i][3]);
+        cairo_new_path(cr);
+        cairo_move_to(cr, 0, -8.5);
+        cairo_curve_to(cr, 2.2, -4, 4.8, 0.5, 4.4, 4.5);
+        cairo_curve_to(cr, 4, 7.4, 2.2, 8.2, 0, 8.2);
+        cairo_curve_to(cr, -2.2, 8.2, -4, 7.4, -4.4, 4.5);
+        cairo_curve_to(cr, -4.8, 0.5, -2.2, -4, 0, -8.5);
+        cairo_close_path(cr);
+        setHex(cr, 0xF8FAFC); cairo_fill_preserve(cr);
+        setHex(cr, 0xD2DAE4, 0.85); cairo_set_line_width(cr, 1.1); cairo_stroke(cr);
+        cairo_restore(cr);
+    }
+    cairo_restore(cr);
+    trOuter(); setHex(cr, pal.leaf[1], 0.42); cairo_set_line_width(cr, 1.4); cairo_stroke(cr);
+}
+
+inline void drawAcousticGuitarInterior(cairo_t* cr, double topY, double botY, double w, double lieS,
+                                       const LivePalette& pal, double sx, double sy, double sSX, double sSY) {
+    double h = botY - topY;
+    auto trOuter = [&]() { traceAcousticGuitarPath(cr, topY, botY, w, lieS); };
+    cairo_save(cr);
+    trOuter(); cairo_clip(cr);
+    fillVelvet(cr, trOuter, -w * 1.05, topY, w * 2.1, h, pal.leaf[0], pal.leaf[1], pal.leaf[2], pal.leaf[2], sx, sy, sSX, sSY);
+    auto trTop = [&]() { traceAcousticGuitarPath(cr, topY + 3.8, botY - 4.2, w - 4.2, lieS); };
+    fillVelvet(cr, trTop, -w * 1.05, topY, w * 2.1, h, pal.top, pal.mid, pal.bottom, pal.mid, sx, sy, sSX, sSY);
+    trTop(); cairo_clip(cr);
+    double shX = sx * 0.45, shY = topY + h * 0.25 + sy * 0.35;
+    auto rotOval = [&](double cx, double cy, double rx, double ry, double rad) {
+        cairo_save(cr);
+        cairo_translate(cr, cx, cy); cairo_rotate(cr, rad); cairo_scale(cr, rx, ry);
+        cairo_arc(cr, 0, 0, 1.0, 0, 6.28318530717958);
+        setHex(cr, 0x422210, 0.92); cairo_fill(cr);
+        cairo_restore(cr);
+    };
+    rotOval(shX + 20.5, shY + 3, 5.2, 10.5, -0.22);
+    rotOval(shX + 14.5, shY + 14, 3.8, 5.2, 0.35);
+    rotOval(shX + 22.0, shY + 18, 2.8, 6.0, -0.10);
+    cairo_arc(cr, shX, shY, 15.2, 0, 6.28318530717958);
+    setHex(cr, 0x56311A); cairo_fill_preserve(cr);
+    setHex(cr, 0x331A0C); cairo_set_line_width(cr, 2.2); cairo_stroke(cr);
+    cairo_arc(cr, shX, shY, 13.0, 0, 6.28318530717958);
+    setHex(cr, 0xE8C490, 0.65); cairo_set_line_width(cr, 1.0); cairo_stroke(cr);
+    setHex(cr, 0x6A3F24); cairo_rectangle(cr, shX - 9.2, topY - 4, 18.4, (shY - topY) + 5); cairo_fill(cr);
+    setHex(cr, 0xFFFFFF, 0.90); cairo_set_line_width(cr, 1.25);
+    for (int s = 0; s < 4; ++s) {
+        double u = (s - 1.5) / 1.5;
+        cairo_move_to(cr, shX + u * 6.2, topY - 4);
+        cairo_line_to(cr, shX + u * 5.8, shY + 14.5);
+        cairo_stroke(cr);
+    }
+    double brY = botY - h * 0.165 + sy * 0.36;
+    cairo_new_path(cr);
+    cairo_move_to(cr, shX - 21.5, brY - 5);
+    quadTo(cr, shX - 21.5, brY - 5, shX, brY - 2, shX + 21.5, brY - 5);
+    quadTo(cr, shX + 21.5, brY - 5, shX + 22, brY + 2, shX + 15.5, brY + 4.5);
+    quadTo(cr, shX + 15.5, brY + 4.5, shX, brY + 12.5, shX - 15.5, brY + 4.5);
+    quadTo(cr, shX - 15.5, brY + 4.5, shX - 22, brY + 2, shX - 21.5, brY - 5);
+    cairo_close_path(cr);
+    setHex(cr, 0x8B5939); cairo_fill_preserve(cr);
+    setHex(cr, 0x4B2A15); cairo_set_line_width(cr, 1.8); cairo_stroke(cr);
+    roundedRect(cr, shX - 10.5, brY + 0.5, 21, 3.6, 1.6);
+    setHex(cr, 0x3B2010); cairo_fill(cr);
+    setHex(cr, 0xFFFFFF); cairo_set_line_width(cr, 1.8); cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
+    for (int p = -1; p <= 1; ++p) {
+        cairo_move_to(cr, shX + p * 5.6, brY - 4); cairo_line_to(cr, shX + p * 5.6, brY + 0.2); cairo_stroke(cr);
+    }
+    cairo_restore(cr);
+}
+
+inline void drawCharacterBodyDetails(cairo_t* cr, const std::string& id, double topY, double botY, double w, double lieS,
+                                     const LivePalette& pal, double sx, double sy) {
+    double h = botY - topY, ox = sx * 0.45, oy = sy * 0.36;
+    if (id == "green-apple") {
+        double dimpleY = topY + h * 0.034;
+        cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
+        setHex(cr, 0x2E7404, 0.22); cairo_set_line_width(cr, 1.4);
+        cairo_move_to(cr, ox, dimpleY); cairo_line_to(cr, ox, topY + h * 0.34); cairo_stroke(cr);
+        setHex(cr, 0xC6F878, 0.22); cairo_set_line_width(cr, 1.0);
+        cairo_move_to(cr, ox + 1.4, dimpleY + 1); cairo_line_to(cr, ox + 1.4, topY + h * 0.32); cairo_stroke(cr);
+        return;
+    }
+    if (id == "banana-bro") {
+        cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
+        auto drawRidge = [&](auto fn) {
+            cairo_save(cr); cairo_translate(cr, 0.4, 1.0);
+            fn(); setHex(cr, 0xA84A04, 0.38); cairo_set_line_width(cr, 3.1); cairo_stroke(cr);
+            cairo_restore(cr);
+            fn(); setHex(cr, 0xEA7812, 0.96); cairo_set_line_width(cr, 2.2); cairo_stroke(cr);
+        };
+        drawRidge([&]() {
+            cairo_new_path(cr);
+            cairo_move_to(cr, -w * 0.74 + ox, topY + h * (0.68 + lieS * 0.04) + oy);
+            cairo_curve_to(cr, -w * 0.48 + ox, botY - h * 0.145 + oy, -w * 0.04 + ox, botY - h * 0.115 + oy, w * 0.28 + ox, topY + h * 0.78 + oy);
+        });
+        drawRidge([&]() {
+            cairo_new_path(cr);
+            cairo_move_to(cr, w * 0.56 + ox, topY + h * 0.16 + oy);
+            cairo_curve_to(cr, w * 0.68 + ox, topY + h * 0.28 + oy, w * 0.70 + ox, topY + h * 0.39 + oy, w * 0.64 + ox, topY + h * 0.48 + oy);
+        });
+        double stx = -w * 0.75, sty = topY + h * (0.46 + lieS * 0.07);
+        double smx = -w * 0.79, smy = topY + h * (0.59 + lieS * 0.06);
+        double sbx = -w * 0.87, sby = topY + h * (0.74 + lieS * 0.05);
+        cairo_save(cr);
+        cairo_new_path(cr);
+        cairo_move_to(cr, stx, sty);
+        quadTo(cr, stx, sty, smx, smy, sbx, sby);
+        cairo_line_to(cr, -w * 1.15, topY + h * 0.82);
+        cairo_line_to(cr, -w * 1.15, topY + h * 0.38);
+        cairo_close_path(cr);
+        cairo_clip(cr);
+        double tx0 = -w * 1.04, ty0 = topY + h * (0.46 + lieS * 0.06), tw = w * 0.30, th = h * 0.28;
+        cairo_pattern_t* tg = cairo_pattern_create_linear(tx0 + tw * 0.20, ty0, tx0 + tw, ty0 + th);
+        addStopHex(tg, 0.0, pal.stem[0]); addStopHex(tg, 0.52, pal.stem[1]); addStopHex(tg, 1.0, pal.stem[2]);
+        cairo_set_source(cr, tg); cairo_paint(cr); cairo_pattern_destroy(tg);
+        paintFleeceGrain(cr, tx0 + tw * 0.5 + sx, ty0 + th * 0.5 + sy, 0.85, 0.85);
+        cairo_restore(cr);
+        cairo_new_path(cr); cairo_move_to(cr, stx, sty); quadTo(cr, stx, sty, smx, smy, sbx, sby);
+        setHex(cr, 0x4A3626, 0.42); cairo_set_line_width(cr, 1.5); cairo_stroke(cr);
+        return;
+    }
+    if (id == "bass-bro") {
+        auto trPg = [&]() {
+            cairo_new_path(cr);
+            cairo_move_to(cr, -w * 0.34 + ox, topY + h * 0.24 + oy);
+            cairo_curve_to(cr, 4 + ox, topY + h * 0.30 + oy, w * 0.56 + ox, topY + h * 0.18 + oy, w * 0.74 + ox, topY + h * 0.25 + oy);
+            cairo_curve_to(cr, w * 0.86 + ox, topY + h * 0.32 + oy, w * 0.62 + ox, topY + h * 0.42 + oy, w * 0.62 + ox, topY + h * 0.52 + oy);
+            cairo_curve_to(cr, w * 0.64 + ox, topY + h * 0.59 + oy, w * 0.84 + ox, topY + h * 0.65 + oy, w * 0.74 + ox, topY + h * 0.72 + oy);
+            cairo_curve_to(cr, w * 0.64 + ox, topY + h * 0.80 + oy, w * 0.48 + ox, topY + h * 0.75 + oy, w * 0.36 + ox, topY + h * 0.69 + oy);
+            cairo_curve_to(cr, w * 0.10 + ox, topY + h * 0.64 + oy, -w * 0.28 + ox, topY + h * 0.67 + oy, -w * 0.52 + ox, topY + h * 0.66 + oy);
+            cairo_curve_to(cr, -w * 0.72 + ox, topY + h * 0.64 + oy, -w * 0.72 + ox, topY + h * 0.54 + oy, -w * 0.64 + ox, topY + h * 0.45 + oy);
+            cairo_curve_to(cr, -w * 0.58 + ox, topY + h * 0.34 + oy, -w * 0.52 + ox, topY + h * 0.22 + oy, -w * 0.34 + ox, topY + h * 0.24 + oy);
+            cairo_close_path(cr);
+        };
+        fillVelvet(cr, trPg, -w, topY, w * 2, h, 0xE21644, 0xC20E36, 0x980828, 0x980828, sx, sy, 1, 1);
+        cairo_set_line_join(cr, CAIRO_LINE_JOIN_ROUND);
+        trPg(); setHex(cr, 0x74041C, 0.62); cairo_set_line_width(cr, 3.0); cairo_stroke(cr);
+        trPg(); setHex(cr, 0xEE3C68, 0.90); cairo_set_line_width(cr, 1.6); cairo_stroke(cr);
+        double bx = sx * 0.52 - 1.0, by = botY - h * 0.205 + oy;
+        cairo_save(cr);
+        roundedRect(cr, bx - 17.5, by - 5.5, 35, 11.2, 4.8);
+        setHex(cr, 0x161418); cairo_fill_preserve(cr); cairo_clip(cr);
+        setHex(cr, 0xFFFFFF, 0.95); cairo_set_line_width(cr, 2.4);
+        for (int k = -1; k <= 1; ++k) { cairo_move_to(cr, bx + k * 7.8, by - 6.2); cairo_line_to(cr, bx + k * 7.8, by + 6.2); cairo_stroke(cr); }
+        cairo_restore(cr);
+        roundedRect(cr, bx - 14.5, by + 8.6, 29, 3.4, 1.7);
+        setHex(cr, 0xC6CCD6); cairo_fill_preserve(cr);
+        setHex(cr, 0x4C4A52, 0.75); cairo_set_line_width(cr, 0.85); cairo_stroke(cr);
+        return;
+    }
+    if (id == "golden-shrimp") {
+        auto drawStripe = [&](double ax, double ay, double bx, double by, double tx, double ty) {
+            auto trS = [&]() {
+                cairo_new_path(cr);
+                cairo_move_to(cr, ax, ay); cairo_line_to(cr, bx, by);
+                quadTo(cr, bx, by, (bx + tx) * 0.5 + (ty - by) * 0.06, (by + ty) * 0.5 - (tx - bx) * 0.06, tx, ty);
+                quadTo(cr, tx, ty, (ax + tx) * 0.5 - (ty - ay) * 0.06, (ay + ty) * 0.5 + (tx - ax) * 0.06, ax, ay);
+                cairo_close_path(cr);
+            };
+            fillVelvet(cr, trS, -w, topY, w * 2, h, 0xFD8D20, 0xF27210, 0xCC5004, 0xCC5004, sx, sy, 1, 1);
+        };
+        drawStripe(-w * 1.06 + ox, topY + h * 0.59 + oy, -w * 0.90 + ox, topY + h * 0.80 + oy, -w * 0.32 + ox, topY + h * 0.65 + oy);
+        drawStripe(-w * 0.62 + ox, botY + 6 + oy, -w * 0.24 + ox, botY + 6 + oy, -w * 0.08 + ox, topY + h * 0.71 + oy);
+        drawStripe(-w * 0.02 + ox, botY + 6 + oy, w * 0.34 + ox, botY + 6 + oy, w * 0.14 + ox, topY + h * 0.68 + oy);
+        drawStripe(w * 0.62 + ox, topY + h * 0.96 + oy, w * 0.96 + ox, topY + h * 0.70 + oy, w * 0.30 + ox, topY + h * 0.63 + oy);
+        drawStripe(w * 1.06 + ox, topY + h * 0.57 + oy, w * 1.02 + ox, topY + h * 0.38 + oy, w * 0.32 + ox, topY + h * 0.46 + oy);
+        auto trCap = [&]() {
+            cairo_new_path(cr);
+            cairo_move_to(cr, -w * 1.10 + ox, topY - 10); cairo_line_to(cr, w * 0.22 + ox, topY - 10); cairo_line_to(cr, w * 0.16 + ox, topY + h * 0.55 + oy);
+            cairo_curve_to(cr, -w * 0.04 + ox, topY + h * 0.50 + oy, -w * 0.12 + ox, topY + h * 0.34 + oy, -w * 0.28 + ox, topY + h * 0.34 + oy);
+            cairo_curve_to(cr, -w * 0.44 + ox, topY + h * 0.34 + oy, -w * 0.50 + ox, topY + h * 0.20 + oy, -w * 0.64 + ox, topY + h * 0.21 + oy);
+            cairo_curve_to(cr, -w * 0.80 + ox, topY + h * 0.22 + oy, -w * 0.94 + ox, topY + h * 0.31 + oy, -w * 1.08 + ox, topY + h * 0.35 + oy);
+            cairo_close_path(cr);
+        };
+        fillVelvet(cr, trCap, -w, topY, w * 1.4, h * 0.65, 0xFFF3AC, 0xFBE486, 0xE6C35A, 0xE6C35A, sx, sy, 1, 1);
+    }
+}
+
+inline void drawBodyAttachments(cairo_t* cr, const std::string& id, double topY, double botY, double w, double lieS,
+                                const CatPhysics& physics, const LivePalette& pal, double sOx,
+                                bool outlineOnly, const RGBA& rimCol, double outlineW, bool isScruff) {
+    double h = botY - topY, t = physics.time;
+    double musicBounce = std::sin(physics.musicPhase * 2.0) * 0.12 * clampD(physics.musicIntensity, 0, 1);
+    double twitch = physics.earTwitch.value * 0.045;
+    double foldOut = clampD(physics.earFold.value, 0, 1.2);
+    double squashLag = (1.0 - physics.bodySquash.value) * 0.55;
+    auto strokeRim = [&]() {
+        cairo_set_source_rgba(cr, rimCol.r, rimCol.g, rimCol.b, rimCol.a);
+        cairo_set_line_width(cr, outlineW);
+        cairo_set_line_join(cr, CAIRO_LINE_JOIN_ROUND);
+        cairo_stroke(cr);
+    };
+
+    if (id == "banana-bro") {
+        double bS = (w / 69.5) * 1.15;
+        double crownX = w * 0.54, crownY = topY + h * (0.095 + lieS * 0.08);
+        double crownRot = -0.04 + std::sin(t * 2.2) * 0.025 + musicBounce * 0.25;
+        auto trStalk = [&]() {
+            cairo_new_path(cr);
+            cairo_move_to(cr, -12.0 * bS, 5.5);
+            cairo_curve_to(cr, -13.4 * bS, -2 * bS, -17.4 * bS, -10.5 * bS, -15.4 * bS, -16.8 * bS);
+            cairo_curve_to(cr, -9.8 * bS, -23 * bS, 9.5 * bS, -24 * bS, 15.2 * bS, -17.8 * bS);
+            cairo_curve_to(cr, 17.6 * bS, -11.2 * bS, 14.0 * bS, -2 * bS, 12.2 * bS, 5.5);
+            quadTo(cr, 12.2 * bS, 5.5, 0, 7.4, -12.0 * bS, 5.5);
+            cairo_close_path(cr);
+        };
+        cairo_save(cr); cairo_translate(cr, crownX, crownY); cairo_rotate(cr, crownRot);
+        if (outlineOnly) { trStalk(); strokeRim(); }
+        else drawPlushStem(cr, trStalk, -18 * bS, -24 * bS, 36 * bS, 32 * bS, pal.stem);
+        cairo_restore(cr);
+        return;
+    }
+
+    if (id == "acoustic-guitar") {
+        double gSc = isScruff ? 0.88 : 1.0, rot = std::sin(t * 2.35) * 0.032 + twitch * 1.1 + musicBounce * 0.55;
+        double neckH = 32 * gSc, hsY = -neckH;
+        auto trNeck = [&]() {
+            cairo_new_path(cr);
+            cairo_move_to(cr, -13.5, 18); cairo_curve_to(cr, -11.8, 2, -10.5, hsY + 12, -11, hsY + 2);
+            cairo_line_to(cr, 11, hsY + 2); cairo_curve_to(cr, 10.5, hsY + 12, 11.8, 2, 13.5, 18);
+            cairo_close_path(cr);
+        };
+        auto trHead = [&]() { roundedRect(cr, -15.5 * gSc, hsY - 33 * gSc, 31 * gSc, 35 * gSc, 7.5 * gSc); };
+        cairo_save(cr); cairo_translate(cr, sOx * 0.30, topY + h * (0.08 + lieS * 0.04)); cairo_rotate(cr, rot);
+        if (outlineOnly) { trNeck(); strokeRim(); trHead(); strokeRim(); }
+        else {
+            fillVelvet(cr, trNeck, -14, hsY, 28, neckH + 18, pal.leaf[0], pal.leaf[1], pal.leaf[2], pal.leaf[2], 0, 0, 1, 1);
+            cairo_save(cr); trNeck(); cairo_clip(cr);
+            setHex(cr, 0xFFFFFF, 0.88); cairo_set_line_width(cr, 1.25);
+            const double frets[2] = { 0.32, 0.68 };
+            for (double f : frets) { double fy = 4 - f * (neckH + 2); cairo_move_to(cr, -10, fy); cairo_line_to(cr, 10, fy); cairo_stroke(cr); }
+            for (int gs = 0; gs < 4; ++gs) { double sx2 = (gs - 1.5) * 4.2; cairo_move_to(cr, sx2, 16); cairo_line_to(cr, sx2 * 0.92, hsY); cairo_stroke(cr); }
+            cairo_restore(cr);
+            fillVelvet(cr, trHead, -16 * gSc, hsY - 34 * gSc, 32 * gSc, 36 * gSc, 0x7B4E31, 0x5A351F, 0x3B2011, 0x3B2011, 0, 0, 1, 1, true);
+            for (int row = 0; row < 3; ++row) {
+                double py = hsY - (6.8 + row * 8.6) * gSc;
+                for (int col = -1; col <= 1; col += 2) {
+                    double px = col * (6.2 + row * 0.35);
+                    setHex(cr, 0xE2E8F0); cairo_arc(cr, px, py, 3.2, 0, 6.2831853); cairo_fill(cr);
+                    setHex(cr, 0x5A606C); cairo_arc(cr, px, py, 2.0, 0, 6.2831853); cairo_fill(cr);
+                }
+            }
+        }
+        cairo_restore(cr);
+        return;
+    }
+
+    if (id == "bass-bro") {
+        double bSc = isScruff ? 0.86 : 1.0, rot = 0.13 + std::sin(t * 2.4) * 0.035 + twitch * 1.2 + musicBounce * 0.65;
+        double neckH = 35 * bSc, hsY = -neckH;
+        auto trNeck = [&]() {
+            cairo_new_path(cr);
+            cairo_move_to(cr, -11.5 * bSc, 12 * bSc); cairo_line_to(cr, -9 * bSc, hsY);
+            cairo_line_to(cr, 9 * bSc, hsY); cairo_line_to(cr, 11.5 * bSc, 12 * bSc);
+            cairo_close_path(cr);
+        };
+        auto trHead = [&]() {
+            cairo_new_path(cr);
+            cairo_move_to(cr, -9.5 * bSc, hsY + 2.5 * bSc);
+            cairo_curve_to(cr, -14.8 * bSc, hsY - 4 * bSc, -15.6 * bSc, hsY - 12 * bSc, -13.5 * bSc, hsY - 19 * bSc);
+            cairo_curve_to(cr, -11 * bSc, hsY - 29 * bSc, -5 * bSc, hsY - 35.5 * bSc, 3.5 * bSc, hsY - 34.5 * bSc);
+            cairo_curve_to(cr, 12 * bSc, hsY - 33.5 * bSc, 16.5 * bSc, hsY - 27 * bSc, 14.5 * bSc, hsY - 20.5 * bSc);
+            cairo_curve_to(cr, 12 * bSc, hsY - 15 * bSc, 14.8 * bSc, hsY - 10.5 * bSc, 12.5 * bSc, hsY - 6 * bSc);
+            cairo_curve_to(cr, 10.5 * bSc, hsY - 2 * bSc, 9.8 * bSc, hsY + 0.5 * bSc, 9.5 * bSc, hsY + 2.5 * bSc);
+            cairo_close_path(cr);
+        };
+        cairo_save(cr); cairo_translate(cr, w * 0.08 + sOx * 0.25, topY + h * (0.20 + lieS * 0.04)); cairo_rotate(cr, rot);
+        if (outlineOnly) { trNeck(); strokeRim(); trHead(); strokeRim(); }
+        else {
+            fillVelvet(cr, trNeck, -12 * bSc, hsY, 24 * bSc, neckH + 12 * bSc, pal.leaf[0], pal.leaf[1], pal.leaf[2], pal.leaf[2], 0, 0, 1, 1);
+            cairo_save(cr); trNeck(); cairo_clip(cr);
+            setHex(cr, 0xFFFFFF, 0.92); cairo_set_line_width(cr, 1.55);
+            const double frets[3] = { 0.18, 0.48, 0.78 };
+            for (double f : frets) { double fy = 9 * bSc - f * (neckH + 8 * bSc); cairo_move_to(cr, -13, fy); cairo_line_to(cr, 13, fy); cairo_stroke(cr); }
+            for (int k = -1; k <= 1; ++k) { cairo_move_to(cr, k * 5.8 * bSc, 12.5 * bSc); cairo_line_to(cr, k * 4.7 * bSc, hsY - 1); cairo_stroke(cr); }
+            cairo_restore(cr);
+            fillVelvet(cr, trHead, -16 * bSc, hsY - 36 * bSc, 33 * bSc, 39 * bSc, pal.top, pal.mid, pal.bottom, pal.bottom, 0, 0, 1, 1, true);
+            for (int p = 0; p < 3; ++p) {
+                double py2 = hsY - (8.8 + p * 9.0) * bSc, px2 = (-3.6 + p * 2.2) * bSc;
+                setHex(cr, 0x464B54); cairo_arc(cr, px2, py2, 3.6 * bSc, 0, 6.2831853); cairo_fill(cr);
+                setHex(cr, 0xE2E6EE); cairo_arc(cr, px2, py2, 2.6 * bSc, 0, 6.2831853); cairo_fill(cr);
+                setHex(cr, 0xA6AEBA); cairo_arc(cr, px2, py2, 1.2 * bSc, 0, 6.2831853); cairo_fill(cr);
+            }
+        }
+        cairo_restore(cr);
+        return;
+    }
+
+    if (id == "golden-shrimp") {
+        double sSc = (isScruff ? 0.94 : 1.06) * (w / 58.5);
+        double tipX = w * 0.50, tipY = topY + h * 0.27;
+        double finRot = -1.78 + 1.5707963 + std::sin(t * 2.55) * 0.065 + twitch * 1.8 + musicBounce * 0.85;
+        auto trHeart = [&]() {
+            cairo_new_path(cr);
+            cairo_move_to(cr, 0, 12 * sSc);
+            cairo_curve_to(cr, -14 * sSc, 7 * sSc, -27.5 * sSc, 1 * sSc, -24.5 * sSc, -10 * sSc);
+            cairo_curve_to(cr, -22.5 * sSc, -21 * sSc, -17.5 * sSc, -27.5 * sSc, -11 * sSc, -26.5 * sSc);
+            cairo_curve_to(cr, -4.5 * sSc, -25.5 * sSc, -2 * sSc, -20.5 * sSc, 0, -17 * sSc);
+            cairo_curve_to(cr, 2.5 * sSc, -21.5 * sSc, 7.5 * sSc, -28.5 * sSc, 14.5 * sSc, -28 * sSc);
+            cairo_curve_to(cr, 22.5 * sSc, -27.5 * sSc, 27.5 * sSc, -19.5 * sSc, 24.5 * sSc, -9.5 * sSc);
+            cairo_curve_to(cr, 21.5 * sSc, 2 * sSc, 11 * sSc, 8.5 * sSc, 0, 12 * sSc);
+            cairo_close_path(cr);
+        };
+        cairo_save(cr); cairo_translate(cr, tipX, tipY); cairo_rotate(cr, finRot);
+        if (outlineOnly) { trHeart(); strokeRim(); }
+        else {
+            fillVelvet(cr, trHeart, -26 * sSc, -29 * sSc, 52 * sSc, 42 * sSc, pal.leaf[0], pal.leaf[1], pal.leaf[2], pal.leaf[2], 0, 0, 1, 1, true);
+            const double pills[3][4] = { { -9.5 * sSc, -7 * sSc, -0.46, 10.5 * sSc }, { 0.5 * sSc, -9.5 * sSc, -0.14, 9.2 * sSc }, { 10 * sSc, -10.5 * sSc, 0.24, 11.2 * sSc } };
+            setHex(cr, 0x8E0C0C, 0.90);
+            for (int i = 0; i < 3; ++i) {
+                cairo_save(cr); cairo_translate(cr, pills[i][0], pills[i][1]); cairo_rotate(cr, pills[i][2]);
+                roundedRect(cr, -2 * sSc, -pills[i][3] * 0.5, 4 * sSc, pills[i][3], 2 * sSc); cairo_fill(cr);
+                cairo_restore(cr);
+            }
+        }
+        cairo_restore(cr);
+        return;
+    }
+
+    if (id == "green-apple") {
+        double aSc = isScruff ? 0.90 : 1.0, stX = sOx * 0.45 - 1.0, stY = topY + h * 0.065;
+        double sway = std::sin(t * 2.55) * 0.075 + std::sin(t * 4.9 + 0.5) * 0.018;
+        double stemRot = -0.09 + twitch * 1.1 + sway * 0.35 + musicBounce * 0.30;
+        double leafRot = 1.44 + foldOut * 0.22 + squashLag * 0.35 - twitch * 2.8 + sway + musicBounce;
+        double lLen = 65 * aSc, lHW = 25.2 * aSc;
+        auto trStem = [&]() {
+            cairo_new_path(cr);
+            cairo_move_to(cr, -6.2 * aSc, 8);
+            cairo_curve_to(cr, -6.5 * aSc, -5 * aSc, -7.6 * aSc, -16 * aSc, -6.4 * aSc, -25 * aSc);
+            cairo_curve_to(cr, -3.6 * aSc, -29.8 * aSc, 3.6 * aSc, -29.2 * aSc, 6.0 * aSc, -24.2 * aSc);
+            cairo_curve_to(cr, 5.4 * aSc, -14 * aSc, 5.5 * aSc, -4 * aSc, 5.8 * aSc, 8);
+            cairo_close_path(cr);
+        };
+        cairo_save(cr); cairo_translate(cr, stX, stY); cairo_rotate(cr, stemRot);
+        if (outlineOnly) { trStem(); strokeRim(); } else drawPlushStem(cr, trStem, -8 * aSc, -30 * aSc, 16 * aSc, 38 * aSc, pal.stem);
+        cairo_restore(cr);
+        cairo_save(cr); cairo_translate(cr, stX + 5.5, stY - 4.0); cairo_rotate(cr, leafRot);
+        auto trLeaf = [&]() { traceOvalLeaf(cr, lLen, lHW); };
+        if (outlineOnly) { trLeaf(); strokeRim(); }
+        else {
+            drawThickLeaf(cr, trLeaf, lLen, lHW, pal.leaf, false, true, 1);
+            cairo_save(cr); trLeaf(); cairo_clip(cr); cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
+            auto drawVeins = [&](uint32_t hex, double a, double lw, double dy) {
+                setHex(cr, hex, a); cairo_set_line_width(cr, lw);
+                cairo_move_to(cr, 0, -lLen * 0.16 + dy); cairo_line_to(cr, 0, -lLen * 0.78 + dy);
+                cairo_move_to(cr, -1.8, -lLen * 0.34 + dy); cairo_line_to(cr, -lHW * 0.56, -lLen * 0.50 + dy);
+                cairo_move_to(cr,  1.8, -lLen * 0.34 + dy); cairo_line_to(cr,  lHW * 0.56, -lLen * 0.50 + dy);
+                cairo_move_to(cr, -1.6, -lLen * 0.54 + dy); cairo_line_to(cr, -lHW * 0.48, -lLen * 0.69 + dy);
+                cairo_move_to(cr,  1.6, -lLen * 0.54 + dy); cairo_line_to(cr,  lHW * 0.48, -lLen * 0.69 + dy);
+                cairo_stroke(cr);
+            };
+            drawVeins(0x52B87A, 0.32, 3.4, 1.0);
+            drawVeins(0x0D4020, 0.88, 2.1, 0.0);
+            cairo_restore(cr);
+        }
+        cairo_restore(cr);
+    }
+}
+
+inline void drawBubuLeaves(cairo_t* cr, PtD center, const CatPhysics& physics, const LivePalette& pal,
+                           bool outlineOnly, const RGBA& rimCol, double outlineW, double yawRad, double pitchRad) {
+    if (std::strcmp(pal.id, "bubu-orange") != 0 && std::strcmp(pal.id, "bubu-blue") != 0) return;
+    double lieS = smoothstepD(0, 1, clampD(physics.lieIntensity.value, 0, 1));
+    double scruff = clampD(physics.scruffDrag.value, 0, 1);
+    double foldOut = clampD(physics.earFold.value, 0, 1.2);
+    double twitch = physics.earTwitch.value * 0.045;
+    double musicBounce = std::sin(physics.musicPhase * 2.0) * 0.14 * clampD(physics.musicIntensity, 0, 1);
+    double bLag = (1.0 - physics.bodySquash.value) * 0.65, t = physics.time;
+    double crownY = (-47.5 + scruff * 4.5) + lieS * 11.5, bSc = 1.0 - scruff * 0.22;
+    PtD lBase = projectHead3D(-2.6, crownY + 2.0, -2.2, yawRad, pitchRad);
+    PtD mBase = projectHead3D(-0.4, crownY + 1.5, -0.6, yawRad, pitchRad);
+    PtD rBase = projectHead3D( 2.8, crownY + 2.0,  0.8, yawRad, pitchRad);
+    double lSway = std::sin(t * 2.75) * 0.088 + std::sin(t * 5.2 + 0.4) * 0.022;
+    double rSway = -std::sin(t * 2.45 + 1.05) * 0.095 - std::sin(t * 4.8) * 0.022;
+    double mSway = std::sin(t * 2.20 + 0.55) * 0.058;
+    struct LeafDef { PtD base; double rot, len, hw; int v; };
+    LeafDef leaves[3] = {
+        { lBase, -(0.54 + foldOut * 0.52 + bLag) + twitch * 4.5 + lSway - musicBounce, 47.5 * bSc * (1 - foldOut * 0.07), 11.6 * bSc, 0 },
+        { mBase, -0.04 + twitch * 2.2 + yawRad * 0.28 + mSway + musicBounce * 0.65,    58.4 * bSc * (1 - foldOut * 0.10), 14.3 * bSc, 1 },
+        { rBase, +(0.45 + foldOut * 0.52 + bLag) - twitch * 4.0 + rSway + musicBounce, 51.8 * bSc * (1 - foldOut * 0.07), 18.0 * bSc, 2 }
+    };
+    if (!outlineOnly) {
+        PtD sBase = projectHead3D(0, crownY + 2.8, -1.6, yawRad, pitchRad);
+        roundedRect(cr, center.x + sBase.x - 5.3, center.y + sBase.y - 9.0, 10.6, 10.9, 3.2);
+        setHex(cr, pal.leaf[1]); cairo_fill(cr);
+    }
+    for (int idx = 0; idx < 3; ++idx) {
+        int i = (yawRad < -0.25) ? (2 - idx) : idx;
+        const LeafDef& l = leaves[i];
+        cairo_save(cr);
+        cairo_translate(cr, center.x + l.base.x, center.y + l.base.y);
+        cairo_rotate(cr, l.rot);
+        auto trL = [&]() { traceLeaf3Wave(cr, l.len, l.hw, l.v); };
+        if (outlineOnly) {
+            trL(); cairo_set_source_rgba(cr, rimCol.r, rimCol.g, rimCol.b, rimCol.a);
+            cairo_set_line_width(cr, outlineW); cairo_set_line_join(cr, CAIRO_LINE_JOIN_ROUND); cairo_stroke(cr);
+        } else drawThickLeaf(cr, trL, l.len, l.hw, pal.leaf, true, i > 0, l.v);
+        cairo_restore(cr);
+    }
+}
+
+inline void drawStar4(cairo_t* cr, double cx, double cy, double size, uint32_t hex, double alpha, double rot = 0.0) {
+    cairo_save(cr);
+    cairo_translate(cr, cx, cy); cairo_rotate(cr, rot);
+    cairo_new_path(cr);
+    for (int k = 0; k < 8; ++k) {
+        double a = k * 0.7853981634, r = (k % 2 == 0) ? size : size * 0.38;
+        if (k == 0) cairo_move_to(cr, std::cos(a) * r, std::sin(a) * r);
+        else cairo_line_to(cr, std::cos(a) * r, std::sin(a) * r);
+    }
+    cairo_close_path(cr);
+    setHex(cr, hex, alpha); cairo_fill(cr);
+    cairo_restore(cr);
+}
+
+inline void fillEllipse(cairo_t* cr, double cx, double cy, double rx, double ry) {
+    cairo_save(cr);
+    cairo_translate(cr, cx, cy); cairo_scale(cr, rx, ry);
+    cairo_new_path(cr); cairo_arc(cr, 0, 0, 1.0, 0, 6.28318530717958);
+    cairo_fill(cr);
+    cairo_restore(cr);
+}
+
+inline void drawLiveFace(cairo_t* cr, PtD head, const CatPhysics& physics, const LivePalette& pal,
+                         double yawRad, double pitchRad, double scruffStartle) {
+    std::string id = pal.id;
+    double lie = clampD(physics.lieIntensity.value, 0, 1), lieS = lie * lie * (3.0 - 2.0 * lie);
+    double dizzy = clampD(physics.dizzyIntensity.value, 0, 1);
+    double anger = clampD(physics.angerIntensity.value, 0, 1);
+    double pet = std::max((double)physics.petHeadIntensity, (double)physics.petBodyIntensity);
+    double music = clampD(physics.musicIntensity, 0, 1);
+    double yawn = clampD(physics.yawnAmount, 0, 1);
+    double closure = clampD(physics.effectiveEyeClosure(), 0, 1);
+    bool asleep = (physics.sleepiness > 0.65 || lie > 0.72) && scruffStartle < 0.1 && dizzy < 0.2;
+    bool happy = pet > 0.25 && dizzy < 0.2 && anger < 0.25 && scruffStartle < 0.1;
+    bool fierce = anger > 0.30 && dizzy < 0.2 && scruffStartle < 0.1;
+    bool starry = music > 0.45 && std::sin(physics.musicPhase * 0.45) > 0.35 && !asleep && !fierce && dizzy < 0.2 && scruffStartle < 0.1;
+    bool isBlue = (id == "bubu-blue"), isGuitar = (id == "acoustic-guitar"), isBass = (id == "bass-bro");
+    bool isShrimp = (id == "golden-shrimp"), isApple = (id == "green-apple"), isBanana = (id == "banana-bro");
+    bool isWatermelon = (id == "watermelon-bro");
+
+    double fOffX = 0.0, fOffY = -10.5 + lieS * 4.5, fScale = 1.0;
+    if (isGuitar) { fOffY = 12.0 + lieS * 2.5; fScale = 0.90; }
+    else if (isBass) { fOffX = 2.0; fOffY = 0.5 + lieS * 2.5; fScale = 0.90; }
+    else if (isShrimp) { fOffX = -25.0; fOffY = -2.5 + lieS * 3.0; fScale = 0.78; }
+    else if (isApple) { fOffY = -2.0 + lieS * 3.5; fScale = 0.92; }
+    else if (isBanana) { fOffX = 21.0; fOffY = 12.0 + lieS * 4.0; fScale = 0.84; }
+    else if (isWatermelon) { fOffY = -7.5 + lieS * 4.0; fScale = 0.96; }
+
+    PtD fp = projectHead3D(fOffX, fOffY, 34.0, yawRad * 0.78, pitchRad * 0.78);
+    cairo_save(cr);
+    cairo_translate(cr, head.x + fp.x, head.y + fp.y);
+    cairo_rotate(cr, physics.headTilt.value * 0.45 + ((isShrimp || isBanana) ? 0.07 : 0.0));
+    cairo_scale(cr, fScale * std::max(0.40, std::cos(yawRad)), fScale * std::max(0.58, std::cos(pitchRad)));
+
+    constexpr uint32_t INK = 0x181412;
+    double eyeX = isGuitar ? 11.8 : (isBass ? 12.5 : (isShrimp ? 10.6 : (isBanana ? 11.4 : (isWatermelon ? 12.5 : 12.6))));
+    double eyeY = -4.0;
+    double mouthY = isGuitar ? 14.5 : (isBass ? 13.5 : (isBanana ? 12.5 : (isWatermelon ? 14.0 : 12.5)));
+
+    if (isApple || id == "bubu-orange" || isBlue) {
+        double crx = isApple ? 7.8 : 7.0, cry = isApple ? 4.8 : 4.2;
+        double cx = isApple ? 24.5 : 23.5, cy = isApple ? 9.5 : 8.5;
+        setHex(cr, pal.cheek, isApple ? 0.82 : (happy ? 0.58 : 0.34));
+        fillEllipse(cr, -cx, cy, crx, cry); fillEllipse(cr, cx, cy, crx, cry);
+    }
+
+    cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
+    cairo_set_line_join(cr, CAIRO_LINE_JOIN_ROUND);
+
+    auto drawEye = [&](int side) {
+        double ex = side * eyeX, ey = eyeY;
+        if (dizzy > 0.25) {
+            setHex(cr, INK); cairo_set_line_width(cr, 2.3);
+            cairo_new_path(cr); cairo_move_to(cr, ex, ey);
+            for (int k = 1; k <= 24; ++k) {
+                double a = k * 0.46 + physics.dizzyPhase * (side < 0 ? 1.0 : -1.0);
+                double r = (double)k / 24.0 * 7.8;
+                cairo_line_to(cr, ex + std::cos(a) * r, ey + std::sin(a) * r);
+            }
+            cairo_stroke(cr);
+            return;
+        }
+        if (happy) {
+            setHex(cr, INK); cairo_set_line_width(cr, 3.6);
+            cairo_new_path(cr); cairo_move_to(cr, ex - 7.8, ey + 2.6);
+            quadTo(cr, ex - 7.8, ey + 2.6, ex, ey - 7.2, ex + 7.8, ey + 2.6);
+            cairo_stroke(cr); return;
+        }
+        if (asleep || closure > 0.78) {
+            setHex(cr, INK); cairo_set_line_width(cr, 3.4);
+            cairo_new_path(cr); cairo_move_to(cr, ex - 7.4, ey - 1.2);
+            quadTo(cr, ex - 7.4, ey - 1.2, ex, ey + 5.8, ex + 7.4, ey - 1.2);
+            cairo_stroke(cr); return;
+        }
+        if (isBass && side > 0 && !starry && scruffStartle < 0.1) {
+            setHex(cr, INK); cairo_set_line_width(cr, 3.3);
+            cairo_new_path(cr); cairo_move_to(cr, ex - 8.5, ey + 0.5); quadTo(cr, ex - 8.5, ey + 0.5, ex + 0.5, ey - 8.0, ex + 8.5, ey + 1.5); cairo_stroke(cr);
+            cairo_new_path(cr); cairo_move_to(cr, ex - 7.5, ey + 5.0); quadTo(cr, ex - 7.5, ey + 5.0, ex + 0.5, ey - 2.5, ex + 8.0, ey + 6.0); cairo_stroke(cr);
+            return;
+        }
+
+        double rx = isGuitar ? 9.8 : (isBass ? 10.2 : (isBanana ? 8.2 : (isWatermelon ? 8.8 : 9.0)));
+        double ry = (isGuitar ? 12.4 : (isBass ? 13.0 : (isBanana ? 9.8 : (isWatermelon ? 10.6 : 12.2)))) * std::max(0.18, 1.0 - closure * 0.88);
+        setHex(cr, 0xFFFFFF); fillEllipse(cr, ex, ey, rx, ry);
+
+        if (starry) {
+            setHex(cr, isGuitar ? 0x168A3E : (isBass ? 0x1E88F5 : 0x1EB8FF));
+            fillEllipse(cr, ex, ey, rx * 0.78, ry * 0.78);
+            drawStar4(cr, ex, ey, std::min(rx, ry) * 0.72, 0xFFE848, 1.0, physics.time * 2.2);
+            return;
+        }
+
+        double gx = clampD(physics.eyeGaze.point().x, -1, 1) * 2.4, gy = clampD(physics.eyeGaze.point().y, -1, 1) * 1.8;
+        if (isGuitar) {
+            setHex(cr, 0x10863A); fillEllipse(cr, ex + gx * 0.5, ey + gy * 0.5, rx * 0.74, ry * 0.76);
+            setHex(cr, 0xFFFFFF, 0.65); fillEllipse(cr, ex - rx * 0.20 + gx * 0.3, ey - ry * 0.25 + gy * 0.3, 1.6, 2.1);
+        } else if (isBass) {
+            setHex(cr, 0x1884EC); fillEllipse(cr, ex + gx * 0.5, ey + gy * 0.5, rx * 0.74, ry * 0.76);
+            setHex(cr, 0xFFFFFF, 0.70); fillEllipse(cr, ex - rx * 0.18 + gx * 0.3, ey - ry * 0.22 + gy * 0.3, 1.6, 2.0);
+        } else if (id == "bubu-orange" || isBlue) {
+            setHex(cr, 0x1888F6); fillEllipse(cr, ex + gx * 0.6, ey + gy * 0.5, rx * 0.74, ry * 0.76);
+            setHex(cr, 0xFFFFFF, 0.92); fillEllipse(cr, ex - rx * 0.20 + gx * 0.4, ey - ry * 0.26 + gy * 0.3, 1.7, 2.2);
+        } else {
+            double prx = rx * 0.68, pry = ry * 0.70;
+            setHex(cr, INK); fillEllipse(cr, ex + gx * 0.7, ey + gy * 0.6, prx, pry);
+            setHex(cr, 0xFFFFFF, 0.92); fillEllipse(cr, ex - prx * 0.28 + gx * 0.5, ey - pry * 0.32 + gy * 0.4, 1.4, 1.5);
+        }
+
+        if (isWatermelon && scruffStartle < 0.1 && !fierce) {
+            cairo_save(cr);
+            cairo_translate(cr, ex, ey); cairo_scale(cr, rx, ry);
+            cairo_new_path(cr); cairo_arc(cr, 0, 0, 1.0, 0, 6.28318530717958); cairo_clip(cr);
+            cairo_scale(cr, 1.0 / rx, 1.0 / ry); cairo_translate(cr, -ex, -ey);
+            double lidDrop = ry * 0.18;
+            cairo_new_path(cr);
+            cairo_move_to(cr, ex - rx - 2, ey - ry - 2); cairo_line_to(cr, ex + rx + 2, ey - ry - 2);
+            if (side < 0) { cairo_line_to(cr, ex + rx + 2, ey - lidDrop - 4.2); cairo_line_to(cr, ex - rx - 2, ey - lidDrop + 3.2); }
+            else          { cairo_line_to(cr, ex + rx + 2, ey - lidDrop + 3.2); cairo_line_to(cr, ex - rx - 2, ey - lidDrop - 4.2); }
+            cairo_close_path(cr);
+            setHex(cr, 0xF28098); cairo_fill(cr);
+            setHex(cr, 0x9E243A, 0.82); cairo_set_line_width(cr, 1.6);
+            if (side < 0) { cairo_move_to(cr, ex - rx - 1, ey - lidDrop + 3.2); cairo_line_to(cr, ex + rx + 1, ey - lidDrop - 4.2); }
+            else          { cairo_move_to(cr, ex - rx - 1, ey - lidDrop - 4.2); cairo_line_to(cr, ex + rx + 1, ey - lidDrop + 3.2); }
+            cairo_stroke(cr);
+            cairo_restore(cr);
+        }
+
+        if ((isBlue && !asleep && scruffStartle < 0.1) || fierce) {
+            setHex(cr, INK); cairo_set_line_width(cr, fierce ? 3.8 : 3.4);
+            double tilt = fierce ? 4.8 : 3.4, by = ey - ry - 2.5;
+            if (side < 0) { cairo_move_to(cr, ex - 8.0, by - tilt * 0.5); cairo_line_to(cr, ex + 6.5, by + tilt); }
+            else          { cairo_move_to(cr, ex - 6.5, by + tilt); cairo_line_to(cr, ex + 8.0, by - tilt * 0.5); }
+            cairo_stroke(cr);
+        }
+    };
+
+    drawEye(-1);
+    drawEye( 1);
+
+    // ---- MOUTH ----
+    if (scruffStartle > 0.18) {
+        setHex(cr, INK); fillEllipse(cr, 0, mouthY + 2.2, 4.8, 5.7);
+        setHex(cr, 0xE8606C); fillEllipse(cr, 0, mouthY + 4.3, 2.8, 2.1);
+    } else if (fierce) {
+        auto trT = [&]() {
+            cairo_new_path(cr);
+            cairo_move_to(cr, -10.5, mouthY + 0.5);
+            quadTo(cr, -10.5, mouthY + 0.5, 0.5, mouthY - 2.0, 11.2, mouthY - 4.2);
+            cairo_curve_to(cr, 14.0, mouthY - 3.5, 14.4, mouthY + 3.8, 11.0, mouthY + 5.2);
+            quadTo(cr, 11.0, mouthY + 5.2, 0.4, mouthY + 7.2, -10.4, mouthY + 4.8);
+            cairo_curve_to(cr, -12.8, mouthY + 4.0, -12.8, mouthY + 1.2, -10.5, mouthY + 0.5);
+            cairo_close_path(cr);
+        };
+        trT(); setHex(cr, 0xFFFFFF); cairo_fill(cr);
+        cairo_save(cr); trT(); cairo_clip(cr);
+        setHex(cr, INK); cairo_set_line_width(cr, 1.8);
+        cairo_new_path(cr); cairo_move_to(cr, -12.0, mouthY + 2.8); quadTo(cr, -12.0, mouthY + 2.8, 0.8, mouthY + 1.8, 13.5, mouthY - 0.4); cairo_stroke(cr);
+        cairo_restore(cr);
+        trT(); setHex(cr, INK); cairo_set_line_width(cr, 3.0); cairo_stroke(cr);
+    } else if (starry) {
+        auto trO = [&]() {
+            cairo_new_path(cr);
+            cairo_move_to(cr, -11, mouthY - 3);
+            quadTo(cr, -11, mouthY - 3, 0, mouthY - 6, 11, mouthY - 3);
+            cairo_curve_to(cr, 12, mouthY + 9, 6, mouthY + 13.5, 0, mouthY + 13.5);
+            cairo_curve_to(cr, -6, mouthY + 13.5, -12, mouthY + 9, -11, mouthY - 3);
+            cairo_close_path(cr);
+        };
+        trO(); setHex(cr, INK); cairo_fill(cr);
+        cairo_save(cr); trO(); cairo_clip(cr);
+        setHex(cr, 0xE47D94); fillEllipse(cr, 0, mouthY + 9.0, 8.5, 6.0);
+        cairo_restore(cr);
+        trO(); setHex(cr, INK); cairo_set_line_width(cr, 3.0); cairo_stroke(cr);
+    } else if (yawn > 0.08 && dizzy < 0.25) {
+        double rr = 4.0 + yawn * 5.8, yy = mouthY + 1.0;
+        setHex(cr, INK); fillEllipse(cr, 0, yy, rr, rr * 0.95);
+        setHex(cr, 0xE8606B); fillEllipse(cr, 0, yy + rr * 0.42, rr * 0.46, rr * 0.31);
+    } else if (dizzy > 0.25) {
+        setHex(cr, INK); cairo_set_line_width(cr, 3.2);
+        cairo_new_path(cr); cairo_move_to(cr, -7.5, mouthY);
+        cairo_curve_to(cr, -4, mouthY - 3, 4, mouthY + 3.5, 7.5, mouthY); cairo_stroke(cr);
+    } else if (isWatermelon) {
+        double my = mouthY - 0.5;
+        setHex(cr, INK); cairo_set_line_width(cr, 4.3);
+        cairo_new_path(cr); cairo_move_to(cr, -22.5, my + 4.2);
+        quadTo(cr, -22.5, my + 4.2, -18.5, my - 3.8, -14.8, my - 3.4);
+        quadTo(cr, -14.8, my - 3.4, -11.0, my + 4.6, -7.2, my + 4.0);
+        quadTo(cr, -7.2, my + 4.0, -3.6, my - 4.0, 0.0, my - 3.6);
+        quadTo(cr, 0.0, my - 3.6, 3.6, my + 4.6, 7.2, my + 4.0);
+        quadTo(cr, 7.2, my + 4.0, 11.0, my - 3.8, 14.8, my - 3.4);
+        quadTo(cr, 14.8, my - 3.4, 18.5, my + 4.4, 22.5, my + 4.2);
+        cairo_stroke(cr);
+    } else if (isBanana) {
+        double bmy = mouthY - 2.5;
+        setHex(cr, INK); cairo_set_line_width(cr, 3.9);
+        cairo_new_path(cr); cairo_move_to(cr, -18.0, bmy - 8.0);
+        cairo_curve_to(cr, -16.5, bmy + 4.8, -4.5, bmy + 7.2, 4.5, bmy + 5.8);
+        quadTo(cr, 4.5, bmy + 5.8, 12.0, bmy + 3.2, 18.5, bmy - 4.0);
+        cairo_stroke(cr);
+        cairo_save(cr); cairo_translate(cr, -1.4, bmy - 5.5); cairo_rotate(cr, 0.05);
+        roundedRect(cr, -2.4, 0, 4.8, 21.0, 2.4);
+        setHex(cr, 0x28C4D4); cairo_fill_preserve(cr);
+        setHex(cr, 0x148A98, 0.88); cairo_set_line_width(cr, 1.1); cairo_stroke(cr);
+        setHex(cr, 0x88ECF4, 0.55); cairo_rectangle(cr, -0.9, 2.2, 1.4, 15.5); cairo_fill(cr);
+        cairo_restore(cr);
+    } else if (isGuitar) {
+        double gmy = mouthY - 2.0 - (happy ? 1.2 : 0.0);
+        setHex(cr, INK); cairo_set_line_width(cr, 4.1);
+        cairo_new_path(cr); cairo_move_to(cr, -14.8, gmy - 0.6);
+        quadTo(cr, -14.8, gmy - 0.6, -11.2, gmy + 2.6, -6.2, gmy + 1.4);
+        quadTo(cr, -6.2, gmy + 1.4, -2.8, gmy - 2.0, 0.0, gmy - 2.0);
+        quadTo(cr, 0.0, gmy - 2.0, 2.8, gmy - 2.0, 6.2, gmy + 1.4);
+        quadTo(cr, 6.2, gmy + 1.4, 11.2, gmy + 2.6, 14.8, gmy - 0.6);
+        cairo_stroke(cr);
+    } else if (isBass) {
+        double smy = mouthY - 0.6;
+        cairo_new_path(cr);
+        cairo_move_to(cr, -2.2, smy - 0.8); cairo_line_to(cr, 13.5, smy - 5.2);
+        quadTo(cr, 13.5, smy - 5.2, 15.2, smy + 0.8, 11.8, smy + 5.6);
+        quadTo(cr, 11.8, smy + 5.6, 4.5, smy + 3.6, -2.2, smy - 0.8);
+        cairo_close_path(cr);
+        setHex(cr, 0xFFFFFF); cairo_fill_preserve(cr);
+        setHex(cr, INK); cairo_set_line_width(cr, 3.3); cairo_stroke(cr);
+        cairo_move_to(cr, -12.6, smy + 1.8); cairo_line_to(cr, -1.8, smy - 0.9);
+        cairo_move_to(cr, -13.8, smy + 2.8); cairo_line_to(cr, -10.8, smy - 1.6);
+        cairo_stroke(cr);
+    } else if (isApple) {
+        double amy = mouthY - 1.5 - (happy ? 1.4 : 0.0);
+        setHex(cr, INK); cairo_set_line_width(cr, 4.0);
+        cairo_new_path(cr); cairo_move_to(cr, -11.5, amy - 1.0);
+        quadTo(cr, -11.5, amy - 1.0, -5.2, amy - 0.6, 0.0, amy + 4.4);
+        quadTo(cr, 0.0, amy + 4.4, 5.2, amy - 0.6, 11.5, amy - 1.0);
+        cairo_stroke(cr);
+    } else if (isShrimp) {
+        double shmy = mouthY - 3.6 - (happy ? 1.2 : 0.0);
+        setHex(cr, INK); cairo_set_line_width(cr, 3.9);
+        cairo_new_path(cr); cairo_move_to(cr, -5.8, shmy - 1.2);
+        quadTo(cr, -5.8, shmy - 1.2, 0.0, shmy + 7.2, 5.8, shmy - 1.2);
+        cairo_stroke(cr);
+    } else {
+        double bmy = mouthY - 1.5 - (happy ? 1.4 : 0.0);
+        setHex(cr, INK); cairo_set_line_width(cr, 3.7);
+        cairo_new_path(cr); cairo_move_to(cr, -10.8, bmy - 0.5);
+        quadTo(cr, -10.8, bmy - 0.5, -5.6, bmy + 6.4, 0.0, bmy + 0.6);
+        quadTo(cr, 0.0, bmy + 0.6, 5.6, bmy + 6.4, 10.8, bmy - 0.5);
+        cairo_stroke(cr);
+    }
+    cairo_restore(cr);
+}
+
+// MARK: - Plush Arms, Exact Body-Space Shoulders, Sparkles, Dizzy & Sleep FX
+
+inline void drawPlushArm(cairo_t* cr, PtD p0, PtD p1, PtD p2, double w0, double w1,
+                         const LivePalette& pal, bool outlineOnly, const RGBA& rimCol, double outlineW) {
+    constexpr int steps = 12;
+    PtD left[steps + 1], right[steps + 1];
+    for (int i = 0; i <= steps; ++i) {
+        double u = (double)i / steps, v = 1.0 - u;
+        double x = v * v * p0.x + 2 * v * u * p1.x + u * u * p2.x;
+        double y = v * v * p0.y + 2 * v * u * p1.y + u * u * p2.y;
+        double tx = 2 * v * (p1.x - p0.x) + 2 * u * (p2.x - p1.x);
+        double ty = 2 * v * (p1.y - p0.y) + 2 * u * (p2.y - p1.y);
+        double tl = std::max(1.0, std::hypot(tx, ty)), nx = -ty / tl, ny = tx / tl;
+        double hw = (w0 + (w1 - w0) * u) * 0.5;
+        left[i] = { x + nx * hw, y + ny * hw };
+        right[i] = { x - nx * hw, y - ny * hw };
+    }
+    auto trArm = [&]() {
+        cairo_new_path(cr);
+        cairo_move_to(cr, left[0].x, left[0].y);
+        for (int k = 1; k <= steps; ++k) cairo_line_to(cr, left[k].x, left[k].y);
+        for (int k = steps; k >= 0; --k) cairo_line_to(cr, right[k].x, right[k].y);
+        cairo_close_path(cr);
+    };
+    double pr = w1 * 0.62;
+    if (outlineOnly) {
+        cairo_set_source_rgba(cr, rimCol.r, rimCol.g, rimCol.b, rimCol.a);
+        cairo_set_line_width(cr, outlineW); cairo_set_line_join(cr, CAIRO_LINE_JOIN_ROUND);
+        trArm(); cairo_stroke(cr);
+        cairo_new_path(cr); cairo_arc(cr, p2.x, p2.y, pr, 0, 6.28318530717958); cairo_stroke(cr);
+        return;
+    }
+    cairo_save(cr); cairo_translate(cr, 0, 1.8);
+    trArm(); cairo_set_source_rgba(cr, 0, 0, 0, 0.15); cairo_fill(cr);
+    cairo_restore(cr);
+
+    double minX = std::min({ p0.x, p1.x, p2.x }) - w0, maxX = std::max({ p0.x, p1.x, p2.x }) + w0;
+    double minY = std::min({ p0.y, p1.y, p2.y }) - w0, maxY = std::max({ p0.y, p1.y, p2.y }) + w0;
+    cairo_save(cr); trArm(); cairo_clip(cr);
+    cairo_pattern_t* ag = cairo_pattern_create_linear(minX, minY, maxX, maxY);
+    addStopHex(ag, 0.0, pal.armTop); addStopHex(ag, 0.58, pal.armMid); addStopHex(ag, 1.0, pal.armBottom);
+    cairo_set_source(cr, ag); cairo_paint(cr); cairo_pattern_destroy(ag);
+    paintFleeceGrain(cr, p0.x, p0.y, 1.0, 1.0);
+    cairo_restore(cr);
+
+    if (std::strcmp(pal.id, "golden-shrimp") == 0) {
+        double crR = pr * 1.06;
+        cairo_save(cr);
+        cairo_new_path(cr); cairo_arc(cr, p2.x, p2.y, crR, 0, 6.28318530717958); cairo_clip(cr);
+        cairo_pattern_t* cg = cairo_pattern_create_radial(p2.x - crR * 0.24, p2.y - crR * 0.28, 0, p2.x, p2.y, crR * 1.15);
+        addStopHex(cg, 0.0, 0xFF8A38); addStopHex(cg, 0.58, 0xF66424); addStopHex(cg, 1.0, 0xD83A14);
+        cairo_set_source(cr, cg); cairo_paint(cr); cairo_pattern_destroy(cg);
+        cairo_restore(cr);
+        setHex(cr, 0xD83A14, 0.58); cairo_set_line_width(cr, 1.0);
+        cairo_new_path(cr); cairo_arc(cr, p2.x, p2.y, crR - 0.4, 0, 6.28318530717958); cairo_stroke(cr);
+        setHex(cr, 0x9E1E0A, 0.70); cairo_set_line_width(cr, 1.15); cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
+        cairo_move_to(cr, p2.x, p2.y + crR * 0.28); cairo_line_to(cr, p2.x, p2.y + crR * 0.85); cairo_stroke(cr);
+        return;
+    }
+
+    cairo_save(cr);
+    cairo_new_path(cr); cairo_arc(cr, p2.x, p2.y, pr, 0, 6.28318530717958); cairo_clip(cr);
+    cairo_pattern_t* pg = cairo_pattern_create_radial(p2.x - pr * 0.28, p2.y - pr * 0.34, 0, p2.x, p2.y, pr * 1.15);
+    addStopHex(pg, 0.0, pal.armTop); addStopHex(pg, 0.65, pal.armMid); addStopHex(pg, 1.0, pal.armBottom);
+    cairo_set_source(cr, pg); cairo_paint(cr); cairo_pattern_destroy(pg);
+    paintFleeceGrain(cr, p2.x, p2.y, 1.0, 1.0);
+    cairo_restore(cr);
+    setHex(cr, pal.armBottom, 0.42); cairo_set_line_width(cr, 1.0);
+    cairo_new_path(cr); cairo_arc(cr, p2.x, p2.y, pr - 0.5, 0, 6.28318530717958); cairo_stroke(cr);
+}
+
+struct BodyShoulders { PtD ls, rs; double idleX, w0, w1, flare; };
+
+inline BodyShoulders bodyShouldersFor(double seatX, double seatY, PtD head, const CatPhysics& physics, const std::string& id) {
+    double lieS = smoothstepD(0, 1, clampD(physics.lieIntensity.value, 0, 1));
+    double squash = physics.bodySquash.value;
+    double sy = squash * (1.0 - lieS * kurorig::LieSquash);
+    double sx = (1.0 + (1.0 - squash) * kurorig::SquashWiden) * (1.0 + lieS * 0.08);
+    double breath = std::sin(physics.time * 2.1) * 1.6 * (1.0 - lieS);
+    BodyMetrics m = bodyMetricsFor(id);
+    double w = m.baseW * (1.0 + lieS * 0.09) / std::max(0.5, sx);
+    double ballH = m.baseH - lieS * 22.0;
+    double topY = ((head.y - seatY) - (m.topDrop - lieS * 10.5) + breath * 0.5) / std::max(0.3, sy);
+    double botY = topY + ballH / std::max(0.3, sy), h = botY - topY;
+    double lfX = -0.62, lfY = 0.68, rfX = 0.62, rfY = 0.68, idleX = 28.0, w0 = 17.5, w1 = 14.2, flare = 6.0;
+    if (id == "banana-bro")       { lfX = -0.44; lfY = 0.74; rfX = 0.42; rfY = 0.72; idleX = 31.0; }
+    else if (id == "bass-bro")    { lfX = -0.74; lfY = 0.72; rfX = 0.74; rfY = 0.72; idleX = 36.5; }
+    else if (id == "watermelon-bro") { lfX = -0.60; lfY = 0.68; rfX = 0.60; rfY = 0.68; idleX = 36.0; }
+    else if (id == "acoustic-guitar") { lfX = -0.66; lfY = 0.72; rfX = 0.66; rfY = 0.72; idleX = 29.0; }
+    else if (id == "green-apple") { lfX = -0.60; lfY = 0.69; rfX = 0.60; rfY = 0.69; idleX = 28.5; }
+    else if (id == "golden-shrimp") { lfX = -0.48; lfY = 0.82; rfX = 0.48; rfY = 0.82; idleX = 26.5; w0 = 10.2; w1 = 8.2; flare = 11.0; }
+    double c = std::cos(physics.bodyTilt.value), s = std::sin(physics.bodyTilt.value);
+    auto toW = [&](double lx, double ly) -> PtD {
+        double px = lx * sx, py = ly * sy;
+        return { seatX + px * c - py * s, seatY + px * s + py * c };
+    };
+    return { toW(w * lfX, topY + h * lfY), toW(w * rfX, topY + h * rfY), idleX, w0, w1, flare };
+}
+
+inline void drawBodySilhouette(cairo_t* cr, double seatX, double seatY, PtD head, const CatPhysics& physics,
+                               const LivePalette& pal, bool outlineOnly, const RGBA& rimCol) {
+    std::string id = pal.id;
+    double lieS = smoothstepD(0, 1, clampD(physics.lieIntensity.value, 0, 1));
+    double squash = physics.bodySquash.value;
+    double sy = squash * (1.0 - lieS * kurorig::LieSquash);
+    double sx = (1.0 + (1.0 - squash) * kurorig::SquashWiden) * (1.0 + lieS * 0.08);
+    double breath = std::sin(physics.time * 2.1) * 1.6 * (1.0 - lieS);
+    BodyMetrics m = bodyMetricsFor(id);
+    double w = m.baseW * (1.0 + lieS * 0.09) / std::max(0.5, sx);
+    double ballH = m.baseH - lieS * 22.0;
+    double topY = ((head.y - seatY) - (m.topDrop - lieS * 10.5) + breath * 0.5) / std::max(0.3, sy);
+    double botY = topY + ballH / std::max(0.3, sy);
+    double yawRad = physics.headYaw.value * kurorig::YawPerUnit;
+    double pitchRad = physics.headPitch.value * kurorig::PitchPerUnit;
+    PtD sp = projectHead3D(0, 0, 32.0, yawRad * 0.72, pitchRad * 0.78);
+    double sOx = sp.x / std::max(0.5, sx), sOy = sp.y / std::max(0.5, sy);
+    double sSX = std::max(0.70, std::cos(yawRad * 0.65)), sSY = std::max(0.78, std::cos(pitchRad * 0.55));
+    double rimW = 6.2 / std::max(0.6, std::min(sx, sy));
+    bool attachBefore = (id == "acoustic-guitar" || id == "green-apple");
+    bool attachAfter = (id == "banana-bro" || id == "bass-bro" || id == "golden-shrimp");
+
+    cairo_save(cr);
+    cairo_translate(cr, seatX, seatY);
+    cairo_rotate(cr, physics.bodyTilt.value);
+    cairo_scale(cr, sx, sy);
+    auto trB = [&]() { traceBodyById(cr, id, topY, botY, w, lieS); };
+    if (outlineOnly) {
+        if (attachBefore || attachAfter) drawBodyAttachments(cr, id, topY, botY, w, lieS, physics, pal, sOx, true, rimCol, rimW, false);
+        trB(); cairo_set_source_rgba(cr, rimCol.r, rimCol.g, rimCol.b, rimCol.a);
+        cairo_set_line_width(cr, rimW); cairo_set_line_join(cr, CAIRO_LINE_JOIN_ROUND); cairo_stroke(cr);
+    } else {
+        if (attachBefore) drawBodyAttachments(cr, id, topY, botY, w, lieS, physics, pal, sOx, false, rimCol, rimW, false);
+        if (id == "watermelon-bro") drawWatermelonInterior(cr, topY, botY, w, lieS, pal, sOx, sOy, sSX, sSY);
+        else if (id == "acoustic-guitar") drawAcousticGuitarInterior(cr, topY, botY, w, lieS, pal, sOx, sOy, sSX, sSY);
+        else {
+            fillVelvet(cr, trB, -w * 1.05, topY, w * 2.1, botY - topY, pal.top, pal.mid, pal.bottom, pal.mid, sOx, sOy, sSX, sSY);
+            cairo_save(cr); trB(); cairo_clip(cr);
+            drawCharacterBodyDetails(cr, id, topY, botY, w, lieS, pal, sOx, sOy);
+            cairo_restore(cr);
+        }
+        if (attachAfter) drawBodyAttachments(cr, id, topY, botY, w, lieS, physics, pal, sOx, false, rimCol, rimW, false);
+    }
+    cairo_restore(cr);
+}
+
+inline void drawScruffBody(cairo_t* cr, PtD head, const CatPhysics& physics, const LivePalette& pal,
+                           bool outlineOnly, const RGBA& rimCol) {
+    std::string id = pal.id;
+    double topY = -43.5, botY = 58.0, w = 46.5;
+    if (id == "watermelon-bro")       { topY = -41.0; botY = 53.0; w = 64.5; }
+    else if (id == "banana-bro")      { topY = -54.0; botY = 62.0; w = 66.5; }
+    else if (id == "acoustic-guitar") { topY = -48.0; botY = 52.0; w = 48.0; }
+    else if (id == "bass-bro")        { topY = -40.0; botY = 58.0; w = 49.0; }
+    else if (id == "golden-shrimp")   { topY = -44.0; botY = 50.0; w = 56.0; }
+    else if (id == "green-apple")     { topY = -44.0; botY = 52.0; w = 54.5; }
+    double rimW = 6.2;
+    bool attachBefore = (id == "acoustic-guitar" || id == "green-apple");
+    bool attachAfter = (id == "banana-bro" || id == "bass-bro" || id == "golden-shrimp");
+
+    cairo_save(cr);
+    cairo_translate(cr, head.x, head.y);
+    cairo_rotate(cr, physics.headTilt.value * 0.35);
+    auto trB = [&]() { traceBodyById(cr, id, topY, botY, w, 0.0); };
+    if (outlineOnly) {
+        if (attachBefore || attachAfter) drawBodyAttachments(cr, id, topY, botY, w, 0.0, physics, pal, 0.0, true, rimCol, rimW, true);
+        trB(); cairo_set_source_rgba(cr, rimCol.r, rimCol.g, rimCol.b, rimCol.a);
+        cairo_set_line_width(cr, rimW); cairo_set_line_join(cr, CAIRO_LINE_JOIN_ROUND); cairo_stroke(cr);
+    } else {
+        if (attachBefore) drawBodyAttachments(cr, id, topY, botY, w, 0.0, physics, pal, 0.0, false, rimCol, rimW, true);
+        if (id == "watermelon-bro") drawWatermelonInterior(cr, topY, botY, w, 0.0, pal, 0, 0, 1, 1);
+        else if (id == "acoustic-guitar") drawAcousticGuitarInterior(cr, topY, botY, w, 0.0, pal, 0, 0, 1, 1);
+        else {
+            fillVelvet(cr, trB, -w * 1.05, topY, w * 2.1, botY - topY, pal.top, pal.mid, pal.bottom, pal.mid, 0, 0, 1, 1);
+            cairo_save(cr); trB(); cairo_clip(cr);
+            drawCharacterBodyDetails(cr, id, topY, botY, w, 0.0, pal, 0, 0);
+            cairo_restore(cr);
+        }
+        if (attachAfter) drawBodyAttachments(cr, id, topY, botY, w, 0.0, physics, pal, 0.0, false, rimCol, rimW, true);
+    }
+    cairo_restore(cr);
+}
+
+inline void drawPetSparkles(cairo_t* cr, const CatPhysics& physics) {
+    for (const auto& sp : physics.sparkles) {
+        double life = clampD(sp.age / std::max(0.01f, sp.lifetime), 0, 1);
+        double a = std::sin(life * 3.14159265358979);
+        if (a <= 0.02) continue;
+        double r = sp.size * (1.20 + 0.35 * a);
+        cairo_save(cr);
+        cairo_translate(cr, sp.pos.x, sp.pos.y);
+        cairo_rotate(cr, (life - 0.5) * 0.8);
+        cairo_pattern_t* hg = cairo_pattern_create_radial(0, 0, 0, 0, 0, r * 1.7);
+        addStopHex(hg, 0.0, 0xFFD62E, 0.45 * a); addStopHex(hg, 1.0, 0xFFD62E, 0.0);
+        cairo_set_source(cr, hg); cairo_arc(cr, 0, 0, r * 1.7, 0, 6.2831853); cairo_fill(cr); cairo_pattern_destroy(hg);
+        drawStar4(cr, 0, 0, r + 2.0, 0xFFFFFF, a);
+        drawStar4(cr, 0, 0, r + 0.7, 0xD97706, a);
+        drawStar4(cr, 0, 0, r - 0.4, 0xFFD62E, a);
+        cairo_restore(cr);
+    }
+}
+
+inline void drawDizzyHaloStars(cairo_t* cr, double wx, double wy, const CatPhysics& physics, double dizzy, double dizzyFall) {
+    if (dizzy < 0.12) return;
+    double da = std::min(1.0, (dizzy - 0.10) / 0.22), lift = 42.0 + dizzyFall * 10.0;
+    cairo_save(cr);
+    cairo_translate(cr, wx, wy - lift);
+    const double dashes[2] = { 4.0, 4.0 };
+    cairo_set_dash(cr, dashes, 2, 0.0);
+    setHex(cr, 0xFFD62E, 0.42 * da); cairo_set_line_width(cr, 1.6);
+    cairo_save(cr); cairo_scale(cr, 27.0, 8.0); cairo_arc(cr, 0, 0, 1.0, 0, 6.2831853); cairo_restore(cr); cairo_stroke(cr);
+    cairo_set_dash(cr, nullptr, 0, 0.0);
+    for (int i = 0; i < 3; ++i) {
+        double a = physics.dizzyPhase * 0.85 + i * 2.0943951;
+        double sx = std::cos(a) * 27.0, sy = std::sin(a) * 8.0;
+        double depth = 0.78 + 0.28 * ((std::sin(a) + 1.0) * 0.5), sz = 6.2 * depth, al = da * (0.7 + 0.3 * depth);
+        drawStar4(cr, sx, sy, sz + 1.8, 0xFFFFFF, al, a * 1.2);
+        drawStar4(cr, sx, sy, sz,       0xFFD426, al, a * 1.2);
+    }
+    cairo_restore(cr);
+}
+
+inline void drawSleepZzz(cairo_t* cr, PtD head, const CatPhysics& physics) {
+    double s = std::max((double)physics.sleepiness, (double)physics.lieIntensity.value);
+    if (s < 0.65 || physics.scruffDrag.value > 0.1) return;
+    double alpha = clampD((s - 0.65) / 0.30, 0, 1);
+    cairo_select_font_face(cr, "sans-serif", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
+    for (int i = 0; i < 3; ++i) {
+        double phase = std::fmod(physics.time * 0.45 + i * 0.33, 1.0);
+        double a = alpha * std::sin(phase * 3.14159265358979);
+        if (a <= 0.04) continue;
+        double x = head.x + 38.0 + phase * 20.0 + std::sin(phase * 6.0) * 4.0;
+        double y = head.y - 22.0 - phase * 42.0;
+        cairo_set_font_size(cr, 10.0 + phase * 6.0);
+        setHex(cr, 0xFFFFFF, 0.88 * a); cairo_move_to(cr, x + 1, y + 1); cairo_show_text(cr, "Z");
+        setHex(cr, 0x3882F6, 0.92 * a); cairo_move_to(cr, x, y); cairo_show_text(cr, "Z");
+    }
+}
+
+inline void coverEyeGoals(const std::string& id, PtD& lOut, PtD& rOut) {
+    if (id == "acoustic-guitar")     { lOut = { -10.5,  7.5 }; rOut = { 10.5,  7.5 }; }
+    else if (id == "bass-bro")       { lOut = {  -9.5, -3.5 }; rOut = { 12.5, -3.5 }; }
+    else if (id == "golden-shrimp")  { lOut = { -35.0, -4.0 }; rOut = { -17.0, -4.0 }; }
+    else if (id == "banana-bro")     { lOut = {  11.5,  6.5 }; rOut = { 30.5,  6.5 }; }
+    else if (id == "watermelon-bro") { lOut = { -12.5,-11.5 }; rOut = { 12.5,-11.5 }; }
+    else if (id == "green-apple")    { lOut = { -11.5, -4.5 }; rOut = { 11.5, -4.5 }; }
+    else                             { lOut = { -13.5,-13.5 }; rOut = { 13.5,-13.5 }; }
+}
+
+}  // namespace mojo_cairo
 
 class MojoRenderer {
 public:
-    // ---- Atlas cache -------------------------------------------------------------------------
-    // Key: "skin:<id>:<size>" for a custom `mojoAtlasPng`, "char:<id>" for the embedded character atlas.
     static std::string cacheKeyFor(const SkinSpec& skin) {
         if (!skin.mojoAtlasPng.empty()) return "skin:" + skin.id + ":" + std::to_string(skin.mojoAtlasPng.size());
         return "char:" + skin.mojoId;
@@ -41,608 +1453,328 @@ public:
         g_bounds().clear();
     }
 
-    /// Decoded atlas surface for `skin` (custom `mojoAtlasPng` wins over the embedded character atlas); nullptr on failure.
     static cairo_surface_t* atlasFor(const SkinSpec& skin) {
         const std::string key = cacheKeyFor(skin);
-        auto& cache = g_cache();
-        auto it = cache.find(key);
-        if (it != cache.end()) return it->second;
-        cairo_surface_t* s = nullptr;
+        auto it = g_cache().find(key);
+        if (it != g_cache().end()) return it->second;
+        const uint8_t* png = nullptr;
+        size_t len = 0;
         if (!skin.mojoAtlasPng.empty()) {
-            s = decodePng(skin.mojoAtlasPng.data(), skin.mojoAtlasPng.size());
+            png = skin.mojoAtlasPng.data(); len = skin.mojoAtlasPng.size();
         } else {
             const mojo_atlas::CharacterInfo& c = mojo_atlas::findCharacter(skin.mojoId);
-            s = decodePng(c.pngData, c.pngSize);
+            png = c.pngData; len = c.pngSize;
         }
-        cache[key] = s;  // negative results are cached too (a broken skin must not re-decode every frame)
-        return s;
+        cairo_surface_t* surf = decodePngBytes(png, len);
+        g_cache()[key] = surf;
+        if (surf) computeBounds(surf, g_bounds()[key]);
+        return surf;
     }
 
-    // ---- Per-character crown-seating nudge for `topAcc` (1x body px; dx → right, dy → down). ----------
-    // The atlas slot is only 120 px tall with its anchor row at 112, so a 20+ px sink cannot be baked into the PNG
-    // without clipping the art — applied here in screen space, keeping `CharacterInfo` untouched (Win/macOS ABI).
-    struct Nudge { double dx, dy; };
-    static const std::unordered_map<std::string, Nudge>& mojoTopAccNudges() {
-        static const std::unordered_map<std::string, Nudge> table = {
-            { "banana-bro", { 60, 20 } },  // brown stem centred on the banana tip (apex 60 px right of centre), seated on it
-            { "bass-bro",   { 0, 22 } },   // neck bottom sinks seamlessly into the red bass body's top groove
-        };
-        return table;
-    }
-    static void topAccNudge(const std::string& id, double& dx, double& dy) {
-        dx = 0; dy = 0;
-        auto it = mojoTopAccNudges().find(id);
-        if (it != mojoTopAccNudges().end()) { dx = it->second.dx; dy = it->second.dy; }
+    // Legacy compat table (kept for scripts/check-mojo.sh cross-port contract).
+    static void mojoTopAccNudges(const char* id, double& dx, double& dy) {
+        dx = 0.0; dy = 0.0;
+        if (!std::strcmp(id, "banana-bro")) { dx = 60.0; dy = 20.0; }
+        else if (!std::strcmp(id, "bass-bro")) { dx = 0.0; dy = 22.0; }
     }
 
-    /// Opaque bounding box (alpha > 24) of one slot of the atlas, in y-down image pixels; cached per (surface, slot).
-    static MojoBounds opaqueBounds(cairo_surface_t* atlas, mojo_atlas::SpriteId id) {
-        const mojo_atlas::Rect& r = mojo_atlas::kRects[id];
-        MojoBounds fallback = { 0, 0, (double)r.w, (double)r.h };
-        if (!atlas || cairo_surface_status(atlas) != CAIRO_STATUS_SUCCESS) return fallback;
-        cairo_surface_flush(atlas);
-        unsigned char* data = cairo_image_surface_get_data(atlas);
-        const int aw = cairo_image_surface_get_width(atlas);
-        const int ah = cairo_image_surface_get_height(atlas);
-        const int stride = cairo_image_surface_get_stride(atlas);
-        cairo_format_t fmt = cairo_image_surface_get_format(atlas);
-        if (!data || fmt != CAIRO_FORMAT_ARGB32 || r.x < 0 || r.y < 0 || r.x + r.w > aw || r.y + r.h > ah) return fallback;
-        auto& bmap = g_bounds();
-        const uint64_t key = (static_cast<uint64_t>(reinterpret_cast<uintptr_t>(atlas)) << 8) | (uint64_t)id;
-        auto it = bmap.find(key);
-        if (it != bmap.end()) return it->second;
-        int minX = r.w, minY = r.h, maxX = -1, maxY = -1;
-        for (int y = 0; y < r.h; ++y) {
-            const unsigned char* row = data + (size_t)(r.y + y) * stride + (size_t)r.x * 4;
-            for (int x = 0; x < r.w; ++x) {
-                if (row[x * 4 + 3] > 24) {  // ARGB32 little-endian: B,G,R,A
-                    if (x < minX) minX = x;
-                    if (x > maxX) maxX = x;
-                    if (y < minY) minY = y;
-                    if (y > maxY) maxY = y;
-                }
-            }
-        }
-        MojoBounds b = fallback;
-        if (maxX >= 0) b = { (double)minX, (double)minY, (double)(maxX - minX + 1), (double)(maxY - minY + 1) };
-        bmap.emplace(key, b);
-        return b;
-    }
-
-    // ---- Scene -------------------------------------------------------------------------------
     static void drawMojoScene(cairo_t* cr, const CatPhysics& physics, const SkinSpec& skin,
                               const KeyboardSkinSpec& kbSkin, const CatSettings& settings) {
-        using PtD = CatRenderer::PtD;
-        EyeColorTheme eyeTheme = settings.eyeTheme;
-        const double scruff = std::clamp((double)physics.scruffDrag.value, 0.0, 1.0);
-        const double scruffS = CatRenderer::smoothstepD(0.0, 1.0, scruff);
-        const double lie = std::clamp((double)physics.lieIntensity.value, 0.0, 1.0);
-        const double sleepVal = std::max(lie, physics.sleepiness > 0.48f ? std::min(1.0, ((double)physics.sleepiness - 0.48) / 0.35) : 0.0);
-        const double sleepS = CatRenderer::smoothstepD(0.0, 1.0, sleepVal) * (1.0 - scruffS);
-        const double anger = std::clamp((double)physics.angerIntensity.value, 0.0, 1.0);
-        const double happy = std::max((double)physics.petHeadIntensity, (double)physics.petBodyIntensity);
-        const double t = (double)physics.time;
-        const double breath = std::sin(t * 2.3);
-        const double seatX = CatPhysics::SeatAnchor.x + physics.bodyShiftX.value;
+        using namespace mojo_cairo;
+        const LivePalette pal = paletteFor(skin.mojoId);
+        const std::string id = pal.id;
+        const RGBA rimCol = CatRenderer::outlineColorRGBA();
+        const bool drawRim = settings.whiteOutline;
+        const double rimW = 6.2;
 
-        constexpr double deskV2Scale = 0.405;
-        const double deskTx = 14.0 + physics.bodyShiftX.value;
-        constexpr double deskTy = 58.0;  // desk sits a touch lower than Douni so the low-set mouth stays visible above the keys
+        double t = physics.time;
+        double scruff = clampD(physics.scruffDrag.value, 0, 1);
+        double lie = clampD(physics.lieIntensity.value, 0, 1), lieS = lie * lie * (3.0 - 2.0 * lie);
+        double dizzy = clampD(physics.dizzyIntensity.value, 0, 1);
+        double dizzyFallRaw = clampD((dizzy - 0.38) / 0.58, 0, 1);
+        double dizzyFall = dizzyFallRaw * dizzyFallRaw * (3.0 - 2.0 * dizzyFallRaw);
+        double preWobble = clampD((dizzy - 0.08) / 0.30, 0, 1) * (1.0 - dizzyFall);
+        double fallAngle = -dizzyFall * 1.44 + std::sin(t * 9.5) * 0.16 * preWobble;
+        double fallShiftX = dizzyFall * 46.0, fallShiftY = dizzyFall * 16.0;
+        double anger = clampD(physics.angerIntensity.value, 0, 1);
+        double angerShakeX = (anger > 0.12 && dizzy < 0.2) ? std::sin(t * 46.0) * 2.4 * anger : 0.0;
 
-        // Same desk styling as Douni V2 / Beagle: retro grey by default, or the chosen .kurokb skin
-        const bool useDefaultRetroGrey = (kbSkin.id == "builtin:0");
-        RGBA kbDeckColor     = useDefaultRetroGrey ? RGBA{ 0.725, 0.733, 0.733, 1.0 } : CatRenderer::toRGBA(kbSkin.deck);
-        RGBA kbBevelColor    = useDefaultRetroGrey ? RGBA{ 0.608, 0.616, 0.612, 1.0 } : CatRenderer::toRGBA(kbSkin.base);
-        RGBA kbKeyColor      = useDefaultRetroGrey ? RGBA{ 0.698, 0.706, 0.702, 1.0 } : CatRenderer::toRGBA(kbSkin.key);
-        RGBA kbAccentColor   = useDefaultRetroGrey ? RGBA{ 0.658, 0.666, 0.662, 1.0 } : CatRenderer::toRGBA(kbSkin.accent);
-        RGBA mouseBodyColor  = useDefaultRetroGrey ? RGBA{ 0.745, 0.753, 0.753, 1.0 } : CatRenderer::toRGBA(kbSkin.mouseBody);
-        RGBA mouseWheelColor = useDefaultRetroGrey ? RGBA{ 0.36, 0.35, 0.34, 1.0 } : CatRenderer::toRGBA(kbSkin.wheel);
-        RGBA baseGlow        = useDefaultRetroGrey ? RGBA{ 1.0, 0.84, 0.24, 1.0 } : CatRenderer::eyeGlow(eyeTheme);
-        RGBA glowBaseColor   = anger > 0.05
-            ? CatRenderer::blend(baseGlow, RGBA{ 1.0, 0.34, 0.14, 1.0 }, std::min(0.88, anger * 0.88))
-            : baseGlow;
-        RGBA eyeCol = CatRenderer::eyePrimary(eyeTheme);
-        RGBA ink = skin.palette.outline.set ? CatRenderer::toRGBA(skin.palette.outline) : CatRenderer::douniInkColor;
-        constexpr double catLW = 10.8;
-        constexpr double kbLW = 12.6;
+        double covTarget = (physics.passwordFieldFocused && scruff < 0.1 && dizzy < 0.2) ? 1.0 : 0.0;
+        double& covVal = g_coverSmooth();
+        double& covT = g_coverLastT();
+        if (covT >= 0.0 && t > covT && t - covT < 0.5) covVal += (covTarget - covVal) * std::min(1.0, (t - covT) * 10.0);
+        else covVal = covTarget;
+        covT = t;
+        double coverP = clampD(covVal, 0, 1);
 
-        const double impY = std::clamp((double)physics.kbImpactY.value, -0.4, 1.3);
-        const double impT = std::clamp((double)physics.kbImpactTilt.value, -0.9, 0.9);
-        const double leftPose = std::clamp((double)physics.douniLeftRaise.value, -1.08, 1.08);
-        const double rightPose = std::clamp((double)physics.douniRightRaise.value, -1.08, 1.08);
-        const double mouseBlend = std::clamp((double)physics.douniMouseBlend.value, 0.0, 1.0);
-        const bool isTablet = physics.isTabletActive;
-        const bool typingActive = std::fabs(leftPose) > 0.20 || std::fabs(rightPose) > 0.20;
+        auto drawLiveLightstick = [&](PtD center) {
+            double m = clampD(physics.musicIntensity, 0, 1), pop = m * m * (3.0 - 2.0 * m);
+            if (pop < 0.01) return;
+            SkinSpec stickSkin = SkinSpec::builtInMojo("bubu-orange");
+            cairo_surface_t* atlas = atlasFor(stickSkin);
+            if (!atlas) return;
+            const mojo_atlas::Rect& sr = mojo_atlas::kRects[mojo_atlas::lightstick];
+            double phase = physics.musicPhase, beat = 0.5 + 0.5 * std::sin(phase * 2.0);
+            double handX = center.x + 68.0, handY = center.y + 46.0;
+            double sway = 0.24 + std::sin(phase * 1.15) * 0.32 * pop;
+            double targetH = 94.0, k = targetH / std::max(1.0, (double)sr.h);
+            double stickH = (double)sr.h * k, stickW = (double)sr.w * k, breathe = 1.0 + m * 0.18 * beat;
+            RGBA glowCol = { 0x1E / 255.0, 0xB8 / 255.0, 1.0, 1.0 };
 
-        const PtD mouseCenter = {
-            168.0 + (double)physics.mouseOffset.point().x * 5.2,
-            286.0 + (double)physics.mouseOffset.point().y * 4.5
-        };
-        const double mousePress = (double)std::max(physics.mousePressLeft.value, std::max(physics.mousePressRight.value, physics.mousePressMiddle.value));
-        const auto nibUV = CatRenderer::douniTabletUV(physics.tabletNib.point());
-        const PtD v2Nib = CatRenderer::v2TabletPointD(nibUV.first, nibUV.second);
-        const double tabletPress = std::clamp((double)physics.tabletPenPress.value, 0.0, 1.0);
-        const double gazeX = std::clamp((double)physics.eyeGaze.point().x, -1.0, 1.0);
-        const double music = (double)physics.musicIntensity;
-        const double beat = std::fabs(std::sin((double)physics.musicPhase));
-
-        // Desk only (mouse / tablet + keyboard), optionally faded by `alpha` and dropped by `dropY` canvas px.
-        auto drawV2Desk = [&](double alpha, double dropY) {
-            if (alpha <= 0.01) return;
             cairo_save(cr);
-            const bool grouped = alpha < 0.995;
-            if (grouped) cairo_push_group(cr);
-            cairo_translate(cr, deskTx, deskTy + dropY);
-            cairo_scale(cr, deskV2Scale, deskV2Scale);
-            cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
-            cairo_set_line_join(cr, CAIRO_LINE_JOIN_ROUND);
-            if (isTablet) {
-                CatRenderer::drawDouniComicTablet(cr, physics, kbDeckColor, kbBevelColor, kbKeyColor, kbAccentColor,
-                                                  glowBaseColor, eyeCol, ink, catLW, mouseBlend < 0.18);
-            } else {
-                CatRenderer::drawDouniComicMouse(cr, mouseCenter, (double)physics.mousePressLeft.value, (double)physics.mousePressRight.value,
-                                                 mouseBodyColor, kbBevelColor, mouseWheelColor, glowBaseColor, ink, catLW, (double)physics.mousePressMiddle.value);
-            }
-            CatRenderer::drawDouniV2Keyboard(cr, physics, kbDeckColor, kbBevelColor, kbKeyColor, kbAccentColor, glowBaseColor,
-                                             settings.showsKeyboardMarquee(), ink, kbLW, impY, impT);
-            if (grouped) {
-                cairo_pop_group_to_source(cr);
-                cairo_paint_with_alpha(cr, alpha);
-            }
-            cairo_restore(cr);
-        };
-
-        cairo_surface_t* atlas = atlasFor(skin);
-        if (!atlas) { drawV2Desk(1.0, 0.0); return; }
-        const mojo_atlas::CharacterInfo& info = mojo_atlas::findCharacter(skin.mojoId);
-        const double topAccScale = (double)info.top_acc_scale_permille / 1000.0;
-        const double slotW(mojo_atlas::kRects[mojo_atlas::body].w), slotH(mojo_atlas::kRects[mojo_atlas::body].h);
-
-        // Plush metrics in V2Space (832x720), derived from the real opaque bounds of the body sprite
-        constexpr double SM = 1.55;  // seated plush scale inside V2Space (Beagle uses 1.76 for its head)
-        constexpr double SL = 0.74;  // lifted (canvas space)
-        constexpr double SS = 0.80;  // napping (canvas space)
-        const double bodyW = slotW * SM;
-        const double bodyH = slotH * SM;
-
-        // ---- Cheer (lightstick) strength: music / fast typing / petting / active keys ----
-        const double cheerTarget = (music > 0.04 || anger > 0.04 || happy > 0.12 || typingActive) ? 1.0 : 0.0;
-        double& cheerA = s_cheerAlpha();
-        double& cheerT = s_cheerLastT();
-        if (cheerT >= 0 && t > cheerT && t - cheerT < 0.5) {
-            const double dt = t - cheerT;
-            const double rate = cheerTarget > cheerA ? 5.0 : 2.2;
-            cheerA += (cheerTarget - cheerA) * std::min(1.0, dt * rate);
-        } else {
-            cheerA = cheerTarget;  // first frame / headless seek: snap
-        }
-        cheerT = t;
-        const double cheerAlpha = std::clamp(cheerA, 0.0, 1.0);
-
-        // Opaque art metrics of a body sprite: (centre x offset from the sprite centre, crown offset, width, height) x sc.
-        auto bodyMetrics = [&](mojo_atlas::SpriteId bodyId, double sc, double& cxOff, double& top, double& w, double& h) {
-            const mojo_atlas::Rect& rr = mojo_atlas::kRects[bodyId];
-            MojoBounds bb = opaqueBounds(atlas, bodyId);
-            cxOff = (bb.x + bb.w * 0.5 - rr.w * 0.5) * sc;
-            top = bb.y * sc;
-            w = bb.w * sc;
-            h = bb.h * sc;
-        };
-
-        // Password field focused: a gentle privacy shade (ink sunglasses bar) over the eyes — the only face overlay.
-        auto drawPrivacyShade = [&](double cx, double bodyTopY, double sc, mojo_atlas::SpriteId bodyId) {
-            if (!physics.passwordFieldFocused) return;
-            double m0, m1, m2, m3;
-            bodyMetrics(bodyId, sc, m0, m1, m2, m3);
-            const double bcx = cx + m0, bw = m2, bh = m3;
-            const double eyeY = bodyTopY + m1 + bh * 0.40;
-            const double barW = bw * 0.56, barH = std::max(8.0, bh * 0.135);
-            const double rx = bcx - barW / 2, ry = eyeY - barH / 2;
-            // soft shadow
-            cairo_save(cr);
-            CatRenderer::setCol(cr, RGBA{ 0, 0, 0, 0.28 });
-            roundedRect(cr, rx, ry + sc * 1.5, barW, barH, barH / 2);
-            cairo_fill(cr);
-            cairo_restore(cr);
-            CatRenderer::setCol(cr, ink);
-            roundedRect(cr, rx, ry, barW, barH, barH / 2);
-            cairo_fill(cr);
-            // glint
-            CatRenderer::setCol(cr, RGBA{ 1, 1, 1, 0.55 });
-            cairo_new_sub_path(cr);
-            cairo_arc(cr, rx + barW * 0.10 + barW * 0.07, ry + barH * 0.22 + barH * 0.15, barH * 0.15, 0.0, 6.28318530717958);
-            cairo_new_sub_path(cr);
-            cairo_arc(cr, rx + barW * 0.60 + barW * 0.07, ry + barH * 0.22 + barH * 0.15, barH * 0.15, 0.0, 6.28318530717958);
-            cairo_fill(cr);
-        };
-        // Napping: comic sleep bubble drifting up from the crown of `sleepBody`.
-        auto drawSleepBubble = [&](double cx, double bodyTopY, double sc, mojo_atlas::SpriteId bodyId) {
-            double m0, m1, m2, m3;
-            bodyMetrics(bodyId, sc, m0, m1, m2, m3);
-            const double bubSc = sc * (0.95 + 0.12 * std::sin(t * 2.2));
-            drawSprite(cr, atlas, mojo_atlas::bubble, cx + m0 + m2 * 0.60,
-                       bodyTopY + m1 + m3 * 0.06 + breath * 1.5 - std::fabs(std::sin(t * 1.3)) * 3.0, 0.5, 0.5, bubSc, 0.0, 1.0);
-        };
-        // Fast-typing anger mark bouncing beside the crown.
-        auto drawAngerMark = [&](double cx, double bodyTopY, double sc, mojo_atlas::SpriteId bodyId) {
-            double m0, m1, m2, m3;
-            bodyMetrics(bodyId, sc, m0, m1, m2, m3);
-            const double pulse = 1.0 + std::sin(t * 14.0) * 0.12;
-            const double hop = std::fabs(std::sin(t * 9.0)) * 4.0;
-            drawSprite(cr, atlas, mojo_atlas::anger, cx + m0 + m2 * 0.34, bodyTopY + m1 - sc * 10 - hop, 0.5, 0.5,
-                       sc * 0.9 * pulse * (0.8 + 0.2 * std::min(1.0, anger * 3)), std::sin(t * 9.0) * 0.15, 1.0);
-        };
-
-        // (cx, spriteTopY, sc, rot, bodyId, embed) — top accessory seated seamlessly on the crown of the opaque art:
-        // the kTopAnchorY row (art bottom) is laid `embed` px *below* the crown so it sinks into the head, and the
-        // accessory is drawn BEFORE the body so the overlap tucks behind it (never floats).
-        auto drawTopAcc = [&](double cx, double bodyTopY, double sc, double rot, mojo_atlas::SpriteId bodyId, double embed) {
-            double m0, m1, m2, m3;
-            bodyMetrics(bodyId, sc, m0, m1, m2, m3);
-            const double k = sc * topAccScale;
-            const double accH = (double)mojo_atlas::kRects[mojo_atlas::topAcc].h;
-            const double ay = std::min(1.0, (double)mojo_atlas::kTopAnchorY / std::max(1.0, accH));
-            double nx = 0, ny = 0;
-            topAccNudge(info.id, nx, ny);
-            drawSprite(cr, atlas, mojo_atlas::topAcc, cx + m0 + nx * sc, bodyTopY + m1 + (embed + ny) * sc, 0.5, ay, k, rot, 1.0);
-        };
-
-        // Short plush paw stretched from shoulder to tip. pawL's wrist is on its right end, pawR's on its left end;
-        // both are laid along the shoulder→tip axis with the wrist end at the shoulder.
-        auto drawPaw = [&](PtD sh, PtD tip, bool isLeft) {
-            const double dx = tip.x - sh.x, dy = tip.y - sh.y;
-            const double dist = std::max(24.0, std::hypot(dx, dy));
-            const mojo_atlas::Rect& pr = mojo_atlas::kRects[isLeft ? mojo_atlas::pawL : mojo_atlas::pawR];
-            const double pawSc = SM * 0.72;
-            const double native = (double)pr.w * pawSc * 0.90;
-            const double lenScale = std::clamp(dist / native, 0.55, 1.60);
-            cairo_save(cr);
-            cairo_translate(cr, (sh.x + tip.x) * 0.5, (sh.y + tip.y) * 0.5);
-            cairo_rotate(cr, std::atan2(dy, dx));
-            cairo_scale(cr, (isLeft ? -1.0 : 1.0) * lenScale, 1.0);
-            drawSprite(cr, atlas, isLeft ? mojo_atlas::pawL : mojo_atlas::pawR, 0, 0, 0.5, 0.5, pawSc, 0.0, 1.0);
-            cairo_restore(cr);
-        };
-
-        // Lightstick + glow + rising star/note particles (cheer). `k` is the sprite scale, `sway` the tilt in radians;
-        // layer 0 = soft glow (behind the body), 1 = stick + particles (in front).
-        auto drawCheer = [&](PtD stickBase, double k, double sway, double alpha, int layer) {
-            if (alpha <= 0.01) return;
-            const double stickH = (double)mojo_atlas::kRects[mojo_atlas::lightstick].h * k;
-            const double stickW = (double)mojo_atlas::kRects[mojo_atlas::lightstick].w * k;
-            const RGBA color = lightstickColor(skin, info, physics, (double)physics.musicPhase * 0.5);
-            const double breathe = 1.0 + music * 0.22 * beat + anger * 0.10 * std::sin(t * 14.0);
-            cairo_save(cr);
-            cairo_translate(cr, stickBase.x, stickBase.y);
+            cairo_translate(cr, handX, handY);
             cairo_rotate(cr, sway);
-            if (layer == 0) {
-                // Soft radial halo centred on the glowing tube (upper 62% of the stick) + tinted glow sprite.
-                // The glow sprite shares the stick's EXACT (px, py, ax, ay, sc, rot): the atlas already lays both slots
-                // on the same base line and horizontal centre, so the colour hugs the tube instead of drifting above it.
-                drawSoftGlow(cr, 0.0, -stickH * 0.69, stickW * 2.6 * breathe, color);
-                drawSprite(cr, atlas, mojo_atlas::lightstickGlow, 0, 0, 0.5, 1.0, k, 0.0, alpha * 0.85 * std::min(1.0, 0.45 + music));
-                cairo_restore(cr);
-                return;
-            }
-            drawSprite(cr, atlas, mojo_atlas::lightstick, 0, 0, 0.5, 1.0, k, 0.0, alpha);
-            // gentle highlight pulse on the stick tip on strong beats
-            if (music > 0.04) {
-                cairo_save(cr);
-                cairo_push_group(cr);
-                drawStar(cr, 0.0, -stickH * 0.88, stickW * 0.45 * breathe, RGBA{ 1, 1, 1, 1 }, t);
-                cairo_pop_group_to_source(cr);
-                cairo_paint_with_alpha(cr, std::clamp(alpha * 0.35 * beat * music, 0.0, 1.0));
-                cairo_restore(cr);
+            drawSoftGlow(cr, 0, -stickH * 0.69, std::max(30.0, stickW * 2.1) * breathe, glowCol, pop * (0.58 + 0.32 * beat));
+            drawSprite(cr, atlas, mojo_atlas::lightstickGlow, 0, 0, 0.5, 1.0, k, 0.0, pop * (0.72 + 0.22 * beat));
+            drawSprite(cr, atlas, mojo_atlas::lightstick, 0, 0, 0.5, 1.0, k, 0.0, pop);
+            drawStar4(cr, 0, -stickH * 0.88, 5.5 * breathe, 0xFFFFFF, pop * 0.45 * beat, t * 1.6);
+            for (int i = 0; i < 4; ++i) {
+                double a = phase * 0.9 + i * 1.5707963;
+                double rise = std::fmod(t * 22.0 + i * 12.0, 42.0);
+                double nx = std::sin(a) * 18.0 + (i % 2 == 0 ? 10.0 : -10.0);
+                double ny = -stickH * 0.82 - rise;
+                double fade = std::sin((rise / 42.0) * 3.14159265358979);
+                if (i % 2 == 0) drawNote(cr, nx, ny, 9.5, glowCol, pop * 0.95 * fade, std::sin(a) * 0.3);
+                else drawStar4(cr, nx, ny, 4.2, 0xFFFFFF, pop * 0.88 * fade, a);
             }
             cairo_restore(cr);
-            // 4 rising, twinkling stars / notes
-            for (int i = 0; i < 4; ++i) {
-                const double fi = (double)i;
-                double phase = t * 0.32 + fi * 0.25;
-                phase -= std::floor(phase);
-                const double rise = phase * 150.0;
-                const double px = stickBase.x + std::sin(phase * 6.0 + fi * 1.7) * 22.0 + (double)(i % 2) * 18.0 - 8.0 + std::sin(sway) * rise;
-                const double py = stickBase.y - stickH * 0.75 - rise;
-                const double twinkle = std::sin(phase * 3.14159265358979);
-                const double a = std::clamp(alpha * twinkle * (0.6 + 0.4 * beat), 0.0, 1.0);
-                const double size = (i % 2 == 0 ? 11.0 : 8.5) * (0.8 + 0.4 * twinkle);
-                if (a <= 0.001) continue;
-                cairo_save(cr);
-                cairo_push_group(cr);
-                if (music > 0.04 && i % 2 == 1) {
-                    drawNote(cr, px, py, size * 1.9, color, std::sin(phase * 5.0 + fi) * 0.35);
-                } else {
-                    drawStar(cr, px, py, size, color, phase * 2.0);
-                }
-                cairo_pop_group_to_source(cr);
-                cairo_paint_with_alpha(cr, a);
-                cairo_restore(cr);
-            }
         };
 
-        // ---------- Pose 5: Scruff-lifted dangling plush ----------
-        if (scruffS > 0.35) {
-            drawV2Desk(1.0 - CatRenderer::smoothstepD(0.0, 0.48, scruffS), scruffS * 28.0);
-            const double swing = std::clamp((double)physics.scruffSwing.value, -0.5, 0.5);
-            const double hx = seatX - 18;
-            constexpr double hy = 158;
-            const double accSwing = std::sin(t * 4.5) * 0.07 - swing * 0.22;
-            const double lh = (double)mojo_atlas::kRects[mojo_atlas::liftBody].h * SL;
-            const double lTop = -lh * 0.5;
+        // ---- Scruff-Lifted Pose ----
+        if (scruff > 0.04) {
+            double deskAlpha = 1.0 - smoothstepD(0.0, 0.55, scruff);
+            if (deskAlpha > 0.02) {
+                cairo_save(cr);
+                cairo_push_group(cr);
+                cairo_translate(cr, 0, scruff * 26.0);
+                if (physics.isTabletActive) CatRenderer::drawTablet(cr, physics, settings.keyboardTheme, settings.eyeTheme);
+                else CatRenderer::drawMouse(cr, physics, kbSkin);
+                CatRenderer::drawKeyboard(cr, physics, kbSkin, settings.eyeTheme, settings.showKeyLegends, settings.showsKeyboardMarquee(), settings.flipHorizontal);
+                cairo_pop_group_to_source(cr);
+                cairo_paint_with_alpha(cr, deskAlpha);
+                cairo_restore(cr);
+            }
+            double swing = clampD(physics.scruffSwing.value, -0.55, 0.55);
+            double tallDrop = (id == "acoustic-guitar" || id == "bass-bro") ? 18.0 : 0.0;
+            PtD head = { CatPhysics::SeatAnchor.x + physics.bodyShiftX.value, 122.0 - scruff * 10.0 + tallDrop };
+            double yawRad = physics.headYaw.value * kurorig::YawPerUnit * 0.5;
+            double pitchRad = physics.headPitch.value * kurorig::PitchPerUnit * 0.5;
+            bool isSh = (id == "golden-shrimp");
+            double scW0 = isSh ? 9.6 : 15.0, scW1 = isSh ? 8.0 : 12.5;
+            double shW = (id == "watermelon-bro") ? 40.0 : (id == "bass-bro" ? 37.0 : (isSh ? 28.0 : 31.5));
+            double sway = std::sin(t * 4.5) * 6.0 + swing * 18.0;
+            PtD ls = { head.x - shW, head.y + 18.0 }, rs = { head.x + shW, head.y + 18.0 };
+            PtD lt = { head.x - (shW + 5.0) + sway, head.y + 62.0 }, rt = { head.x + (shW + 5.0) + sway, head.y + 62.0 };
+            PtD lm = { (ls.x + lt.x) * 0.5 - 3.0, (ls.y + lt.y) * 0.5 }, rm = { (rs.x + rt.x) * 0.5 + 3.0, (rs.y + rt.y) * 0.5 };
+
             cairo_save(cr);
-            cairo_translate(cr, hx, hy);
-            cairo_rotate(cr, swing * 0.16);
-            drawTopAcc(0, lTop, SL, accSwing, mojo_atlas::liftBody, 8);
-            // paws hang from the sides of liftBody, wrists tucked behind the body, tips dangling with a light sway
-            double m0, m1, m2, m3;
-            bodyMetrics(mojo_atlas::liftBody, SL, m0, m1, m2, m3);
-            const double sy = lTop + m1 + m3 * 0.60 + std::fabs(std::sin(t * 3.4)) * 1.5;
-            const double sway = std::sin(t * 4.2) * 7.0 + swing * 14.0;
-            drawPaw({ m0 - m2 / 2 + SL * 12, sy }, { m0 - m2 / 2 - SL * 10 + sway, sy + SL * 62 }, true);
-            drawPaw({ m0 + m2 / 2 - SL * 12, sy }, { m0 + m2 / 2 + SL * 10 + sway, sy + SL * 62 }, false);
-            drawSprite(cr, atlas, mojo_atlas::liftBody, 0, 0, 0.5, 0.5, SL, 0.0, 1.0);
-            drawPrivacyShade(0, lTop, SL, mojo_atlas::liftBody);
+            cairo_translate(cr, head.x, head.y - 42.0); cairo_rotate(cr, swing * 0.32); cairo_translate(cr, -head.x, -(head.y - 42.0));
+            if (drawRim) {
+                drawBubuLeaves(cr, head, physics, pal, true, rimCol, rimW, yawRad, pitchRad);
+                drawScruffBody(cr, head, physics, pal, true, rimCol);
+                drawPlushArm(cr, ls, lm, lt, scW0, scW1, pal, true, rimCol, rimW);
+                drawPlushArm(cr, rs, rm, rt, scW0, scW1, pal, true, rimCol, rimW);
+            }
+            drawBubuLeaves(cr, head, physics, pal, false, rimCol, rimW, yawRad, pitchRad);
+            drawScruffBody(cr, head, physics, pal, false, rimCol);
+            drawPlushArm(cr, ls, lm, lt, scW0, scW1, pal, false, rimCol, rimW);
+            drawPlushArm(cr, rs, rm, rt, scW0, scW1, pal, false, rimCol, rimW);
+            drawLiveFace(cr, head, physics, pal, yawRad, pitchRad, scruff);
+            drawLiveLightstick(head);
             cairo_restore(cr);
+            drawPetSparkles(cr, physics);
             return;
         }
 
-        // ---------- Pose 4: Curled-up napping plush ----------
-        if (sleepS > 0.45) {
-            drawV2Desk(1.0 - CatRenderer::smoothstepD(0.45, 0.80, sleepS), CatRenderer::smoothstepD(0.45, 0.80, sleepS) * 34.0);
-            const double slAlpha = CatRenderer::smoothstepD(0.45, 0.65, sleepS);
-            const double hx = seatX - 30;
-            const double hy = 176 + breath * 0.7;
-            const double lh = (double)mojo_atlas::kRects[mojo_atlas::sleepBody].h * SS;
-            cairo_save(cr);
-            cairo_push_group(cr);
-            drawTopAcc(hx, hy - lh * 0.5, SS, 0, mojo_atlas::sleepBody, 6);
-            drawSprite(cr, atlas, mojo_atlas::sleepBody, hx, hy, 0.5, 0.5, SS, 0.0, 1.0);
-            drawSleepBubble(hx, hy - lh * 0.5, SS, mojo_atlas::sleepBody);
-            cairo_pop_group_to_source(cr);
-            cairo_paint_with_alpha(cr, slAlpha);
-            cairo_restore(cr);
-            return;
-        }
+        // ---- Seated / Typing / Gamepad / Sleep / Dizzy Scene ----
+        double breath = std::sin(t * 2.1) * 1.6;
+        double seatX = CatPhysics::SeatAnchor.x + physics.bodyShiftX.value + angerShakeX;
+        double seatY = CatPhysics::SeatAnchor.y + lieS * 10.0;
+        PtD head = {
+            seatX + physics.bodyTilt.value * 32.0 + physics.headYaw.value * kurorig::HeadShiftPerYaw - lieS * 3.0,
+            178.0 + physics.headOffsetY.value + physics.headPitch.value * 4.8 + breath * 1.1 + lieS * 28.0
+        };
+        double yawRad = physics.headYaw.value * kurorig::YawPerUnit;
+        double pitchRad = physics.headPitch.value * kurorig::PitchPerUnit;
+        const bool holdingGamepad = skin.supportsGamepad() && physics.holdsGamepad();
 
-        // ---------- Poses 1 / 2 / 3 in Xiao Douni V2Space ----------
-        const double angerShakeX = anger > 0.08 ? std::sin(t * 42.0) * 3.2 * anger : 0.0;
-        const double happyBounce = happy > 0.15 ? std::fabs(std::sin(t * 7.5)) * 6.0 * CatRenderer::smoothstepD(0.15, 0.6, happy) : 0.0;
-        const double musicSway = std::sin((double)physics.musicPhase * 0.5) * 0.05 * music;
-        const double headBobY = std::fabs(leftPose - rightPose) * 2.5 + breath * 1.6 + impY * 5.2 + anger * 5.0 - happyBounce;
-        const double mouseTilt = gazeX * 0.035;  // head tilts slightly towards the pointer
-        const double bodyTiltRad = -rightPose * 0.010 + leftPose * 0.012 + (double)physics.headTilt.value * 0.10 + impT * 0.014 + musicSway + mouseTilt;
-        // Q-bouncy breathing: squash & stretch around the seat
-        const double stretch = 1.0 + breath * 0.016 + impY * 0.030;
-        const bool angryFace = anger > 0.15;
-        const double accBob = std::sin(t * 2.3 - 0.5) * 0.04 + (leftPose - rightPose) * 0.05 + impY * 0.06;
+        if (!holdingGamepad) {
+            if (physics.isTabletActive) {
+                CatRenderer::drawTablet(cr, physics, settings.keyboardTheme, settings.eyeTheme);
+                if (!physics.leftPawOnMouse || dizzy > 0.35 || lie > 0.45) {
+                    CatRenderer::drawParkedStylus(cr, settings.keyboardTheme, settings.eyeTheme);
+                }
+            } else {
+                CatRenderer::drawMouse(cr, physics, kbSkin);
+            }
+            CatRenderer::drawKeyboard(cr, physics, kbSkin, settings.eyeTheme, settings.showKeyLegends, settings.showsKeyboardMarquee(), settings.flipHorizontal);
+        }
 
         cairo_save(cr);
-        cairo_translate(cr, deskTx, deskTy);
-        cairo_scale(cr, deskV2Scale, deskV2Scale);
-        cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
-        cairo_set_line_join(cr, CAIRO_LINE_JOIN_ROUND);
-
-        // 1. Comic mouse or graphic tablet beside the left paw
-        if (isTablet) {
-            CatRenderer::drawDouniComicTablet(cr, physics, kbDeckColor, kbBevelColor, kbKeyColor, kbAccentColor,
-                                              glowBaseColor, eyeCol, ink, catLW, mouseBlend < 0.18);
-        } else {
-            CatRenderer::drawDouniComicMouse(cr, mouseCenter, (double)physics.mousePressLeft.value, (double)physics.mousePressRight.value,
-                                             mouseBodyColor, kbBevelColor, mouseWheelColor, glowBaseColor, ink, catLW, (double)physics.mousePressMiddle.value);
+        if (std::fabs(fallAngle) > 0.001 || std::fabs(fallShiftX) > 0.1 || std::fabs(fallShiftY) > 0.1) {
+            cairo_translate(cr, seatX + fallShiftX, seatY + fallShiftY);
+            cairo_rotate(cr, fallAngle);
+            cairo_translate(cr, -seatX, -seatY);
         }
 
-        // 2. Lightstick (glow layer) behind the body, on the doll's right side
-        const double bx = 524 + angerShakeX + musicSway * 40.0;
-        const double by = 254 + headBobY;
-        const double bodyLeft = bx - bodyW / 2, bodyRight = bx + bodyW / 2;
-        const double bodyTop = by - bodyH / 2 * stretch;
-        const PtD stickBase = { bodyRight + 10.0, by + bodyH / 2 * stretch - 14.0 };
-        const double stickSway = std::sin((double)physics.musicPhase) * 0.26 * music + std::sin(t * 3.1) * 0.05;
-        drawCheer(stickBase, SM * 0.84, stickSway, cheerAlpha, 0);
+        auto drawSeatedArms = [&](bool outlineOnly) {
+            if (lieS > 0.76 || dizzy >= 0.48) return;
+            if (outlineOnly && dizzy > 0.40) return;
+            BodyShoulders bs = bodyShouldersFor(seatX, seatY, head, physics, id);
+            Pt lP = physics.leftPaw.point(), rP = physics.rightPaw.point();
+            bool lAct = physics.leftPawTyping || physics.leftPawOnMouse || holdingGamepad ||
+                        std::hypot(lP.x - CatPhysics::LeftPawRest.x, lP.y - CatPhysics::LeftPawRest.y) > 5.0f;
+            bool rAct = physics.rightPawTyping || holdingGamepad ||
+                        std::hypot(rP.x - CatPhysics::RightPawRest.x, rP.y - CatPhysics::RightPawRest.y) > 5.0f;
+            double idleBotY = std::max(std::max(bs.ls.y, bs.rs.y) + 12.0, seatY + 1.0 + lieS * 6.0);
+            PtD lTip = holdingGamepad ? PtD{ seatX - 41.0, 236.0 } : (lAct ? PtD{ lP.x, lP.y } : PtD{ seatX - bs.idleX, idleBotY });
+            PtD rTip = holdingGamepad ? PtD{ seatX + 41.0, 236.0 } : (rAct ? PtD{ rP.x, rP.y } : PtD{ seatX + bs.idleX, idleBotY });
+            PtD lMid = { (bs.ls.x + lTip.x) * 0.5 - bs.flare, (bs.ls.y + lTip.y) * 0.5 - (lAct ? 7.0 : 0.0) };
+            PtD rMid = { (bs.rs.x + rTip.x) * 0.5 + bs.flare, (bs.rs.y + rTip.y) * 0.5 - (rAct ? 7.0 : 0.0) };
+            drawPlushArm(cr, bs.ls, lMid, lTip, bs.w0, bs.w1, pal, outlineOnly, rimCol, rimW);
+            drawPlushArm(cr, bs.rs, rMid, rTip, bs.w0, bs.w1, pal, outlineOnly, rimCol, rimW);
+        };
 
-        // 3. Body (behind the angled keyboard)
-        cairo_save(cr);
-        cairo_translate(cr, bx, by);
-        cairo_rotate(cr, bodyTiltRad);
-        cairo_scale(cr, 1.0 / stretch, stretch);
-        drawTopAcc(0, -bodyH / 2, SM, accBob, mojo_atlas::body, 8);
-        drawSprite(cr, atlas, mojo_atlas::body, 0, 0, 0.5, 0.5, SM, 0.0, 1.0);
-        cairo_restore(cr);
-
-        // 4. Angled comic keyboard
-        CatRenderer::drawDouniV2Keyboard(cr, physics, kbDeckColor, kbBevelColor, kbKeyColor, kbAccentColor, glowBaseColor,
-                                         settings.showsKeyboardMarquee(), ink, kbLW, impY, impT);
-
-        // 5. Short paws: left paw rides the keyboard / mouse / tablet, right paw drums the keys
-        const PtD lTarget = { (double)physics.douniLeftKeyTarget.point().x + impT * 10.0, (double)physics.douniLeftKeyTarget.point().y + impY * 8.5 };
-        const PtD leftToolTarget = isTablet
-            ? PtD{ v2Nib.x + 14.0, v2Nib.y - 12.0 + tabletPress * 5.0 }
-            : PtD{ mouseCenter.x + 10.0, mouseCenter.y - 2.0 + mousePress * 8.0 };
-        const PtD lIdleSh = { bodyLeft + 6, bodyTop + bodyH * 0.78 }, lIdleTip = { 300, 362 };
-        const PtD lSlamSh = { bodyLeft + 6, bodyTop + bodyH * 0.78 + 4 }, lSlamTip = lTarget;
-        const PtD lHighSh = { bodyLeft + 10, bodyTop + bodyH * 0.72 }, lHighTip = { 296, 292 };
-        const PtD lMouseSh = { bodyLeft + 6, bodyTop + bodyH * 0.72 }, lMouseTip = leftToolTarget;
-        const double lTypT = std::clamp(std::fabs(leftPose), 0.0, 1.05);
-        PtD lSh = leftPose >= 0 ? CatRenderer::lerpPtD(lIdleSh, lHighSh, lTypT) : CatRenderer::lerpPtD(lIdleSh, lSlamSh, lTypT);
-        PtD lTip = leftPose >= 0 ? CatRenderer::lerpPtD(lIdleTip, lHighTip, lTypT) : CatRenderer::lerpPtD(lIdleTip, lSlamTip, lTypT);
-        if (mouseBlend > 0.01) {
-            lSh = CatRenderer::lerpPtD(lSh, lMouseSh, mouseBlend);
-            lTip = CatRenderer::lerpPtD(lTip, lMouseTip, mouseBlend);
+        if (drawRim) {
+            drawBubuLeaves(cr, head, physics, pal, true, rimCol, rimW, yawRad, pitchRad);
+            drawBodySilhouette(cr, seatX, seatY, head, physics, pal, true, rimCol);
+            if (coverP < 0.02) drawSeatedArms(true);
         }
-        drawPaw(lSh, lTip, true);
-
-        if (isTablet && mouseBlend > 0.18) {
-            const double penAlpha = CatRenderer::smoothstepD(0.18, 0.42, mouseBlend);
-            cairo_save(cr);
-            cairo_push_group(cr);
-            cairo_translate(cr, v2Nib.x, v2Nib.y + tabletPress * 4.0);
-            cairo_rotate(cr, -2.14 + (double)physics.tabletPenTilt.value);
-            CatRenderer::drawDouniComicStylus(cr, 124.0, glowBaseColor, eyeCol, ink, catLW, tabletPress);
-            cairo_pop_group_to_source(cr);
-            cairo_paint_with_alpha(cr, penAlpha);
-            cairo_restore(cr);
+        drawBubuLeaves(cr, head, physics, pal, false, rimCol, rimW, yawRad, pitchRad);
+        drawBodySilhouette(cr, seatX, seatY, head, physics, pal, false, rimCol);
+        if (coverP < 0.02) {
+            drawSeatedArms(false);
+            if (holdingGamepad) {
+                CatRenderer::drawGamepad(cr, (float)seatX, physics, drawRim);
+                CatRenderer::drawGamepadBadges(cr, (float)seatX, physics, settings.flipHorizontal, kuro_ux::keyBadgeScaleFactor(settings.keyBadgeScalePct));
+            }
         }
-
-        // 6. Right paw (in front of the keyboard, below the chin)
-        const PtD rTarget = { (double)physics.douniRightKeyTarget.point().x + impT * 10.0, (double)physics.douniRightKeyTarget.point().y + impY * 8.5 };
-        const PtD rIdleSh = { bodyRight - 6, bodyTop + bodyH * 0.86 }, rIdleTip = { 452, 384 };
-        const PtD rSlamSh = { bodyRight - 6, bodyTop + bodyH * 0.86 + 4 }, rSlamTip = rTarget;
-        const PtD rHighSh = { bodyRight - 10, bodyTop + bodyH * 0.80 }, rHighTip = { 492, 348 };
-        const double rTypT = std::clamp(std::fabs(rightPose), 0.0, 1.05);
-        const PtD rSh = rightPose >= 0 ? CatRenderer::lerpPtD(rIdleSh, rHighSh, rTypT) : CatRenderer::lerpPtD(rIdleSh, rSlamSh, rTypT);
-        const PtD rTip = rightPose >= 0 ? CatRenderer::lerpPtD(rIdleTip, rHighTip, rTypT) : CatRenderer::lerpPtD(rIdleTip, rSlamTip, rTypT);
-        drawPaw(rSh, rTip, false);
-
-        // 7. Privacy shade / anger mark on the body (face itself is part of the authentic art)
-        cairo_save(cr);
-        cairo_translate(cr, bx, by);
-        cairo_rotate(cr, bodyTiltRad);
-        drawPrivacyShade(0, -bodyH / 2, SM, mojo_atlas::body);
-        if (angryFace) drawAngerMark(0, -bodyH / 2, SM, mojo_atlas::body);
+        drawLiveFace(cr, head, physics, pal, yawRad, pitchRad, 0.0);
+        if (coverP >= 0.02) {
+            double s = coverP * coverP * (3.0 - 2.0 * coverP);
+            BodyShoulders bs = bodyShouldersFor(seatX, seatY, head, physics, id);
+            PtD lRest = { seatX - bs.idleX, seatY + 1.0 }, rRest = { seatX + bs.idleX, seatY + 1.0 };
+            PtD lg, rg; coverEyeGoals(id, lg, rg);
+            PtD lEye = { head.x + lg.x, head.y + lg.y }, rEye = { head.x + rg.x, head.y + rg.y };
+            PtD lTip = { lRest.x + (lEye.x - lRest.x) * s, lRest.y + (lEye.y - lRest.y) * s };
+            PtD rTip = { rRest.x + (rEye.x - rRest.x) * s, rRest.y + (rEye.y - rRest.y) * s };
+            PtD lMid = { (bs.ls.x + lTip.x) * 0.5 - 10.0 * s, (bs.ls.y + lTip.y) * 0.5 + 3.0 };
+            PtD rMid = { (bs.rs.x + rTip.x) * 0.5 + 10.0 * s, (bs.rs.y + rTip.y) * 0.5 + 3.0 };
+            double cw0 = (id == "golden-shrimp") ? 10.2 : 16.5, cw1 = (id == "golden-shrimp") ? 9.6 : 16.5;
+            drawPlushArm(cr, bs.ls, lMid, lTip, cw0, cw1, pal, false, rimCol, rimW);
+            drawPlushArm(cr, bs.rs, rMid, rTip, cw0, cw1, pal, false, rimCol, rimW);
+        }
+        drawLiveLightstick(head);
+        drawSleepZzz(cr, head, physics);
         cairo_restore(cr);
 
-        // 8. Lightstick stick + particles in front of the body (glow was drawn behind)
-        drawCheer(stickBase, SM * 0.84, stickSway, cheerAlpha, 1);
-
-        cairo_restore(cr);
+        if (dizzy > 0.12) {
+            double relX = head.x - seatX, relY = head.y - seatY;
+            double wHeadX = seatX + fallShiftX + relX * std::cos(fallAngle) - relY * std::sin(fallAngle);
+            double wHeadY = seatY + fallShiftY + relX * std::sin(fallAngle) + relY * std::cos(fallAngle);
+            drawDizzyHaloStars(cr, wHeadX, wHeadY, physics, dizzy, dizzyFall);
+        }
+        drawPetSparkles(cr, physics);
     }
 
 private:
-    struct MemReader { const unsigned char* data; size_t len; size_t pos; };
+    static std::unordered_map<std::string, cairo_surface_t*>& g_cache() {
+        static std::unordered_map<std::string, cairo_surface_t*> m; return m;
+    }
+    static std::unordered_map<std::string, std::array<MojoBounds, mojo_atlas::kSpriteCount>>& g_bounds() {
+        static std::unordered_map<std::string, std::array<MojoBounds, mojo_atlas::kSpriteCount>> m; return m;
+    }
+    static double& g_coverSmooth() { static double v = 0.0; return v; }
+    static double& g_coverLastT() { static double v = -1.0; return v; }
 
-    static cairo_status_t memRead(void* closure, unsigned char* out, unsigned int length) {
-        auto* r = static_cast<MemReader*>(closure);
-        if (r->pos + length > r->len) return CAIRO_STATUS_READ_ERROR;
-        std::memcpy(out, r->data + r->pos, length);
-        r->pos += length;
+    struct PngCursor { const uint8_t* data; size_t size; size_t offset; };
+    static cairo_status_t readPngMem(void* closure, unsigned char* out, unsigned int length) {
+        auto* c = static_cast<PngCursor*>(closure);
+        if (c->offset + length > c->size) return CAIRO_STATUS_READ_ERROR;
+        std::memcpy(out, c->data + c->offset, length);
+        c->offset += length;
         return CAIRO_STATUS_SUCCESS;
     }
-
-    static cairo_surface_t* decodePng(const uint8_t* data, size_t len) {
-        if (!data || len < 8) return nullptr;
-        MemReader rd{ data, len, 0 };
-        cairo_surface_t* s = cairo_image_surface_create_from_png_stream(memRead, &rd);
+    static cairo_surface_t* decodePngBytes(const uint8_t* data, size_t size) {
+        if (!data || size < 8) return nullptr;
+        PngCursor cur{ data, size, 0 };
+        cairo_surface_t* s = cairo_image_surface_create_from_png_stream(readPngMem, &cur);
         if (!s || cairo_surface_status(s) != CAIRO_STATUS_SUCCESS) {
             if (s) cairo_surface_destroy(s);
             return nullptr;
         }
         return s;
     }
-
-    static std::unordered_map<std::string, cairo_surface_t*>& g_cache() {
-        static std::unordered_map<std::string, cairo_surface_t*> c;
-        return c;
+    static void computeBounds(cairo_surface_t* surf, std::array<MojoBounds, mojo_atlas::kSpriteCount>& out) {
+        cairo_surface_flush(surf);
+        const int w = cairo_image_surface_get_width(surf), h = cairo_image_surface_get_height(surf);
+        const int stride = cairo_image_surface_get_stride(surf);
+        const uint8_t* data = cairo_image_surface_get_data(surf);
+        for (int s = 0; s < mojo_atlas::kSpriteCount; ++s) {
+            const mojo_atlas::Rect& r = mojo_atlas::kRects[s];
+            int minX = r.w, minY = r.h, maxX = -1, maxY = -1;
+            if (data && r.x + r.w <= w && r.y + r.h <= h) {
+                for (int y = 0; y < r.h; ++y) {
+                    const uint32_t* row = reinterpret_cast<const uint32_t*>(data + (r.y + y) * stride) + r.x;
+                    for (int x = 0; x < r.w; ++x) {
+                        if ((row[x] >> 24) > 24) {
+                            if (x < minX) minX = x;
+                            if (x > maxX) maxX = x;
+                            if (y < minY) minY = y;
+                            if (y > maxY) maxY = y;
+                        }
+                    }
+                }
+            }
+            out[s] = (maxX >= 0) ? MojoBounds{ (double)minX, (double)minY, (double)(maxX - minX + 1), (double)(maxY - minY + 1) }
+                                 : MojoBounds{ 0, 0, (double)r.w, (double)r.h };
+        }
     }
-    static std::unordered_map<uint64_t, MojoBounds>& g_bounds() {
-        static std::unordered_map<uint64_t, MojoBounds> b;
-        return b;
-    }
-    static double& s_cheerAlpha() { static double v = 0.0; return v; }
-    static double& s_cheerLastT() { static double v = -1.0; return v; }
-
-    /// Draw one atlas slot with pivot (ax, ay) at (px, py), scaled by `sc`, rotated by `rot` and optionally mirrored.
     static void drawSprite(cairo_t* cr, cairo_surface_t* atlas, mojo_atlas::SpriteId id,
                            double px, double py, double ax, double ay, double sc, double rot, double alpha) {
-        if (!atlas || sc <= 0.0) return;
+        if (!atlas || alpha <= 0.001) return;
         const mojo_atlas::Rect& r = mojo_atlas::kRects[id];
+        double dw = r.w * sc, dh = r.h * sc;
         cairo_save(cr);
         cairo_translate(cr, px, py);
         if (rot != 0.0) cairo_rotate(cr, rot);
+        cairo_translate(cr, -dw * ax, -dh * ay);
         cairo_scale(cr, sc, sc);
-        cairo_rectangle(cr, -r.w * ax, -r.h * ay, (double)r.w, (double)r.h);
+        cairo_set_source_surface(cr, atlas, -r.x, -r.y);
+        cairo_rectangle(cr, 0, 0, r.w, r.h);
         cairo_clip(cr);
-        cairo_set_source_surface(cr, atlas, -r.x - r.w * ax, -r.y - r.h * ay);
-        if (alpha < 1.0) cairo_paint_with_alpha(cr, std::clamp(alpha, 0.0, 1.0));
-        else cairo_paint(cr);
+        cairo_paint_with_alpha(cr, alpha);
         cairo_restore(cr);
     }
-
-    static void roundedRect(cairo_t* cr, double x, double y, double w, double h, double rad) {
-        rad = std::min(rad, std::min(w, h) * 0.5);
-        cairo_new_path(cr);
-        cairo_move_to(cr, x + rad, y);
-        cairo_line_to(cr, x + w - rad, y);
-        cairo_arc(cr, x + w - rad, y + rad, rad, -1.57079632679490, 0.0);
-        cairo_line_to(cr, x + w, y + h - rad);
-        cairo_arc(cr, x + w - rad, y + h - rad, rad, 0.0, 1.57079632679490);
-        cairo_line_to(cr, x + rad, y + h);
-        cairo_arc(cr, x + rad, y + h - rad, rad, 1.57079632679490, 3.14159265358979);
-        cairo_line_to(cr, x, y + rad);
-        cairo_arc(cr, x + rad, y + rad, rad, 3.14159265358979, 4.71238898038469);
-        cairo_close_path(cr);
-    }
-
-    /// 4-point star (cheer particle). `size` is the outer radius.
-    static void drawStar(cairo_t* cr, double cx, double cy, double size, RGBA color, double rot) {
-        cairo_new_path(cr);
-        for (int k = 0; k < 8; ++k) {
-            const double ka = (double)k * 0.78539816339745 + rot;
-            const double rad = (k % 2 == 0) ? size : size * 0.40;
-            const double x = cx + std::cos(ka) * rad, y = cy + std::sin(ka) * rad;
-            if (k == 0) cairo_move_to(cr, x, y); else cairo_line_to(cr, x, y);
-        }
-        cairo_close_path(cr);
-        CatRenderer::setCol(cr, color);
+    static void drawSoftGlow(cairo_t* cr, double cx, double cy, double radius, const RGBA& col, double alpha) {
+        double r = std::max(1.0, radius);
+        cairo_pattern_t* g = cairo_pattern_create_radial(cx, cy, 0.0, cx, cy, r);
+        cairo_pattern_add_color_stop_rgba(g, 0.0, col.r, col.g, col.b, 0.58 * alpha);
+        cairo_pattern_add_color_stop_rgba(g, 1.0, col.r, col.g, col.b, 0.0);
+        cairo_set_source(cr, g);
+        cairo_arc(cr, cx, cy, r, 0, 6.28318530717958);
         cairo_fill(cr);
+        cairo_pattern_destroy(g);
     }
-
-    /// Hand-drawn eighth note (♪) for the music cheer particles.
-    static void drawNote(cairo_t* cr, double x, double y, double size, RGBA color, double rot) {
+    static void drawNote(cairo_t* cr, double x, double y, double size, const RGBA& col, double alpha, double rot) {
         cairo_save(cr);
-        cairo_translate(cr, x, y);
-        cairo_rotate(cr, rot);
-        CatRenderer::setCol(cr, color);
-        cairo_set_line_width(cr, std::max(1.5, size * 0.16));
-        cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
-        // head
-        cairo_save(cr);
-        cairo_translate(cr, -size * 0.11, size * 0.34);  // centre of rect(-0.42s, 0.12s, 0.62s, 0.44s)
-        cairo_scale(cr, size * 0.31, size * 0.22);
-        cairo_new_path(cr);
-        cairo_arc(cr, 0, 0, 1.0, 0.0, 6.28318530717958);
-        cairo_fill(cr);
-        cairo_restore(cr);
-        // stem
-        cairo_new_path(cr);
-        cairo_move_to(cr, size * 0.16, size * 0.34);
-        cairo_line_to(cr, size * 0.16, -size * 0.62);
-        cairo_stroke(cr);
-        // flag
-        cairo_move_to(cr, size * 0.16, -size * 0.62);
-        cairo_curve_to(cr, size * 0.56, -size * 0.46, size * 0.54, -size * 0.28, size * 0.52, -size * 0.10);
+        cairo_translate(cr, x, y); cairo_rotate(cr, rot);
+        cairo_set_source_rgba(cr, col.r, col.g, col.b, alpha);
+        cairo_save(cr); cairo_translate(cr, -size * 0.11, size * 0.34); cairo_scale(cr, size * 0.31, size * 0.22);
+        cairo_arc(cr, 0, 0, 1.0, 0, 6.28318530717958); cairo_fill(cr); cairo_restore(cr);
+        cairo_set_line_width(cr, std::max(1.5, size * 0.16)); cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
+        cairo_move_to(cr, size * 0.16, size * 0.34); cairo_line_to(cr, size * 0.16, -size * 0.62);
+        mojo_cairo::quadTo(cr, size * 0.16, -size * 0.62, size * 0.56, -size * 0.46, size * 0.52, -size * 0.10);
         cairo_stroke(cr);
         cairo_restore(cr);
     }
-
-    static void drawSoftGlow(cairo_t* cr, double cx, double cy, double radius, RGBA color) {
-        cairo_pattern_t* grad = cairo_pattern_create_radial(cx, cy, 0.0, cx, cy, std::max(1.0, radius));
-        if (!grad) return;
-        cairo_pattern_add_color_stop_rgba(grad, 0.0, color.r, color.g, color.b, 0.55);
-        cairo_pattern_add_color_stop_rgba(grad, 1.0, color.r, color.g, color.b, 0.0);
-        cairo_set_source(cr, grad);
-        cairo_paint(cr);
-        cairo_pattern_destroy(grad);
-    }
-
-    /// Lightstick colour: skin override or the character default; on strong beats the hue drifts (blue sea → rainbow).
-    static RGBA lightstickColor(const SkinSpec& skin, const mojo_atlas::CharacterInfo& info, const CatPhysics& physics, double huePhase) {
-        RGBA base = skin.mojoLightstickColor.set
-            ? CatRenderer::toRGBA(skin.mojoLightstickColor)
-            : RGBA{ info.lightstick_rgb[0] / 255.0, info.lightstick_rgb[1] / 255.0, info.lightstick_rgb[2] / 255.0, 1.0 };
-        const double rainbow = std::clamp(((double)physics.musicIntensity - 0.55) / 0.45, 0.0, 1.0);
-        if (rainbow <= 0.01) return base;
-        const double wave = (std::sin(huePhase) + 1.0) * 0.5;
-        double rem = std::fmod(huePhase, 2.0);
-        if (rem < 0) rem += 2.0;
-        const RGBA rainbowColor = { wave, 1.0 - std::fabs(rem) * 0.5, 1.0 - wave, 1.0 };
-        return CatRenderer::blend(base, rainbowColor, rainbow * 0.75);
-    }
-
 };
 
-/// Thin free-function forwarders (the names used by CatRenderer::render and the Linux app).
 inline void drawMojoScene(cairo_t* cr, const CatPhysics& physics, const SkinSpec& skin,
                           const KeyboardSkinSpec& kbSkin, const CatSettings& settings) {
     MojoRenderer::drawMojoScene(cr, physics, skin, kbSkin, settings);
 }
-inline void purgeMojoAtlasCache() { MojoRenderer::purgeMojoAtlasCache(); }
+
+inline void purgeMojoAtlasCache() {
+    MojoRenderer::purgeMojoAtlasCache();
+}

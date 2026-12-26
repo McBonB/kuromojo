@@ -323,7 +323,7 @@ public:
     }
 
     static CatHitZone hitTest(Pt p, const CatPhysics& physics, const SkinSpec& skin) {
-        if (skin.renderStyle == SkinRenderStyle::Douni || skin.renderStyle == SkinRenderStyle::Beagle || skin.renderStyle == SkinRenderStyle::Mojo) {
+        if (skin.renderStyle == SkinRenderStyle::Douni || skin.renderStyle == SkinRenderStyle::Beagle) {
             float loaf = std::clamp(physics.douniLoafBlend.value, 0.0f, 1.0f);
             float loafS = loaf * loaf * (3.0f - 2.0f * loaf);
             float scruff = std::clamp(physics.scruffDrag.value, 0.0f, 1.0f);
@@ -358,11 +358,15 @@ public:
         Pt headCenter = { cx + physics.bodyTilt.value * 36.0f + physics.headYaw.value * kurorig::HeadShiftPerYaw,
                           126.0f + buildOf(skin).headLift + physics.headOffsetY.value + physics.headPitch.value * 4.8f + breath * 1.1f };
 
-        // Petting zones follow the reshaped head (size + cheeks) and body (width), plus Dazed Cat hood proportions.
+        // Petting zones follow the reshaped head (size + cheeks) and body (width), plus Dazed Cat / Live MOJO proportions.
+        bool isMojo = (skin.renderStyle == SkinRenderStyle::Mojo);
         bool dazed = isDazed(skin);
-        float hdx = (p.x - headCenter.x) / ((dazed ? 47.0f : 44.0f) * shape.headScale * shape.cheekFullness);
-        float hdy = (p.y - headCenter.y - (dazed ? 3.0f : 0.0f)) / ((dazed ? 40.0f : 38.0f) * shape.headScale);
-        if (hdx * hdx + hdy * hdy <= 1.0f) return CatHitZone::Head;
+        float liveDrop = isMojo ? 52.0f : 0.0f;
+        float hdx = (p.x - headCenter.x) / ((isMojo ? 56.0f : (dazed ? 47.0f : 44.0f)) * shape.headScale * shape.cheekFullness);
+        float hdy = (p.y - (headCenter.y + liveDrop) - (dazed ? 3.0f : 0.0f)) / ((isMojo ? 52.0f : (dazed ? 40.0f : 38.0f)) * shape.headScale);
+        if (hdx * hdx + hdy * hdy <= 1.0f) {
+            return (isMojo && p.y > headCenter.y + liveDrop + 12.0f) ? CatHitZone::Body : CatHitZone::Head;
+        }
 
         float bdx = (p.x - cx) / (58.0f * shape.bodyWidth);
         float bdy = (p.y - 196.0f) / 56.0f;
@@ -381,7 +385,7 @@ public:
     /// Separates the keyboard/mouse deck from the cat torso so hover-transparent(includeKeyboard=false)
     /// only fades on actual cat head/body hover.
     static int hitTestPluginHoverZone(Pt p, const CatPhysics& physics, const SkinSpec& skin) {
-        if (skin.renderStyle == SkinRenderStyle::Douni || skin.renderStyle == SkinRenderStyle::Beagle || skin.renderStyle == SkinRenderStyle::Mojo) {
+        if (skin.renderStyle == SkinRenderStyle::Douni || skin.renderStyle == SkinRenderStyle::Beagle) {
             float loaf = std::clamp(physics.douniLoafBlend.value, 0.0f, 1.0f);
             float loafS = loaf * loaf * (3.0f - 2.0f * loaf);
             float scruff = std::clamp(physics.scruffDrag.value, 0.0f, 1.0f);
@@ -406,10 +410,12 @@ public:
         float breath = std::sin(physics.time * 2.1f) * 1.6f;
         Pt headCenter = { cx + physics.bodyTilt.value * 36.0f + physics.headYaw.value * kurorig::HeadShiftPerYaw,
                           126.0f + buildOf(skin).headLift + physics.headOffsetY.value + physics.headPitch.value * 4.8f + breath * 1.1f };
+        bool isMojo = (skin.renderStyle == SkinRenderStyle::Mojo);
         bool dazed = isDazed(skin);
-        float hdx = (p.x - headCenter.x) / ((dazed ? 47.0f : 44.0f) * shape.headScale * shape.cheekFullness);
-        float hdy = (p.y - headCenter.y - (dazed ? 3.0f : 0.0f)) / ((dazed ? 40.0f : 38.0f) * shape.headScale);
-        if (hdx * hdx + hdy * hdy <= 1.0f) return 1;
+        float liveDrop = isMojo ? 52.0f : 0.0f;
+        float hdx = (p.x - headCenter.x) / ((isMojo ? 56.0f : (dazed ? 47.0f : 44.0f)) * shape.headScale * shape.cheekFullness);
+        float hdy = (p.y - (headCenter.y + liveDrop) - (dazed ? 3.0f : 0.0f)) / ((isMojo ? 52.0f : (dazed ? 40.0f : 38.0f)) * shape.headScale);
+        if (hdx * hdx + hdy * hdy <= 1.0f) return (isMojo && p.y > headCenter.y + liveDrop + 12.0f) ? 2 : 1;
         if (p.x >= 58.0f && p.x <= 294.0f && p.y >= 232.0f && p.y <= 296.0f) {
             return p.x < 118.0f ? 4 : 3;
         }

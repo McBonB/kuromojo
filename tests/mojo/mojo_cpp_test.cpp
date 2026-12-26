@@ -61,9 +61,16 @@ int main() {
         CHECK(s.id == std::string("mojo:") + mojo_atlas::kCharacters[i].id, "builtInMojo id");
         CHECK(s.renderStyle == SkinRenderStyle::Mojo, "builtInMojo renderStyle");
         CHECK(s.builtIn && s.mojoId == mojo_atlas::kCharacters[i].id, "builtInMojo flags");
-        CHECK(!s.supportsGamepad(), "MOJO plush never holds a gamepad");
+        CHECK(s.supportsGamepad(), "MOJO plush supports native gamepad mode");
         CHECK(s.mojoAtlasPng.empty(), "built-in uses the embedded atlas (no custom PNG)");
         CHECK(s.mojoLightstickColor.set && s.palette.body.set && s.palette.outline.set, "built-in palette");
+    }
+    // 3b. All 8 approved launch roster dolls resolve cleanly.
+    CHECK(SkinSpec::kApprovedMojoCount == 8, "8 approved launch MOJO dolls");
+    for (size_t i = 0; i < SkinSpec::kApprovedMojoCount; ++i) {
+        SkinSpec s = SkinSpec::builtInMojo(SkinSpec::kApprovedMojoRoster[i].id);
+        CHECK(s.id == std::string("mojo:") + SkinSpec::kApprovedMojoRoster[i].id, "approved roster id");
+        CHECK(s.renderStyle == SkinRenderStyle::Mojo && s.supportsGamepad(), "approved roster style + gamepad");
     }
     CHECK(SkinSpec::builtInMojo("nope").id == "mojo:bubu-orange", "builtInMojo(unknown) normalises to bubu-orange");
 

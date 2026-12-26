@@ -589,8 +589,18 @@ bool hasVisibleWindowAbove(HWND hwnd) {
     return false;
 }
 
-/// Name shown in the UI. Built-in coats are translated; imported skins keep their author-given name.
+/// Name shown in the UI. Approved MOJO dolls follow UI language; fallback uses skin.name.
 std::wstring localizedSkinName(int lang, const SkinSpec& skin) {
+    if (skin.builtIn && skin.renderStyle == SkinRenderStyle::Mojo) {
+        for (size_t i = 0; i < SkinSpec::kApprovedMojoCount; ++i) {
+            if (skin.mojoId == SkinSpec::kApprovedMojoRoster[i].id) {
+                return utf8ToWide(lang == UI_LANG_ZH ? SkinSpec::kApprovedMojoRoster[i].name_zh
+                                                     : SkinSpec::kApprovedMojoRoster[i].name_en);
+            }
+        }
+        const auto& fallback = mojo_atlas::kCharacters[0];
+        return utf8ToWide(lang == UI_LANG_ZH ? fallback.name_zh : fallback.name_en);
+    }
     if (skin.builtIn) {
         if (skin.id == "builtin:0") return pickLang(lang, L"\u7ECF\u5178\u5C0F\u9ED1\u732B", L"Classic Black Cat", L"Классический чёрный кот");
         if (skin.id == "builtin:1") return pickLang(lang, L"\u6316\u7164\u66B9\u7F57\u732B", L"Siamese Cat", L"Сиамский кот");
@@ -1254,16 +1264,16 @@ void fillTrayTipText(const AppState& app, wchar_t* buf, size_t cap) {
     const wchar_t* tip = nullptr;
     if (app.settings.language == UI_LANG_EN) {
         tip = app.isVisible
-            ? L"KuroCat Desktop Pet (Click to open menu)"
-            : L"KuroCat (Hidden - Click tray icon to show)";
+            ? L"KuroMojo Desktop Plush Pet (Click to open menu)"
+            : L"KuroMojo (Hidden - Click tray icon to show)";
     } else if (app.settings.language == UI_LANG_RU) {
         tip = app.isVisible
-            ? L"KuroCat — питомец-котик (нажмите, чтобы открыть меню)"
-            : L"KuroCat (скрыт — нажмите на значок в трее)";
+            ? L"KuroMojo — плюшевый питомец (нажмите, чтобы открыть меню)"
+            : L"KuroMojo (скрыт — нажмите на значок в трее)";
     } else {
         tip = app.isVisible
-            ? L"KuroCat \u9ED1\u732B\u952E\u76D8\u684C\u5BA0 (\u53F3\u952E/\u5DE6\u952E\u6253\u5F00\u83DC\u5355)"
-            : L"KuroCat \u9ED1\u732B\u684C\u5BA0 (\u5DF2\u9690\u85CF \u00B7 \u70B9\u51FB\u6258\u76D8\u56FE\u6807\u6062\u590D\u663E\u793A)";
+            ? L"KuroMojo \u684C\u9762\u73A9\u5076 (\u53F3\u952E/\u5DE6\u952E\u6253\u5F00\u83DC\u5355)"
+            : L"KuroMojo \u684C\u9762\u73A9\u5076 (\u5DF2\u9690\u85CF \u00B7 \u70B9\u51FB\u6258\u76D8\u56FE\u6807\u6062\u590D\u663E\u793A)";
     }
     wcsncpy_s(buf, cap, tip, _TRUNCATE);
 }
@@ -1310,8 +1320,7 @@ void ensureTrayIcon(AppState& app) {
     }
 }
 
-// The cat's head as an icon of the given size. It is drawn in a 32 x 32 frame and scaled, so that every
-// size a window asks for (the title bar's small icon varies with the display scale) stays sharp.
+// Orange Bubu MOJO plush icon at the requested size (drawn in a 32x32 frame and scaled sharply).
 HICON createCatIcon(int size) {
     using namespace Gdiplus;
     Bitmap bmp(size, size, PixelFormat32bppPARGB);
@@ -1320,18 +1329,42 @@ HICON createCatIcon(int size) {
     g.Clear(Color(0, 0, 0, 0));
     g.ScaleTransform(size / 32.0f, size / 32.0f);
 
-    SolidBrush black(Color(255, 22, 22, 26));
-    PointF lEar[3] = { {4, 15}, {6, 3}, {14, 11} };
-    PointF rEar[3] = { {28, 15}, {26, 3}, {18, 11} };
-    g.FillPolygon(&black, lEar, 3);
-    g.FillPolygon(&black, rEar, 3);
-    g.FillEllipse(&black, 4.0f, 8.0f, 24.0f, 21.0f);
+    // Two plump green carrot leaves sprouting from crown
+    SolidBrush leafBrush(Color(255, 84, 196, 42));
+    Pen leafOut(Color(255, 38, 118, 22), 1.0f);
+    GraphicsPath lLeaf;
+    lLeaf.AddBezier(15.2f, 10.5f, 9.5f, 8.2f, 7.2f, 3.0f, 11.4f, 1.8f);
+    lLeaf.AddBezier(11.4f, 1.8f, 14.5f, 1.2f, 16.0f, 6.4f, 15.8f, 10.5f);
+    lLeaf.CloseFigure();
+    g.FillPath(&leafBrush, &lLeaf); g.DrawPath(&leafOut, &lLeaf);
 
-    SolidBrush lime(Color(255, 201, 242, 64));
-    g.FillEllipse(&lime, 8.5f, 14.5f, 6.0f, 5.2f);
-    g.FillEllipse(&lime, 17.5f, 14.5f, 6.0f, 5.2f);
-    g.FillEllipse(&black, 10.7f, 15.2f, 1.8f, 3.8f);
-    g.FillEllipse(&black, 19.7f, 15.2f, 1.8f, 3.8f);
+    GraphicsPath rLeaf;
+    rLeaf.AddBezier(16.8f, 10.5f, 16.0f, 6.4f, 17.5f, 1.2f, 20.6f, 1.8f);
+    rLeaf.AddBezier(20.6f, 1.8f, 24.8f, 3.0f, 22.5f, 8.2f, 16.8f, 10.5f);
+    rLeaf.CloseFigure();
+    g.FillPath(&leafBrush, &rLeaf); g.DrawPath(&leafOut, &rLeaf);
+
+    // Coral-orange plush carrot body
+    LinearGradientBrush bodyGrad(PointF(16.0f, 8.0f), PointF(16.0f, 30.5f),
+                                 Color(255, 255, 144, 46), Color(255, 232, 86, 12));
+    Pen bodyOut(Color(255, 168, 56, 8), 1.2f);
+    g.FillEllipse(&bodyGrad, 5.0f, 8.5f, 22.0f, 22.0f);
+    g.DrawEllipse(&bodyOut, 5.0f, 8.5f, 22.0f, 22.0f);
+
+    // Glossy white sclera + dark pupils + catchlights
+    SolidBrush white(Color(255, 255, 255, 255));
+    SolidBrush ink(Color(255, 32, 24, 20));
+    g.FillEllipse(&white, 9.4f, 14.2f, 5.4f, 6.2f);
+    g.FillEllipse(&white, 17.2f, 14.2f, 5.4f, 6.2f);
+    g.FillEllipse(&ink, 10.8f, 15.6f, 3.2f, 3.8f);
+    g.FillEllipse(&ink, 18.6f, 15.6f, 3.2f, 3.8f);
+    g.FillEllipse(&white, 11.4f, 16.2f, 1.2f, 1.2f);
+    g.FillEllipse(&white, 19.2f, 16.2f, 1.2f, 1.2f);
+
+    // Cute smile arc
+    Pen smilePen(Color(255, 38, 24, 18), 1.5f);
+    smilePen.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
+    g.DrawArc(&smilePen, 12.6f, 19.6f, 6.8f, 4.4f, 18.0f, 144.0f);
 
     HICON hIcon = nullptr;
     bmp.GetHICON(&hIcon);
@@ -2160,22 +2193,20 @@ void applyOBSMode(AppState& app) {
 const SkinSpec* builtInMojoIfId(const std::string& customSkin);  // defined below (built-in MOJO plush dolls)
 
 const SkinSpec& activeSkin(const AppState& app) {
-    if (!app.settings.customSkin.empty())
-        if (const SkinSpec* s = app.skins.find(app.settings.customSkin)) return *s;
     if (const SkinSpec* s = builtInMojoIfId(app.settings.customSkin)) return *s;
+    if (const SkinSpec* defMojo = builtInMojoIfId("mojo:bubu-orange")) return *defMojo;
     return builtInSkin(app.settings.coatTheme);
 }
 
-// MARK: - Built-in MOJO FAMILY plush dolls (12 characters; persisted as customSkin = "mojo:<id>", never deletable)
+// MARK: - Built-in MOJO FAMILY plush dolls (8 approved coral-fleece dolls; persisted as customSkin = "mojo:<id>")
 
 /// `customSkin` starting with `"mojo:"` resolves to the built-in plush (unknown id falls back to bubu-orange, as on macOS);
-/// non-MOJO ids return nullptr so imported `.kurocat` skins keep their own path.
+/// non-MOJO ids return nullptr.
 const SkinSpec* builtInMojoIfId(const std::string& customSkin) {
     static std::map<std::string, SkinSpec> cache;
     if (customSkin.rfind("mojo:", 0) != 0) return nullptr;
     auto it = cache.find(customSkin);
     if (it != cache.end()) return &it->second;
-    // findCharacter() already falls back to bubu-orange for stale / unknown ids, so a persisted value keeps working.
     SkinSpec resolved = SkinSpec::builtInMojo(customSkin.substr(5));
     resolved.id = "mojo:" + resolved.mojoId;  // normalised on the next settings save
     return &(cache[customSkin] = resolved);
@@ -2183,7 +2214,10 @@ const SkinSpec* builtInMojoIfId(const std::string& customSkin) {
 
 bool isBuiltInMojoId(const std::string& id) { return id.rfind("mojo:", 0) == 0; }
 
-/// MOJO character name following the UI language (Chinese name in zh, English name elsewhere; no Russian name exists).
+/// MOJO character name following the UI language (Chinese name in zh, English name elsewhere).
+std::wstring mojoDisplayName(const SkinSpec::ApprovedMojoCharacter& info, int lang) {
+    return utf8ToWide(lang == UI_LANG_ZH ? info.name_zh : info.name_en);
+}
 std::wstring mojoDisplayName(const mojo_atlas::CharacterInfo& info, int lang) {
     return utf8ToWide(lang == UI_LANG_ZH ? info.name_zh : info.name_en);
 }
@@ -4308,61 +4342,24 @@ void rebuildCombosAndSync(AppState& app) {
     const int lang = app.settings.language;
     auto tr = [&](const wchar_t* zh, const wchar_t* eng, const wchar_t* ru) -> const wchar_t* { return pickLang(lang, zh, eng, ru); };
 
-    // Coat / Skin combo (4 built-in + imported)
+    // MOJO Doll combo (strictly the 8 approved coral-fleece dolls)
     HWND coatCb = GetDlgItem(hwnd, ID_COAT_COMBO);
     if (coatCb) {
         SendMessageW(coatCb, CB_RESETCONTENT, 0, 0);
-        const wchar_t* builtins[4] = {
-            tr(L"\u7ECF\u5178\u5C0F\u9ED1\u732B", L"Classic Black Cat", L"Классический чёрный кот"),
-            tr(L"\u6316\u7164\u66B9\u7F57\u732B", L"Siamese Cat", L"Сиамский кот"),
-            tr(L"\u7F8E\u77ED\u94F6\u864E\u6591", L"Silver Tabby Shorthair", L"Серебристый табби с белым"),
-            tr(L"\u6A58\u767D\u732B", L"Orange & White Cat", L"Рыже-белый кот")
-        };
-        for (int i = 0; i < 4; ++i) SendMessageW(coatCb, CB_ADDSTRING, 0, (LPARAM)builtins[i]);
-        int sel = std::clamp((int)app.settings.coatTheme, 0, 3);
-        const int lang0 = app.settings.language;
-        int customCount = (int)app.skins.skins.size();
-        for (size_t i = 0; i < app.skins.skins.size(); ++i) {
-            SendMessageW(coatCb, CB_ADDSTRING, 0, (LPARAM)utf8ToWide(app.skins.displayName(app.skins.skins[i])).c_str());
-            if (!app.settings.customSkin.empty() && app.skins.skins[i].id == app.settings.customSkin) {
-                sel = 4 + (int)i;
-            }
-        }
-        // Built-in MOJO FAMILY plush dolls (12, listed after the imported .kurocat skins; index = 4 + customCount + i)
+        int sel = 0;
         const SkinSpec* activeMojo = isBuiltInMojoId(app.settings.customSkin) ? builtInMojoIfId(app.settings.customSkin) : nullptr;
-        for (int i = 0; i < mojo_atlas::kCharacterCount; ++i) {
-            const mojo_atlas::CharacterInfo& c = mojo_atlas::kCharacters[i];
-            std::wstring label = std::wstring(L"MOJO \u00B7 ") + mojoDisplayName(c, lang0);
+        for (size_t i = 0; i < SkinSpec::kApprovedMojoCount; ++i) {
+            const auto& c = SkinSpec::kApprovedMojoRoster[i];
+            std::wstring label = mojoDisplayName(c, lang);
             SendMessageW(coatCb, CB_ADDSTRING, 0, (LPARAM)label.c_str());
-            if (activeMojo && activeMojo->mojoId == c.id) sel = 4 + customCount + i;
+            if (activeMojo && activeMojo->mojoId == c.id) sel = (int)i;
         }
         SendMessageW(coatCb, CB_SETCURSEL, (WPARAM)sel, 0);
-        bool hasCustom = !app.settings.customSkin.empty() && !isBuiltInMojoId(app.settings.customSkin)
-                         && app.skins.find(app.settings.customSkin) != nullptr;
-        if (HWND hDel = GetDlgItem(hwnd, ID_BTN_DEL_SKIN)) {
-            EnableWindow(hDel, hasCustom ? TRUE : FALSE);
-            InvalidateRect(hDel, nullptr, TRUE);
-        }
-        if (HWND hBatch = GetDlgItem(hwnd, ID_BTN_BATCH_SKINS)) {
-            size_t cnt = app.skins.skins.size();
-            std::wstring label = cnt > 0
-                ? (lang == UI_LANG_EN ? (L"Manage (" + std::to_wstring(cnt) + L")...")
-                   : lang == UI_LANG_RU ? (L"Скины (" + std::to_wstring(cnt) + L")...")
-                      : (L"\u6279\u91CF\u7BA1\u7406 (" + std::to_wstring(cnt) + L")\u2026"))
-                : std::wstring(tr(L"\u6279\u91CF\u7BA1\u7406\u2026", L"Manage...", L"Скины..."));
-            SetWindowTextW(hBatch, label.c_str());
-            InvalidateRect(hBatch, nullptr, TRUE);
-        }
         if (HWND hSub = GetDlgItem(hwnd, ID_HEADER_SUB)) {
             std::wstring activeName = localizedSkinName(lang, activeSkin(app));
-            size_t cnt = app.skins.skins.size();
-            std::wstring sub = cnt > 0
-                ? (lang == UI_LANG_EN ? (L"Active: " + activeName + L" \u00B7 " + std::to_wstring(cnt) + L" imported")
-                   : lang == UI_LANG_RU ? (L"Текущий: " + activeName + L" \u00B7 импортировано: " + std::to_wstring(cnt))
-                      : (L"\u5F53\u524D\u76AE\u80A4\uFF1A" + activeName + L" \u00B7 \u5DF2\u5BFC\u5165 " + std::to_wstring(cnt) + L" \u6B3E"))
-                : (lang == UI_LANG_EN ? (L"Active: " + activeName)
-                   : lang == UI_LANG_RU ? (L"Текущий: " + activeName)
-                      : (L"\u5F53\u524D\u76AE\u80A4\uFF1A" + activeName));
+            std::wstring sub = (lang == UI_LANG_EN) ? (L"Active Doll: " + activeName)
+                : (lang == UI_LANG_RU) ? (L"Текущая игрушка: " + activeName)
+                : (L"\u5F53\u524D\u73A9\u5076\uFF1A" + activeName);
             SetWindowTextW(hSub, sub.c_str());
         }
     }
@@ -5059,20 +5056,8 @@ LRESULT CALLBACK settingsWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
                 }
                 if (id == ID_COAT_COMBO) {
                     app->settings.overrideSkinIris = false;
-                    if (sel < 4) {
-                        app->settings.customSkin.clear();
-                        app->settings.coatTheme = (CatCoatTheme)sel;
-                        switch (app->settings.coatTheme) {
-                            case CatCoatTheme::ClassicBlack: app->settings.eyeTheme = EyeColorTheme::NeonChartreuse; break;
-                            case CatCoatTheme::Siamese:      app->settings.eyeTheme = EyeColorTheme::SiameseBlue; break;
-                            case CatCoatTheme::Shorthair:    app->settings.eyeTheme = EyeColorTheme::ReferenceHazel; break;
-                            case CatCoatTheme::OrangeWhite:  app->settings.eyeTheme = EyeColorTheme::WarmAmber; break;
-                        }
-                    } else if ((size_t)(sel - 4) < app->skins.skins.size()) {
-                        app->settings.customSkin = app->skins.skins[sel - 4].id;
-                    } else if (sel - 4 - (int)app->skins.skins.size() >= 0
-                               && sel - 4 - (int)app->skins.skins.size() < mojo_atlas::kCharacterCount) {
-                        app->settings.customSkin = std::string("mojo:") + mojo_atlas::kCharacters[sel - 4 - (int)app->skins.skins.size()].id;
+                    if (sel >= 0 && (size_t)sel < SkinSpec::kApprovedMojoCount) {
+                        app->settings.customSkin = std::string("mojo:") + SkinSpec::kApprovedMojoRoster[sel].id;
                     }
                     app->settings.saveToRegistry();
                     syncSkinSwapNow(*app);
@@ -5382,13 +5367,13 @@ LRESULT CALLBACK settingsWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
                         applyOBSMode(*app);
                         break;
                     case ID_BTN_WEBSITE:
-                        ShellExecuteW(nullptr, L"open", L"https://kurocat.cc", nullptr, nullptr, SW_SHOWNORMAL);
+                        ShellExecuteW(nullptr, L"open", L"https://mcbonb.github.io/kuromojo/", nullptr, nullptr, SW_SHOWNORMAL);
                         break;
                     case ID_BTN_WORKSHOP:
-                        ShellExecuteW(nullptr, L"open", L"https://workshop.kurocat.cc/", nullptr, nullptr, SW_SHOWNORMAL);
+                        ShellExecuteW(nullptr, L"open", L"https://mcbonb.github.io/kuromojo/", nullptr, nullptr, SW_SHOWNORMAL);
                         break;
                     case ID_BTN_GITHUB:
-                        ShellExecuteW(nullptr, L"open", L"https://github.com/chanke17/KuroCat", nullptr, nullptr, SW_SHOWNORMAL);
+                        ShellExecuteW(nullptr, L"open", L"https://github.com/McBonB/kuromojo", nullptr, nullptr, SW_SHOWNORMAL);
                         break;
                     case ID_BTN_OPEN_SKINS_DIR:
                         SkinLibrary::ensureDir();
@@ -5482,7 +5467,7 @@ void showSettingsWindow(AppState& app) {
     int posX = std::max((int)work.left, (int)(work.left + work.right - winW) / 2);
     int posY = std::max((int)work.top, (int)(work.top + work.bottom - winH) / 2);
     HWND win = CreateWindowExW(0, SETTINGS_WINDOW_CLASS,
-        tr(L"KuroCat \u8BBE\u7F6E", L"KuroCat Settings", L"Настройки KuroCat"), style,
+        tr(L"KuroMojo \u8BBE\u7F6E", L"KuroMojo Settings", L"Настройки KuroMojo"), style,
         posX, posY,
         winW, winH, nullptr, nullptr, inst, nullptr);
     if (!win) return;
@@ -5520,13 +5505,13 @@ void showSettingsWindow(AppState& app) {
 
     using namespace settings_ui;
     // Minimal Typographic Header
-    addCtrl(L"STATIC", tr(L"KuroCat \u8BBE\u7F6E", L"KuroCat Settings", L"Настройки KuroCat"), SS_LEFT, 20, 12, 260, 22, 0, app.settingsTitleFont);
+    addCtrl(L"STATIC", tr(L"KuroMojo \u8BBE\u7F6E", L"KuroMojo Settings", L"Настройки KuroMojo"), SS_LEFT, 20, 12, 260, 22, 0, app.settingsTitleFont);
     addCtrl(L"STATIC", L"", SS_LEFT | SS_ENDELLIPSIS | SS_NOPREFIX, 20, 36, 410, 16, ID_HEADER_SUB, app.settingsSubFont);
 
     // 3-Tab Minimal Segmented Bar ((480 - 6) / 3 = 158)
     addCtrl(L"BUTTON", tr(L"\u5916\u89C2\u4E0E\u58F0\u97F3", L"Appearance & Sound", L"Вид и звук"), BS_OWNERDRAW | WS_TABSTOP, 23, 65, 158, 26, ID_TAB_0);
     addCtrl(L"BUTTON", tr(L"\u4E92\u52A8\u4E0E\u7CFB\u7EDF", L"Interaction & System", L"Поведение и система"), BS_OWNERDRAW | WS_TABSTOP, 181, 65, 158, 26, ID_TAB_1);
-    addCtrl(L"BUTTON", tr(L"\u8D5E\u8D4F\u4F5C\u8005", L"Support Author", L"Поддержать"), BS_OWNERDRAW | WS_TABSTOP, 339, 65, 158, 26, ID_TAB_2);
+    addCtrl(L"BUTTON", tr(L"\u5173\u4E8E\u4E0E\u81F4\u8C22", L"About & Credits", L"О программе"), BS_OWNERDRAW | WS_TABSTOP, 339, 65, 158, 26, ID_TAB_2);
 
     int y = 0;
     auto mid = [&](int h) { return y + (24 - h) / 2; };
@@ -5537,11 +5522,9 @@ void showSettingsWindow(AppState& app) {
         const int xL = 36, xC = 120, xR = 264;
         y = 116;
 
-        // 0. Cat Skin + [Delete] + [Batch Manage...]
-        addTabCtrl(0, L"STATIC", tr(L"\u732B\u54AA\u76AE\u80A4", L"Cat Skin", L"Скин кота"), SS_LEFT, xL, mid(20), 80, 20, 0);
-        addTabCtrl(0, L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, xC, y, 206, 220, ID_COAT_COMBO);
-        addTabCtrl(0, L"BUTTON", tr(L"\u5220\u9664", L"Delete", L"Удалить"), BS_OWNERDRAW | WS_TABSTOP, 332, y, 52, 24, ID_BTN_DEL_SKIN);
-        addTabCtrl(0, L"BUTTON", tr(L"\u6279\u91CF\u7BA1\u7406\u2026", L"Manage...", L"Скины..."), BS_OWNERDRAW | WS_TABSTOP, 390, y, 94, 24, ID_BTN_BATCH_SKINS);
+        // 0. MOJO Doll (8 approved coral-fleece plush dolls; standalone KuroMojo, no skin import/delete)
+        addTabCtrl(0, L"STATIC", tr(L"MOJO \u73A9\u5076", L"MOJO Doll", L"Игрушка MOJO"), SS_LEFT, xL, mid(20), 80, 20, 0);
+        addTabCtrl(0, L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, xC, y, 364, 220, ID_COAT_COMBO);
         y += dy;
 
         // 1. Eye Color
@@ -5665,14 +5648,12 @@ void showSettingsWindow(AppState& app) {
         addTabCtrl(1, L"BUTTON", tr(L"\u540E\u53F0\u9690\u85CF\u684C\u9762\u5C0F\u732B", L"Hide Desktop Cat", L"Скрыть на столе"), BS_AUTOCHECKBOX | WS_TABSTOP, 150, y + 26, 334, 22, ID_CHK_OBS_HIDE);
         y += 26 + dy;
 
-        // Core Row 7: Language + Plugin Settings… + Relaunch as Admin
+        // Core Row 7: Language + Relaunch as Admin (standalone KuroMojo — no plugins button)
         addTabCtrl(1, L"STATIC", tr(L"\u8BED\u8A00", L"Language", L"Язык"), SS_LEFT, xL, mid(20), 66, 20, 0);
-        HWND langCb = addTabCtrl(1, L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_TABSTOP, 106, y, 120, 90, ID_LANG_COMBO);
+        HWND langCb = addTabCtrl(1, L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_TABSTOP, 106, y, 240, 90, ID_LANG_COMBO);
         SendMessageW(langCb, CB_ADDSTRING, 0, (LPARAM)L"\u7B80\u4F53\u4E2D\u6587");
         SendMessageW(langCb, CB_ADDSTRING, 0, (LPARAM)L"English");
         SendMessageW(langCb, CB_ADDSTRING, 0, (LPARAM)L"Русский");
-        addTabCtrl(1, L"BUTTON", tr(L"\u63D2\u4EF6\u8BBE\u7F6E\u2026", L"Plugins...", L"Плагины..."),
-                   BS_OWNERDRAW | WS_TABSTOP, 234, y, 118, 24, ID_BTN_PLUGIN_SETTINGS);
         addTabCtrl(1, L"BUTTON", app.isElevated ? tr(L"\u5DF2\u7BA1\u7406\u5458\u8FD0\u884C", L"Admin Active", L"От админа")
                                                 : tr(L"\u7BA1\u7406\u5458\u91CD\u542F", L"Run as Admin", L"Админ-режим"),
                    BS_OWNERDRAW | WS_TABSTOP, 360, y, 124, 24, ID_BTN_RELAUNCH_ADMIN);
@@ -5731,12 +5712,9 @@ void showSettingsWindow(AppState& app) {
         addDetailCtrl(L"BUTTON", tr(L"\u542F\u52A8\u65F6\u7BA1\u7406\u5458\u8FD0\u884C", L"Run as Admin at Startup", L"Запуск от админа"), BS_AUTOCHECKBOX | WS_TABSTOP, xL, mid(22), 240, 22, ID_CHK_RUN_ADMIN);
     }
 
-    // Bottom Clean Action Bar (Website, Workshop, GitHub, Skins Dir + Import Skin...)
-    addFooterCtrl(L"BUTTON", tr(L"\u5B98\u7F51", L"Website", L"Сайт"), BS_OWNERDRAW | WS_TABSTOP, 20, H - 40, 62, 28, ID_BTN_WEBSITE);
-    addFooterCtrl(L"BUTTON", tr(L"\u76AE\u80A4\u5DE5\u574A", L"Workshop", L"Мастерская"), BS_OWNERDRAW | WS_TABSTOP, 88, H - 40, 78, 28, ID_BTN_WORKSHOP);
-    addFooterCtrl(L"BUTTON", L"GitHub \u2B50", BS_OWNERDRAW | WS_TABSTOP, 172, H - 40, 82, 28, ID_BTN_GITHUB);
-    addFooterCtrl(L"BUTTON", tr(L"\u76AE\u80A4\u76EE\u5F55", L"Skins Dir", L"Папка"), BS_OWNERDRAW | WS_TABSTOP, 260, H - 40, 84, 28, ID_BTN_OPEN_SKINS_DIR);
-    addFooterCtrl(L"BUTTON", tr(L"\u5BFC\u5165\u76AE\u80A4\u2026", L"Import Skin...", L"Импорт скина..."), BS_OWNERDRAW | WS_TABSTOP, 382, H - 40, 118, 28, ID_BTN_IMPORT_SKIN);
+    // Bottom Clean Action Bar (Website + GitHub — standalone KuroMojo, no workshop/import)
+    addFooterCtrl(L"BUTTON", tr(L"\u5B98\u7F51", L"Website", L"Сайт"), BS_OWNERDRAW | WS_TABSTOP, 20, H - 40, 72, 28, ID_BTN_WEBSITE);
+    addFooterCtrl(L"BUTTON", L"GitHub \u2B50", BS_OWNERDRAW | WS_TABSTOP, 98, H - 40, 88, 28, ID_BTN_GITHUB);
 
     restyleSettingsControls(win);
     settings_ui::rebuildCombosAndSync(app);
@@ -6928,7 +6906,7 @@ void showContextMenu(AppState& app, POINT screenPt) {
                 + L" \u00B7 Погладили " + std::to_wstring(app.physics.totalPetSessions))
             : (L"\U0001F7E2 \u76D1\u542C\u4E2D \u00B7 \u4ECA\u65E5 " + std::to_wstring(app.input.totalKeystrokesToday)
                 + L" \u952E \u00B7 KPM " + std::to_wstring(app.input.currentKPM())
-                + L" \u00B7 \u6478\u732B " + std::to_wstring(app.physics.totalPetSessions));
+                + L" \u00B7 \u6478\u5934 " + std::to_wstring(app.physics.totalPetSessions));
         AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, summary.c_str());
     }
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
@@ -6936,77 +6914,25 @@ void showContextMenu(AppState& app, POINT screenPt) {
     // 2. Hide / Show Pet
     AppendMenuW(menu, MF_STRING, CMD_TOGGLE_VISIBLE,
         app.isVisible ? tr(L"\u9690\u85CF\u684C\u5BA0", L"Hide Pet", L"Скрыть питомца")
-                      : tr(L"\U0001F431 \u663E\u793A\u684C\u5BA0", L"\U0001F431 Show Pet", L"\U0001F431 Показать питомца"));
+                      : tr(L"\U0001F955 \u663E\u793A\u684C\u5BA0", L"\U0001F955 Show Pet", L"\U0001F955 Показать питомца"));
     if (!app.isVisible) {
         SetMenuDefaultItem(menu, CMD_TOGGLE_VISIBLE, FALSE);
     }
 
-    // 3. Cat Skin submenu (4 built-in + imported + Import / Open Skins Folder / Workshop)
-    HMENU coatMenu = CreatePopupMenu();
-    bool customActive = app.skins.find(app.settings.customSkin) != nullptr || isBuiltInMojoId(app.settings.customSkin);
-    auto coatCheck = [&](CatCoatTheme c) -> UINT { return !customActive && app.settings.coatTheme == c ? MF_CHECKED : 0; };
-    AppendMenuW(coatMenu, MF_STRING | coatCheck(CatCoatTheme::ClassicBlack), CMD_COAT_BLACK, tr(L"\u7ECF\u5178\u5C0F\u9ED1\u732B (\u539F\u7248)", L"Classic Black Cat", L"Классический чёрный кот"));
-    AppendMenuW(coatMenu, MF_STRING | coatCheck(CatCoatTheme::Siamese), CMD_COAT_SIAMESE, tr(L"\u6316\u7164\u66B9\u7F57\u732B", L"Siamese Cat", L"Сиамский кот"));
-    AppendMenuW(coatMenu, MF_STRING | coatCheck(CatCoatTheme::Shorthair), CMD_COAT_SHORTHAIR, tr(L"\u7F8E\u77ED\uFF08\u94F6\u864E\u6591\u52A0\u767D\uFF09", L"Silver Tabby Shorthair", L"Серебристый табби с белым"));
-    AppendMenuW(coatMenu, MF_STRING | coatCheck(CatCoatTheme::OrangeWhite), CMD_COAT_ORANGE_WHITE, tr(L"\u6A58\u767D\u732B", L"Orange & White Cat", L"Рыже-белый кот"));
-    size_t listed = std::min<size_t>(app.skins.skins.size(), CMD_SKIN_RANGE);
-    if (listed) AppendMenuW(coatMenu, MF_SEPARATOR, 0, nullptr);
-    for (size_t i = 0; i < listed; ++i) {
-        const SkinSpec& s = app.skins.skins[i];
-        AppendMenuW(coatMenu, MF_STRING | (app.settings.customSkin == s.id ? MF_CHECKED : 0),
-                    CMD_SKIN_SELECT_BASE + (UINT)i, utf8ToWide(app.skins.displayName(s)).c_str());
-    }
-    // MOJO FAMILY — 12 built-in plush dolls (SkinSpec::builtInMojo, persisted as customSkin = "mojo:<id>")
+    // 3. Clean 1-level MOJO Doll submenu (strictly the 8 approved coral-fleece plush dolls; no cat skins, no plugins)
     {
         const SkinSpec* activeMojo = isBuiltInMojoId(app.settings.customSkin) ? builtInMojoIfId(app.settings.customSkin) : nullptr;
         HMENU mojoMenu = CreatePopupMenu();
-        for (int i = 0; i < mojo_atlas::kCharacterCount && i < (int)CMD_SKIN_RANGE; ++i) {
-            const mojo_atlas::CharacterInfo& c = mojo_atlas::kCharacters[i];
+        for (size_t i = 0; i < SkinSpec::kApprovedMojoCount; ++i) {
+            const auto& c = SkinSpec::kApprovedMojoRoster[i];
             AppendMenuW(mojoMenu, MF_STRING | (activeMojo && activeMojo->mojoId == c.id ? MF_CHECKED : 0),
                         CMD_MOJO_SELECT_BASE + (UINT)i, mojoDisplayName(c, app.settings.language).c_str());
         }
-        AppendMenuW(coatMenu, MF_SEPARATOR, 0, nullptr);
-        AppendMenuW(coatMenu, MF_POPUP, (UINT_PTR)mojoMenu,
-                    tr(L"MOJO \u73A9\u5076\u5BB6\u65CF (12)", L"MOJO Family (12)", L"\u0421\u0435\u043C\u0435\u0439\u0441\u0442\u0432\u043E MOJO (12)"));
+        AppendMenuW(menu, MF_POPUP, (UINT_PTR)mojoMenu,
+                    tr(L"MOJO \u73A9\u5076 \U0001F955", L"MOJO Dolls \U0001F955", L"\u0418\u0433\u0440\u0443\u0448\u043A\u0438 MOJO \U0001F955"));
     }
-    AppendMenuW(coatMenu, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(coatMenu, MF_STRING, CMD_IMPORT_SKIN, tr(L"\u5BFC\u5165\u76AE\u80A4\u2026", L"Import Skin...", L"Импорт скина..."));
-    AppendMenuW(coatMenu, MF_STRING, CMD_OPEN_SKINS_DIR, tr(L"\u6253\u5F00\u76AE\u80A4\u76EE\u5F55", L"Open Skins Folder", L"Открыть папку скинов"));
-    AppendMenuW(coatMenu, MF_STRING, CMD_OPEN_WORKSHOP, tr(L"\u6253\u5F00\u76AE\u80A4\u5DE5\u574A\u2026", L"Open Skin Workshop...", L"Открыть мастерскую скинов..."));
-    AppendMenuW(menu, MF_POPUP, (UINT_PTR)coatMenu, tr(L"\u732B\u54AA\u76AE\u80A4 \U0001F431", L"Cat Skin \U0001F431", L"Скин кота \U0001F431"));
 
-    // 4. Plugins (.kuroplugin v1) submenu
-    HMENU pluginMenu = CreatePopupMenu();
-    size_t listedPlugins = std::min<size_t>(app.plugins.plugins.size(), CMD_SKIN_RANGE);
-    for (size_t i = 0; i < listedPlugins; ++i) {
-        const auto& p = app.plugins.plugins[i];
-        std::wstring label = utf8ToWide(p.spec.manifest.localizedName(app.settings.language));
-        AppendMenuW(pluginMenu, MF_STRING | (p.enabled ? MF_CHECKED : 0),
-                    CMD_PLUGIN_TOGGLE_BASE + (UINT)i, label.c_str());
-    }
-    if (listedPlugins > 0) {
-        AppendMenuW(pluginMenu, MF_SEPARATOR, 0, nullptr);
-        HMENU delPluginMenu = CreatePopupMenu();
-        for (size_t i = 0; i < listedPlugins; ++i) {
-            std::wstring label = L"\U0001F5D1 " + utf8ToWide(app.plugins.plugins[i].spec.manifest.localizedName(app.settings.language));
-            AppendMenuW(delPluginMenu, MF_STRING, CMD_PLUGIN_DELETE_BASE + (UINT)i, label.c_str());
-        }
-        AppendMenuW(pluginMenu, MF_POPUP, (UINT_PTR)delPluginMenu,
-                    tr(L"\U0001F5D1 \u5220\u9664\u63D2\u4EF6\u2026", L"\U0001F5D1 Delete Plugin...", L"\U0001F5D1 Удалить плагин..."));
-        AppendMenuW(pluginMenu, MF_SEPARATOR, 0, nullptr);
-    }
-    AppendMenuW(pluginMenu, MF_STRING, CMD_PLUGIN_SETTINGS,
-                tr(L"\u2699\uFE0F \u63D2\u4EF6\u8BBE\u7F6E\u4E0E\u7BA1\u7406\u2026", L"\u2699\uFE0F Plugin Settings...", L"\u2699\uFE0F Настройки плагинов..."));
-    AppendMenuW(pluginMenu, MF_STRING, CMD_PLUGIN_IMPORT,
-                tr(L"\u5BFC\u5165\u63D2\u4EF6 (.kuroplugin)\u2026", L"Import Plugin (.kuroplugin)...", L"Импорт плагина (.kuroplugin)..."));
-    AppendMenuW(pluginMenu, MF_STRING, CMD_PLUGIN_OPEN_FOLDER,
-                tr(L"\u6253\u5F00\u63D2\u4EF6\u76EE\u5F55", L"Open Plugins Folder", L"Открыть папку плагинов"));
-    AppendMenuW(pluginMenu, MF_STRING, CMD_PLUGIN_OPEN_MARKET,
-                tr(L"\u6D4F\u89C8\u63D2\u4EF6\u5E02\u573A\u2026", L"Browse Plugin Market...", L"Открыть магазин плагинов..."));
-    AppendMenuW(menu, MF_POPUP, (UINT_PTR)pluginMenu,
-                tr(L"\u63D2\u4EF6 \U0001F9E9", L"Plugins \U0001F9E9", L"Плагины \U0001F9E9"));
-
-    // 5. Full Click-Through
+    // 4. Full Click-Through
     AppendMenuW(menu, MF_STRING | (app.settings.fullClickThrough ? MF_CHECKED : 0), CMD_TOGGLE_CLICKTHROUGH,
         tr(L"\u5B8C\u5168\u9F20\u6807\u7A7F\u900F\uFF08\u6309\u4F4F Alt \u62D6\u52A8\uFF09",
            L"Full Click-Through (Hold Alt)",
@@ -7033,8 +6959,8 @@ void showContextMenu(AppState& app, POINT screenPt) {
 
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
 
-    // 8. Quit KuroCat
-    AppendMenuW(menu, MF_STRING, CMD_QUIT, tr(L"\u9000\u51FA KuroCat", L"Quit KuroCat", L"Выйти из KuroCat"));
+    // 8. Quit KuroMojo
+    AppendMenuW(menu, MF_STRING, CMD_QUIT, tr(L"\u9000\u51FA KuroMojo", L"Quit KuroMojo", L"Выйти из KuroMojo"));
 
     HWND menuOwner = app.menuOwnerHwnd ? app.menuOwnerHwnd : app.hwnd;
     app.inContextMenu = true;
@@ -7144,9 +7070,9 @@ void showContextMenu(AppState& app, POINT screenPt) {
                 app.settings.customSkin = app.skins.skins[cmd - CMD_SKIN_SELECT_BASE].id;
                 app.settings.saveToRegistry();
                 syncSkinSwapNow(app);
-            } else if (cmd >= CMD_MOJO_SELECT_BASE && cmd < CMD_MOJO_SELECT_BASE + (UINT)mojo_atlas::kCharacterCount) {
+            } else if (cmd >= CMD_MOJO_SELECT_BASE && cmd < CMD_MOJO_SELECT_BASE + (UINT)SkinSpec::kApprovedMojoCount) {
                 app.settings.overrideSkinIris = false;
-                app.settings.customSkin = std::string("mojo:") + mojo_atlas::kCharacters[cmd - CMD_MOJO_SELECT_BASE].id;
+                app.settings.customSkin = std::string("mojo:") + SkinSpec::kApprovedMojoRoster[cmd - CMD_MOJO_SELECT_BASE].id;
                 app.settings.saveToRegistry();
                 syncSkinSwapNow(app);
             } else if (cmd >= CMD_PLUGIN_TOGGLE_BASE && cmd < CMD_PLUGIN_TOGGLE_BASE + CMD_SKIN_RANGE && cmd - CMD_PLUGIN_TOGGLE_BASE < app.plugins.plugins.size()) {

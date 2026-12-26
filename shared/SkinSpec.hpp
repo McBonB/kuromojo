@@ -128,11 +128,49 @@ struct SkinSpec {
     SkinColor mojoLightstickColor;      // optional lightstick colour; defaults to the character's cheer colour
     std::vector<uint8_t> mojoAtlasPng;  // optional custom atlas (base64 PNG, <= 512 KB, 1024x384 with kRects slots)
 
+    struct ApprovedMojoCharacter {
+        const char* id;
+        const char* name_zh;
+        const char* name_en;
+        uint8_t body_rgb[3];
+        uint8_t lightstick_rgb[3];
+    };
+
+    /// Strictly the 8 curated 1:1 coral-fleece STAYREAL MOJO FAMILY plush dolls approved for release
+    /// (matching macOS `SkinSpec.approvedMojoMenuRoster` and homepage `DOLLS` 1:1).
+    static constexpr size_t kApprovedMojoCount = 8;
+    static inline const ApprovedMojoCharacter kApprovedMojoRoster[kApprovedMojoCount] = {
+        { "bubu-orange",     "\xE6\xA9\x99\xE8\x89\xB2\xE5\x8D\x9C\xE5\x8D\x9C",                                           "Orange Bubu",        { 255, 118,  20 }, {  30, 184, 255 } },
+        { "bubu-blue",       "\xE8\x93\x9D\xE8\x89\xB2\xE5\x80\x94\xE5\xBC\xBA\xE5\x8D\x9C",                               "Blue Stubborn Bubu", {  54,  98, 224 }, {  56, 189, 248 } },
+        { "acoustic-guitar", "\xE6\x9C\xA8\xE5\x90\x89\xE4\xBB\x96\xE5\xBC\x9F",                                           "Acoustic Guitar",    { 246, 174,  28 }, {  30, 184, 255 } },
+        { "bass-bro",        "\xE5\xBE\x8B\xE5\x8A\xA8\xE4\xBA\xBA\xE5\xBF\x83\xC2\xB7\xE8\xB4\x9D\xE6\x96\xAF\xE5\xBC\x9F", "Bass Bro",          { 216,  24,  54 }, {  30, 184, 255 } },
+        { "golden-shrimp",   "\xE7\xAA\x9D\xE5\xBF\x83\xE6\x9A\x96\xE6\x9A\x96\xC2\xB7\xE9\x87\x91\xE5\xA4\x9A\xE8\x99\xBE", "Golden Shrimp",     { 252, 200,  38 }, {  30, 184, 255 } },
+        { "green-apple",     "\xE9\x87\x8E\xE8\x9B\xAE\xE7\x94\x9C\xC2\xB7\xE9\x9D\x92\xE8\x8B\xB9\xE6\x9E\x9C",           "Sweet Green Apple",  { 114, 212,  32 }, {  30, 184, 255 } },
+        { "banana-bro",      "\xE5\x9B\x9B\xE5\xA4\x84\xE6\xB5\x81\xE9\xA6\x99\xC2\xB7\xE9\xA6\x99\xE8\x95\x89\xE5\x93\xA5", "Banana Bro",        { 255, 224,  38 }, {  30, 184, 255 } },
+        { "watermelon-bro",  "\xE7\xB4\xA7\xE5\xBC\xA0\xE8\xA5\xBF\xE8\xA5\xBF\xC2\xB7\xE8\xA5\xBF\xE7\x93\x9C\xE5\x93\xA5", "Watermelon Bro",    { 238,  52,  66 }, {  30, 184, 255 } },
+    };
+
     bool supportsGamepad() const {
-        return renderStyle != SkinRenderStyle::Douni && renderStyle != SkinRenderStyle::Beagle && renderStyle != SkinRenderStyle::Mojo;
+        return renderStyle != SkinRenderStyle::Douni && renderStyle != SkinRenderStyle::Beagle;
     }
     // Built-in MOJO plush for a character id (macOS: CatPhysics.swift mirrors this as SkinSpec.builtInMojo).
     static SkinSpec builtInMojo(const std::string& mojoId) {
+        for (size_t i = 0; i < kApprovedMojoCount; ++i) {
+            if (mojoId == kApprovedMojoRoster[i].id) {
+                const auto& c = kApprovedMojoRoster[i];
+                SkinSpec s;
+                s.id = std::string("mojo:") + c.id;
+                s.builtIn = true;
+                s.name = c.name_zh;
+                s.author = "KuroMojo Fan Project (Non-Commercial)";
+                s.renderStyle = SkinRenderStyle::Mojo;
+                s.mojoId = c.id;
+                s.palette.body = SkinColor::hex((unsigned)c.body_rgb[0] << 16 | (unsigned)c.body_rgb[1] << 8 | c.body_rgb[2]);
+                s.mojoLightstickColor = SkinColor::hex((unsigned)c.lightstick_rgb[0] << 16 | (unsigned)c.lightstick_rgb[1] << 8 | c.lightstick_rgb[2]);
+                s.palette.outline = SkinColor::hex(0x26201D);
+                return s;
+            }
+        }
         const mojo_atlas::CharacterInfo& c = mojo_atlas::findCharacter(mojoId);
         SkinSpec s;
         s.id = std::string("mojo:") + c.id;

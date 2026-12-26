@@ -1,10 +1,10 @@
 [Desktop Entry]
-Name=KuroCat
-Name[zh_CN]=KuroCat 黑猫键盘桌宠
-Comment=Full-state keyboard & mouse desktop cat pet (Black Cat & Siamese)
-Comment[zh_CN]=打字/游戏全状态监听键盘小黑猫与暹罗猫桌宠
-Name[ru]=KuroCat — питомец-котик
-Comment[ru]=Котик на рабочем столе (чёрный и сиамский), который реагирует на клавиатуру и мышь
+Name=KuroMojo
+Name[zh_CN]=KuroMojo 桌面玩偶
+Comment=STAYREAL MOJO FAMILY plush desktop keyboard & mouse pet
+Comment[zh_CN]=打字/游戏全状态监听 MOJO 家族毛绒桌面玩偶
+Name[ru]=KuroMojo — плюшевый питомец
+Comment[ru]=Плюшевый питомец MOJO на рабочем столе, реагирующий на клавиатуру и мышь
 Exec=/usr/bin/kurocat
 Icon=kurocat
 Terminal=false
