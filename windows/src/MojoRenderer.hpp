@@ -67,51 +67,62 @@ struct LivePalette {
     const char* id;
     uint32_t top, mid, bottom;
     uint32_t cheek;
+    float cheekAlpha;
+    uint32_t iris[2];
     uint32_t leaf[3];
     uint32_t stem[3];
     uint32_t armTop, armMid, armBottom;
     uint32_t stick;
 };
 
+// Verbatim palette hex values from macOS `Sources/MojoRenderer.swift` `livePalette`
 inline LivePalette paletteFor(const std::string& id) {
     if (id == "bubu-blue") {
-        return { "bubu-blue", 0x5A8BFF, 0x3562DE, 0x1E3EA8, 0x628CF8,
-                 { 0x3A4F8A, 0x243462, 0x131D3D }, { 0x3A4F8A, 0x243462, 0x131D3D },
-                 0x5686FC, 0x325CD4, 0x1B3898, 0x38BDF8 };
+        return { "bubu-blue", 0x3E5ED4, 0x2442B5, 0x142A82, 0x6D86F0, 0.40f,
+                 { 0x26A4FF, 0x0966CC },
+                 { 0x203160, 0x121E42, 0x0A1129 }, { 0x203160, 0x121E42, 0x0A1129 },
+                 0x3E5ED4, 0x2442B5, 0x142A82, 0x38BDF8 };
     }
     if (id == "acoustic-guitar") {
-        return { "acoustic-guitar", 0xFFC846, 0xF5A41C, 0xC67208, 0xFF9444,
-                 { 0x7B4E31, 0x5A351F, 0x3B2011 }, { 0x7B4E31, 0x5A351F, 0x3B2011 },
-                 0xF8BA38, 0xE89618, 0xB86808, 0x1EB8FF };
+        return { "acoustic-guitar", 0xFFD23A, 0xF49E0E, 0xC66E04, 0xFF8C52, 0.36f,
+                 { 0x16A64E, 0x066B2E },
+                 { 0x8E5D3E, 0x663E25, 0x3F2313 }, { 0x784B30, 0x52301B, 0x361C0E },
+                 0xFFD23A, 0xF49E0E, 0xC66E04, 0x1EB8FF };
     }
     if (id == "bass-bro") {
-        return { "bass-bro", 0xEC2B56, 0xC8143B, 0x8E0A26, 0xFF6488,
-                 { 0x2E2E36, 0x1C1C22, 0x0E0E12 }, { 0x2E2E36, 0x1C1C22, 0x0E0E12 },
-                 0xEA2852, 0xC21238, 0x8A0824, 0x1EB8FF };
+        return { "bass-bro", 0xCE1032, 0xA40824, 0x6E0416, 0xFF6B86, 0.38f,
+                 { 0x168BF6, 0x095BC4 },
+                 { 0x28262C, 0x17161A, 0x0B0A0E }, { 0x28262C, 0x17161A, 0x0B0A0E },
+                 0xCE1032, 0xA40824, 0x6E0416, 0x1EB8FF };
     }
     if (id == "golden-shrimp") {
-        return { "golden-shrimp", 0xFFE66B, 0xFCC424, 0xDC8A08, 0xFF9444,
-                 { 0xFF6648, 0xF23C2C, 0xBD1D18 }, { 0xFF6648, 0xF23C2C, 0xBD1D18 },
-                 0xFFE25C, 0xF8BE22, 0xD28208, 0x1EB8FF };
+        return { "golden-shrimp", 0xFFE03E, 0xFFC416, 0xE29606, 0xFF8832, 0.42f,
+                 { 0x1E1C1E, 0x0B0A0C },
+                 { 0xFA4C3A, 0xDE2618, 0xA4120A }, { 0xFA4C3A, 0xDE2618, 0xA4120A },
+                 0xFFE03E, 0xFFC416, 0xE29606, 0x1EB8FF };
     }
     if (id == "green-apple") {
-        return { "green-apple", 0x99F03A, 0x70D21E, 0x459A0A, 0xF5A623,
-                 { 0x26A856, 0x198240, 0x0E5728 }, { 0x8E6947, 0x725236, 0x4E3520 },
-                 0x94EB38, 0x6CCF1C, 0x42960A, 0x1EB8FF };
+        return { "green-apple", 0x8EE82E, 0x66C416, 0x3D9008, 0xEE9E12, 0.96f,
+                 { 0x1E1C1E, 0x0B0A0C },
+                 { 0x34965A, 0x1F7442, 0x114B28 }, { 0x845638, 0x5E3820, 0x3C2010 },
+                 0x8EE82E, 0x66C416, 0x3D9008, 0x1EB8FF };
     }
     if (id == "banana-bro") {
-        return { "banana-bro", 0xFFF060, 0xFFDA22, 0xDDA206, 0xFF9F42,
-                 { 0x8A715A, 0x6E5641, 0x4F3C2C }, { 0x8A715A, 0x6E5641, 0x4F3C2C },
-                 0xFFE84C, 0xFAD01E, 0xD49A06, 0x1EB8FF };
+        return { "banana-bro", 0xFFE648, 0xF8C81C, 0xD89A08, 0xFF9666, 0.38f,
+                 { 0x1E1C1E, 0x0B0A0C },
+                 { 0x7C634A, 0x5C4734, 0x3D2E20 }, { 0x7C634A, 0x5C4734, 0x3D2E20 },
+                 0xFFE648, 0xF8C81C, 0xD89A08, 0x1EB8FF };
     }
     if (id == "watermelon-bro") {
-        return { "watermelon-bro", 0xFF5A68, 0xEA3044, 0xB8182C, 0xFF8296,
-                 { 0xA4E8B6, 0x68CE8A, 0x3BA662 }, { 0x38A852, 0x238238, 0x145B24 },
-                 0x9EE4B2, 0x66CB86, 0x389E5E, 0x1EB8FF };
+        return { "watermelon-bro", 0xFA383C, 0xDE1E24, 0xAE0D16, 0xFF8C94, 0.30f,
+                 { 0x1E1C1E, 0x0B0A0C },
+                 { 0x88E8A6, 0x5FD484, 0x36A45A }, { 0x38A852, 0x238238, 0x145B24 },
+                 0x88E8A6, 0x5FD484, 0x36A45A, 0x1EB8FF };
     }
-    return { "bubu-orange", 0xFF9E3C, 0xF97416, 0xCC4B08, 0xFF6B4A,
-             { 0x95EC38, 0x56C21A, 0x2F850C }, { 0x95EC38, 0x56C21A, 0x2F850C },
-             0xFF9436, 0xF56F16, 0xBE4506, 0x1EB8FF };
+    return { "bubu-orange", 0xFF8822, 0xE86209, 0xBA4203, 0xFF6B78, 0.56f,
+             { 0x1D8DF2, 0x0857B8 },
+             { 0x88DA28, 0x4EA912, 0x2B6F08 }, { 0x88DA28, 0x4EA912, 0x2B6F08 },
+             0xFF8822, 0xE86209, 0xBA4203, 0x1EB8FF };
 }
 
 // MARK: - Atlas cache (for approved straight Mayday concert lightstick PNG sprite)
@@ -202,46 +213,51 @@ inline const std::array<Bounds, mojo_atlas::kSpriteCount>* boundsFor(Gdiplus::Bi
     return it == boundsCache().end() ? nullptr : &it->second;
 }
 
+// Seamless 160x160 coral-fleece wool tile matching macOS `livePlushFleeceTile` (1,100 wool micro-puffs +
+// 2,600 short-pile wool fibers), calibrated for SourceOver to visually match CoreGraphics `.softLight` 0.78!
 inline Gdiplus::Bitmap* fleeceTileBitmap() {
     static Gdiplus::Bitmap* tile = nullptr;
     if (tile) return tile;
-    constexpr int sz = 48;
-    tile = new Gdiplus::Bitmap(sz, sz, PixelFormat32bppARGB);
+    constexpr int sz = 160;
+    tile = new Gdiplus::Bitmap(sz, sz, PixelFormat32bppPARGB);
     Gdiplus::Graphics g(tile);
     g.SetSmoothingMode(Gdiplus::SmoothingModeHighQuality);
+    g.SetCompositingQuality(Gdiplus::CompositingQualityHighQuality);
     g.Clear(Gdiplus::Color(0, 0, 0, 0));
-    uint32_t seed = 0x53544159u;
+    uint64_t seed = 0x57A98E1BB0B02026ULL;
     auto rnd = [&]() -> float {
-        seed = seed * 1664525u + 1013904223u;
-        return (float)((seed >> 8) & 0xFFFFFFu) / 16777216.0f;
+        seed = seed * 6364136223846793005ULL + 1442695040888963407ULL;
+        return (float)((seed >> 33) & 0x7FFFFFFFULL) / (float)0x7FFFFFFFULL;
     };
-    // Subtle translucent wool micro-speckles (blends naturally over any fleece hue!)
-    for (int i = 0; i < 420; ++i) {
+    // Layer 1: tight uniform soft wool-fluff micro-puffs (1.4..2.8px)
+    for (int i = 0; i < 1100; ++i) {
         float x = rnd() * sz, y = rnd() * sz;
-        float r = 0.45f + rnd() * 0.85f;
-        bool bright = rnd() > 0.46f;
-        BYTE v = bright ? 255 : 22;
-        BYTE a = bright ? (BYTE)(14 + rnd() * 14) : (BYTE)(10 + rnd() * 12);
-        Gdiplus::SolidBrush br(Gdiplus::Color(a, v, v, v));
+        float r = 1.4f + rnd() * 1.4f;
+        bool bright = rnd() > 0.48f;
+        Gdiplus::Color col = bright
+            ? Gdiplus::Color((BYTE)(28 + rnd() * 24), 255, 250, 240)
+            : Gdiplus::Color((BYTE)(22 + rnd() * 22), 28, 16, 8);
+        Gdiplus::SolidBrush br(col);
         for (int ox = -sz; ox <= sz; ox += sz) {
             for (int oy = -sz; oy <= sz; oy += sz) {
                 float px = x + ox, py = y + oy;
-                if (px + r >= -1 && px - r <= sz + 1 && py + r >= -1 && py - r <= sz + 1) {
+                if (px + r >= 0 && px - r <= sz && py + r >= 0 && py - r <= sz) {
                     g.FillEllipse(&br, px - r, py - r, r * 2.0f, r * 2.0f);
                 }
             }
         }
     }
-    // Soft multi-directional coral-fleece wool fiber tufts
-    for (int i = 0; i < 110; ++i) {
+    // Layer 2: dense soft micro-fiber nap (2,600 crisp woolly tufts)
+    for (int i = 0; i < 2600; ++i) {
         float x0 = rnd() * sz, y0 = rnd() * sz;
+        float len = 1.5f + rnd() * 1.6f;
         float ang = rnd() * 6.2831853f;
-        float len = 2.4f + rnd() * 3.8f;
         float dx = std::cos(ang) * len, dy = std::sin(ang) * len;
-        bool bright = rnd() > 0.48f;
-        BYTE v = bright ? 255 : 28;
-        BYTE a = bright ? 24 : 18;
-        Gdiplus::Pen pen(Gdiplus::Color(a, v, v, v), 0.9f + rnd() * 0.5f);
+        bool bright = rnd() > 0.45f;
+        Gdiplus::Color col = bright
+            ? Gdiplus::Color((BYTE)(44 + rnd() * 26), 255, 252, 244)
+            : Gdiplus::Color((BYTE)(34 + rnd() * 24), 24, 14, 6);
+        Gdiplus::Pen pen(col, 0.9f + rnd() * 0.55f);
         pen.SetLineCap(Gdiplus::LineCapRound, Gdiplus::LineCapRound, Gdiplus::DashCapRound);
         for (int ox = -sz; ox <= sz; ox += sz) {
             for (int oy = -sz; oy <= sz; oy += sz) {
@@ -266,15 +282,10 @@ inline void purge() {
 
 struct PtF { float x, y; };
 
+// Exact shared Rig.hpp 3D projection (matches macOS `CatRenderer.projectHead3D`: +pitch = nodding DOWN!)
 inline PtF projectHead3D(float x, float y, float z, float yawRad, float pitchRad) {
-    float cy = std::cos(yawRad), sy = std::sin(yawRad);
-    float x1 = x * cy + z * sy;
-    float z1 = -x * sy + z * cy;
-    float cp = std::cos(pitchRad), sp = std::sin(pitchRad);
-    float y2 = y * cp - z1 * sp;
-    float z2 = y * sp + z1 * cp;
-    float k = 320.0f / maxF(180.0f, 320.0f - z2);
-    return { x1 * k, y2 * k };
+    kurorig::Vec2 q = kurorig::projectHead3D(x, y, z, yawRad, pitchRad);
+    return { q.x, q.y };
 }
 
 inline void addRoundedRect(Gdiplus::GraphicsPath& p, float x, float y, float w, float h, float r) {
@@ -472,7 +483,7 @@ inline void buildOvalLeaf(Gdiplus::GraphicsPath& p, float len, float hw) {
     p.CloseFigure();
 }
 
-// MARK: - Coral-Fleece Shading Primitives (3D velvet cushion + wool grain)
+// MARK: - Coral-Fleece Shading Primitives (1:1 macOS `liveVelvet` spherical cushion + 160->46px coral-fleece wool nap)
 
 inline void fillPlushGrain(Gdiplus::Graphics& g, const Gdiplus::RectF& bb, float offX, float offY, float sx, float sy) {
     Gdiplus::Bitmap* tile = fleeceTileBitmap();
@@ -481,8 +492,9 @@ inline void fillPlushGrain(Gdiplus::Graphics& g, const Gdiplus::RectF& bb, float
     Gdiplus::Matrix m;
     float cx = bb.X + bb.Width * 0.5f + offX;
     float cy = bb.Y + bb.Height * 0.5f + offY;
+    constexpr float kTileScale = 46.0f / 160.0f;  // exact macOS tileSz=46 from 160px wool texture!
     m.Translate(cx, cy);
-    m.Scale(maxF(0.55f, sx), maxF(0.55f, sy));
+    m.Scale(maxF(0.55f, sx) * kTileScale, maxF(0.55f, sy) * kTileScale);
     tb.SetTransform(&m);
     g.FillRectangle(&tb, bb.X - 4.0f, bb.Y - 4.0f, bb.Width + 8.0f, bb.Height + 8.0f);
 }
@@ -497,7 +509,7 @@ inline void fillVelvetPath(Gdiplus::Graphics& g, const Gdiplus::GraphicsPath& pa
     if (withShadow) {
         GraphicsState ss = g.Save();
         g.TranslateTransform(0.0f, 3.0f);
-        SolidBrush sh(Color(42, 0, 0, 0));
+        SolidBrush sh(Color(52, 0, 0, 0));
         g.FillPath(&sh, &path);
         g.Restore(ss);
     }
@@ -505,42 +517,68 @@ inline void fillVelvetPath(Gdiplus::Graphics& g, const Gdiplus::GraphicsPath& pa
     GraphicsState st = g.Save();
     g.SetClip(&path, CombineModeIntersect);
 
-    // Base fleece fill
+    // 1. Base rich deep plush tone (edge wrap colour)
     SolidBrush baseBr(rgbHex(cBot));
     g.FillRectangle(&baseBr, bb.X - 4.0f, bb.Y - 4.0f, bb.Width + 8.0f, bb.Height + 8.0f);
 
-    // Soft spherical cotton-stuffed radial gradient (off-center sunlit dome)
+    // 2. True 3D spherical cotton-stuffed elliptical dome matching macOS `liveVelvet`:
+    //    aspect-matched ellipse (endRadius = 0.56 * w/h), GDI+ stops run 0.0 (edge) -> 1.0 (center)
     float cx = bb.X + bb.Width * 0.5f, cy = bb.Y + bb.Height * 0.5f;
-    float r = maxF(bb.Width, bb.Height) * 0.72f;
-    GraphicsPath sphere;
-    sphere.AddEllipse(cx - r, cy - r, r * 2.0f, r * 2.0f);
-    PathGradientBrush pgb(&sphere);
-    pgb.SetCenterPoint(PointF(cx - bb.Width * 0.14f + surfX * 0.35f, cy - bb.Height * 0.18f + surfY * 0.25f));
-    Color cols[3] = { rgbHex(cBot), rgbHex(cMid), rgbHex(cTop) };
-    REAL pos[3] = { 0.0f, 0.42f, 1.0f };
-    pgb.SetInterpolationColors(cols, pos, 3);
-    g.FillPath(&pgb, &sphere);
+    float rx = bb.Width * 0.56f, ry = bb.Height * 0.56f;
+    float puffX = clampF(cx - bb.Width * 0.08f + surfX * 0.28f, cx - rx * 0.70f, cx + rx * 0.70f);
+    float puffY = clampF(cy - bb.Height * 0.14f + surfY * 0.25f, cy - ry * 0.70f, cy + ry * 0.70f);
+    {
+        GraphicsPath dome;
+        dome.AddEllipse(cx - rx, cy - ry, rx * 2.0f, ry * 2.0f);
+        PathGradientBrush pgb(&dome);
+        pgb.SetCenterPoint(PointF(puffX, puffY));
+        Color cols[4] = { rgbHex(cBot), rgbHex(cMid), rgbHex(cTop), rgbHex(cTop) };
+        REAL pos[4] = { 0.0f, 0.32f, 0.74f, 1.0f };
+        pgb.SetInterpolationColors(cols, pos, 4);
+        g.FillPath(&pgb, &dome);
+    }
 
-    // Subtle sunlit upper puff highlight
-    float pr = bb.Width * 0.44f;
-    GraphicsPath puff;
-    float px = cx - bb.Width * 0.10f + surfX * 0.22f;
-    float py = cy - bb.Height * 0.18f + surfY * 0.16f;
-    puff.AddEllipse(px - pr, py - pr * 0.85f, pr * 2.0f, pr * 1.7f);
-    PathGradientBrush puffBr(&puff);
-    puffBr.SetCenterPoint(PointF(px, py));
-    puffBr.SetCenterColor(Color(44, 255, 255, 255));
-    Color pEdge(0, 255, 255, 255);
-    int cnt = 1;
-    puffBr.SetSurroundColors(&pEdge, &cnt);
-    g.FillPath(&puffBr, &puff);
+    // 3. Broad matte cotton puff lift across front-upper bulge (soft 0.16 white, zero plastic spot)
+    {
+        float prx = bb.Width * 0.44f, pry = bb.Width * 0.44f * 0.86f;
+        GraphicsPath puff;
+        puff.AddEllipse(puffX - prx, puffY - pry, prx * 2.0f, pry * 2.0f);
+        PathGradientBrush puffBr(&puff);
+        puffBr.SetCenterPoint(PointF(puffX, puffY));
+        Color pCols[3] = { Color(0, 255, 255, 255), Color(15, 255, 255, 255), Color(40, 255, 255, 255) };
+        REAL pPos[3] = { 0.0f, 0.48f, 1.0f };
+        puffBr.SetInterpolationColors(pCols, pPos, 3);
+        g.FillPath(&puffBr, &puff);
+    }
 
-    // 3D-locked wool fleece nap
+    // 4. Soft bottom ambient occlusion crescent + subtle velvety rim scatter (amplifies 3D stuffed sphere!)
+    {
+        GraphicsPath ao;
+        ao.AddEllipse(cx - rx, cy - ry, rx * 2.0f, ry * 2.0f);
+        PathGradientBrush aoBr(&ao);
+        aoBr.SetCenterPoint(PointF(cx, cy - ry * 0.25f));
+        Color aoCols[3] = { rgbHex(cBot, 0.44f), rgbHex(cBot, 0.28f), rgbHex(cBot, 0.0f) };
+        REAL aoPos[3] = { 0.0f, 0.18f, 0.45f };
+        aoBr.SetInterpolationColors(aoCols, aoPos, 3);
+        g.FillPath(&aoBr, &ao);
+
+        GraphicsPath rim;
+        float rrx = bb.Width * 0.54f, rry = bb.Height * 0.54f;
+        rim.AddEllipse(cx - rrx, cy - rry, rrx * 2.0f, rry * 2.0f);
+        PathGradientBrush rimBr(&rim);
+        rimBr.SetCenterPoint(PointF(cx, cy));
+        Color rCols[4] = { Color(10, 255, 255, 255), Color(42, 255, 255, 255), Color(0, 255, 255, 255), Color(0, 255, 255, 255) };
+        REAL rPos[4] = { 0.0f, 0.09f, 0.28f, 1.0f };
+        rimBr.SetInterpolationColors(rCols, rPos, 4);
+        g.FillPath(&rimBr, &rim);
+    }
+
+    // 5. 3D-locked 160x160 -> 46x46 coral-fleece wool nap
     fillPlushGrain(g, bb, surfX, surfY, surfSX, surfSY);
     g.Restore(st);
 
     // Soft feathered rim
-    Pen rimPen(rgbHex(cEdge, 0.38f), 1.4f);
+    Pen rimPen(rgbHex(cEdge, 0.42f), 1.5f);
     rimPen.SetLineJoin(LineJoinRound);
     g.DrawPath(&rimPen, &path);
 }
@@ -575,28 +613,19 @@ inline void paintThickLeaf(Gdiplus::Graphics& g, const Gdiplus::GraphicsPath& pa
     }
     GraphicsState st = g.Save();
     g.SetClip(&path, CombineModeIntersect);
-    SolidBrush wall(rgbHex(leafCols[2]));
-    g.FillRectangle(&wall, bb);
-    // Raised inner cotton cushion core
+    // Base mid-leaf fill + smooth 3D feathered cushion gradient (no hard unblurred inner step!)
+    SolidBrush baseFill(rgbHex(leafCols[1]));
+    g.FillRectangle(&baseFill, bb);
     {
-        GraphicsState cs = g.Save();
-        g.TranslateTransform(-1.6f, -1.8f);
-        g.ScaleTransform(0.86f, 0.90f);
-        SolidBrush core(rgbHex(leafCols[1]));
-        g.FillPath(&core, &path);
-        g.Restore(cs);
-    }
-    // Sunlit cotton cushion dome
-    {
-        float rx = hw * 1.05f, ry = len * 0.46f;
-        float cx = -hw * 0.22f, cy = -len * 0.60f;
-        GraphicsPath dome; dome.AddEllipse(cx - rx, cy - ry, rx * 2.0f, ry * 2.0f);
-        PathGradientBrush db(&dome);
-        db.SetCenterPoint(PointF(cx, cy));
-        Color dCols[3] = { rgbHex(leafCols[2], 0.0f), rgbHex(leafCols[1], 0.95f), rgbHex(leafCols[0], 1.0f) };
-        REAL dPos[3] = { 0.0f, 0.42f, 1.0f };
-        db.SetInterpolationColors(dCols, dPos, 3);
-        g.FillPath(&db, &dome);
+        float rx = hw * 1.12f, ry = len * 0.58f;
+        float cx = 0.0f, cy = -len * 0.50f;
+        GraphicsPath cushion; cushion.AddEllipse(cx - rx, cy - ry, rx * 2.0f, ry * 2.0f);
+        PathGradientBrush cb(&cushion);
+        cb.SetCenterPoint(PointF(-hw * 0.22f, -len * 0.60f));
+        Color dCols[4] = { rgbHex(leafCols[2]), rgbHex(leafCols[1]), rgbHex(leafCols[0]), rgbHex(leafCols[0]) };
+        REAL dPos[4] = { 0.0f, 0.34f, 0.72f, 1.0f };
+        cb.SetInterpolationColors(dCols, dPos, 4);
+        g.FillPath(&cb, &cushion);
     }
     if (drawCrease) {
         float bendOff = (variant == 0 ? -0.06f : (variant == 2 ? 0.08f : 0.05f)) * hw;
@@ -1139,59 +1168,90 @@ inline void paintLiveFace(Gdiplus::Graphics& g, PtF head, const CatPhysics& phys
     using namespace Gdiplus;
     std::string id = pal.id;
     float lie = clampF(physics.lieIntensity.value, 0.0f, 1.0f);
-    float lieS = lie * lie * (3.0f - 2.0f * lie);
-    float dizzy = clampF(physics.dizzyIntensity.value, 0.0f, 1.0f);
+    float dizzy = clampF(maxF(physics.dizzyIntensity.value, physics.scruffDizzyIntensity.value), 0.0f, 1.0f);
     float anger = clampF(physics.angerIntensity.value, 0.0f, 1.0f);
     float pet = maxF(physics.petHeadIntensity, physics.petBodyIntensity);
     float music = clampF(physics.musicIntensity, 0.0f, 1.0f);
     float yawn = clampF(physics.yawnAmount, 0.0f, 1.0f);
-    float closure = clampF(physics.effectiveEyeClosure(), 0.0f, 1.0f);
-    bool asleep = (physics.sleepiness > 0.65f || lie > 0.72f) && scruffStartle < 0.1f && dizzy < 0.2f;
-    bool happy = pet > 0.25f && dizzy < 0.2f && anger < 0.25f && scruffStartle < 0.1f;
-    bool fierce = anger > 0.30f && dizzy < 0.2f && scruffStartle < 0.1f;
-    bool starry = music > 0.45f && std::sin(physics.musicPhase * 0.45f) > 0.35f && !asleep && !fierce && dizzy < 0.2f && scruffStartle < 0.1f;
+    float open = 1.0f - clampF(physics.effectiveEyeClosure(), 0.0f, 1.0f);
+    bool password = physics.passwordFieldFocused;
+    bool sleeping = (physics.sleepiness >= 0.85f || lie > 0.76f) && scruffStartle < 0.1f && dizzy < 0.25f;
+    bool happy = (pet > 0.25f) && !password && dizzy < 0.28f && anger < 0.25f && scruffStartle < 0.1f;
+    bool fierce = (anger > 0.25f) && dizzy < 0.28f && !password && !sleeping && !happy && yawn < 0.05f && scruffStartle < 0.25f;
+    float musicCycle = std::fmod(std::fabs(physics.musicPhase), 146.5f);
+    bool musicChorus = (music > 0.55f) && (musicCycle >= 0.8f && musicCycle <= 19.5f);
+    bool starry = (physics.huntIntensity.value > 0.78f || musicChorus) && !fierce && dizzy < 0.28f && !password && !sleeping && !happy && yawn < 0.05f && scruffStartle < 0.25f;
     bool isBlue = (id == "bubu-blue"), isGuitar = (id == "acoustic-guitar"), isBass = (id == "bass-bro");
     bool isShrimp = (id == "golden-shrimp"), isApple = (id == "green-apple"), isBanana = (id == "banana-bro");
     bool isWatermelon = (id == "watermelon-bro");
 
-    float fOffX = 0.0f, fOffY = -10.5f + lieS * 4.5f, fScale = 1.0f;
-    if (isGuitar) { fOffY = 12.0f + lieS * 2.5f; fScale = 0.90f; }
-    else if (isBass) { fOffX = 2.0f; fOffY = 0.5f + lieS * 2.5f; fScale = 0.90f; }
-    else if (isShrimp) { fOffX = -25.0f; fOffY = -2.5f + lieS * 3.0f; fScale = 0.78f; }
-    else if (isApple) { fOffY = -2.0f + lieS * 3.5f; fScale = 0.92f; }
-    else if (isBanana) { fOffX = 21.0f; fOffY = 12.0f + lieS * 4.0f; fScale = 0.84f; }
-    else if (isWatermelon) { fOffY = -7.5f + lieS * 4.0f; fScale = 0.96f; }
+    // Verbatim macOS `drawLiveMojoFace` coordinates & scales
+    float fOffX = isBanana ? 21.0f : (isBass ? 1.5f : (isShrimp ? -26.0f : 0.0f));
+    float fOffY = -5.5f, fScale = 1.0f;
+    if (isWatermelon) { fOffY = -7.5f; fScale = 1.02f; }
+    else if (isBanana) { fOffY = 8.0f; fScale = 0.86f; }
+    else if (isGuitar) { fOffY = 10.2f; fScale = 0.87f; }
+    else if (isBass) { fOffY = -1.2f; fScale = 0.90f; }
+    else if (isShrimp) { fOffY = -1.5f; fScale = 0.83f; }
+    else if (isApple) { fOffY = -1.5f; fScale = 0.98f; }
 
-    PtF fp = projectHead3D(fOffX, fOffY, 34.0f, yawRad * 0.78f, pitchRad * 0.78f);
+    PtF fp = projectHead3D(fOffX, fOffY, 24.0f, yawRad * 0.72f, pitchRad * 0.78f);
     GraphicsState st = g.Save();
     g.TranslateTransform(head.x + fp.x, head.y + fp.y);
-    g.RotateTransform(physics.headTilt.value * 57.2957795f * 0.45f + ((isShrimp || isBanana) ? 4.0f : 0.0f));
-    g.ScaleTransform(fScale * maxF(0.40f, std::cos(yawRad)), fScale * maxF(0.58f, std::cos(pitchRad)));
+    g.RotateTransform(physics.headTilt.value * 57.2957795f * 0.45f + ((isShrimp || isBanana) ? 4.01f : 0.0f));
+    g.ScaleTransform(fScale * maxF(0.35f, std::cos(yawRad)), fScale * maxF(0.55f, std::cos(pitchRad)));
 
-    const Color INK(255, 24, 20, 18);
-    float eyeX = isGuitar ? 11.8f : (isBass ? 12.5f : (isShrimp ? 10.6f : (isBanana ? 11.4f : (isWatermelon ? 12.5f : 12.6f))));
-    float eyeY = -4.0f;
-    float mouthY = isGuitar ? 14.5f : (isBass ? 13.5f : (isBanana ? 12.5f : (isWatermelon ? 14.0f : 12.5f)));
+    const Color INK(255, 30, 26, 24); // #1E1A18 verbatim macOS liveMojoInk
+    float mouthY = 16.5f;
 
-    // Soft plush cheeks (Green Apple has distinctive warm-mustard oval cheeks; Bubu has coral blush)
-    if (isApple || id == "bubu-orange" || isBlue) {
-        float crx = isApple ? 7.8f : 7.0f, cry = isApple ? 4.8f : 4.2f;
-        float cx = isApple ? 24.5f : 23.5f, cy = isApple ? 9.5f : 8.5f;
-        SolidBrush cb(rgbHex(pal.cheek, isApple ? 0.82f : (happy ? 0.58f : 0.34f)));
-        g.FillEllipse(&cb, -cx - crx, cy - cry, crx * 2, cry * 2);
-        g.FillEllipse(&cb,  cx - crx, cy - cry, crx * 2, cry * 2);
+    // ---- Cheeks (verbatim macOS) ----
+    if (isApple) {
+        // Bold round golden-mustard embroidered cheek circles (STAYREAL Green Apple Images #8-#10)
+        for (int side = -1; side <= 1; side += 2) {
+            float rx = side * 29.0f - 5.6f, ry = 4.5f, bw = 11.2f, bh = 11.6f;
+            SolidBrush b1(Color(245, 238, 158, 18)); g.FillEllipse(&b1, rx, ry, bw, bh);
+            SolidBrush b2(Color(122, 255, 208, 74)); g.FillEllipse(&b2, rx + 1.6f, ry + 1.6f, bw - 4.4f, bh - 4.8f);
+            Pen rim(Color(184, 189, 114, 6), 1.0f); g.DrawEllipse(&rim, rx, ry, bw, bh);
+        }
+    } else if (!isWatermelon && !isBanana && !isBass && !isGuitar) {
+        float bw = password ? 13.0f : 10.0f, bh = password ? 7.2f : 5.6f;
+        SolidBrush cb(rgbHex(pal.cheek, password ? 0.90f : pal.cheekAlpha));
+        g.FillEllipse(&cb, -22.5f - bw * 0.5f, 9.8f - bh * 0.5f, bw, bh);
+        g.FillEllipse(&cb,  22.5f - bw * 0.5f, 9.8f - bh * 0.5f, bw, bh);
+        if (happy || starry) {
+            SolidBrush hi(Color(90, 255, 255, 255));
+            g.FillEllipse(&hi, -26.5f, 7.5f, 8.0f, 4.6f);
+            g.FillEllipse(&hi,  18.5f, 7.5f, 8.0f, 4.6f);
+        }
     }
 
-    // ---- EYES ----
+    // ---- EYES (verbatim macOS tall glossy gradient eyes!) ----
+    float gazeX = clampF(physics.eyeGaze.point().x, -1.0f, 1.0f) * 2.4f;
+    float gazeY = clampF(physics.eyeGaze.point().y, -1.0f, 1.0f) * 3.2f;
+    float hunt = clampF(maxF(physics.huntIntensity.value, scruffStartle * 0.94f), 0.0f, 1.0f);
+    float grow = hunt * 0.20f + scruffStartle * 0.12f;
+    float eyeSep = isWatermelon ? 13.0f : (isBass ? 12.4f : (isShrimp ? 12.2f : 11.2f));
+    float whiteRX = (isWatermelon ? 10.6f : (isApple ? 10.5f : (isGuitar ? 9.8f : (isBass ? 10.2f : (isShrimp ? 9.6f : (isBanana ? 9.0f : 8.8f)))))) + grow * 2.0f;
+    float whiteRY = (isWatermelon ? 13.4f : (isApple ? 14.5f : (isGuitar ? 13.0f : (isBass ? 14.4f : (isShrimp ? 12.8f : (isBanana ? 10.2f : 13.8f)))))) + grow * 2.0f;
+    float irisRX  = (isWatermelon ? 6.0f : (isApple ? 7.2f : (isGuitar ? 7.4f : (isBass ? 7.2f : (isShrimp ? 6.8f : (isBanana ? 5.6f : 5.2f)))))) + grow * 2.2f;
+    float irisRY  = (isWatermelon ? 7.6f : (isApple ? 10.5f : (isGuitar ? 10.4f : (isBass ? 11.2f : (isShrimp ? 9.8f : (isBanana ? 6.4f : 8.8f)))))) + grow * 2.8f;
+    bool calmWinkRight = isBass && !starry && !fierce && scruffStartle < 0.25f && dizzy < 0.28f && !happy && !sleeping && !password && open > 0.25f;
+
     auto drawSingleEye = [&](int side) {
-        float ex = side * eyeX, ey = eyeY;
-        if (dizzy > 0.25f) {
-            Pen sp(INK, 2.3f); sp.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
+        float ex = side * eyeSep, ey = -3.0f;
+        if (dizzy > 0.28f && !password) {
+            SolidBrush wb(Color(255, 255, 255, 255));
+            Pen wRim(Color(90, 30, 26, 24), 0.7f);
+            g.FillEllipse(&wb, ex - 9.4f, ey - 9.4f, 18.8f, 18.8f);
+            g.DrawEllipse(&wRim, ex - 9.4f, ey - 9.4f, 18.8f, 18.8f);
+            Pen sp(INK, 2.0f); sp.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
             GraphicsPath spiral;
-            float px0 = ex, py0 = ey;
-            for (int k = 1; k <= 24; ++k) {
-                float a = k * 0.46f + physics.dizzyPhase * (side < 0 ? 1.0f : -1.0f);
-                float r = (float)k / 24.0f * 7.8f;
+            float dir = (side < 0) ? 1.0f : -1.0f;
+            float px0 = ex + std::cos(physics.dizzyPhase * dir), py0 = ey + std::sin(physics.dizzyPhase * dir);
+            for (int k = 1; k <= 30; ++k) {
+                float u = (float)k / 30.0f;
+                float a = u * 12.5663706f + physics.dizzyPhase * dir;
+                float r = 1.0f + u * 6.6f;
                 float nx = ex + std::cos(a) * r, ny = ey + std::sin(a) * r;
                 spiral.AddLine(px0, py0, nx, ny);
                 px0 = nx; py0 = ny;
@@ -1200,162 +1260,242 @@ inline void paintLiveFace(Gdiplus::Graphics& g, PtF head, const CatPhysics& phys
             return;
         }
         if (happy) {
-            Pen hp(INK, 3.6f); hp.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
+            Pen hp(INK, 3.4f); hp.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
             GraphicsPath arc;
-            addQuad(arc, { ex - 7.8f, ey + 2.6f }, { ex, ey - 7.2f }, { ex + 7.8f, ey + 2.6f });
+            addQuad(arc, { ex - 7.5f, ey + 3.0f }, { ex, ey - 6.5f }, { ex + 7.5f, ey + 3.0f });
             g.DrawPath(&hp, &arc);
             return;
         }
-        if (asleep || closure > 0.78f) {
-            Pen sp(INK, 3.4f); sp.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
+        if (open <= 0.25f || password || sleeping) {
+            Pen sp(INK, 3.0f); sp.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
             GraphicsPath arc;
-            addQuad(arc, { ex - 7.4f, ey - 1.2f }, { ex, ey + 5.8f }, { ex + 7.4f, ey - 1.2f });
+            addQuad(arc, { ex - 7.0f, -4.0f }, { ex, 3.5f }, { ex + 7.0f, -4.0f });
             g.DrawPath(&sp, &arc);
             return;
         }
-        if (isBass && side > 0 && !starry && scruffStartle < 0.1f) {
-            // Bass Bro signature double-arc rock wink on right eye!
-            Pen wp(INK, 3.3f); wp.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
-            GraphicsPath a1; addQuad(a1, { ex - 8.5f, ey + 0.5f }, { ex + 0.5f, ey - 8.0f }, { ex + 8.5f, ey + 1.5f });
-            GraphicsPath a2; addQuad(a2, { ex - 7.5f, ey + 5.0f }, { ex + 0.5f, ey - 2.5f }, { ex + 8.0f, ey + 6.0f });
+        if (calmWinkRight && side > 0) {
+            Pen wp(INK, 3.4f); wp.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
+            float wx = ex + 0.5f, wy = -1.5f;
+            GraphicsPath a1; addQuad(a1, { wx - 8.6f, wy + 1.6f }, { wx + 1.8f, wy - 5.4f }, { wx + 9.6f, wy + 6.2f });
+            GraphicsPath a2; addQuad(a2, { wx - 8.2f, wy - 3.4f }, { wx + 1.4f, wy - 10.8f }, { wx + 9.0f, wy - 0.4f });
             g.DrawPath(&wp, &a1); g.DrawPath(&wp, &a2);
             return;
         }
 
-        float rx = isGuitar ? 9.8f : (isBass ? 10.2f : (isBanana ? 8.2f : (isWatermelon ? 8.8f : 9.0f)));
-        float ry = (isGuitar ? 12.4f : (isBass ? 13.0f : (isBanana ? 9.8f : (isWatermelon ? 10.6f : 12.2f)))) * maxF(0.18f, 1.0f - closure * 0.88f);
-        SolidBrush wbr(Color(255, 255, 255, 255));
-        g.FillEllipse(&wbr, ex - rx, ey - ry, rx * 2, ry * 2);
-
-        if (starry) {
-            uint32_t irisHex = isGuitar ? 0x168A3E : (isBass ? 0x1E88F5 : 0x1EB8FF);
-            SolidBrush ib(rgbHex(irisHex));
-            g.FillEllipse(&ib, ex - rx * 0.78f, ey - ry * 0.78f, rx * 1.56f, ry * 1.56f);
-            paintStar4(g, ex, ey, minF(rx, ry) * 0.72f, Color(255, 255, 232, 72), physics.time * 2.2f);
-            return;
+        // White sclera with soft downward drop shadow
+        RectF eyeR(ex - whiteRX, ey - whiteRY, whiteRX * 2.0f, whiteRY * 2.0f);
+        {
+            SolidBrush sh(Color(48, 0, 0, 0));
+            g.FillEllipse(&sh, eyeR.X, eyeR.Y + 0.9f, eyeR.Width, eyeR.Height);
+            SolidBrush wbr(Color(255, 255, 255, 255));
+            g.FillEllipse(&wbr, eyeR);
         }
 
-        float gx = clampF(physics.eyeGaze.point().x, -1.0f, 1.0f) * 2.4f;
-        float gy = clampF(physics.eyeGaze.point().y, -1.0f, 1.0f) * 1.8f;
-        if (isGuitar) {
-            SolidBrush gb(Color(255, 16, 134, 58));
-            g.FillEllipse(&gb, ex - rx * 0.74f + gx * 0.5f, ey - ry * 0.76f + gy * 0.5f, rx * 1.48f, ry * 1.52f);
-            SolidBrush hi(Color(160, 255, 255, 255));
-            g.FillEllipse(&hi, ex - rx * 0.35f + gx * 0.3f, ey - ry * 0.45f + gy * 0.3f, 3.2f, 4.2f);
-        } else if (isBass) {
-            SolidBrush bb(Color(255, 24, 132, 236));
-            g.FillEllipse(&bb, ex - rx * 0.74f + gx * 0.5f, ey - ry * 0.76f + gy * 0.5f, rx * 1.48f, ry * 1.52f);
-            SolidBrush hi(Color(180, 255, 255, 255));
-            g.FillEllipse(&hi, ex - rx * 0.32f + gx * 0.3f, ey - ry * 0.42f + gy * 0.3f, 3.2f, 4.0f);
-        } else if (id == "bubu-orange" || isBlue) {
-            SolidBrush sb(Color(255, 24, 136, 246));
-            g.FillEllipse(&sb, ex - rx * 0.74f + gx * 0.6f, ey - ry * 0.76f + gy * 0.5f, rx * 1.48f, ry * 1.52f);
-            SolidBrush hi(Color(235, 255, 255, 255));
-            g.FillEllipse(&hi, ex - rx * 0.36f + gx * 0.4f, ey - ry * 0.48f + gy * 0.3f, 3.4f, 4.4f);
-        } else {
-            // Crisp plush black button pupils (Golden Shrimp, Green Apple, Banana Bro, Watermelon Bro)
-            float prx = rx * 0.68f, pry = ry * 0.70f;
-            SolidBrush pb(INK);
-            g.FillEllipse(&pb, ex - prx + gx * 0.7f, ey - pry + gy * 0.6f, prx * 2, pry * 2);
-            SolidBrush hi(Color(235, 255, 255, 255));
-            g.FillEllipse(&hi, ex - prx * 0.42f + gx * 0.5f, ey - pry * 0.48f + gy * 0.4f, 2.8f, 3.0f);
-        }
-
-        // Watermelon Bro worried slanted pink eyelids!
-        if (isWatermelon && scruffStartle < 0.1f && !fierce) {
-            GraphicsPath eyeClip; eyeClip.AddEllipse(ex - rx, ey - ry, rx * 2, ry * 2);
-            GraphicsState ws = g.Save();
+        // Clipped glossy vertical-gradient iris + soft radial catchlight + optional eyelids
+        {
+            GraphicsPath eyeClip; eyeClip.AddEllipse(eyeR);
+            GraphicsState es = g.Save();
             g.SetClip(&eyeClip, CombineModeIntersect);
-            float lidDrop = ry * 0.18f;
-            GraphicsPath lid;
-            lid.StartFigure();
-            lid.AddLine(ex - rx - 2, ey - ry - 2, ex + rx + 2, ey - ry - 2);
-            if (side < 0) {
-                lid.AddLine(ex + rx + 2, ey - ry - 2, ex + rx + 2, ey - lidDrop - 4.2f);
-                lid.AddLine(ex + rx + 2, ey - lidDrop - 4.2f, ex - rx - 2, ey - lidDrop + 3.2f);
-            } else {
-                lid.AddLine(ex + rx + 2, ey - ry - 2, ex + rx + 2, ey - lidDrop + 3.2f);
-                lid.AddLine(ex + rx + 2, ey - lidDrop + 3.2f, ex - rx - 2, ey - lidDrop - 4.2f);
+
+            float icx = ex + gazeX, icy = ey + gazeY - (isWatermelon && !starry ? 1.2f : 0.0f);
+            RectF irisR(icx - irisRX, icy - irisRY, irisRX * 2.0f, irisRY * 2.0f);
+            uint32_t iTop = starry ? 0x1D8DF2 : pal.iris[0];
+            uint32_t iBot = starry ? 0x0857B8 : pal.iris[1];
+            {
+                GraphicsPath ip; ip.AddEllipse(irisR);
+                GraphicsState is = g.Save();
+                g.SetClip(&ip, CombineModeIntersect);
+                LinearGradientBrush ig(PointF(icx, irisR.Y), PointF(icx, irisR.Y + irisR.Height), rgbHex(iTop), rgbHex(iBot));
+                g.FillRectangle(&ig, irisR.X - 1.0f, irisR.Y - 1.0f, irisR.Width + 2.0f, irisR.Height + 2.0f);
+                g.Restore(is);
+                Pen iRim(rgbHex(iBot, 0.55f), 0.6f);
+                g.DrawEllipse(&iRim, irisR);
             }
-            lid.CloseFigure();
-            SolidBrush lb(Color(255, 242, 128, 152));
-            g.FillPath(&lb, &lid);
-            Pen lp(Color(210, 158, 36, 58), 1.6f);
-            if (side < 0) g.DrawLine(&lp, ex - rx - 1, ey - lidDrop + 3.2f, ex + rx + 1, ey - lidDrop - 4.2f);
-            else g.DrawLine(&lp, ex - rx - 1, ey - lidDrop - 4.2f, ex + rx + 1, ey - lidDrop + 3.2f);
-            g.Restore(ws);
+
+            if (starry) {
+                float pulse = 1.0f + std::sin(physics.time * 6.5f + (side < 0 ? 0.0f : 0.6f)) * 0.08f;
+                float srx = irisRX * pulse, sry = irisRY * 0.92f * pulse;
+                PointF pts[8];
+                for (int k = 0; k < 8; ++k) {
+                    float a = k * 0.7853981634f - 1.5707963268f;
+                    float mul = (k % 2 == 0) ? 1.0f : 0.40f;
+                    pts[k] = PointF(icx + std::cos(a) * srx * mul, icy + std::sin(a) * sry * mul);
+                }
+                SolidBrush sb(rgbHex(0xF5D61E));
+                Pen sp(rgbHex(0xC89400, 0.85f), 0.85f);
+                g.FillPolygon(&sb, pts, 8);
+                g.DrawPolygon(&sp, pts, 8);
+            } else {
+                // Soft radial white catchlight (verbatim macOS!)
+                float hs = 3.0f + grow * 1.2f;
+                float hcx = icx - irisRX * 0.38f, hcy = icy - irisRY * 0.42f;
+                GraphicsPath hp; hp.AddEllipse(hcx - hs, hcy - hs, hs * 2.0f, hs * 2.0f);
+                PathGradientBrush hb(&hp);
+                hb.SetCenterPoint(PointF(hcx, hcy));
+                hb.SetCenterColor(Color(255, 255, 255, 255));
+                Color hEdge(0, 255, 255, 255); int cnt = 1;
+                hb.SetSurroundColors(&hEdge, &cnt);
+                g.FillPath(&hb, &hp);
+            }
+
+            if (isWatermelon && !starry && scruffStartle < 0.25f && anger < 0.20f) {
+                float lidY = eyeR.Y + eyeR.Height * (0.44f + (1.0f - open) * 0.44f);
+                float slope = (side < 0) ? -2.8f : 2.8f;
+                PointF lPts[4] = {
+                    PointF(eyeR.X - 2.0f, eyeR.Y - 2.0f),
+                    PointF(eyeR.X + eyeR.Width + 2.0f, eyeR.Y - 2.0f),
+                    PointF(eyeR.X + eyeR.Width + 2.0f, lidY + slope),
+                    PointF(eyeR.X - 2.0f, lidY - slope)
+                };
+                SolidBrush lb(rgbHex(0xF68599));
+                g.FillPolygon(&lb, lPts, 4);
+                Pen lp1(rgbHex(0xD44862, 0.92f), 1.6f);
+                g.DrawLine(&lp1, eyeR.X - 1.0f, lidY - slope, eyeR.X + eyeR.Width + 1.0f, lidY + slope);
+                Pen lp2(rgbHex(0xFFD0D9, 0.65f), 1.2f);
+                g.DrawLine(&lp2, eyeR.X + 1.5f, lidY - slope - 1.5f, eyeR.X + eyeR.Width - 1.5f, lidY + slope - 1.5f);
+            } else if (open < 0.98f) {
+                // Smooth plush blink eyelid closing down from top
+                float lidH = eyeR.Height * (1.0f - open);
+                SolidBrush eb(rgbHex(pal.top));
+                g.FillRectangle(&eb, eyeR.X - 2.0f, eyeR.Y - 2.0f, eyeR.Width + 4.0f, lidH + 2.0f);
+                Pen ep(INK, 1.8f);
+                g.DrawLine(&ep, eyeR.X - 1.0f, eyeR.Y + lidH, eyeR.X + eyeR.Width + 1.0f, eyeR.Y + lidH);
+            }
+            g.Restore(es);
         }
 
-        // Blue Bubu stubborn brows OR fierce typing angry brows
-        if ((isBlue && !asleep && scruffStartle < 0.1f) || fierce) {
-            Pen bp(INK, fierce ? 3.8f : 3.4f);
-            bp.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
-            float tilt = fierce ? 4.8f : 3.4f;
-            float by = ey - ry - 2.5f;
-            if (side < 0) g.DrawLine(&bp, ex - 8.0f, by - tilt * 0.5f, ex + 6.5f, by + tilt);
-            else          g.DrawLine(&bp, ex - 6.5f, by + tilt, ex + 8.0f, by - tilt * 0.5f);
+        // Crisp subtle outer sclera rim
+        if (isWatermelon && !starry && scruffStartle < 0.25f && anger < 0.20f) {
+            Pen sr(rgbHex(0xDC556F, 0.85f), 1.2f);
+            g.DrawEllipse(&sr, eyeR);
+        } else {
+            Pen sr(Color(41, 0, 0, 0), 0.7f);
+            g.DrawEllipse(&sr, eyeR);
         }
     };
 
     drawSingleEye(-1);
     drawSingleEye( 1);
 
-    // ---- MOUTH ----
-    Pen mPen(INK, 3.6f);
+    // ---- Brows (Blue Bubu stubborn brows + angry hooded brows) ----
+    bool hideStubborn = starry || happy || sleeping || yawn > 0.12f || scruffStartle > 0.25f;
+    bool showStubborn = isBlue && !hideStubborn;
+    float angryBrows = anger > 0.15f ? minF(1.0f, (anger - 0.15f) / 0.5f) : 0.0f;
+    if (dizzy < 0.28f && !password && (showStubborn || angryBrows > 0.01f)) {
+        float a = showStubborn ? 1.0f : angryBrows;
+        float raise = (1.0f - a) * 3.0f;
+        for (int side = -1; side <= 1; side += 2) {
+            float ex = side * eyeSep, sign = (float)side;
+            float calmLift = (showStubborn && angryBrows <= 0.20f) ? -2.2f : 0.0f;
+            PtF outer = { ex + sign * 10.0f, -15.6f - angryBrows * 1.4f + raise + calmLift };
+            PtF inner = { ex - sign * 7.8f,  -11.4f + angryBrows * 4.8f + raise * 1.2f + calmLift * 0.7f };
+            PtF ctrl  = { ex + sign * 1.2f,  (outer.y + inner.y) * 0.5f };
+            if (angryBrows > 0.20f) {
+                GraphicsPath hood;
+                hood.StartFigure();
+                hood.AddLine(outer.x, outer.y - 10.0f, inner.x, inner.y - 12.0f);
+                hood.AddLine(inner.x, inner.y - 12.0f, inner.x, inner.y);
+                addQuad(hood, inner, ctrl, outer);
+                hood.CloseFigure();
+                SolidBrush hb(rgbHex(pal.top, a));
+                g.FillPath(&hb, &hood);
+            }
+            Pen bp(Color((BYTE)(255 * a), 30, 26, 24), 3.3f + angryBrows * 0.9f);
+            bp.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
+            GraphicsPath brow; addQuad(brow, outer, ctrl, inner);
+            g.DrawPath(&bp, &brow);
+        }
+    }
+
+    // ---- 💢 Anger mark (upper right) ----
+    float angerShow = maxF(anger - 0.15f, 0.0f) / 0.85f;
+    if (angerShow > 0.01f) {
+        float pulse = 0.75f + 0.25f * std::sin(physics.time * 11.0f);
+        GraphicsState as = g.Save();
+        g.TranslateTransform(31.0f, -29.0f);
+        g.ScaleTransform(angerShow, angerShow);
+        GraphicsPath mark;
+        for (int k = 0; k < 4; ++k) {
+            float ang = k * 1.5707963f + 0.78539816f;
+            float dx = std::cos(ang), dy = std::sin(ang);
+            float nx = -dy, ny = dx;
+            mark.StartFigure();
+            addQuad(mark, { dx * 3.0f, dy * 3.0f }, { dx * 7.0f + nx * 2.4f, dy * 7.0f + ny * 2.4f }, { dx * 11.0f, dy * 11.0f });
+        }
+        Pen wp(Color(255, 255, 255, 255), 5.4f); wp.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
+        Pen rp(rgbHex(0xE81C2E, 0.55f + 0.45f * pulse), 2.6f); rp.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
+        g.DrawPath(&wp, &mark); g.DrawPath(&rp, &mark);
+        g.Restore(as);
+    }
+
+    // ---- MOUTH (verbatim macOS) ----
+    Pen mPen(INK, 4.2f);
     mPen.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
     mPen.SetLineJoin(LineJoinRound);
 
-    if (scruffStartle > 0.18f) {
-        SolidBrush ob(INK);
-        g.FillEllipse(&ob, -4.8f, mouthY - 3.5f, 9.6f, 11.4f);
-        SolidBrush tb(Color(255, 232, 96, 108));
-        g.FillEllipse(&tb, -2.8f, mouthY + 2.2f, 5.6f, 4.2f);
+    if (scruffStartle > 0.25f) {
+        float r = 3.4f + scruffStartle * 1.6f;
+        SolidBrush ob(INK); g.FillEllipse(&ob, -r, mouthY - r * 1.15f, r * 2.0f, r * 2.3f);
+        SolidBrush tb(rgbHex(0xD9463F)); g.FillEllipse(&tb, -r * 0.5f, mouthY + r * 0.15f, r, r * 0.9f);
     } else if (fierce) {
-        // STAYREAL signature gritted-teeth grin!
+        GraphicsState fs = g.Save();
+        g.TranslateTransform(1.5f, mouthY + 1.5f);
         GraphicsPath teeth;
         teeth.StartFigure();
-        addQuad(teeth, { -10.5f, mouthY + 0.5f }, { 0.5f, mouthY - 2.0f }, { 11.2f, mouthY - 4.2f });
-        addCubic(teeth, 11.2f, mouthY - 4.2f, 14.0f, mouthY - 3.5f, 14.4f, mouthY + 3.8f, 11.0f, mouthY + 5.2f);
-        addQuad(teeth, { 11.0f, mouthY + 5.2f }, { 0.4f, mouthY + 7.2f }, { -10.4f, mouthY + 4.8f });
-        addCubic(teeth, -10.4f, mouthY + 4.8f, -12.8f, mouthY + 4.0f, -12.8f, mouthY + 1.2f, -10.5f, mouthY + 0.5f);
+        addQuad(teeth, { -11.2f, 0.4f }, { -0.2f, -2.0f }, { 10.6f, -4.8f });
+        addCubic(teeth, 10.6f, -4.8f, 13.8f, -4.2f, 14.4f, 3.8f, 11.0f, 5.4f);
+        addQuad(teeth, { 11.0f, 5.4f }, { 0.2f, 7.4f }, { -10.8f, 4.8f });
+        addCubic(teeth, -10.8f, 4.8f, -13.0f, 4.0f, -13.2f, 1.2f, -11.2f, 0.4f);
         teeth.CloseFigure();
-        SolidBrush wb(Color(255, 255, 255, 255));
-        g.FillPath(&wb, &teeth);
+        SolidBrush wb(Color(255, 255, 255, 255)); g.FillPath(&wb, &teeth);
         {
             GraphicsState ts = g.Save(); g.SetClip(&teeth, CombineModeIntersect);
             Pen mid(INK, 1.8f);
-            GraphicsPath ml; addQuad(ml, { -12.0f, mouthY + 2.8f }, { 0.8f, mouthY + 1.8f }, { 13.5f, mouthY - 0.4f });
+            GraphicsPath ml; addQuad(ml, { -12.5f, 2.6f }, { 0.8f, 1.8f }, { 13.5f, -0.4f });
             g.DrawPath(&mid, &ml);
             g.Restore(ts);
         }
-        Pen tp(INK, 3.0f); tp.SetLineJoin(LineJoinRound);
-        g.DrawPath(&tp, &teeth);
+        Pen tp(INK, 3.1f); tp.SetLineJoin(LineJoinRound); g.DrawPath(&tp, &teeth);
+        g.Restore(fs);
     } else if (starry) {
-        // Big happy concert singing open mouth
+        float beatOpen = 1.0f + (music > 0.38f ? std::sin(physics.musicPhase * 2.0f) * 0.07f : 0.0f);
+        GraphicsState ss = g.Save();
+        g.TranslateTransform(0.0f, mouthY + 4.8f);
+        g.ScaleTransform(1.0f, beatOpen);
         GraphicsPath om;
         om.StartFigure();
-        addQuad(om, { -11.0f, mouthY - 3.0f }, { 0, mouthY - 6.0f }, { 11.0f, mouthY - 3.0f });
-        addCubic(om, 11.0f, mouthY - 3.0f, 12.0f, mouthY + 9.0f, 6.0f, mouthY + 13.5f, 0, mouthY + 13.5f);
-        addCubic(om, 0, mouthY + 13.5f, -6.0f, mouthY + 13.5f, -12.0f, mouthY + 9.0f, -11.0f, mouthY - 3.0f);
+        addQuad(om, { -13.2f, -5.8f }, { -1.0f, -4.0f }, { 11.2f, -6.4f });
+        addCubic(om, 11.2f, -6.4f, 17.8f, 0.8f, 16.8f, 16.8f, 1.6f, 17.5f);
+        addCubic(om, 1.6f, 17.5f, -10.8f, 18.2f, -12.2f, 5.0f, -13.2f, -5.8f);
         om.CloseFigure();
         SolidBrush ib(INK); g.FillPath(&ib, &om);
         {
             GraphicsState ms = g.Save(); g.SetClip(&om, CombineModeIntersect);
-            SolidBrush tg(Color(255, 228, 125, 148));
-            g.FillEllipse(&tg, -8.5f, mouthY + 3.0f, 17.0f, 12.0f);
+            GraphicsPath tg;
+            tg.StartFigure();
+            addCubic(tg, -10.5f, 19.0f, -11.5f, 4.5f, -5.5f, -0.5f, -1.4f, 3.6f);
+            addCubic(tg, -1.4f, 3.6f, 3.5f, -3.2f, 16.0f, 0.0f, 15.0f, 17.0f);
+            tg.CloseFigure();
+            SolidBrush tgb(rgbHex(0xE47D94)); g.FillPath(&tgb, &tg);
+            Pen tgp(INK, 1.5f); g.DrawPath(&tgp, &tg);
             g.Restore(ms);
         }
-        g.DrawPath(&mPen, &om);
-    } else if (yawn > 0.08f && dizzy < 0.25f) {
-        float rr = 4.0f + yawn * 5.8f, yy = mouthY + 1.0f;
+        Pen omp(INK, 3.0f); omp.SetLineCap(LineCapRound, LineCapRound, DashCapRound); omp.SetLineJoin(LineJoinRound);
+        g.DrawPath(&omp, &om);
+        GraphicsPath dim; addQuad(dim, { -16.8f, -9.2f }, { -15.6f, -6.2f }, { -12.6f, -5.6f });
+        g.DrawPath(&omp, &dim);
+        g.Restore(ss);
+    } else if (yawn > 0.03f && !password && dizzy < 0.28f) {
+        float rr = 4.0f + yawn * 6.0f, yy = mouthY + 0.5f + yawn * 1.0f;
         SolidBrush ob(INK); g.FillEllipse(&ob, -rr, yy - rr * 0.95f, rr * 2, rr * 1.9f);
-        SolidBrush tb(Color(255, 232, 96, 107)); g.FillEllipse(&tb, -rr * 0.46f, yy + rr * 0.12f, rr * 0.92f, rr * 0.62f);
-    } else if (dizzy > 0.25f) {
-        GraphicsPath dm;
-        addCubic(dm, -7.5f, mouthY, -4.0f, mouthY - 3.0f, 4.0f, mouthY + 3.5f, 7.5f, mouthY);
-        g.DrawPath(&mPen, &dm);
+        SolidBrush ib(rgbHex(0x7A1E2B)); g.FillEllipse(&ib, -rr * 0.74f, yy - rr * 0.70f, rr * 1.48f, rr * 1.40f);
+        SolidBrush tb(rgbHex(0xE8606B)); g.FillEllipse(&tb, -rr * 0.45f, yy + rr * 0.10f, rr * 0.90f, rr * 0.62f);
+    } else if (dizzy > 0.28f && !password) {
+        Pen dp(INK, 3.0f); dp.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
+        GraphicsPath dm; addCubic(dm, -7.5f, mouthY, -4.0f, mouthY - 3.0f, 4.0f, mouthY + 3.5f, 7.5f, mouthY);
+        g.DrawPath(&dp, &dm);
     } else if (isWatermelon) {
-        Pen zp(INK, 4.3f); zp.SetLineCap(LineCapRound, LineCapRound, DashCapRound); zp.SetLineJoin(LineJoinRound);
+        Pen zp(INK, 4.5f); zp.SetLineCap(LineCapRound, LineCapRound, DashCapRound); zp.SetLineJoin(LineJoinRound);
         float my = mouthY - 0.5f;
         GraphicsPath zz;
         addQuad(zz, { -22.5f, my + 4.2f }, { -18.5f, my - 3.8f }, { -14.8f, my - 3.4f });
@@ -1367,24 +1507,21 @@ inline void paintLiveFace(Gdiplus::Graphics& g, PtF head, const CatPhysics& phys
         g.DrawPath(&zp, &zz);
     } else if (isBanana) {
         float bmy = mouthY - 2.5f;
-        Pen bp(INK, 3.9f); bp.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
+        Pen bp(INK, 4.0f); bp.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
         GraphicsPath sm;
         addCubic(sm, -18.0f, bmy - 8.0f, -16.5f, bmy + 4.8f, -4.5f, bmy + 7.2f, 4.5f, bmy + 5.8f);
         addQuad(sm, { 4.5f, bmy + 5.8f }, { 12.0f, bmy + 3.2f }, { 18.5f, bmy - 4.0f });
         g.DrawPath(&bp, &sm);
-        // Signature vertical turquoise snot bar!
         GraphicsState sn = g.Save();
-        g.TranslateTransform(-1.4f, bmy - 5.5f); g.RotateTransform(2.8f);
+        g.TranslateTransform(-1.4f, bmy - 5.5f); g.RotateTransform(2.86f);
         GraphicsPath snot; addRoundedRect(snot, -2.4f, 0.0f, 4.8f, 21.0f, 2.4f);
-        SolidBrush sb(Color(255, 40, 196, 212));
-        Pen sp(Color(224, 20, 138, 152), 1.1f);
+        SolidBrush sb(rgbHex(0x28C4D4)); Pen sp(rgbHex(0x148A98, 0.88f), 1.1f);
         g.FillPath(&sb, &snot); g.DrawPath(&sp, &snot);
-        SolidBrush hi(Color(140, 136, 236, 244));
-        g.FillRectangle(&hi, -0.9f, 2.2f, 1.4f, 15.5f);
+        SolidBrush hi(rgbHex(0x88ECF4, 0.55f)); g.FillRectangle(&hi, -0.9f, 2.2f, 1.4f, 15.5f);
         g.Restore(sn);
     } else if (isGuitar) {
         float gmy = mouthY - 2.0f - (happy ? 1.2f : 0.0f);
-        Pen gp(INK, 4.1f); gp.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
+        Pen gp(INK, 4.2f); gp.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
         GraphicsPath mu;
         addQuad(mu, { -14.8f, gmy - 0.6f }, { -11.2f, gmy + 2.6f }, { -6.2f, gmy + 1.4f });
         addQuad(mu, { -6.2f, gmy + 1.4f },  { -2.8f, gmy - 2.0f },  { 0.0f, gmy - 2.0f });
@@ -1406,24 +1543,24 @@ inline void paintLiveFace(Gdiplus::Graphics& g, PtF head, const CatPhysics& phys
         g.DrawLine(&bp, -13.8f, smy + 2.8f, -10.8f, smy - 1.6f);
     } else if (isApple) {
         float amy = mouthY - 1.5f - (happy ? 1.4f : 0.0f);
-        Pen ap(INK, 4.0f); ap.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
+        Pen ap(INK, 4.1f); ap.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
         GraphicsPath vm;
         addQuad(vm, { -11.5f, amy - 1.0f }, { -5.2f, amy - 0.6f }, { 0.0f, amy + 4.4f });
         addQuad(vm, { 0.0f, amy + 4.4f },   { 5.2f, amy - 0.6f },  { 11.5f, amy - 1.0f });
         g.DrawPath(&ap, &vm);
     } else if (isShrimp) {
         float shmy = mouthY - 3.6f - (happy ? 1.2f : 0.0f);
-        Pen sp(INK, 3.9f); sp.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
+        Pen sp(INK, 4.0f); sp.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
         GraphicsPath um; addQuad(um, { -5.8f, shmy - 1.2f }, { 0.0f, shmy + 7.2f }, { 5.8f, shmy - 1.2f });
         g.DrawPath(&sp, &um);
     } else {
-        // Bubu classic ω smile
-        float bmy = mouthY - 1.5f - (happy ? 1.4f : 0.0f);
-        Pen bp(INK, 3.7f); bp.SetLineCap(LineCapRound, LineCapRound, DashCapRound); bp.SetLineJoin(LineJoinRound);
+        // Verbatim macOS Bubu wide thick round `ω` (±13.5, 4.2px cubic curves!)
+        float lift = (happy ? 1.5f : 0.0f) + (sleeping ? 0.5f : 0.0f);
+        float spread = (anger > 0.15f) ? 0.80f : 1.0f;
         GraphicsPath om;
-        addQuad(om, { -10.8f, bmy - 0.5f }, { -5.6f, bmy + 6.4f }, { 0.0f, bmy + 0.6f });
-        addQuad(om, { 0.0f, bmy + 0.6f },   { 5.6f, bmy + 6.4f },  { 10.8f, bmy - 0.5f });
-        g.DrawPath(&bp, &om);
+        addCubic(om, -13.5f * spread, mouthY - 2.5f - lift, -12.0f * spread, mouthY + 6.0f - lift, -4.0f * spread, mouthY + 6.6f - lift, 0.0f, mouthY + 2.6f - lift);
+        addCubic(om, 0.0f, mouthY + 2.6f - lift, 4.0f * spread, mouthY + 6.6f - lift, 12.0f * spread, mouthY + 6.0f - lift, 13.5f * spread, mouthY - 2.5f - lift);
+        g.DrawPath(&mPen, &om);
     }
     g.Restore(st);
 }
@@ -1434,7 +1571,7 @@ inline void paintPlushArm(Gdiplus::Graphics& g, PtF p0, PtF p1, PtF p2, float w0
                          const LivePalette& pal, bool outlineOnly, Gdiplus::Color rimCol, float outlineW) {
     using namespace Gdiplus;
     constexpr int steps = 12;
-    PointF poly[(steps + 1) * 2];
+    PtF leftE[steps + 1], rightE[steps + 1];
     for (int i = 0; i <= steps; ++i) {
         float u = (float)i / (float)steps, v = 1.0f - u;
         float x = v * v * p0.x + 2 * v * u * p1.x + u * u * p2.x;
@@ -1444,23 +1581,35 @@ inline void paintPlushArm(Gdiplus::Graphics& g, PtF p0, PtF p1, PtF p2, float w0
         float tl = maxF(1.0f, std::hypot(tx, ty));
         float nx = -ty / tl, ny = tx / tl;
         float hw = (w0 + (w1 - w0) * u) * 0.5f;
-        poly[i] = PointF(x + nx * hw, y + ny * hw);
-        poly[(steps + 1) * 2 - 1 - i] = PointF(x - nx * hw, y - ny * hw);
+        rightE[i] = { x + nx * hw, y + ny * hw };
+        leftE[i]  = { x - nx * hw, y - ny * hw };
     }
-    GraphicsPath armPath; armPath.AddPolygon(poly, (steps + 1) * 2);
+    // Rounded shoulder cap matching macOS `CatRenderer.swift` lines 6140-6147 (zero rectangular cut!)
+    float stx = 2.0f * (p1.x - p0.x), sty = 2.0f * (p1.y - p0.y);
+    float stl = maxF(1.0f, std::hypot(stx, sty));
+    PtF shCapCtrl = { p0.x - (stx / stl) * w0 * 0.55f, p0.y - (sty / stl) * w0 * 0.55f };
+
+    GraphicsPath armPath;
+    armPath.StartFigure();
+    for (int i = 0; i < steps; ++i) armPath.AddLine(rightE[i].x, rightE[i].y, rightE[i + 1].x, rightE[i + 1].y);
+    armPath.AddLine(rightE[steps].x, rightE[steps].y, leftE[steps].x, leftE[steps].y);
+    for (int i = steps; i > 0; --i) armPath.AddLine(leftE[i].x, leftE[i].y, leftE[i - 1].x, leftE[i - 1].y);
+    addQuad(armPath, leftE[0], shCapCtrl, rightE[0]);
+    armPath.CloseFigure();
+
     float pr = w1 * 0.62f;
     if (outlineOnly) {
-        Pen rp(rimCol, outlineW); rp.SetLineJoin(LineJoinRound);
+        Pen rp(rimCol, outlineW); rp.SetLineJoin(LineJoinRound); rp.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
         g.DrawPath(&rp, &armPath);
         g.DrawEllipse(&rp, p2.x - pr, p2.y - pr, pr * 2, pr * 2);
         return;
     }
-    // Arm plush fill
+    // Subtle downward shadow only (matches macOS 0.10 alpha — blends seamlessly into body without harsh cut!)
     RectF bb; armPath.GetBounds(&bb);
     {
         GraphicsState sh = g.Save();
-        g.TranslateTransform(0.0f, 1.8f);
-        SolidBrush sb(Color(38, 0, 0, 0)); g.FillPath(&sb, &armPath);
+        g.TranslateTransform(0.0f, 2.0f);
+        SolidBrush sb(Color(24, 0, 0, 0)); g.FillPath(&sb, &armPath);
         g.Restore(sh);
     }
     {
@@ -1471,7 +1620,14 @@ inline void paintPlushArm(Gdiplus::Graphics& g, PtF p0, PtF p1, PtF p2, float w0
         REAL ap[3] = { 0.0f, 0.58f, 1.0f };
         ag.SetInterpolationColors(ac, ap, 3);
         g.FillRectangle(&ag, bb.X - 2, bb.Y - 2, bb.Width + 4, bb.Height + 4);
-        fillPlushGrain(g, bb, 0, 0, 1.0f, 1.0f);
+        fillPlushGrain(g, bb, p0.x - (bb.X + bb.Width * 0.5f), p0.y - (bb.Y + bb.Height * 0.5f), 1.0f, 1.0f);
+        // Soft inner crease along lower ~60% of the arm
+        Pen crPen(rgbHex(pal.armBottom, 0.34f), 1.5f);
+        crPen.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
+        int i0 = (int)(steps * 0.40f);
+        for (int i = i0; i < steps; ++i) {
+            g.DrawLine(&crPen, rightE[i].x, rightE[i].y, rightE[i + 1].x, rightE[i + 1].y);
+        }
         g.Restore(st);
     }
     // Round paw ball (or tangerine-coral mini claw for Golden Shrimp!)
@@ -1490,14 +1646,28 @@ inline void paintPlushArm(Gdiplus::Graphics& g, PtF p0, PtF p1, PtF p2, float w0
         return;
     }
     GraphicsPath paw; paw.AddEllipse(p2.x - pr, p2.y - pr, pr * 2, pr * 2);
-    PathGradientBrush pb(&paw);
-    pb.SetCenterPoint(PointF(p2.x - pr * 0.28f, p2.y - pr * 0.34f));
-    Color pc[3] = { rgbHex(pal.armBottom), rgbHex(pal.armMid), rgbHex(pal.armTop) };
-    REAL ppos[3] = { 0.0f, 0.45f, 1.0f };
-    pb.SetInterpolationColors(pc, ppos, 3);
-    g.FillPath(&pb, &paw);
+    {
+        GraphicsState ps = g.Save();
+        g.SetClip(&paw, CombineModeIntersect);
+        SolidBrush pbBase(rgbHex(pal.armBottom));
+        g.FillRectangle(&pbBase, p2.x - pr - 2.0f, p2.y - pr - 2.0f, pr * 2.0f + 4.0f, pr * 2.0f + 4.0f);
+        GraphicsPath dome; dome.AddEllipse(p2.x - pr * 1.2f, p2.y - pr * 1.2f, pr * 2.4f, pr * 2.4f);
+        PathGradientBrush pb(&dome);
+        pb.SetCenterPoint(PointF(p2.x - pr * 0.28f, p2.y - pr * 0.36f));
+        Color pc[4] = { rgbHex(pal.armBottom), rgbHex(pal.armMid), rgbHex(pal.armTop), rgbHex(pal.armTop) };
+        REAL ppos[4] = { 0.0f, 0.32f, 0.75f, 1.0f };
+        pb.SetInterpolationColors(pc, ppos, 4);
+        g.FillPath(&pb, &dome);
+        fillPlushGrain(g, RectF(p2.x - pr, p2.y - pr, pr * 2.0f, pr * 2.0f), 0.0f, 0.0f, 1.0f, 1.0f);
+        g.Restore(ps);
+    }
     Pen prRim(rgbHex(pal.armBottom, 0.42f), 1.0f);
-    g.DrawEllipse(&prRim, p2.x - pr + 0.5f, p2.y - pr + 0.5f, pr * 2 - 1.0f, pr * 2 - 1.0f);
+    g.DrawEllipse(&prRim, p2.x - pr * 0.94f, p2.y - pr * 0.94f, pr * 1.88f, pr * 1.88f);
+    Pen toeP(rgbHex(pal.armBottom, 0.55f), 0.95f);
+    toeP.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
+    for (int side = -1; side <= 1; side += 2) {
+        g.DrawLine(&toeP, p2.x + side * pr * 0.32f, p2.y + pr * 0.40f, p2.x + side * pr * 0.32f, p2.y + pr * 0.76f);
+    }
 }
 
 struct BodyShoulders { PtF ls, rs; float idleX, w0, w1, flare; };
@@ -1816,6 +1986,11 @@ inline void CatRenderer::drawMojoScene(Gdiplus::Graphics& g, const CatPhysics& p
                                        const KeyboardSkinSpec& kbSkin, const CatSettings& settings) {
     using namespace Gdiplus;
     using namespace mojo_render;
+
+    // Gamma-correct compositing for plush radial gradients, fleece wool nap & crisp anti-aliased outlines!
+    CompositingQuality prevCQ = g.GetCompositingQuality();
+    g.SetCompositingQuality(CompositingQualityHighQuality);
+    struct CQGuard { Graphics& gr; CompositingQuality q; ~CQGuard() { gr.SetCompositingQuality(q); } } cqGuard{ g, prevCQ };
 
     const LivePalette pal = paletteFor(skin.mojoId);
     const std::string id = pal.id;

@@ -33,6 +33,19 @@ jobs:
           call build.bat
           dir KuroCat.exe
 
+      - name: Headless Windows GDI+ visual render check (all 8 MOJO dolls)
+        shell: cmd
+        run: |
+          cl /nologo /std:c++17 /EHsc /utf-8 /O2 /I shared /I windows\src tests\mojo\win_render_check.cpp /Fe:win_render_check.exe user32.lib gdi32.lib gdiplus.lib ole32.lib
+          win_render_check.exe
+          dir win-all-8.png
+
+      - name: Upload Windows GDI+ visual verification screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: KuroMojo-Windows-RenderCheck
+          path: win-all-8.png
+
       - name: Determine whether release signing is configured
         if: startsWith(github.ref, 'refs/tags/v')
         id: windows-signing

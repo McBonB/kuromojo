@@ -52,62 +52,67 @@ struct LivePalette {
     const char* id;
     uint32_t top, mid, bottom;
     uint32_t cheek;
+    double cheekAlpha;
+    uint32_t iris[2];
     uint32_t leaf[3];
     uint32_t stem[3];
     uint32_t armTop, armMid, armBottom;
     uint32_t stick;
 };
 
+// Verbatim palette hex values from macOS `Sources/MojoRenderer.swift` `livePalette`
 inline LivePalette paletteFor(const std::string& id) {
     if (id == "bubu-blue") {
-        return { "bubu-blue", 0x5A8BFF, 0x3562DE, 0x1E3EA8, 0x628CF8,
-                 { 0x3A4F8A, 0x243462, 0x131D3D }, { 0x3A4F8A, 0x243462, 0x131D3D },
-                 0x5686FC, 0x325CD4, 0x1B3898, 0x38BDF8 };
+        return { "bubu-blue", 0x3E5ED4, 0x2442B5, 0x142A82, 0x6D86F0, 0.40,
+                 { 0x26A4FF, 0x0966CC },
+                 { 0x203160, 0x121E42, 0x0A1129 }, { 0x203160, 0x121E42, 0x0A1129 },
+                 0x3E5ED4, 0x2442B5, 0x142A82, 0x38BDF8 };
     }
     if (id == "acoustic-guitar") {
-        return { "acoustic-guitar", 0xFFC846, 0xF5A41C, 0xC67208, 0xFF9444,
-                 { 0x7B4E31, 0x5A351F, 0x3B2011 }, { 0x7B4E31, 0x5A351F, 0x3B2011 },
-                 0xF8BA38, 0xE89618, 0xB86808, 0x1EB8FF };
+        return { "acoustic-guitar", 0xFFD23A, 0xF49E0E, 0xC66E04, 0xFF8C52, 0.36,
+                 { 0x16A64E, 0x066B2E },
+                 { 0x8E5D3E, 0x663E25, 0x3F2313 }, { 0x784B30, 0x52301B, 0x361C0E },
+                 0xFFD23A, 0xF49E0E, 0xC66E04, 0x1EB8FF };
     }
     if (id == "bass-bro") {
-        return { "bass-bro", 0xEC2B56, 0xC8143B, 0x8E0A26, 0xFF6488,
-                 { 0x2E2E36, 0x1C1C22, 0x0E0E12 }, { 0x2E2E36, 0x1C1C22, 0x0E0E12 },
-                 0xEA2852, 0xC21238, 0x8A0824, 0x1EB8FF };
+        return { "bass-bro", 0xCE1032, 0xA40824, 0x6E0416, 0xFF6B86, 0.38,
+                 { 0x168BF6, 0x095BC4 },
+                 { 0x28262C, 0x17161A, 0x0B0A0E }, { 0x28262C, 0x17161A, 0x0B0A0E },
+                 0xCE1032, 0xA40824, 0x6E0416, 0x1EB8FF };
     }
     if (id == "golden-shrimp") {
-        return { "golden-shrimp", 0xFFE66B, 0xFCC424, 0xDC8A08, 0xFF9444,
-                 { 0xFF6648, 0xF23C2C, 0xBD1D18 }, { 0xFF6648, 0xF23C2C, 0xBD1D18 },
-                 0xFFE25C, 0xF8BE22, 0xD28208, 0x1EB8FF };
+        return { "golden-shrimp", 0xFFE03E, 0xFFC416, 0xE29606, 0xFF8832, 0.42,
+                 { 0x1E1C1E, 0x0B0A0C },
+                 { 0xFA4C3A, 0xDE2618, 0xA4120A }, { 0xFA4C3A, 0xDE2618, 0xA4120A },
+                 0xFFE03E, 0xFFC416, 0xE29606, 0x1EB8FF };
     }
     if (id == "green-apple") {
-        return { "green-apple", 0x99F03A, 0x70D21E, 0x459A0A, 0xF5A623,
-                 { 0x26A856, 0x198240, 0x0E5728 }, { 0x8E6947, 0x725236, 0x4E3520 },
-                 0x94EB38, 0x6CCF1C, 0x42960A, 0x1EB8FF };
+        return { "green-apple", 0x8EE82E, 0x66C416, 0x3D9008, 0xEE9E12, 0.96,
+                 { 0x1E1C1E, 0x0B0A0C },
+                 { 0x34965A, 0x1F7442, 0x114B28 }, { 0x845638, 0x5E3820, 0x3C2010 },
+                 0x8EE82E, 0x66C416, 0x3D9008, 0x1EB8FF };
     }
     if (id == "banana-bro") {
-        return { "banana-bro", 0xFFF060, 0xFFDA22, 0xDDA206, 0xFF9F42,
-                 { 0x8A715A, 0x6E5641, 0x4F3C2C }, { 0x8A715A, 0x6E5641, 0x4F3C2C },
-                 0xFFE84C, 0xFAD01E, 0xD49A06, 0x1EB8FF };
+        return { "banana-bro", 0xFFE648, 0xF8C81C, 0xD89A08, 0xFF9666, 0.38,
+                 { 0x1E1C1E, 0x0B0A0C },
+                 { 0x7C634A, 0x5C4734, 0x3D2E20 }, { 0x7C634A, 0x5C4734, 0x3D2E20 },
+                 0xFFE648, 0xF8C81C, 0xD89A08, 0x1EB8FF };
     }
     if (id == "watermelon-bro") {
-        return { "watermelon-bro", 0xFF5A68, 0xEA3044, 0xB8182C, 0xFF8296,
-                 { 0xA4E8B6, 0x68CE8A, 0x3BA662 }, { 0x38A852, 0x238238, 0x145B24 },
-                 0x9EE4B2, 0x66CB86, 0x389E5E, 0x1EB8FF };
+        return { "watermelon-bro", 0xFA383C, 0xDE1E24, 0xAE0D16, 0xFF8C94, 0.30,
+                 { 0x1E1C1E, 0x0B0A0C },
+                 { 0x88E8A6, 0x5FD484, 0x36A45A }, { 0x38A852, 0x238238, 0x145B24 },
+                 0x88E8A6, 0x5FD484, 0x36A45A, 0x1EB8FF };
     }
-    return { "bubu-orange", 0xFF9E3C, 0xF97416, 0xCC4B08, 0xFF6B4A,
-             { 0x95EC38, 0x56C21A, 0x2F850C }, { 0x95EC38, 0x56C21A, 0x2F850C },
-             0xFF9436, 0xF56F16, 0xBE4506, 0x1EB8FF };
+    return { "bubu-orange", 0xFF8822, 0xE86209, 0xBA4203, 0xFF6B78, 0.56,
+             { 0x1D8DF2, 0x0857B8 },
+             { 0x88DA28, 0x4EA912, 0x2B6F08 }, { 0x88DA28, 0x4EA912, 0x2B6F08 },
+             0xFF8822, 0xE86209, 0xBA4203, 0x1EB8FF };
 }
 
 inline PtD projectHead3D(double x, double y, double z, double yawRad, double pitchRad) {
-    double cy = std::cos(yawRad), sy = std::sin(yawRad);
-    double x1 = x * cy + z * sy;
-    double z1 = -x * sy + z * cy;
-    double cp = std::cos(pitchRad), sp = std::sin(pitchRad);
-    double y2 = y * cp - z1 * sp;
-    double z2 = y * sp + z1 * cp;
-    double k = 320.0 / std::max(180.0, 320.0 - z2);
-    return { x1 * k, y2 * k };
+    kurorig::Vec2 q = kurorig::projectHead3D((float)x, (float)y, (float)z, (float)yawRad, (float)pitchRad);
+    return { (double)q.x, (double)q.y };
 }
 
 inline void quadTo(cairo_t* cr, double x0, double y0, double qx, double qy, double x1, double y1) {
@@ -145,28 +150,30 @@ inline void traceSmoothClosed(cairo_t* cr, const std::vector<PtD>& pts) {
     cairo_close_path(cr);
 }
 
+// Exact 160x160 coral-fleece wool tile matching macOS `livePlushFleeceTile`, composited via native Cairo SOFT_LIGHT 0.78!
 inline cairo_surface_t* fleeceTile() {
     static cairo_surface_t* tile = nullptr;
     if (tile) return tile;
-    constexpr int sz = 48;
+    constexpr int sz = 160;
     tile = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, sz, sz);
     cairo_t* c = cairo_create(tile);
     cairo_set_antialias(c, CAIRO_ANTIALIAS_BEST);
-    uint32_t seed = 0x53544159u;
+    cairo_set_source_rgba(c, 0.50, 0.50, 0.50, 1.0);
+    cairo_paint(c);
+    uint64_t seed = 0x57A98E1BB0B02026ULL;
     auto rnd = [&]() -> double {
-        seed = seed * 1664525u + 1013904223u;
-        return (double)((seed >> 8) & 0xFFFFFFu) / 16777216.0;
+        seed = seed * 6364136223846793005ULL + 1442695040888963407ULL;
+        return (double)((seed >> 33) & 0x7FFFFFFFULL) / (double)0x7FFFFFFFULL;
     };
-    for (int i = 0; i < 420; ++i) {
-        double x = rnd() * sz, y = rnd() * sz, r = 0.45 + rnd() * 0.85;
-        bool bright = rnd() > 0.46;
-        double v = bright ? 1.0 : 0.08;
-        double a = bright ? (0.06 + rnd() * 0.06) : (0.05 + rnd() * 0.05);
-        cairo_set_source_rgba(c, v, v, v, a);
+    for (int i = 0; i < 1100; ++i) {
+        double x = rnd() * sz, y = rnd() * sz, r = 1.4 + rnd() * 1.4;
+        bool bright = rnd() > 0.48;
+        double v = bright ? (0.68 + rnd() * 0.16) : (0.28 + rnd() * 0.14);
+        cairo_set_source_rgba(c, v, v, v, 0.30);
         for (int ox = -sz; ox <= sz; ox += sz) {
             for (int oy = -sz; oy <= sz; oy += sz) {
                 double px = x + ox, py = y + oy;
-                if (px + r >= -1 && px - r <= sz + 1 && py + r >= -1 && py - r <= sz + 1) {
+                if (px + r >= 0 && px - r <= sz && py + r >= 0 && py - r <= sz) {
                     cairo_arc(c, px, py, r, 0, 6.28318530717958);
                     cairo_fill(c);
                 }
@@ -174,12 +181,13 @@ inline cairo_surface_t* fleeceTile() {
         }
     }
     cairo_set_line_cap(c, CAIRO_LINE_CAP_ROUND);
-    for (int i = 0; i < 110; ++i) {
-        double x0 = rnd() * sz, y0 = rnd() * sz, ang = rnd() * 6.28318530717958, len = 2.4 + rnd() * 3.8;
+    for (int i = 0; i < 2600; ++i) {
+        double x0 = rnd() * sz, y0 = rnd() * sz, len = 1.5 + rnd() * 1.6, ang = rnd() * 6.28318530717958;
         double dx = std::cos(ang) * len, dy = std::sin(ang) * len;
-        bool bright = rnd() > 0.48;
-        cairo_set_source_rgba(c, bright ? 1.0 : 0.1, bright ? 1.0 : 0.1, bright ? 1.0 : 0.1, bright ? 0.10 : 0.08);
-        cairo_set_line_width(c, 0.9 + rnd() * 0.5);
+        bool bright = rnd() > 0.45;
+        double v = bright ? (0.86 + rnd() * 0.14) : (0.14 + rnd() * 0.16);
+        cairo_set_source_rgba(c, v, v, v, bright ? 0.42 : 0.32);
+        cairo_set_line_width(c, 0.85 + rnd() * 0.55);
         for (int ox = -sz; ox <= sz; ox += sz) {
             for (int oy = -sz; oy <= sz; oy += sz) {
                 double sx = x0 + ox, sy = y0 + oy;
@@ -201,11 +209,13 @@ inline void paintFleeceGrain(cairo_t* cr, double cx, double cy, double sx, doubl
     if (!tile) return;
     cairo_save(cr);
     cairo_translate(cr, cx, cy);
-    cairo_scale(cr, std::max(0.55, sx), std::max(0.55, sy));
+    constexpr double kTileScale = 46.0 / 160.0;
+    cairo_scale(cr, std::max(0.55, sx) * kTileScale, std::max(0.55, sy) * kTileScale);
+    cairo_set_operator(cr, CAIRO_OPERATOR_SOFT_LIGHT);
     cairo_pattern_t* pat = cairo_pattern_create_for_surface(tile);
     cairo_pattern_set_extend(pat, CAIRO_EXTEND_REPEAT);
     cairo_set_source(cr, pat);
-    cairo_paint(cr);
+    cairo_paint_with_alpha(cr, 0.78);
     cairo_pattern_destroy(pat);
     cairo_restore(cr);
 }
@@ -943,185 +953,280 @@ inline void fillEllipse(cairo_t* cr, double cx, double cy, double rx, double ry)
 inline void drawLiveFace(cairo_t* cr, PtD head, const CatPhysics& physics, const LivePalette& pal,
                          double yawRad, double pitchRad, double scruffStartle) {
     std::string id = pal.id;
-    double lie = clampD(physics.lieIntensity.value, 0, 1), lieS = lie * lie * (3.0 - 2.0 * lie);
-    double dizzy = clampD(physics.dizzyIntensity.value, 0, 1);
+    double lie = clampD(physics.lieIntensity.value, 0, 1);
+    double dizzy = clampD(std::max((double)physics.dizzyIntensity.value, (double)physics.scruffDizzyIntensity.value), 0, 1);
     double anger = clampD(physics.angerIntensity.value, 0, 1);
     double pet = std::max((double)physics.petHeadIntensity, (double)physics.petBodyIntensity);
     double music = clampD(physics.musicIntensity, 0, 1);
     double yawn = clampD(physics.yawnAmount, 0, 1);
-    double closure = clampD(physics.effectiveEyeClosure(), 0, 1);
-    bool asleep = (physics.sleepiness > 0.65 || lie > 0.72) && scruffStartle < 0.1 && dizzy < 0.2;
-    bool happy = pet > 0.25 && dizzy < 0.2 && anger < 0.25 && scruffStartle < 0.1;
-    bool fierce = anger > 0.30 && dizzy < 0.2 && scruffStartle < 0.1;
-    bool starry = music > 0.45 && std::sin(physics.musicPhase * 0.45) > 0.35 && !asleep && !fierce && dizzy < 0.2 && scruffStartle < 0.1;
+    double open = 1.0 - clampD(physics.effectiveEyeClosure(), 0, 1);
+    bool password = physics.passwordFieldFocused;
+    bool sleeping = (physics.sleepiness >= 0.85 || lie > 0.76) && scruffStartle < 0.1 && dizzy < 0.25;
+    bool happy = (pet > 0.25) && !password && dizzy < 0.28 && anger < 0.25 && scruffStartle < 0.1;
+    bool fierce = (anger > 0.25) && dizzy < 0.28 && !password && !sleeping && !happy && yawn < 0.05 && scruffStartle < 0.25;
+    double musicCycle = std::fmod(std::fabs(physics.musicPhase), 146.5);
+    bool musicChorus = (music > 0.55) && (musicCycle >= 0.8 && musicCycle <= 19.5);
+    bool starry = (physics.huntIntensity.value > 0.78 || musicChorus) && !fierce && dizzy < 0.28 && !password && !sleeping && !happy && yawn < 0.05 && scruffStartle < 0.25;
     bool isBlue = (id == "bubu-blue"), isGuitar = (id == "acoustic-guitar"), isBass = (id == "bass-bro");
     bool isShrimp = (id == "golden-shrimp"), isApple = (id == "green-apple"), isBanana = (id == "banana-bro");
     bool isWatermelon = (id == "watermelon-bro");
 
-    double fOffX = 0.0, fOffY = -10.5 + lieS * 4.5, fScale = 1.0;
-    if (isGuitar) { fOffY = 12.0 + lieS * 2.5; fScale = 0.90; }
-    else if (isBass) { fOffX = 2.0; fOffY = 0.5 + lieS * 2.5; fScale = 0.90; }
-    else if (isShrimp) { fOffX = -25.0; fOffY = -2.5 + lieS * 3.0; fScale = 0.78; }
-    else if (isApple) { fOffY = -2.0 + lieS * 3.5; fScale = 0.92; }
-    else if (isBanana) { fOffX = 21.0; fOffY = 12.0 + lieS * 4.0; fScale = 0.84; }
-    else if (isWatermelon) { fOffY = -7.5 + lieS * 4.0; fScale = 0.96; }
+    double fOffX = isBanana ? 21.0 : (isBass ? 1.5 : (isShrimp ? -26.0 : 0.0));
+    double fOffY = -5.5, fScale = 1.0;
+    if (isWatermelon) { fOffY = -7.5; fScale = 1.02; }
+    else if (isBanana) { fOffY = 8.0; fScale = 0.86; }
+    else if (isGuitar) { fOffY = 10.2; fScale = 0.87; }
+    else if (isBass) { fOffY = -1.2; fScale = 0.90; }
+    else if (isShrimp) { fOffY = -1.5; fScale = 0.83; }
+    else if (isApple) { fOffY = -1.5; fScale = 0.98; }
 
-    PtD fp = projectHead3D(fOffX, fOffY, 34.0, yawRad * 0.78, pitchRad * 0.78);
+    PtD fp = projectHead3D(fOffX, fOffY, 24.0, yawRad * 0.72, pitchRad * 0.78);
     cairo_save(cr);
     cairo_translate(cr, head.x + fp.x, head.y + fp.y);
     cairo_rotate(cr, physics.headTilt.value * 0.45 + ((isShrimp || isBanana) ? 0.07 : 0.0));
-    cairo_scale(cr, fScale * std::max(0.40, std::cos(yawRad)), fScale * std::max(0.58, std::cos(pitchRad)));
+    cairo_scale(cr, fScale * std::max(0.35, std::cos(yawRad)), fScale * std::max(0.55, std::cos(pitchRad)));
 
-    constexpr uint32_t INK = 0x181412;
-    double eyeX = isGuitar ? 11.8 : (isBass ? 12.5 : (isShrimp ? 10.6 : (isBanana ? 11.4 : (isWatermelon ? 12.5 : 12.6))));
-    double eyeY = -4.0;
-    double mouthY = isGuitar ? 14.5 : (isBass ? 13.5 : (isBanana ? 12.5 : (isWatermelon ? 14.0 : 12.5)));
+    constexpr uint32_t INK = 0x1E1A18;
+    double mouthY = 16.5;
 
-    if (isApple || id == "bubu-orange" || isBlue) {
-        double crx = isApple ? 7.8 : 7.0, cry = isApple ? 4.8 : 4.2;
-        double cx = isApple ? 24.5 : 23.5, cy = isApple ? 9.5 : 8.5;
-        setHex(cr, pal.cheek, isApple ? 0.82 : (happy ? 0.58 : 0.34));
-        fillEllipse(cr, -cx, cy, crx, cry); fillEllipse(cr, cx, cy, crx, cry);
+    if (isApple) {
+        for (int side = -1; side <= 1; side += 2) {
+            double cx = side * 29.0, cy = 10.3;
+            setHex(cr, 0xEE9E12, 0.96); fillEllipse(cr, cx, cy, 5.6, 5.8);
+            setHex(cr, 0xFFD04A, 0.48); fillEllipse(cr, cx - 0.6, cy - 0.8, 3.4, 3.4);
+            setHex(cr, 0xBD7206, 0.72); cairo_set_line_width(cr, 1.0);
+            cairo_save(cr); cairo_translate(cr, cx, cy); cairo_scale(cr, 5.6, 5.8);
+            cairo_new_path(cr); cairo_arc(cr, 0, 0, 1.0, 0, 6.2831853); cairo_restore(cr); cairo_stroke(cr);
+        }
+    } else if (!isWatermelon && !isBanana && !isBass && !isGuitar) {
+        double bw = password ? 6.5 : 5.0, bh = password ? 3.6 : 2.8;
+        setHex(cr, pal.cheek, password ? 0.90 : pal.cheekAlpha);
+        fillEllipse(cr, -22.5, 9.8, bw, bh); fillEllipse(cr, 22.5, 9.8, bw, bh);
+        if (happy || starry) {
+            setHex(cr, 0xFFFFFF, 0.35);
+            fillEllipse(cr, -22.5, 9.8, 4.0, 2.3); fillEllipse(cr, 22.5, 9.8, 4.0, 2.3);
+        }
     }
 
     cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
     cairo_set_line_join(cr, CAIRO_LINE_JOIN_ROUND);
 
+    double gazeX = clampD(physics.eyeGaze.point().x, -1, 1) * 2.4;
+    double gazeY = clampD(physics.eyeGaze.point().y, -1, 1) * 3.2;
+    double hunt = clampD(std::max((double)physics.huntIntensity.value, scruffStartle * 0.94), 0, 1);
+    double grow = hunt * 0.20 + scruffStartle * 0.12;
+    double eyeSep = isWatermelon ? 13.0 : (isBass ? 12.4 : (isShrimp ? 12.2 : 11.2));
+    double whiteRX = (isWatermelon ? 10.6 : (isApple ? 10.5 : (isGuitar ? 9.8 : (isBass ? 10.2 : (isShrimp ? 9.6 : (isBanana ? 9.0 : 8.8)))))) + grow * 2.0;
+    double whiteRY = (isWatermelon ? 13.4 : (isApple ? 14.5 : (isGuitar ? 13.0 : (isBass ? 14.4 : (isShrimp ? 12.8 : (isBanana ? 10.2 : 13.8)))))) + grow * 2.0;
+    double irisRX  = (isWatermelon ? 6.0 : (isApple ? 7.2 : (isGuitar ? 7.4 : (isBass ? 7.2 : (isShrimp ? 6.8 : (isBanana ? 5.6 : 5.2)))))) + grow * 2.2;
+    double irisRY  = (isWatermelon ? 7.6 : (isApple ? 10.5 : (isGuitar ? 10.4 : (isBass ? 11.2 : (isShrimp ? 9.8 : (isBanana ? 6.4 : 8.8)))))) + grow * 2.8;
+    bool calmWinkRight = isBass && !starry && !fierce && scruffStartle < 0.25 && dizzy < 0.28 && !happy && !sleeping && !password && open > 0.25;
+
     auto drawEye = [&](int side) {
-        double ex = side * eyeX, ey = eyeY;
-        if (dizzy > 0.25) {
-            setHex(cr, INK); cairo_set_line_width(cr, 2.3);
-            cairo_new_path(cr); cairo_move_to(cr, ex, ey);
-            for (int k = 1; k <= 24; ++k) {
-                double a = k * 0.46 + physics.dizzyPhase * (side < 0 ? 1.0 : -1.0);
-                double r = (double)k / 24.0 * 7.8;
-                cairo_line_to(cr, ex + std::cos(a) * r, ey + std::sin(a) * r);
+        double ex = side * eyeSep, ey = -3.0;
+        if (dizzy > 0.28 && !password) {
+            setHex(cr, 0xFFFFFF); fillEllipse(cr, ex, ey, 9.4, 9.4);
+            setHex(cr, INK, 0.35); cairo_set_line_width(cr, 0.7);
+            cairo_new_path(cr); cairo_arc(cr, ex, ey, 9.4, 0, 6.2831853); cairo_stroke(cr);
+            setHex(cr, INK); cairo_set_line_width(cr, 2.0);
+            cairo_new_path(cr);
+            double dir = (side < 0) ? 1.0 : -1.0;
+            for (int k = 0; k <= 30; ++k) {
+                double u = (double)k / 30.0, a = u * 12.5663706 + physics.dizzyPhase * dir, r = 1.0 + u * 6.6;
+                if (k == 0) cairo_move_to(cr, ex + std::cos(a) * r, ey + std::sin(a) * r);
+                else cairo_line_to(cr, ex + std::cos(a) * r, ey + std::sin(a) * r);
             }
-            cairo_stroke(cr);
-            return;
+            cairo_stroke(cr); return;
         }
         if (happy) {
-            setHex(cr, INK); cairo_set_line_width(cr, 3.6);
-            cairo_new_path(cr); cairo_move_to(cr, ex - 7.8, ey + 2.6);
-            quadTo(cr, ex - 7.8, ey + 2.6, ex, ey - 7.2, ex + 7.8, ey + 2.6);
-            cairo_stroke(cr); return;
-        }
-        if (asleep || closure > 0.78) {
             setHex(cr, INK); cairo_set_line_width(cr, 3.4);
-            cairo_new_path(cr); cairo_move_to(cr, ex - 7.4, ey - 1.2);
-            quadTo(cr, ex - 7.4, ey - 1.2, ex, ey + 5.8, ex + 7.4, ey - 1.2);
+            cairo_new_path(cr); cairo_move_to(cr, ex - 7.5, ey + 3.0);
+            quadTo(cr, ex - 7.5, ey + 3.0, ex, ey - 6.5, ex + 7.5, ey + 3.0);
             cairo_stroke(cr); return;
         }
-        if (isBass && side > 0 && !starry && scruffStartle < 0.1) {
-            setHex(cr, INK); cairo_set_line_width(cr, 3.3);
-            cairo_new_path(cr); cairo_move_to(cr, ex - 8.5, ey + 0.5); quadTo(cr, ex - 8.5, ey + 0.5, ex + 0.5, ey - 8.0, ex + 8.5, ey + 1.5); cairo_stroke(cr);
-            cairo_new_path(cr); cairo_move_to(cr, ex - 7.5, ey + 5.0); quadTo(cr, ex - 7.5, ey + 5.0, ex + 0.5, ey - 2.5, ex + 8.0, ey + 6.0); cairo_stroke(cr);
+        if (open <= 0.25 || password || sleeping) {
+            setHex(cr, INK); cairo_set_line_width(cr, 3.0);
+            cairo_new_path(cr); cairo_move_to(cr, ex - 7.0, -4.0);
+            quadTo(cr, ex - 7.0, -4.0, ex, 3.5, ex + 7.0, -4.0);
+            cairo_stroke(cr); return;
+        }
+        if (calmWinkRight && side > 0) {
+            setHex(cr, INK); cairo_set_line_width(cr, 3.4);
+            double wx = ex + 0.5, wy = -1.5;
+            cairo_new_path(cr); cairo_move_to(cr, wx - 8.6, wy + 1.6); quadTo(cr, wx - 8.6, wy + 1.6, wx + 1.8, wy - 5.4, wx + 9.6, wy + 6.2); cairo_stroke(cr);
+            cairo_new_path(cr); cairo_move_to(cr, wx - 8.2, wy - 3.4); quadTo(cr, wx - 8.2, wy - 3.4, wx + 1.4, wy - 10.8, wx + 9.0, wy - 0.4); cairo_stroke(cr);
             return;
         }
 
-        double rx = isGuitar ? 9.8 : (isBass ? 10.2 : (isBanana ? 8.2 : (isWatermelon ? 8.8 : 9.0)));
-        double ry = (isGuitar ? 12.4 : (isBass ? 13.0 : (isBanana ? 9.8 : (isWatermelon ? 10.6 : 12.2)))) * std::max(0.18, 1.0 - closure * 0.88);
-        setHex(cr, 0xFFFFFF); fillEllipse(cr, ex, ey, rx, ry);
+        // White sclera + subtle shadow
+        cairo_set_source_rgba(cr, 0, 0, 0, 0.18); fillEllipse(cr, ex, ey + 0.9, whiteRX, whiteRY);
+        setHex(cr, 0xFFFFFF); fillEllipse(cr, ex, ey, whiteRX, whiteRY);
 
-        if (starry) {
-            setHex(cr, isGuitar ? 0x168A3E : (isBass ? 0x1E88F5 : 0x1EB8FF));
-            fillEllipse(cr, ex, ey, rx * 0.78, ry * 0.78);
-            drawStar4(cr, ex, ey, std::min(rx, ry) * 0.72, 0xFFE848, 1.0, physics.time * 2.2);
-            return;
-        }
+        cairo_save(cr);
+        cairo_save(cr); cairo_translate(cr, ex, ey); cairo_scale(cr, whiteRX, whiteRY);
+        cairo_new_path(cr); cairo_arc(cr, 0, 0, 1.0, 0, 6.28318530717958); cairo_restore(cr); cairo_clip(cr);
 
-        double gx = clampD(physics.eyeGaze.point().x, -1, 1) * 2.4, gy = clampD(physics.eyeGaze.point().y, -1, 1) * 1.8;
-        if (isGuitar) {
-            setHex(cr, 0x10863A); fillEllipse(cr, ex + gx * 0.5, ey + gy * 0.5, rx * 0.74, ry * 0.76);
-            setHex(cr, 0xFFFFFF, 0.65); fillEllipse(cr, ex - rx * 0.20 + gx * 0.3, ey - ry * 0.25 + gy * 0.3, 1.6, 2.1);
-        } else if (isBass) {
-            setHex(cr, 0x1884EC); fillEllipse(cr, ex + gx * 0.5, ey + gy * 0.5, rx * 0.74, ry * 0.76);
-            setHex(cr, 0xFFFFFF, 0.70); fillEllipse(cr, ex - rx * 0.18 + gx * 0.3, ey - ry * 0.22 + gy * 0.3, 1.6, 2.0);
-        } else if (id == "bubu-orange" || isBlue) {
-            setHex(cr, 0x1888F6); fillEllipse(cr, ex + gx * 0.6, ey + gy * 0.5, rx * 0.74, ry * 0.76);
-            setHex(cr, 0xFFFFFF, 0.92); fillEllipse(cr, ex - rx * 0.20 + gx * 0.4, ey - ry * 0.26 + gy * 0.3, 1.7, 2.2);
-        } else {
-            double prx = rx * 0.68, pry = ry * 0.70;
-            setHex(cr, INK); fillEllipse(cr, ex + gx * 0.7, ey + gy * 0.6, prx, pry);
-            setHex(cr, 0xFFFFFF, 0.92); fillEllipse(cr, ex - prx * 0.28 + gx * 0.5, ey - pry * 0.32 + gy * 0.4, 1.4, 1.5);
-        }
-
-        if (isWatermelon && scruffStartle < 0.1 && !fierce) {
+        double icx = ex + gazeX, icy = ey + gazeY - (isWatermelon && !starry ? 1.2 : 0.0);
+        uint32_t iTop = starry ? 0x1D8DF2 : pal.iris[0];
+        uint32_t iBot = starry ? 0x0857B8 : pal.iris[1];
+        {
             cairo_save(cr);
-            cairo_translate(cr, ex, ey); cairo_scale(cr, rx, ry);
-            cairo_new_path(cr); cairo_arc(cr, 0, 0, 1.0, 0, 6.28318530717958); cairo_clip(cr);
-            cairo_scale(cr, 1.0 / rx, 1.0 / ry); cairo_translate(cr, -ex, -ey);
-            double lidDrop = ry * 0.18;
-            cairo_new_path(cr);
-            cairo_move_to(cr, ex - rx - 2, ey - ry - 2); cairo_line_to(cr, ex + rx + 2, ey - ry - 2);
-            if (side < 0) { cairo_line_to(cr, ex + rx + 2, ey - lidDrop - 4.2); cairo_line_to(cr, ex - rx - 2, ey - lidDrop + 3.2); }
-            else          { cairo_line_to(cr, ex + rx + 2, ey - lidDrop + 3.2); cairo_line_to(cr, ex - rx - 2, ey - lidDrop - 4.2); }
-            cairo_close_path(cr);
-            setHex(cr, 0xF28098); cairo_fill(cr);
-            setHex(cr, 0x9E243A, 0.82); cairo_set_line_width(cr, 1.6);
-            if (side < 0) { cairo_move_to(cr, ex - rx - 1, ey - lidDrop + 3.2); cairo_line_to(cr, ex + rx + 1, ey - lidDrop - 4.2); }
-            else          { cairo_move_to(cr, ex - rx - 1, ey - lidDrop - 4.2); cairo_line_to(cr, ex + rx + 1, ey - lidDrop + 3.2); }
-            cairo_stroke(cr);
+            cairo_save(cr); cairo_translate(cr, icx, icy); cairo_scale(cr, irisRX, irisRY);
+            cairo_new_path(cr); cairo_arc(cr, 0, 0, 1.0, 0, 6.28318530717958); cairo_restore(cr); cairo_clip(cr);
+            cairo_pattern_t* ig = cairo_pattern_create_linear(icx, icy - irisRY, icx, icy + irisRY);
+            addStopHex(ig, 0.0, iTop); addStopHex(ig, 1.0, iBot);
+            cairo_set_source(cr, ig); cairo_paint(cr); cairo_pattern_destroy(ig);
             cairo_restore(cr);
+            setHex(cr, iBot, 0.55); cairo_set_line_width(cr, 0.6);
+            cairo_save(cr); cairo_translate(cr, icx, icy); cairo_scale(cr, irisRX, irisRY);
+            cairo_new_path(cr); cairo_arc(cr, 0, 0, 1.0, 0, 6.2831853); cairo_restore(cr); cairo_stroke(cr);
         }
+        if (starry) {
+            double pulse = 1.0 + std::sin(physics.time * 6.5 + (side < 0 ? 0.0 : 0.6)) * 0.08;
+            double srx = irisRX * pulse, sry = irisRY * 0.92 * pulse;
+            cairo_new_path(cr);
+            for (int k = 0; k < 8; ++k) {
+                double a = k * 0.7853981634 - 1.5707963268, mul = (k % 2 == 0) ? 1.0 : 0.40;
+                double px = icx + std::cos(a) * srx * mul, py = icy + std::sin(a) * sry * mul;
+                if (k == 0) cairo_move_to(cr, px, py); else cairo_line_to(cr, px, py);
+            }
+            cairo_close_path(cr);
+            setHex(cr, 0xF5D61E); cairo_fill_preserve(cr);
+            setHex(cr, 0xC89400, 0.85); cairo_set_line_width(cr, 0.85); cairo_stroke(cr);
+        } else {
+            double hs = 3.0 + grow * 1.2, hcx = icx - irisRX * 0.38, hcy = icy - irisRY * 0.42;
+            cairo_pattern_t* hg = cairo_pattern_create_radial(hcx, hcy, 0, hcx, hcy, hs);
+            addStopHex(hg, 0.0, 0xFFFFFF, 1.0); addStopHex(hg, 1.0, 0xFFFFFF, 0.0);
+            cairo_set_source(cr, hg); cairo_arc(cr, hcx, hcy, hs, 0, 6.2831853); cairo_fill(cr); cairo_pattern_destroy(hg);
+        }
+        if (isWatermelon && !starry && scruffStartle < 0.25 && anger < 0.20) {
+            double lidY = (ey - whiteRY) + (whiteRY * 2.0) * (0.44 + (1.0 - open) * 0.44);
+            double slope = (side < 0) ? -2.8 : 2.8;
+            cairo_new_path(cr);
+            cairo_move_to(cr, ex - whiteRX - 2, ey - whiteRY - 2);
+            cairo_line_to(cr, ex + whiteRX + 2, ey - whiteRY - 2);
+            cairo_line_to(cr, ex + whiteRX + 2, lidY + slope);
+            cairo_line_to(cr, ex - whiteRX - 2, lidY - slope);
+            cairo_close_path(cr);
+            setHex(cr, 0xF68599); cairo_fill(cr);
+            setHex(cr, 0xD44862, 0.92); cairo_set_line_width(cr, 1.6);
+            cairo_move_to(cr, ex - whiteRX - 1, lidY - slope); cairo_line_to(cr, ex + whiteRX + 1, lidY + slope); cairo_stroke(cr);
+            setHex(cr, 0xFFD0D9, 0.65); cairo_set_line_width(cr, 1.2);
+            cairo_move_to(cr, ex - whiteRX + 1.5, lidY - slope - 1.5); cairo_line_to(cr, ex + whiteRX - 1.5, lidY + slope - 1.5); cairo_stroke(cr);
+        } else if (open < 0.98) {
+            double lidH = (whiteRY * 2.0) * (1.0 - open);
+            setHex(cr, pal.top); cairo_rectangle(cr, ex - whiteRX - 2, ey - whiteRY - 2, whiteRX * 2 + 4, lidH + 2); cairo_fill(cr);
+            setHex(cr, INK); cairo_set_line_width(cr, 1.8);
+            cairo_move_to(cr, ex - whiteRX - 1, ey - whiteRY + lidH); cairo_line_to(cr, ex + whiteRX + 1, ey - whiteRY + lidH); cairo_stroke(cr);
+        }
+        cairo_restore(cr);
 
-        if ((isBlue && !asleep && scruffStartle < 0.1) || fierce) {
-            setHex(cr, INK); cairo_set_line_width(cr, fierce ? 3.8 : 3.4);
-            double tilt = fierce ? 4.8 : 3.4, by = ey - ry - 2.5;
-            if (side < 0) { cairo_move_to(cr, ex - 8.0, by - tilt * 0.5); cairo_line_to(cr, ex + 6.5, by + tilt); }
-            else          { cairo_move_to(cr, ex - 6.5, by + tilt); cairo_line_to(cr, ex + 8.0, by - tilt * 0.5); }
-            cairo_stroke(cr);
-        }
+        setHex(cr, (isWatermelon && !starry && scruffStartle < 0.25 && anger < 0.20) ? 0xDC556F : 0x000000,
+               (isWatermelon && !starry && scruffStartle < 0.25 && anger < 0.20) ? 0.85 : 0.16);
+        cairo_set_line_width(cr, (isWatermelon && !starry && scruffStartle < 0.25 && anger < 0.20) ? 1.2 : 0.7);
+        cairo_save(cr); cairo_translate(cr, ex, ey); cairo_scale(cr, whiteRX, whiteRY);
+        cairo_new_path(cr); cairo_arc(cr, 0, 0, 1.0, 0, 6.2831853); cairo_restore(cr); cairo_stroke(cr);
     };
 
     drawEye(-1);
     drawEye( 1);
 
-    // ---- MOUTH ----
-    if (scruffStartle > 0.18) {
-        setHex(cr, INK); fillEllipse(cr, 0, mouthY + 2.2, 4.8, 5.7);
-        setHex(cr, 0xE8606C); fillEllipse(cr, 0, mouthY + 4.3, 2.8, 2.1);
-    } else if (fierce) {
-        auto trT = [&]() {
+    // ---- Brows ----
+    bool hideStubborn = starry || happy || sleeping || yawn > 0.12 || scruffStartle > 0.25;
+    bool showStubborn = isBlue && !hideStubborn;
+    double angryBrows = anger > 0.15 ? std::min(1.0, (anger - 0.15) / 0.5) : 0.0;
+    if (dizzy < 0.28 && !password && (showStubborn || angryBrows > 0.01)) {
+        double a = showStubborn ? 1.0 : angryBrows, raise = (1.0 - a) * 3.0;
+        for (int side = -1; side <= 1; side += 2) {
+            double ex = side * eyeSep, sign = (double)side;
+            double calmLift = (showStubborn && angryBrows <= 0.20) ? -2.2 : 0.0;
+            double ox = ex + sign * 10.0, oy = -15.6 - angryBrows * 1.4 + raise + calmLift;
+            double ix = ex - sign * 7.8, iy = -11.4 + angryBrows * 4.8 + raise * 1.2 + calmLift * 0.7;
+            double cx = ex + sign * 1.2, cy = (oy + iy) * 0.5;
+            if (angryBrows > 0.20) {
+                cairo_new_path(cr); cairo_move_to(cr, ox, oy - 10); cairo_line_to(cr, ix, iy - 12);
+                cairo_line_to(cr, ix, iy); quadTo(cr, ix, iy, cx, cy, ox, oy); cairo_close_path(cr);
+                setHex(cr, pal.top, a); cairo_fill(cr);
+            }
+            setHex(cr, INK, a); cairo_set_line_width(cr, 3.3 + angryBrows * 0.9);
+            cairo_new_path(cr); cairo_move_to(cr, ox, oy); quadTo(cr, ox, oy, cx, cy, ix, iy); cairo_stroke(cr);
+        }
+    }
+
+    // ---- 💢 Anger mark ----
+    double angerShow = std::max(anger - 0.15, 0.0) / 0.85;
+    if (angerShow > 0.01) {
+        double pulse = 0.75 + 0.25 * std::sin(physics.time * 11.0);
+        cairo_save(cr); cairo_translate(cr, 31.0, -29.0); cairo_scale(cr, angerShow, angerShow);
+        auto trM = [&]() {
             cairo_new_path(cr);
-            cairo_move_to(cr, -10.5, mouthY + 0.5);
-            quadTo(cr, -10.5, mouthY + 0.5, 0.5, mouthY - 2.0, 11.2, mouthY - 4.2);
-            cairo_curve_to(cr, 14.0, mouthY - 3.5, 14.4, mouthY + 3.8, 11.0, mouthY + 5.2);
-            quadTo(cr, 11.0, mouthY + 5.2, 0.4, mouthY + 7.2, -10.4, mouthY + 4.8);
-            cairo_curve_to(cr, -12.8, mouthY + 4.0, -12.8, mouthY + 1.2, -10.5, mouthY + 0.5);
+            for (int k = 0; k < 4; ++k) {
+                double ang = k * 1.5707963 + 0.78539816, dx = std::cos(ang), dy = std::sin(ang), nx = -dy, ny = dx;
+                cairo_move_to(cr, dx * 3, dy * 3);
+                quadTo(cr, dx * 3, dy * 3, dx * 7 + nx * 2.4, dy * 7 + ny * 2.4, dx * 11, dy * 11);
+            }
+        };
+        trM(); setHex(cr, 0xFFFFFF); cairo_set_line_width(cr, 5.4); cairo_stroke(cr);
+        trM(); setHex(cr, 0xE81C2E, 0.55 + 0.45 * pulse); cairo_set_line_width(cr, 2.6); cairo_stroke(cr);
+        cairo_restore(cr);
+    }
+
+    // ---- MOUTH ----
+    if (scruffStartle > 0.25) {
+        double r = 3.4 + scruffStartle * 1.6;
+        setHex(cr, INK); fillEllipse(cr, 0, mouthY, r, r * 1.15);
+        setHex(cr, 0xD9463F); fillEllipse(cr, 0, mouthY + r * 0.60, r * 0.5, r * 0.45);
+    } else if (fierce) {
+        cairo_save(cr); cairo_translate(cr, 1.5, mouthY + 1.5);
+        auto trT = [&]() {
+            cairo_new_path(cr); cairo_move_to(cr, -11.2, 0.4);
+            quadTo(cr, -11.2, 0.4, -0.2, -2.0, 10.6, -4.8);
+            cairo_curve_to(cr, 13.8, -4.2, 14.4, 3.8, 11.0, 5.4);
+            quadTo(cr, 11.0, 5.4, 0.2, 7.4, -10.8, 4.8);
+            cairo_curve_to(cr, -13.0, 4.0, -13.2, 1.2, -11.2, 0.4);
             cairo_close_path(cr);
         };
         trT(); setHex(cr, 0xFFFFFF); cairo_fill(cr);
         cairo_save(cr); trT(); cairo_clip(cr);
         setHex(cr, INK); cairo_set_line_width(cr, 1.8);
-        cairo_new_path(cr); cairo_move_to(cr, -12.0, mouthY + 2.8); quadTo(cr, -12.0, mouthY + 2.8, 0.8, mouthY + 1.8, 13.5, mouthY - 0.4); cairo_stroke(cr);
+        cairo_new_path(cr); cairo_move_to(cr, -12.5, 2.6); quadTo(cr, -12.5, 2.6, 0.8, 1.8, 13.5, -0.4); cairo_stroke(cr);
         cairo_restore(cr);
-        trT(); setHex(cr, INK); cairo_set_line_width(cr, 3.0); cairo_stroke(cr);
+        trT(); setHex(cr, INK); cairo_set_line_width(cr, 3.1); cairo_stroke(cr);
+        cairo_restore(cr);
     } else if (starry) {
+        double beatOpen = 1.0 + (music > 0.38 ? std::sin(physics.musicPhase * 2.0) * 0.07 : 0.0);
+        cairo_save(cr); cairo_translate(cr, 0, mouthY + 4.8); cairo_scale(cr, 1.0, beatOpen);
         auto trO = [&]() {
-            cairo_new_path(cr);
-            cairo_move_to(cr, -11, mouthY - 3);
-            quadTo(cr, -11, mouthY - 3, 0, mouthY - 6, 11, mouthY - 3);
-            cairo_curve_to(cr, 12, mouthY + 9, 6, mouthY + 13.5, 0, mouthY + 13.5);
-            cairo_curve_to(cr, -6, mouthY + 13.5, -12, mouthY + 9, -11, mouthY - 3);
+            cairo_new_path(cr); cairo_move_to(cr, -13.2, -5.8);
+            quadTo(cr, -13.2, -5.8, -1.0, -4.0, 11.2, -6.4);
+            cairo_curve_to(cr, 17.8, 0.8, 16.8, 16.8, 1.6, 17.5);
+            cairo_curve_to(cr, -10.8, 18.2, -12.2, 5.0, -13.2, -5.8);
             cairo_close_path(cr);
         };
         trO(); setHex(cr, INK); cairo_fill(cr);
         cairo_save(cr); trO(); cairo_clip(cr);
-        setHex(cr, 0xE47D94); fillEllipse(cr, 0, mouthY + 9.0, 8.5, 6.0);
+        cairo_new_path(cr); cairo_move_to(cr, -10.5, 19.0);
+        cairo_curve_to(cr, -11.5, 4.5, -5.5, -0.5, -1.4, 3.6);
+        cairo_curve_to(cr, 3.5, -3.2, 16.0, 0.0, 15.0, 17.0);
+        cairo_close_path(cr);
+        setHex(cr, 0xE47D94); cairo_fill_preserve(cr);
+        setHex(cr, INK); cairo_set_line_width(cr, 1.5); cairo_stroke(cr);
         cairo_restore(cr);
         trO(); setHex(cr, INK); cairo_set_line_width(cr, 3.0); cairo_stroke(cr);
-    } else if (yawn > 0.08 && dizzy < 0.25) {
-        double rr = 4.0 + yawn * 5.8, yy = mouthY + 1.0;
+        cairo_new_path(cr); cairo_move_to(cr, -16.8, -9.2); quadTo(cr, -16.8, -9.2, -15.6, -6.2, -12.6, -5.6); cairo_stroke(cr);
+        cairo_restore(cr);
+    } else if (yawn > 0.03 && !password && dizzy < 0.28) {
+        double rr = 4.0 + yawn * 6.0, yy = mouthY + 0.5 + yawn * 1.0;
         setHex(cr, INK); fillEllipse(cr, 0, yy, rr, rr * 0.95);
-        setHex(cr, 0xE8606B); fillEllipse(cr, 0, yy + rr * 0.42, rr * 0.46, rr * 0.31);
-    } else if (dizzy > 0.25) {
-        setHex(cr, INK); cairo_set_line_width(cr, 3.2);
+        setHex(cr, 0x7A1E2B); fillEllipse(cr, 0, yy, rr * 0.74, rr * 0.70);
+        setHex(cr, 0xE8606B); fillEllipse(cr, 0, yy + rr * 0.41, rr * 0.45, rr * 0.31);
+    } else if (dizzy > 0.28 && !password) {
+        setHex(cr, INK); cairo_set_line_width(cr, 3.0);
         cairo_new_path(cr); cairo_move_to(cr, -7.5, mouthY);
         cairo_curve_to(cr, -4, mouthY - 3, 4, mouthY + 3.5, 7.5, mouthY); cairo_stroke(cr);
     } else if (isWatermelon) {
         double my = mouthY - 0.5;
-        setHex(cr, INK); cairo_set_line_width(cr, 4.3);
+        setHex(cr, INK); cairo_set_line_width(cr, 4.5);
         cairo_new_path(cr); cairo_move_to(cr, -22.5, my + 4.2);
         quadTo(cr, -22.5, my + 4.2, -18.5, my - 3.8, -14.8, my - 3.4);
         quadTo(cr, -14.8, my - 3.4, -11.0, my + 4.6, -7.2, my + 4.0);
@@ -1132,7 +1237,7 @@ inline void drawLiveFace(cairo_t* cr, PtD head, const CatPhysics& physics, const
         cairo_stroke(cr);
     } else if (isBanana) {
         double bmy = mouthY - 2.5;
-        setHex(cr, INK); cairo_set_line_width(cr, 3.9);
+        setHex(cr, INK); cairo_set_line_width(cr, 4.0);
         cairo_new_path(cr); cairo_move_to(cr, -18.0, bmy - 8.0);
         cairo_curve_to(cr, -16.5, bmy + 4.8, -4.5, bmy + 7.2, 4.5, bmy + 5.8);
         quadTo(cr, 4.5, bmy + 5.8, 12.0, bmy + 3.2, 18.5, bmy - 4.0);
@@ -1145,7 +1250,7 @@ inline void drawLiveFace(cairo_t* cr, PtD head, const CatPhysics& physics, const
         cairo_restore(cr);
     } else if (isGuitar) {
         double gmy = mouthY - 2.0 - (happy ? 1.2 : 0.0);
-        setHex(cr, INK); cairo_set_line_width(cr, 4.1);
+        setHex(cr, INK); cairo_set_line_width(cr, 4.2);
         cairo_new_path(cr); cairo_move_to(cr, -14.8, gmy - 0.6);
         quadTo(cr, -14.8, gmy - 0.6, -11.2, gmy + 2.6, -6.2, gmy + 1.4);
         quadTo(cr, -6.2, gmy + 1.4, -2.8, gmy - 2.0, 0.0, gmy - 2.0);
@@ -1166,23 +1271,24 @@ inline void drawLiveFace(cairo_t* cr, PtD head, const CatPhysics& physics, const
         cairo_stroke(cr);
     } else if (isApple) {
         double amy = mouthY - 1.5 - (happy ? 1.4 : 0.0);
-        setHex(cr, INK); cairo_set_line_width(cr, 4.0);
+        setHex(cr, INK); cairo_set_line_width(cr, 4.1);
         cairo_new_path(cr); cairo_move_to(cr, -11.5, amy - 1.0);
         quadTo(cr, -11.5, amy - 1.0, -5.2, amy - 0.6, 0.0, amy + 4.4);
         quadTo(cr, 0.0, amy + 4.4, 5.2, amy - 0.6, 11.5, amy - 1.0);
         cairo_stroke(cr);
     } else if (isShrimp) {
         double shmy = mouthY - 3.6 - (happy ? 1.2 : 0.0);
-        setHex(cr, INK); cairo_set_line_width(cr, 3.9);
+        setHex(cr, INK); cairo_set_line_width(cr, 4.0);
         cairo_new_path(cr); cairo_move_to(cr, -5.8, shmy - 1.2);
         quadTo(cr, -5.8, shmy - 1.2, 0.0, shmy + 7.2, 5.8, shmy - 1.2);
         cairo_stroke(cr);
     } else {
-        double bmy = mouthY - 1.5 - (happy ? 1.4 : 0.0);
-        setHex(cr, INK); cairo_set_line_width(cr, 3.7);
-        cairo_new_path(cr); cairo_move_to(cr, -10.8, bmy - 0.5);
-        quadTo(cr, -10.8, bmy - 0.5, -5.6, bmy + 6.4, 0.0, bmy + 0.6);
-        quadTo(cr, 0.0, bmy + 0.6, 5.6, bmy + 6.4, 10.8, bmy - 0.5);
+        double lift = (happy ? 1.5 : 0.0) + (sleeping ? 0.5 : 0.0);
+        double spread = (anger > 0.15) ? 0.80 : 1.0;
+        setHex(cr, INK); cairo_set_line_width(cr, 4.2);
+        cairo_new_path(cr); cairo_move_to(cr, -13.5 * spread, mouthY - 2.5 - lift);
+        cairo_curve_to(cr, -12.0 * spread, mouthY + 6.0 - lift, -4.0 * spread, mouthY + 6.6 - lift, 0.0, mouthY + 2.6 - lift);
+        cairo_curve_to(cr, 4.0 * spread, mouthY + 6.6 - lift, 12.0 * spread, mouthY + 6.0 - lift, 13.5 * spread, mouthY - 2.5 - lift);
         cairo_stroke(cr);
     }
     cairo_restore(cr);
@@ -1205,11 +1311,14 @@ inline void drawPlushArm(cairo_t* cr, PtD p0, PtD p1, PtD p2, double w0, double 
         left[i] = { x + nx * hw, y + ny * hw };
         right[i] = { x - nx * hw, y - ny * hw };
     }
+    double stx = 2.0 * (p1.x - p0.x), sty = 2.0 * (p1.y - p0.y), stl = std::max(1.0, std::hypot(stx, sty));
+    PtD shCtrl = { p0.x - (stx / stl) * w0 * 0.55, p0.y - (sty / stl) * w0 * 0.55 };
     auto trArm = [&]() {
         cairo_new_path(cr);
         cairo_move_to(cr, left[0].x, left[0].y);
         for (int k = 1; k <= steps; ++k) cairo_line_to(cr, left[k].x, left[k].y);
         for (int k = steps; k >= 0; --k) cairo_line_to(cr, right[k].x, right[k].y);
+        quadTo(cr, right[0].x, right[0].y, shCtrl.x, shCtrl.y, left[0].x, left[0].y);
         cairo_close_path(cr);
     };
     double pr = w1 * 0.62;
@@ -1220,8 +1329,8 @@ inline void drawPlushArm(cairo_t* cr, PtD p0, PtD p1, PtD p2, double w0, double 
         cairo_new_path(cr); cairo_arc(cr, p2.x, p2.y, pr, 0, 6.28318530717958); cairo_stroke(cr);
         return;
     }
-    cairo_save(cr); cairo_translate(cr, 0, 1.8);
-    trArm(); cairo_set_source_rgba(cr, 0, 0, 0, 0.15); cairo_fill(cr);
+    cairo_save(cr); cairo_translate(cr, 0, 2.0);
+    trArm(); cairo_set_source_rgba(cr, 0, 0, 0, 0.10); cairo_fill(cr);
     cairo_restore(cr);
 
     double minX = std::min({ p0.x, p1.x, p2.x }) - w0, maxX = std::max({ p0.x, p1.x, p2.x }) + w0;
@@ -1231,6 +1340,11 @@ inline void drawPlushArm(cairo_t* cr, PtD p0, PtD p1, PtD p2, double w0, double 
     addStopHex(ag, 0.0, pal.armTop); addStopHex(ag, 0.58, pal.armMid); addStopHex(ag, 1.0, pal.armBottom);
     cairo_set_source(cr, ag); cairo_paint(cr); cairo_pattern_destroy(ag);
     paintFleeceGrain(cr, p0.x, p0.y, 1.0, 1.0);
+    setHex(cr, pal.armBottom, 0.34); cairo_set_line_width(cr, 1.5); cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
+    int i0 = (int)(steps * 0.40);
+    cairo_new_path(cr); cairo_move_to(cr, left[i0].x, left[i0].y);
+    for (int k = i0 + 1; k <= steps; ++k) cairo_line_to(cr, left[k].x, left[k].y);
+    cairo_stroke(cr);
     cairo_restore(cr);
 
     if (std::strcmp(pal.id, "golden-shrimp") == 0) {
