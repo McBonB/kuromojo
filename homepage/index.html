@@ -653,6 +653,32 @@
     .bb-row h3 { font-size: 16px; font-weight: 850; line-height: 1.25; }
     .bb-en { font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.01em; }
     .bb-desc { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+    .roster-coming-soon {
+      margin-top: 20px;
+      padding: 16px 22px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 2px dashed var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 750;
+      color: var(--ink);
+    }
+    .roster-soon-pill {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--yellow);
+      color: #1c1917;
+      border: 1.5px solid #1c1917;
+    }
 
     /* Section 4 — Download & Open-Source Editorial Sheet */
     .dl-grid {
@@ -991,6 +1017,10 @@
       </div>
 
       <div class="blindbox-grid" id="blindboxGrid"></div>
+      <div class="roster-coming-soon">
+        <span class="roster-soon-pill">COMING SOON</span>
+        <span data-i18n="rosComingSoon">后续家族成员正在开发中，敬请期待 ✨</span>
+      </div>
     </section>
 
     <!-- Download -->
@@ -1173,6 +1203,7 @@
         rosSub: "全部由桌面端原生渲染引擎实渲导出——一键切换 4 种互动姿态，点击任意玩偶打开大图检视。",
         lblCat: "分组", catAll: "全部 8 位", catBubu: "卜卜双子", catFruit: "水果家族", catSculpted: "乐队与虾虾",
         lblPose: "全员姿态", pIdle: "日常呆萌", pStarry: "星星眼+荧光棒", pFierce: "狂打咬牙", pScruff: "拎起惊吓",
+        rosComingSoon: "后续家族成员正在开发中，敬请期待 ✨",
         dlTitle: "官网直接下载", dlSub: "点击即下，无需跳转外部页面——macOS / Windows / Linux 原生安装包已直链托管于本站。",
         dlMac: "纯 Swift + CoreGraphics 原生超轻量，支持 macOS 11+，首批 8 位已 1:1 复刻活体 2.5D 珊瑚绒引擎。",
         dlWin: "原生 Win32 + GDI+ 单文件免安装，默认启动即橙色卜卜，内置 MOJO 家族玩偶与五月天蓝海荧光棒应援。",
@@ -1220,6 +1251,7 @@
         rosSub: "Exported directly from the native desktop engine. Flip all 8 dolls across 4 poses or click any figure to inspect.",
         lblCat: "Group", catAll: "All 8", catBubu: "Bubu Pair", catFruit: "Fruits", catSculpted: "Band & Shrimp",
         lblPose: "All Poses", pIdle: "Calm Idle", pStarry: "Starry + Stick", pFierce: "Fierce Grin", pScruff: "Scruff Lift",
+        rosComingSoon: "More MOJO FAMILY members are in development — stay tuned ✨",
         dlTitle: "Direct Download", dlSub: "One-click direct downloads hosted right here — no redirects needed.",
         dlMac: "Pure Swift + CoreGraphics Universal Binary (macOS 11+). All 8 approved MOJO dolls run on the live 2.5D plush engine.",
         dlWin: "Ultra-lightweight Win32 + GDI+ portable build with Orange Bubu on first launch and Mayday lightstick cheering.",
