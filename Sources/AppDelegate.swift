@@ -934,9 +934,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         visItem.target = self
         menu.addItem(visItem)
 
-        // 3. MOJO Dolls top-level menu (8 approved 1:1 plush dolls directly at level 1 + imported custom skins)
+        // 3. MOJO Dolls top-level menu (ONLY the 8 approved 1:1 plush dolls directly at level 1)
         let dollMenu = NSMenu()
-        let library = SkinLibrary.shared
         for info in SkinSpec.approvedMojoMenuRoster {
             let title = settings.appLanguage == .zh ? info.nameZh : info.nameEn
             let item = NSMenuItem(title: title, action: #selector(selectMojoSkin(_:)), keyEquivalent: "")
@@ -945,79 +944,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             item.state = settings.customSkin == "mojo:\(info.id)" ? .on : .off
             dollMenu.addItem(item)
         }
-        if !library.skins.isEmpty {
-            dollMenu.addItem(.separator())
-            for skin in library.skins {
-                let item = NSMenuItem(title: library.displayName(for: skin), action: #selector(selectCustomSkin(_:)), keyEquivalent: "")
-                item.target = self
-                item.representedObject = skin.id
-                item.state = settings.customSkin == skin.id ? .on : .off
-                if !skin.author.isEmpty { item.toolTip = tr("作者：\(skin.author)", "Author: \(skin.author)", "Автор: \(skin.author)") }
-                dollMenu.addItem(item)
-            }
-        }
-        dollMenu.addItem(.separator())
-        let importItem = NSMenuItem(title: tr("导入皮肤…", "Import Skin…", "Импорт скина…"), action: #selector(promptImportSkinFiles), keyEquivalent: "")
-        importItem.target = self
-        dollMenu.addItem(importItem)
-        let openDirItem = NSMenuItem(title: tr("打开皮肤目录", "Open Skins Folder", "Открыть папку скинов"), action: #selector(openSkinsFolder), keyEquivalent: "")
-        openDirItem.target = self
-        dollMenu.addItem(openDirItem)
-
         let dollParent = NSMenuItem(title: tr("MOJO 玩偶 🥕", "MOJO Dolls 🥕", "Куклы MOJO 🥕"), action: nil, keyEquivalent: "")
         dollParent.submenu = dollMenu
         menu.addItem(dollParent)
 
-        // 4. Plugins (.kuroplugin v1) submenu
-        let pluginMenu = NSMenu()
-        let installedPlugins = PluginManager.shared.plugins
-        if !installedPlugins.isEmpty {
-            for p in installedPlugins {
-                let item = NSMenuItem(title: p.spec.manifest.localizedName, action: #selector(togglePlugin(_:)), keyEquivalent: "")
-                item.target = self
-                item.representedObject = p.id
-                item.state = p.enabled ? .on : .off
-                pluginMenu.addItem(item)
-            }
-            pluginMenu.addItem(.separator())
-        }
-        let importPluginItem = NSMenuItem(
-            title: tr("导入插件 (.kuroplugin)…", "Import Plugin (.kuroplugin)…", "Импорт плагина (.kuroplugin)…"),
-            action: #selector(importPluginFromPicker),
-            keyEquivalent: ""
-        )
-        importPluginItem.target = self
-        pluginMenu.addItem(importPluginItem)
-
-        let managePluginsItem = NSMenuItem(
-            title: tr("⚙️ 插件设置与管理…", "⚙️ Plugin Settings…", "⚙️ Настройки плагинов…"),
-            action: #selector(openPluginManagerWindow),
-            keyEquivalent: ""
-        )
-        managePluginsItem.target = self
-        pluginMenu.addItem(managePluginsItem)
-
-        let openPluginsDirItem = NSMenuItem(
-            title: tr("打开插件目录", "Open Plugins Folder", "Открыть папку плагинов"),
-            action: #selector(openPluginsFolder),
-            keyEquivalent: ""
-        )
-        openPluginsDirItem.target = self
-        pluginMenu.addItem(openPluginsDirItem)
-
-        let browseMarketItem = NSMenuItem(
-            title: tr("浏览插件市场…", "Browse Plugin Market…", "Открыть магазин плагинов…"),
-            action: #selector(openPluginMarket),
-            keyEquivalent: ""
-        )
-        browseMarketItem.target = self
-        pluginMenu.addItem(browseMarketItem)
-
-        let pluginParent = NSMenuItem(title: tr("插件 🧩", "Plugins 🧩", "Плагины 🧩"), action: nil, keyEquivalent: "")
-        pluginParent.submenu = pluginMenu
-        menu.addItem(pluginParent)
-
-        // 5. Full Click-Through toggle
+        // 4. Full Click-Through toggle
         let clickThroughItem = NSMenuItem(
             title: tr("完全鼠标穿透（按住 ⌥ 拖动）", "Full Click-Through (Hold ⌥)", "Полностью сквозные клики (зажмите ⌥)"),
             action: #selector(toggleFullClickThrough),
@@ -1603,12 +1534,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private static let websiteURLString = "https://mcbonb.github.io/kuromojo/"
 
     func application(_ application: NSApplication, open urls: [URL]) {
-        guard !urls.isEmpty else { return }
-        if overlayWindow == nil {
-            pendingOpenURLs.append(contentsOf: urls)
-            return
-        }
-        importDroppedURLs(urls)
+        // KuroMojo ships a curated built-in MOJO doll roster; external skin/plugin import is disabled.
     }
 
     private func importSkinQuiet(from url: URL) -> DropItemResult {

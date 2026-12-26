@@ -817,7 +817,6 @@ final class CatCanvasView: NSView {
         super.viewDidMoveToWindow()
         wantsLayer = true
         layerContentsRedrawPolicy = .onSetNeedsDisplay
-        registerForDraggedTypes([.fileURL])
     }
 
     override func viewDidChangeBackingProperties() {
@@ -2126,10 +2125,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         root.addSubview(titleLbl)
 
         let activeName = s.activeSkin.localizedName
-        let customCount = SkinLibrary.shared.skins.count
-        let subText = customCount > 0
-            ? tr("当前皮肤：\(activeName) · 已导入 \(customCount) 款", "Active: \(activeName) · \(customCount) imported", "Текущий: \(activeName) · импортировано: \(customCount)")
-            : tr("当前皮肤：\(activeName)", "Active: \(activeName)", "Текущий: \(activeName)")
+        let subText = tr("当前玩偶：\(activeName)", "Active Doll: \(activeName)", "Текущая кукла: \(activeName)")
         let subLbl = NSTextField(labelWithString: subText)
         subLbl.font = .systemFont(ofSize: 12)
         subLbl.textColor = KuroUITheme.secondaryInk
@@ -2197,33 +2193,16 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
             let card = SettingsCardView(frame: NSRect(x: padX, y: cardY, width: cardW, height: cardH))
             root.addSubview(card)
 
-            // Row 0: Cat Skin + [Delete] (when custom active) + [Batch Manage...]
+            // Row 0: MOJO Doll (8 approved 1:1 plush dolls, full-width clean dropdown)
             let r0: CGFloat = 3
-            let hasCustomActive = !s.customSkin.isEmpty && SkinLibrary.shared.skin(id: s.customSkin) != nil
-            let batchTitle = customCount > 0
-                ? tr("批量管理 (\(customCount))…", "Manage (\(customCount))…", "Скины (\(customCount))…")
-                : tr("批量管理…", "Manage…", "Управление…")
-            let batchW: CGFloat = customCount > 0 ? 104 : 88
-            let delW: CGFloat = 52
-            let popupW: CGFloat = hasCustomActive ? (360 - batchW - delW - 12) : (360 - batchW - 6)
             card.addSubview(makeLabel(tr("MOJO 玩偶", "MOJO Doll", "Кукла MOJO"), yPos: r0, rowH: rowH, width: 82))
-            let popup = NSPopUpButton(frame: NSRect(x: 104, y: r0 + 6.5, width: popupW, height: 24), pullsDown: false)
+            let popup = NSPopUpButton(frame: NSRect(x: 104, y: r0 + 6.5, width: 360, height: 24), pullsDown: false)
             skinIds = []
-            // Built-in MOJO FAMILY (8 approved 1:1 plush dolls) listed directly at the top!
             for info in SkinSpec.approvedMojoMenuRoster {
                 popup.addItem(withTitle: CatSettings.shared.appLanguage == .zh ? info.nameZh : info.nameEn)
                 skinIds.append("mojo:\(info.id)")
             }
-            if !SkinLibrary.shared.skins.isEmpty {
-                popup.menu?.addItem(.separator())
-                skinIds.append("")
-                for sk in SkinLibrary.shared.skins {
-                    popup.addItem(withTitle: SkinLibrary.shared.displayName(for: sk))
-                    skinIds.append("custom:\(sk.id)")
-                }
-            }
-            let activeToken = s.customSkin.hasPrefix("mojo:") ? s.customSkin : "custom:\(s.customSkin)"
-            if !s.customSkin.isEmpty, let idx = skinIds.firstIndex(of: activeToken) {
+            if let idx = skinIds.firstIndex(of: s.customSkin) {
                 popup.selectItem(at: idx)
             } else if !skinIds.isEmpty {
                 popup.selectItem(at: 0)
@@ -2232,12 +2211,6 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
             popup.action = #selector(onSkinSelected)
             card.addSubview(popup)
             skinPopup = popup
-            if hasCustomActive {
-                let delX = 104 + popupW + 6
-                card.addSubview(makeBtn(tr("删除", "Delete", "Удалить"), variant: .danger, action: #selector(onTapDeleteSkin), frame: NSRect(x: delX, y: r0 + 6.5, width: delW, height: 24)))
-            }
-            let batchBtn = makeBtn(batchTitle, variant: .secondary, action: #selector(onTapBatchManageSkins), frame: NSRect(x: cardW - 16 - batchW, y: r0 + 6.5, width: batchW, height: 24))
-            card.addSubview(batchBtn)
             addRowDivider(in: card, yPos: r0 + rowH)
 
             // Row 1: Eye Color (6 colors)
@@ -2252,36 +2225,22 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
             eyePopup = eyeP
             addRowDivider(in: card, yPos: r1 + rowH)
 
-            // Row 2: Keyboard Theme + [Import...] + [Delete] when custom .kurokb active
+            // Row 2: Keyboard Theme (built-in themes, full-width clean dropdown)
             let r2 = r0 + rowH * 2
             card.addSubview(makeLabel(tr("键盘配色", "Keyboard", "Клавиатура"), yPos: r2, rowH: rowH, width: 82))
-            KeyboardSkinLibrary.shared.reload()
-            let hasCustomKB = !s.customKeyboard.isEmpty && KeyboardSkinLibrary.shared.skin(id: s.customKeyboard) != nil
-            let kbP = NSPopUpButton(frame: NSRect(x: 104, y: r2 + 6.5, width: hasCustomKB ? 236 : 284, height: 24), pullsDown: false)
+            let kbP = NSPopUpButton(frame: NSRect(x: 104, y: r2 + 6.5, width: 360, height: 24), pullsDown: false)
             kbIds = []
             for kb in KeyboardTheme.allCases {
                 kbP.addItem(withTitle: kb.localizedName)
                 kbIds.append("theme:\(kb.rawValue)")
             }
-            for kb in KeyboardSkinLibrary.shared.skins {
-                kbP.addItem(withTitle: kb.name)
-                kbIds.append("custom:\(kb.id)")
-            }
-            if !s.customKeyboard.isEmpty, let idx = kbIds.firstIndex(of: "custom:\(s.customKeyboard)") {
-                kbP.selectItem(at: idx)
-            } else if let idx = kbIds.firstIndex(of: "theme:\(s.keyboardTheme.rawValue)") {
+            if let idx = kbIds.firstIndex(of: "theme:\(s.keyboardTheme.rawValue)") {
                 kbP.selectItem(at: idx)
             }
             kbP.target = self
             kbP.action = #selector(onKBSelected)
             card.addSubview(kbP)
             kbPopup = kbP
-            if hasCustomKB {
-                card.addSubview(makeBtn(tr("导入…", "Import…", "Импорт…"), variant: .secondary, action: #selector(onTapImportKB), frame: NSRect(x: 346, y: r2 + 6.5, width: 60, height: 24)))
-                card.addSubview(makeBtn(tr("删除", "Delete", "Удалить"), variant: .danger, action: #selector(onTapDeleteKB), frame: NSRect(x: 412, y: r2 + 6.5, width: 52, height: 24)))
-            } else {
-                card.addSubview(makeBtn(tr("导入…", "Import…", "Импорт…"), variant: .secondary, action: #selector(onTapImportKB), frame: NSRect(x: 394, y: r2 + 6.5, width: 70, height: 24)))
-            }
             addRowDivider(in: card, yPos: r2 + rowH)
 
             // Row 3: Keyboard Glow (Marquee Switch + Mode Dropdown in 1 compact row!)
@@ -2573,7 +2532,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
             card.addSubview(obsP)
             obsPopup = obsP
 
-            let hideLbl = NSTextField(labelWithString: tr("隐藏桌面小猫", "Hide Desktop", "Скрыть на столе"))
+            let hideLbl = NSTextField(labelWithString: tr("隐藏桌面玩偶", "Hide Desktop", "Скрыть на столе"))
             hideLbl.font = .systemFont(ofSize: 12, weight: .regular)
             hideLbl.textColor = KuroUITheme.secondaryInk
             hideLbl.alignment = .right
@@ -2586,21 +2545,14 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
             obsHideSwitch = ohSw
             addRowDivider(in: card, yPos: r6 + rowH)
 
-            // Row 7: Language + Plugin Settings… entry button
+            // Row 7: Language
             let r7 = r0 + rowH * 7
             card.addSubview(makeLabel(tr("语言", "Language", "Язык"), yPos: r7, rowH: rowH, width: 68))
             let lgSeg = NSSegmentedControl(labels: ["简体中文", "English", "Русский"], trackingMode: .selectOne, target: self, action: #selector(onLangChanged))
             lgSeg.selectedSegment = AppLanguage.allCases.firstIndex(of: s.appLanguage) ?? 0
-            lgSeg.frame = NSRect(x: 88, y: r7 + 7, width: 224, height: 24)
+            lgSeg.frame = NSRect(x: 88, y: r7 + 7, width: 240, height: 24)
             card.addSubview(lgSeg)
             langSeg = lgSeg
-
-            let pluginCount = PluginManager.shared.plugins.count
-            let pluginBtnTitle = pluginCount > 0
-                ? tr("插件设置 (\(pluginCount))…", "Plugins (\(pluginCount))…", "Плагины (\(pluginCount))…")
-                : tr("插件设置…", "Plugin Settings…", "Плагины…")
-            card.addSubview(makeBtn(pluginBtnTitle, variant: .secondary, action: #selector(onTapOpenPluginSettings),
-                                    frame: NSRect(x: cardW - 16 - 144, y: r7 + 7, width: 144, height: 24)))
 
             // MARK: Progressive Disclosure Card — Animation & Bubble Detail Toggles
             let discY: CGFloat = cardY + topCardH + 10
@@ -2795,24 +2747,13 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         var linkX: CGFloat = padX
         let links: [(String, Selector)] = [
             (tr("官网", "Website", "Сайт"), #selector(onTapOpenWebsite)),
-            (tr("皮肤工坊", "Workshop", "Мастерская"), #selector(onTapOpenSkinWorkshop)),
-            (tr("GitHub ⭐", "GitHub ⭐", "GitHub ⭐"), #selector(onTapOpenGitHub)),
-            (tr("皮肤目录", "Skins Folder", "Папка скинов"), #selector(onTapOpenSkinsFolder))
+            (tr("GitHub ⭐", "GitHub ⭐", "GitHub ⭐"), #selector(onTapOpenGitHub))
         ]
         for (idx, item) in links.enumerated() {
             let (btn, w) = makeLinkBtn(item.0, action: item.1, x: linkX, y: footerY, height: footerH)
             root.addSubview(btn)
             linkX += w + (idx + 1 < links.count ? 8 : 0)
         }
-
-        let importFooterBtn = makeBtn(
-            tr("导入皮肤…", "Import Skin…", "Импорт скина…"),
-            variant: .primary,
-            action: #selector(onTapImportSkinFiles),
-            frame: NSRect(x: winW - padX - 122, y: footerY, width: 122, height: footerH),
-            fontSize: 12
-        )
-        root.addSubview(importFooterBtn)
 
         win.contentView = root
     }
