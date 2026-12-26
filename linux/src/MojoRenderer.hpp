@@ -321,8 +321,6 @@ inline void drawThickLeaf(cairo_t* cr, TraceFn traceFn, double len, double hw,
 
 // MARK: - Character Details, Body Attachments, Bubu Leaves
 
-struct BodyMetrics { double baseW, baseH, topDrop; };
-
 using BodyMetrics = mojo_geo::BodyMetrics;
 inline BodyMetrics bodyMetricsFor(const std::string& id) { return mojo_geo::bodyMetricsFor(id); }
 
