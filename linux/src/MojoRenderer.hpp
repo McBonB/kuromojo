@@ -624,17 +624,20 @@ inline void drawBubuLeaves(cairo_t* cr, PtD center, const CatPhysics& physics, c
     double musicBounce = std::sin(physics.musicPhase * 2.0) * 0.14 * clampD(physics.musicIntensity, 0, 1);
     double bLag = (1.0 - physics.bodySquash.value) * 0.65, t = physics.time;
     double crownY = (-47.5 + scruff * 4.5) + lieS * 11.5, bSc = 1.0 - scruff * 0.22;
-    PtD lBase = projectHead3D(-2.6, crownY + 2.0, -2.2, yawRad, pitchRad);
-    PtD mBase = projectHead3D(-0.4, crownY + 1.5, -0.6, yawRad, pitchRad);
-    PtD rBase = projectHead3D( 2.8, crownY + 2.0,  0.8, yawRad, pitchRad);
+    const auto& c0 = mojo_geo::kBubuCrownSpecs[0];
+    const auto& c1 = mojo_geo::kBubuCrownSpecs[1];
+    const auto& c2 = mojo_geo::kBubuCrownSpecs[2];
+    PtD lBase = projectHead3D(c0.x, crownY + c0.yOff, c0.z, yawRad, pitchRad);
+    PtD mBase = projectHead3D(c1.x, crownY + c1.yOff, c1.z, yawRad, pitchRad);
+    PtD rBase = projectHead3D(c2.x, crownY + c2.yOff, c2.z, yawRad, pitchRad);
     double lSway = std::sin(t * 2.75) * 0.088 + std::sin(t * 5.2 + 0.4) * 0.022;
     double rSway = -std::sin(t * 2.45 + 1.05) * 0.095 - std::sin(t * 4.8) * 0.022;
     double mSway = std::sin(t * 2.20 + 0.55) * 0.058;
     struct LeafDef { PtD base; double rot, len, hw; int v; };
     LeafDef leaves[3] = {
-        { lBase, -(0.54 + foldOut * 0.52 + bLag) + twitch * 4.5 + lSway - musicBounce, 47.5 * bSc * (1 - foldOut * 0.07), 11.6 * bSc, 0 },
-        { mBase, -0.04 + twitch * 2.2 + yawRad * 0.28 + mSway + musicBounce * 0.65,    58.4 * bSc * (1 - foldOut * 0.10), 14.3 * bSc, 1 },
-        { rBase, +(0.45 + foldOut * 0.52 + bLag) - twitch * 4.0 + rSway + musicBounce, 51.8 * bSc * (1 - foldOut * 0.07), 18.0 * bSc, 2 }
+        { lBase, c0.baseAngle - (foldOut * 0.52 + bLag) + twitch * 4.5 + lSway - musicBounce, c0.len * bSc * (1 - foldOut * 0.07), c0.hw * bSc, c0.variant },
+        { mBase, c1.baseAngle + twitch * 2.2 + yawRad * 0.28 + mSway + musicBounce * 0.65,    c1.len * bSc * (1 - foldOut * 0.10), c1.hw * bSc, c1.variant },
+        { rBase, c2.baseAngle + (foldOut * 0.52 + bLag) - twitch * 4.0 + rSway + musicBounce, c2.len * bSc * (1 - foldOut * 0.07), c2.hw * bSc, c2.variant }
     };
     if (!outlineOnly) {
         PtD sBase = projectHead3D(0, crownY + 2.8, -1.6, yawRad, pitchRad);
@@ -737,11 +740,11 @@ inline void drawLiveFace(cairo_t* cr, PtD head, const CatPhysics& physics, const
     double gazeY = clampD(physics.eyeGaze.point().y, -1, 1) * 3.2;
     double hunt = clampD(std::max((double)physics.huntIntensity.value, scruffStartle * 0.94), 0, 1);
     double grow = hunt * 0.20 + scruffStartle * 0.12;
-    double eyeSep = fa.eyeSep;
-    double whiteRX = (isWatermelon ? 10.6 : (isApple ? 10.5 : (isGuitar ? 9.8 : (isBass ? 10.2 : (isShrimp ? 9.6 : (isBanana ? 9.0 : 8.8)))))) + grow * 2.0;
-    double whiteRY = (isWatermelon ? 13.4 : (isApple ? 14.5 : (isGuitar ? 13.0 : (isBass ? 14.4 : (isShrimp ? 12.8 : (isBanana ? 10.2 : 13.8)))))) + grow * 2.0;
-    double irisRX  = (isWatermelon ? 6.0 : (isApple ? 7.2 : (isGuitar ? 7.4 : (isBass ? 7.2 : (isShrimp ? 6.8 : (isBanana ? 5.6 : 5.2)))))) + grow * 2.2;
-    double irisRY  = (isWatermelon ? 7.6 : (isApple ? 10.5 : (isGuitar ? 10.4 : (isBass ? 11.2 : (isShrimp ? 9.8 : (isBanana ? 6.4 : 8.8)))))) + grow * 2.8;
+    double eyeSep  = fa.eyeSep;
+    double whiteRX = fa.whiteRX + grow * 2.0;
+    double whiteRY = fa.whiteRY + grow * 2.0;
+    double irisRX  = fa.irisRX  + grow * 2.2;
+    double irisRY  = fa.irisRY  + grow * 2.8;
     bool calmWinkRight = isBass && !starry && !fierce && scruffStartle < 0.25 && dizzy < 0.28 && !happy && !sleeping && !password && open > 0.25;
 
     auto drawEye = [&](int side) {

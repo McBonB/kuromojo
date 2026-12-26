@@ -1,0 +1,206 @@
+{
+  "_doc": "Single Source of Truth for all 8 STAYREAL MOJO FAMILY plush dolls across macOS (Swift), Windows (C++ GDI+), Linux (C++ Cairo), and Web (JS Canvas 2D). Edit here, then run `python3 scripts/gen-mojo-skins.py`. CI enforces zero drift with `python3 scripts/gen-mojo-skins.py --check`.",
+  "fleeceTile": {
+    "size": 160,
+    "seed": 1471203941,
+    "puffCount": 1100,
+    "fiberCount": 2600,
+    "tileDrawSize": 46
+  },
+  "leaf3WaveVariants": [
+    { "variant": 0, "bend": -0.15, "rW1": 0.84, "rW2": 1.02, "rW3": 0.86, "lW1": 0.96, "lW2": 1.16, "lW3": 0.94, "rYShift":  0.02,  "lYShift": -0.02,  "topShiftFactor": -0.14 },
+    { "variant": 1, "bend":  0.02, "rW1": 0.90, "rW2": 1.10, "rW3": 0.88, "lW1": 0.94, "lW2": 1.12, "lW3": 0.90, "rYShift": -0.01,  "lYShift":  0.03,  "topShiftFactor":  0.0  },
+    { "variant": 2, "bend":  0.13, "rW1": 1.02, "rW2": 1.15, "rW3": 0.96, "lW1": 0.88, "lW2": 1.06, "lW3": 0.88, "rYShift": -0.02,  "lYShift":  0.025, "topShiftFactor":  0.12 }
+  ],
+  "bubuCrown": [
+    { "x": -2.6, "yOff": 2.0, "z": -2.2, "baseAngle": -0.54, "len": 47.5, "hw": 11.6, "variant": 0 },
+    { "x": -0.4, "yOff": 1.5, "z": -0.6, "baseAngle": -0.04, "len": 58.4, "hw": 14.3, "variant": 1 },
+    { "x":  2.8, "yOff": 2.0, "z":  0.8, "baseAngle":  0.45, "len": 51.8, "hw": 18.0, "variant": 2 }
+  ],
+  "dolls": [
+    {
+      "no": "01",
+      "id": "bubu-orange",
+      "zh": "橙色卜卜",
+      "en": "Orange Bubu",
+      "stubbornBrows": false,
+      "attachBeforeFill": false,
+      "attachAfterFill": false,
+      "palette": {
+        "top": "0xFF8822", "mid": "0xE86209", "bottom": "0xBA4203",
+        "cheek": "0xFF6B78", "cheekAlpha": 0.56,
+        "iris": ["0x1D8DF2", "0x0857B8"],
+        "leaf": ["0x88DA28", "0x4EA912", "0x2B6F08"],
+        "stem": ["0x88DA28", "0x4EA912", "0x2B6F08"],
+        "arm":  ["0xFF8822", "0xE86209", "0xBA4203"],
+        "stick": "0x1EB8FF"
+      },
+      "body":      { "baseW": 51.0, "baseH": 95.0, "topDrop": 48.0 },
+      "scruff":    { "topY": -43.5, "botY": 58.0, "w": 46.5, "shW": 31.5 },
+      "shoulders": { "lFracX": -0.62, "lFracY": 0.68, "rFracX": 0.62, "rFracY": 0.68, "idleBotX": 28.0, "w0": 17.5, "w1": 14.2, "flare": 6.0 },
+      "face":      { "faceX": 0.0, "faceY": -5.5, "faceScale": 1.00, "eyeSep": 11.2, "whiteRX": 8.8, "whiteRY": 13.8, "irisRX": 5.2, "irisRY": 8.8 },
+      "coverEye":  { "lx": -13.5, "ly": -13.5, "rx": 13.5, "ry": -13.5 }
+    },
+    {
+      "no": "02",
+      "id": "bubu-blue",
+      "zh": "蓝色倔强卜",
+      "en": "Blue Stubborn Bubu",
+      "stubbornBrows": true,
+      "attachBeforeFill": false,
+      "attachAfterFill": false,
+      "palette": {
+        "top": "0x3E5ED4", "mid": "0x2442B5", "bottom": "0x142A82",
+        "cheek": "0x6D86F0", "cheekAlpha": 0.40,
+        "iris": ["0x26A4FF", "0x0966CC"],
+        "leaf": ["0x203160", "0x121E42", "0x0A1129"],
+        "stem": ["0x203160", "0x121E42", "0x0A1129"],
+        "arm":  ["0x3E5ED4", "0x2442B5", "0x142A82"],
+        "stick": "0x38BDF8"
+      },
+      "body":      { "baseW": 51.0, "baseH": 95.0, "topDrop": 48.0 },
+      "scruff":    { "topY": -43.5, "botY": 58.0, "w": 46.5, "shW": 31.5 },
+      "shoulders": { "lFracX": -0.62, "lFracY": 0.68, "rFracX": 0.62, "rFracY": 0.68, "idleBotX": 28.0, "w0": 17.5, "w1": 14.2, "flare": 6.0 },
+      "face":      { "faceX": 0.0, "faceY": -5.5, "faceScale": 1.00, "eyeSep": 11.2, "whiteRX": 8.8, "whiteRY": 13.8, "irisRX": 5.2, "irisRY": 8.8 },
+      "coverEye":  { "lx": -13.5, "ly": -13.5, "rx": 13.5, "ry": -13.5 }
+    },
+    {
+      "no": "03",
+      "id": "acoustic-guitar",
+      "zh": "木吉他弟",
+      "en": "Acoustic Guitar",
+      "stubbornBrows": false,
+      "attachBeforeFill": true,
+      "attachAfterFill": false,
+      "palette": {
+        "top": "0xFFD23A", "mid": "0xF49E0E", "bottom": "0xC66E04",
+        "cheek": "0xFF8C52", "cheekAlpha": 0.36,
+        "iris": ["0x16A64E", "0x066B2E"],
+        "leaf": ["0x8E5D3E", "0x663E25", "0x3F2313"],
+        "stem": ["0x784B30", "0x52301B", "0x361C0E"],
+        "arm":  ["0xFFD23A", "0xF49E0E", "0xC66E04"],
+        "stick": "0x34D399"
+      },
+      "body":      { "baseW": 49.0, "baseH": 98.0, "topDrop": 48.0 },
+      "scruff":    { "topY": -48.0, "botY": 52.0, "w": 48.0, "shW": 31.5 },
+      "shoulders": { "lFracX": -0.66, "lFracY": 0.72, "rFracX": 0.66, "rFracY": 0.72, "idleBotX": 29.0, "w0": 17.5, "w1": 14.2, "flare": 6.0 },
+      "face":      { "faceX": 0.0, "faceY": 10.2, "faceScale": 0.87, "eyeSep": 11.2, "whiteRX": 9.8, "whiteRY": 13.0, "irisRX": 7.4, "irisRY": 10.4 },
+      "coverEye":  { "lx": -10.5, "ly": 7.5, "rx": 10.5, "ry": 7.5 }
+    },
+    {
+      "no": "04",
+      "id": "bass-bro",
+      "zh": "律动人心·贝斯弟",
+      "en": "Bass Bro",
+      "stubbornBrows": false,
+      "attachBeforeFill": false,
+      "attachAfterFill": true,
+      "palette": {
+        "top": "0xCE1032", "mid": "0xA40824", "bottom": "0x6E0416",
+        "cheek": "0xFF6B86", "cheekAlpha": 0.38,
+        "iris": ["0x168BF6", "0x095BC4"],
+        "leaf": ["0x28262C", "0x17161A", "0x0B0A0E"],
+        "stem": ["0x28262C", "0x17161A", "0x0B0A0E"],
+        "arm":  ["0xCE1032", "0xA40824", "0x6E0416"],
+        "stick": "0x3B82F6"
+      },
+      "body":      { "baseW": 50.0, "baseH": 96.0, "topDrop": 47.0 },
+      "scruff":    { "topY": -40.0, "botY": 58.0, "w": 49.0, "shW": 37.0 },
+      "shoulders": { "lFracX": -0.74, "lFracY": 0.72, "rFracX": 0.74, "rFracY": 0.72, "idleBotX": 36.5, "w0": 17.5, "w1": 14.2, "flare": 6.0 },
+      "face":      { "faceX": 1.5, "faceY": -1.2, "faceScale": 0.90, "eyeSep": 12.4, "whiteRX": 10.2, "whiteRY": 14.4, "irisRX": 7.2, "irisRY": 11.2 },
+      "coverEye":  { "lx": -9.5, "ly": -3.5, "rx": 12.5, "ry": -3.5 }
+    },
+    {
+      "no": "05",
+      "id": "golden-shrimp",
+      "zh": "窝心暖暖·金多虾",
+      "en": "Golden Shrimp",
+      "stubbornBrows": false,
+      "attachBeforeFill": false,
+      "attachAfterFill": true,
+      "palette": {
+        "top": "0xFFE03E", "mid": "0xFFC416", "bottom": "0xE29606",
+        "cheek": "0xFF8832", "cheekAlpha": 0.42,
+        "iris": ["0x1E1C1E", "0x0B0A0C"],
+        "leaf": ["0xFA4C3A", "0xDE2618", "0xA4120A"],
+        "stem": ["0xFA4C3A", "0xDE2618", "0xA4120A"],
+        "arm":  ["0xFFE03E", "0xFFC416", "0xE29606"],
+        "stick": "0xFF9F1C"
+      },
+      "body":      { "baseW": 58.5, "baseH": 95.0, "topDrop": 47.0 },
+      "scruff":    { "topY": -44.0, "botY": 50.0, "w": 56.0, "shW": 28.0 },
+      "shoulders": { "lFracX": -0.48, "lFracY": 0.82, "rFracX": 0.48, "rFracY": 0.82, "idleBotX": 26.5, "w0": 10.2, "w1": 8.2, "flare": 11.0 },
+      "face":      { "faceX": -26.0, "faceY": -1.5, "faceScale": 0.83, "eyeSep": 12.2, "whiteRX": 9.6, "whiteRY": 12.8, "irisRX": 6.8, "irisRY": 9.8 },
+      "coverEye":  { "lx": -35.0, "ly": -4.0, "rx": -17.0, "ry": -4.0 }
+    },
+    {
+      "no": "06",
+      "id": "green-apple",
+      "zh": "野蛮甜·青苹果",
+      "en": "Sweet Green Apple",
+      "stubbornBrows": false,
+      "attachBeforeFill": true,
+      "attachAfterFill": false,
+      "palette": {
+        "top": "0x8EE82E", "mid": "0x66C416", "bottom": "0x3D9008",
+        "cheek": "0xF0A414", "cheekAlpha": 0.96,
+        "iris": ["0x1E1C1E", "0x0B0A0C"],
+        "leaf": ["0x34965A", "0x1F7442", "0x114B28"],
+        "stem": ["0x845638", "0x5E3820", "0x3C2010"],
+        "arm":  ["0x8EE82E", "0x66C416", "0x3D9008"],
+        "stick": "0x4ADE80"
+      },
+      "body":      { "baseW": 55.5, "baseH": 92.0, "topDrop": 46.0 },
+      "scruff":    { "topY": -44.0, "botY": 52.0, "w": 54.5, "shW": 31.5 },
+      "shoulders": { "lFracX": -0.60, "lFracY": 0.69, "rFracX": 0.60, "rFracY": 0.69, "idleBotX": 28.5, "w0": 17.5, "w1": 14.2, "flare": 6.0 },
+      "face":      { "faceX": 0.0, "faceY": -1.5, "faceScale": 0.98, "eyeSep": 11.2, "whiteRX": 10.5, "whiteRY": 14.5, "irisRX": 7.2, "irisRY": 10.5 },
+      "coverEye":  { "lx": -11.5, "ly": -4.5, "rx": 11.5, "ry": -4.5 }
+    },
+    {
+      "no": "07",
+      "id": "banana-bro",
+      "zh": "四处流香·香蕉哥",
+      "en": "Banana Bro",
+      "stubbornBrows": false,
+      "attachBeforeFill": false,
+      "attachAfterFill": true,
+      "palette": {
+        "top": "0xFFE648", "mid": "0xF8C81C", "bottom": "0xD89A08",
+        "cheek": "0xFF9666", "cheekAlpha": 0.38,
+        "iris": ["0x1E1C1E", "0x0B0A0C"],
+        "leaf": ["0x7C634A", "0x5C4734", "0x3D2E20"],
+        "stem": ["0x7C634A", "0x5C4734", "0x3D2E20"],
+        "arm":  ["0xFFE648", "0xF8C81C", "0xD89A08"],
+        "stick": "0xFACC15"
+      },
+      "body":      { "baseW": 69.5, "baseH": 120.0, "topDrop": 60.0 },
+      "scruff":    { "topY": -54.0, "botY": 62.0, "w": 66.5, "shW": 31.5 },
+      "shoulders": { "lFracX": -0.44, "lFracY": 0.74, "rFracX": 0.42, "rFracY": 0.72, "idleBotX": 31.0, "w0": 17.5, "w1": 14.2, "flare": 6.0 },
+      "face":      { "faceX": 21.0, "faceY": 8.0, "faceScale": 0.86, "eyeSep": 11.2, "whiteRX": 9.0, "whiteRY": 10.2, "irisRX": 5.6, "irisRY": 6.4 },
+      "coverEye":  { "lx": 11.5, "ly": 6.5, "rx": 30.5, "ry": 6.5 }
+    },
+    {
+      "no": "08",
+      "id": "watermelon-bro",
+      "zh": "紧张西西·西瓜哥",
+      "en": "Watermelon Bro",
+      "stubbornBrows": false,
+      "attachBeforeFill": false,
+      "attachAfterFill": false,
+      "palette": {
+        "top": "0xFA383C", "mid": "0xDE1E24", "bottom": "0xAE0D16",
+        "cheek": "0xFF8C94", "cheekAlpha": 0.30,
+        "iris": ["0x1E1C1E", "0x0B0A0C"],
+        "leaf": ["0x88E8A6", "0x5FD484", "0x36A45A"],
+        "stem": ["0x38A852", "0x238238", "0x145B24"],
+        "arm":  ["0x88E8A6", "0x5FD484", "0x36A45A"],
+        "stick": "0x22C55E"
+      },
+      "body":      { "baseW": 67.5, "baseH": 90.0, "topDrop": 43.0 },
+      "scruff":    { "topY": -41.0, "botY": 53.0, "w": 64.5, "shW": 40.0 },
+      "shoulders": { "lFracX": -0.60, "lFracY": 0.68, "rFracX": 0.60, "rFracY": 0.68, "idleBotX": 36.0, "w0": 17.5, "w1": 14.2, "flare": 6.0 },
+      "face":      { "faceX": 0.0, "faceY": -7.5, "faceScale": 1.02, "eyeSep": 13.0, "whiteRX": 10.6, "whiteRY": 13.4, "irisRX": 6.0, "irisRY": 7.6 },
+      "coverEye":  { "lx": -12.5, "ly": -11.5, "rx": 12.5, "ry": -11.5 }
+    }
+  ]
+}

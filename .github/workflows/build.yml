@@ -21,6 +21,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Verify 4-platform MOJO skins stay in sync with shared/mojo-skins.json
+        run: python3 scripts/gen-mojo-skins.py --check
+
       - name: Setup MSVC Developer Prompt
         uses: ilammy/msvc-dev-cmd@v1
         with:

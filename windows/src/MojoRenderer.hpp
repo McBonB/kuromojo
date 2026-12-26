@@ -155,31 +155,26 @@ inline const std::array<Bounds, mojo_atlas::kSpriteCount>* boundsFor(Gdiplus::Bi
     return it == boundsCache().end() ? nullptr : &it->second;
 }
 
-// Seamless 160x160 coral-fleece wool tile matching macOS `livePlushFleeceTile` (1,100 wool micro-puffs +
-// 2,600 short-pile wool fibers), calibrated for SourceOver to visually match CoreGraphics `.softLight` 0.78!
-inline Gdiplus::Bitmap* fleeceTileBitmap() {
-    static Gdiplus::Bitmap* tile = nullptr;
-    if (tile) return tile;
-    constexpr int sz = 160;
-    tile = new Gdiplus::Bitmap(sz, sz, PixelFormat32bppPARGB);
-    Gdiplus::Graphics g(tile);
+// Neutral 160x160 grayscale wool heightmap (baked ONCE with shared seed from shared/mojo-skins.json)
+// + per-surface-color mathematical W3C/CoreGraphics/Cairo Soft-Light fleece tile cache!
+// Eliminates chalky white snow specks on dark navy Blue Bubu & dark crimson Bass Bro.
+inline Gdiplus::Bitmap* neutralFleeceGrayscale() {
+    static Gdiplus::Bitmap* gray = nullptr;
+    if (gray) return gray;
+    constexpr int sz = mojo_geo::kFleeceTileSize;
+    gray = new Gdiplus::Bitmap(sz, sz, PixelFormat32bppARGB);
+    Gdiplus::Graphics g(gray);
     g.SetSmoothingMode(Gdiplus::SmoothingModeHighQuality);
-    g.SetCompositingQuality(Gdiplus::CompositingQualityHighQuality);
-    g.Clear(Gdiplus::Color(0, 0, 0, 0));
-    uint64_t seed = 0x57A98E1BB0B02026ULL;
+    g.Clear(Gdiplus::Color(255, 128, 128, 128));
+    uint32_t s = mojo_geo::kFleeceTileSeed;
     auto rnd = [&]() -> float {
-        seed = seed * 6364136223846793005ULL + 1442695040888963407ULL;
-        return (float)((seed >> 33) & 0x7FFFFFFFULL) / (float)0x7FFFFFFFULL;
+        s = (uint32_t)((uint64_t)s * 1664525ULL + 1013904223ULL);
+        return (float)s / 4294967296.0f;
     };
-    // Layer 1: tight uniform soft wool-fluff micro-puffs (1.4..2.8px) — calibrated for velvety plush warmth (zero harsh snow!)
-    for (int i = 0; i < 1100; ++i) {
-        float x = rnd() * sz, y = rnd() * sz;
-        float r = 1.4f + rnd() * 1.4f;
-        bool bright = rnd() > 0.48f;
-        Gdiplus::Color col = bright
-            ? Gdiplus::Color((BYTE)(14 + rnd() * 14), 255, 248, 232)
-            : Gdiplus::Color((BYTE)(16 + rnd() * 16), 28, 16, 8);
-        Gdiplus::SolidBrush br(col);
+    for (int i = 0; i < mojo_geo::kFleecePuffCount; ++i) {
+        float x = rnd() * sz, y = rnd() * sz, r = 1.4f + rnd() * 1.4f;
+        BYTE v = (rnd() > 0.48f) ? (BYTE)((0.68f + rnd() * 0.16f) * 255.0f) : (BYTE)((0.28f + rnd() * 0.14f) * 255.0f);
+        Gdiplus::SolidBrush br(Gdiplus::Color(76, v, v, v));
         for (int ox = -sz; ox <= sz; ox += sz) {
             for (int oy = -sz; oy <= sz; oy += sz) {
                 float px = x + ox, py = y + oy;
@@ -189,17 +184,12 @@ inline Gdiplus::Bitmap* fleeceTileBitmap() {
             }
         }
     }
-    // Layer 2: dense soft micro-fiber nap (2,600 crisp woolly tufts)
-    for (int i = 0; i < 2600; ++i) {
-        float x0 = rnd() * sz, y0 = rnd() * sz;
-        float len = 1.5f + rnd() * 1.6f;
-        float ang = rnd() * 6.2831853f;
+    for (int i = 0; i < mojo_geo::kFleeceFiberCount; ++i) {
+        float x0 = rnd() * sz, y0 = rnd() * sz, len = 1.5f + rnd() * 1.6f, ang = rnd() * 6.2831853f;
         float dx = std::cos(ang) * len, dy = std::sin(ang) * len;
         bool bright = rnd() > 0.45f;
-        Gdiplus::Color col = bright
-            ? Gdiplus::Color((BYTE)(18 + rnd() * 16), 255, 250, 238)
-            : Gdiplus::Color((BYTE)(20 + rnd() * 18), 24, 14, 6);
-        Gdiplus::Pen pen(col, 0.9f + rnd() * 0.55f);
+        BYTE v = bright ? (BYTE)((0.86f + rnd() * 0.14f) * 255.0f) : (BYTE)((0.14f + rnd() * 0.16f) * 255.0f);
+        Gdiplus::Pen pen(Gdiplus::Color(bright ? 102 : 76, v, v, v), 0.85f + rnd() * 0.55f);
         pen.SetLineCap(Gdiplus::LineCapRound, Gdiplus::LineCapRound, Gdiplus::DashCapRound);
         for (int ox = -sz; ox <= sz; ox += sz) {
             for (int oy = -sz; oy <= sz; oy += sz) {
@@ -211,13 +201,62 @@ inline Gdiplus::Bitmap* fleeceTileBitmap() {
             }
         }
     }
-    return tile;
+    return gray;
+}
+
+inline std::unordered_map<uint32_t, Gdiplus::Bitmap*>& fleeceTileCache() {
+    static std::unordered_map<uint32_t, Gdiplus::Bitmap*> m;
+    return m;
+}
+
+inline Gdiplus::Bitmap* fleeceTileForColor(uint32_t baseHex) {
+    auto& cache = fleeceTileCache();
+    auto it = cache.find(baseHex);
+    if (it != cache.end()) return it->second;
+    Gdiplus::Bitmap* src = neutralFleeceGrayscale();
+    constexpr int sz = mojo_geo::kFleeceTileSize;
+    Gdiplus::Bitmap* dst = new Gdiplus::Bitmap(sz, sz, PixelFormat32bppPARGB);
+    Gdiplus::Rect rc(0, 0, sz, sz);
+    Gdiplus::BitmapData sd{}, dd{};
+    if (src->LockBits(&rc, Gdiplus::ImageLockModeRead, PixelFormat32bppARGB, &sd) == Gdiplus::Ok &&
+        dst->LockBits(&rc, Gdiplus::ImageLockModeWrite, PixelFormat32bppPARGB, &dd) == Gdiplus::Ok) {
+        const float br = ((baseHex >> 16) & 0xFF) / 255.0f;
+        const float bg = ((baseHex >> 8) & 0xFF) / 255.0f;
+        const float bb = (baseHex & 0xFF) / 255.0f;
+        auto softLight = [](float b, float s) -> float {
+            if (s <= 0.5f) return b - (1.0f - 2.0f * s) * b * (1.0f - b);
+            float d = (b <= 0.25f) ? (((16.0f * b - 12.0f) * b + 4.0f) * b) : std::sqrt(b);
+            return b + (2.0f * s - 1.0f) * (d - b);
+        };
+        for (int y = 0; y < sz; ++y) {
+            const uint8_t* sRow = (const uint8_t*)sd.Scan0 + y * sd.Stride;
+            uint8_t* dRow = (uint8_t*)dd.Scan0 + y * dd.Stride;
+            for (int x = 0; x < sz; ++x) {
+                const float gVal = sRow[x * 4] / 255.0f;  // B==G==R grayscale
+                const float dev = std::fabs(gVal - 0.5f) * 2.0f;
+                const float a = clampF(dev * 0.78f, 0.0f, 0.78f);
+                const float nr = clampF(softLight(br, gVal), 0.0f, 1.0f);
+                const float ng = clampF(softLight(bg, gVal), 0.0f, 1.0f);
+                const float nb = clampF(softLight(bb, gVal), 0.0f, 1.0f);
+                dRow[x * 4 + 0] = (uint8_t)(nb * a * 255.0f + 0.5f);
+                dRow[x * 4 + 1] = (uint8_t)(ng * a * 255.0f + 0.5f);
+                dRow[x * 4 + 2] = (uint8_t)(nr * a * 255.0f + 0.5f);
+                dRow[x * 4 + 3] = (uint8_t)(a * 255.0f + 0.5f);
+            }
+        }
+        dst->UnlockBits(&dd);
+        src->UnlockBits(&sd);
+    }
+    cache[baseHex] = dst;
+    return dst;
 }
 
 inline void purge() {
     for (auto& kv : atlasCache()) delete kv.second;
     atlasCache().clear();
     boundsCache().clear();
+    for (auto& kv : fleeceTileCache()) delete kv.second;
+    fleeceTileCache().clear();
 }
 
 // MARK: - 3D Projection & Path Helpers
@@ -292,14 +331,15 @@ inline void buildOvalLeaf(Gdiplus::GraphicsPath& p, float len, float hw) {
 
 // MARK: - Coral-Fleece Shading Primitives (1:1 macOS `liveVelvet` spherical cushion + 160->46px coral-fleece wool nap)
 
-inline void fillPlushGrain(Gdiplus::Graphics& g, const Gdiplus::RectF& bb, float offX, float offY, float sx, float sy) {
-    Gdiplus::Bitmap* tile = fleeceTileBitmap();
+inline void fillPlushGrain(Gdiplus::Graphics& g, const Gdiplus::RectF& bb, float offX, float offY, float sx, float sy,
+                           uint32_t baseHex = 0xE86209) {
+    Gdiplus::Bitmap* tile = fleeceTileForColor(baseHex);
     if (!tile) return;
     Gdiplus::TextureBrush tb(tile, Gdiplus::WrapModeTile);
     Gdiplus::Matrix m;
     float cx = bb.X + bb.Width * 0.5f + offX;
     float cy = bb.Y + bb.Height * 0.5f + offY;
-    constexpr float kTileScale = 46.0f / 160.0f;  // exact macOS tileSz=46 from 160px wool texture!
+    constexpr float kTileScale = (float)mojo_geo::kFleeceTileDrawSize / (float)mojo_geo::kFleeceTileSize;
     m.Translate(cx, cy);
     m.Scale(maxF(0.55f, sx) * kTileScale, maxF(0.55f, sy) * kTileScale);
     tb.SetTransform(&m);
@@ -380,8 +420,8 @@ inline void fillVelvetPath(Gdiplus::Graphics& g, const Gdiplus::GraphicsPath& pa
         g.FillPath(&rimBr, &rim);
     }
 
-    // 5. 3D-locked 160x160 -> 46x46 coral-fleece wool nap
-    fillPlushGrain(g, bb, surfX, surfY, surfSX, surfSY);
+    // 5. 3D-locked Soft-Light coral-fleece wool nap calibrated to this plush color
+    fillPlushGrain(g, bb, surfX, surfY, surfSX, surfSY, cMid);
     g.Restore(st);
 
     // Soft feathered rim
@@ -400,7 +440,7 @@ inline void paintPlushStem(Gdiplus::Graphics& g, const Gdiplus::GraphicsPath& pa
     REAL pos[3] = { 0.0f, 0.55f, 1.0f };
     lg.SetInterpolationColors(cols, pos, 3);
     g.FillRectangle(&lg, bb.X - 2.0f, bb.Y - 2.0f, bb.Width + 4.0f, bb.Height + 4.0f);
-    fillPlushGrain(g, bb, 0.0f, 0.0f, 0.85f, 0.85f);
+    fillPlushGrain(g, bb, 0.0f, 0.0f, 0.85f, 0.85f, stemCols[1]);
     g.Restore(st);
     Pen rim(rgbHex(stemCols[2], 0.46f), 1.15f);
     rim.SetLineJoin(LineJoinRound);
@@ -448,7 +488,7 @@ inline void paintThickLeaf(Gdiplus::Graphics& g, const Gdiplus::GraphicsPath& pa
     Pen wrap(rgbHex(leafCols[2], 0.36f), 2.4f);
     wrap.SetLineJoin(LineJoinRound);
     g.DrawPath(&wrap, &path);
-    fillPlushGrain(g, bb, 0.0f, 0.0f, 0.85f, 0.85f);
+    fillPlushGrain(g, bb, 0.0f, 0.0f, 0.85f, 0.85f, leafCols[1]);
     g.Restore(st);
     Pen edge(rgbHex(leafCols[2], 0.42f), 1.35f);
     edge.SetLineJoin(LineJoinRound);
@@ -593,7 +633,7 @@ inline void paintCharacterBodyDetails(Gdiplus::Graphics& g, const std::string& i
             REAL sp[3] = { 0.0f, 0.52f, 1.0f };
             tg.SetInterpolationColors(sc, sp, 3);
             g.FillRectangle(&tg, tr.X - 4.0f, tr.Y - 4.0f, tr.Width + 8.0f, tr.Height + 8.0f);
-            fillPlushGrain(g, tr, sx, sy, 0.85f, 0.85f);
+            fillPlushGrain(g, tr, sx, sy, 0.85f, 0.85f, pal.stem[1]);
             g.Restore(cs);
         }
         GraphicsPath seam; buildFromShared(seam, [&](auto& s) { mojo_geo::traceBananaTailSeam(s, topY, botY, w, lieS); });
@@ -833,17 +873,20 @@ inline void paintBubuLeaves(Gdiplus::Graphics& g, PtF center, const CatPhysics& 
     float t = physics.time;
     float crownY = (-47.5f + scruff * 4.5f) + lieS * 11.5f;
     float bSc = 1.0f - scruff * 0.22f;
-    PtF lBase = projectHead3D(-2.6f, crownY + 2.0f, -2.2f, yawRad, pitchRad);
-    PtF mBase = projectHead3D(-0.4f, crownY + 1.5f, -0.6f, yawRad, pitchRad);
-    PtF rBase = projectHead3D( 2.8f, crownY + 2.0f,  0.8f, yawRad, pitchRad);
+    const auto& c0 = mojo_geo::kBubuCrownSpecs[0];
+    const auto& c1 = mojo_geo::kBubuCrownSpecs[1];
+    const auto& c2 = mojo_geo::kBubuCrownSpecs[2];
+    PtF lBase = projectHead3D((float)c0.x, crownY + (float)c0.yOff, (float)c0.z, yawRad, pitchRad);
+    PtF mBase = projectHead3D((float)c1.x, crownY + (float)c1.yOff, (float)c1.z, yawRad, pitchRad);
+    PtF rBase = projectHead3D((float)c2.x, crownY + (float)c2.yOff, (float)c2.z, yawRad, pitchRad);
     float lSway = std::sin(t * 2.75f) * 0.088f + std::sin(t * 5.2f + 0.4f) * 0.022f;
     float rSway = -std::sin(t * 2.45f + 1.05f) * 0.095f - std::sin(t * 4.8f) * 0.022f;
     float mSway = std::sin(t * 2.20f + 0.55f) * 0.058f;
     struct LeafDef { PtF base; float rot, len, hw; int v; };
     LeafDef leaves[3] = {
-        { lBase, -(0.54f + foldOut * 0.52f + bLag) + twitch * 4.5f + lSway - musicBounce, 47.5f * bSc * (1.0f - foldOut * 0.07f), 11.6f * bSc, 0 },
-        { mBase, -0.04f + twitch * 2.2f + yawRad * 0.28f + mSway + musicBounce * 0.65f,   58.4f * bSc * (1.0f - foldOut * 0.10f), 14.3f * bSc, 1 },
-        { rBase, +(0.45f + foldOut * 0.52f + bLag) - twitch * 4.0f + rSway + musicBounce, 51.8f * bSc * (1.0f - foldOut * 0.07f), 18.0f * bSc, 2 }
+        { lBase, (float)c0.baseAngle - (foldOut * 0.52f + bLag) + twitch * 4.5f + lSway - musicBounce, (float)c0.len * bSc * (1.0f - foldOut * 0.07f), (float)c0.hw * bSc, c0.variant },
+        { mBase, (float)c1.baseAngle + twitch * 2.2f + yawRad * 0.28f + mSway + musicBounce * 0.65f,   (float)c1.len * bSc * (1.0f - foldOut * 0.10f), (float)c1.hw * bSc, c1.variant },
+        { rBase, (float)c2.baseAngle + (foldOut * 0.52f + bLag) - twitch * 4.0f + rSway + musicBounce, (float)c2.len * bSc * (1.0f - foldOut * 0.07f), (float)c2.hw * bSc, c2.variant }
     };
     if (!outlineOnly) {
         PtF sBase = projectHead3D(0, crownY + 2.8f, -1.6f, yawRad, pitchRad);
@@ -943,11 +986,11 @@ inline void paintLiveFace(Gdiplus::Graphics& g, PtF head, const CatPhysics& phys
     float gazeY = clampF(physics.eyeGaze.point().y, -1.0f, 1.0f) * 3.2f;
     float hunt = clampF(maxF(physics.huntIntensity.value, scruffStartle * 0.94f), 0.0f, 1.0f);
     float grow = hunt * 0.20f + scruffStartle * 0.12f;
-    float eyeSep = (float)fa.eyeSep;
-    float whiteRX = (isWatermelon ? 10.6f : (isApple ? 10.5f : (isGuitar ? 9.8f : (isBass ? 10.2f : (isShrimp ? 9.6f : (isBanana ? 9.0f : 8.8f)))))) + grow * 2.0f;
-    float whiteRY = (isWatermelon ? 13.4f : (isApple ? 14.5f : (isGuitar ? 13.0f : (isBass ? 14.4f : (isShrimp ? 12.8f : (isBanana ? 10.2f : 13.8f)))))) + grow * 2.0f;
-    float irisRX  = (isWatermelon ? 6.0f : (isApple ? 7.2f : (isGuitar ? 7.4f : (isBass ? 7.2f : (isShrimp ? 6.8f : (isBanana ? 5.6f : 5.2f)))))) + grow * 2.2f;
-    float irisRY  = (isWatermelon ? 7.6f : (isApple ? 10.5f : (isGuitar ? 10.4f : (isBass ? 11.2f : (isShrimp ? 9.8f : (isBanana ? 6.4f : 8.8f)))))) + grow * 2.8f;
+    float eyeSep  = (float)fa.eyeSep;
+    float whiteRX = (float)fa.whiteRX + grow * 2.0f;
+    float whiteRY = (float)fa.whiteRY + grow * 2.0f;
+    float irisRX  = (float)fa.irisRX  + grow * 2.2f;
+    float irisRY  = (float)fa.irisRY  + grow * 2.8f;
     bool calmWinkRight = isBass && !starry && !fierce && scruffStartle < 0.25f && dizzy < 0.28f && !happy && !sleeping && !password && open > 0.25f;
 
     auto drawSingleEye = [&](int side) {
@@ -1312,7 +1355,7 @@ inline void paintPlushArm(Gdiplus::Graphics& g, PtF p0, PtF p1, PtF p2, float w0
         REAL ap[3] = { 0.0f, 0.58f, 1.0f };
         ag.SetInterpolationColors(ac, ap, 3);
         g.FillRectangle(&ag, bb.X - 2, bb.Y - 2, bb.Width + 4, bb.Height + 4);
-        fillPlushGrain(g, bb, p0.x - (bb.X + bb.Width * 0.5f), p0.y - (bb.Y + bb.Height * 0.5f), 1.0f, 1.0f);
+        fillPlushGrain(g, bb, p0.x - (bb.X + bb.Width * 0.5f), p0.y - (bb.Y + bb.Height * 0.5f), 1.0f, 1.0f, pal.armMid);
         Pen crPen(rgbHex(pal.armBottom, 0.34f), 1.5f);
         crPen.SetLineCap(LineCapRound, LineCapRound, DashCapRound);
         int i0 = (int)(steps * 0.40f);
@@ -1349,7 +1392,7 @@ inline void paintPlushArm(Gdiplus::Graphics& g, PtF p0, PtF p1, PtF p2, float w0
         REAL ppos[4] = { 0.0f, 0.32f, 0.75f, 1.0f };
         pb.SetInterpolationColors(pc, ppos, 4);
         g.FillPath(&pb, &dome);
-        fillPlushGrain(g, RectF(p2.x - pr, p2.y - pr, pr * 2.0f, pr * 2.0f), 0.0f, 0.0f, 1.0f, 1.0f);
+        fillPlushGrain(g, RectF(p2.x - pr, p2.y - pr, pr * 2.0f, pr * 2.0f), 0.0f, 0.0f, 1.0f, 1.0f, pal.armMid);
         g.Restore(ps);
     }
     Pen prRim(rgbHex(pal.armBottom, 0.42f), 1.0f);
