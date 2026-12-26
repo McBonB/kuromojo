@@ -612,8 +612,10 @@
 
       if (KR.holdsGamepad && KR.holdsGamepad(state)) {
         var sx = KR.SEAT_ANCHOR.x + (state.bodyShiftX || 0);
-        state.leftPaw = { x: sx - 36, y: 244 + (state.gamepad.y || 0) * 3 };
-        state.rightPaw = { x: sx + 36, y: 244 };
+        var gpLiftL = (state.gamepad.leftLift || 0) * 3.5;
+        var gpLiftR = (state.gamepad.rightLift || 0) * 3.5;
+        state.leftPaw = { x: sx - 41, y: 235 + (state.gamepad.y || 0) * 2.5 - gpLiftL };
+        state.rightPaw = { x: sx + 41, y: 235 - gpLiftR };
         state.leftPawActive = true; state.rightPawActive = true;
       }
       if (!state.leftPawActive) {
