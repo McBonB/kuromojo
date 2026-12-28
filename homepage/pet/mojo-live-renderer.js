@@ -71,7 +71,8 @@
       scruff: { topY: -43.5, botY: 58.0, w: 46.5, shW: 31.5 },
       shoulders: { lFracX: -0.62, lFracY: 0.68, rFracX: 0.62, rFracY: 0.68, idleBotX: 28.0, w0: 17.5, w1: 14.2, flare: 6.0 },
       face: { faceX: 0.0, faceY: -5.5, faceScale: 1.0, eyeSep: 11.2, whiteRX: 8.8, whiteRY: 13.8, irisRX: 5.2, irisRY: 8.8 },
-      coverEye: { lx: -13.5, ly: -13.5, rx: 13.5, ry: -13.5 }
+      coverEye: { lx: -13.5, ly: -13.5, rx: 13.5, ry: -13.5 },
+      dizzyHalo: { x: 0.0, y: -104.0 }
     },
     'bubu-blue': {
       no: '02', zh: '蓝色倔强卜', en: 'Blue Stubborn Bubu', stubbornBrows: true,
@@ -84,7 +85,8 @@
       scruff: { topY: -43.5, botY: 58.0, w: 46.5, shW: 31.5 },
       shoulders: { lFracX: -0.62, lFracY: 0.68, rFracX: 0.62, rFracY: 0.68, idleBotX: 28.0, w0: 17.5, w1: 14.2, flare: 6.0 },
       face: { faceX: 0.0, faceY: -5.5, faceScale: 1.0, eyeSep: 11.2, whiteRX: 8.8, whiteRY: 13.8, irisRX: 5.2, irisRY: 8.8 },
-      coverEye: { lx: -13.5, ly: -13.5, rx: 13.5, ry: -13.5 }
+      coverEye: { lx: -13.5, ly: -13.5, rx: 13.5, ry: -13.5 },
+      dizzyHalo: { x: 0.0, y: -104.0 }
     },
     'acoustic-guitar': {
       no: '03', zh: '木吉他弟', en: 'Acoustic Guitar', stubbornBrows: false,
@@ -97,7 +99,8 @@
       scruff: { topY: -48.0, botY: 52.0, w: 48.0, shW: 31.5 },
       shoulders: { lFracX: -0.66, lFracY: 0.72, rFracX: 0.66, rFracY: 0.72, idleBotX: 29.0, w0: 17.5, w1: 14.2, flare: 6.0 },
       face: { faceX: 0.0, faceY: 10.2, faceScale: 0.87, eyeSep: 11.2, whiteRX: 9.8, whiteRY: 13.0, irisRX: 7.4, irisRY: 10.4 },
-      coverEye: { lx: -10.5, ly: 7.5, rx: 10.5, ry: 7.5 }
+      coverEye: { lx: -10.5, ly: 7.5, rx: 10.5, ry: 7.5 },
+      dizzyHalo: { x: 0.0, y: -114.0 }
     },
     'bass-bro': {
       no: '04', zh: '律动人心·贝斯弟', en: 'Bass Bro', stubbornBrows: false,
@@ -110,7 +113,8 @@
       scruff: { topY: -40.0, botY: 58.0, w: 49.0, shW: 37.0 },
       shoulders: { lFracX: -0.74, lFracY: 0.72, rFracX: 0.74, rFracY: 0.72, idleBotX: 36.5, w0: 17.5, w1: 14.2, flare: 6.0 },
       face: { faceX: 1.5, faceY: -1.2, faceScale: 0.9, eyeSep: 12.4, whiteRX: 10.2, whiteRY: 14.4, irisRX: 7.2, irisRY: 11.2 },
-      coverEye: { lx: -9.5, ly: -3.5, rx: 12.5, ry: -3.5 }
+      coverEye: { lx: -9.5, ly: -3.5, rx: 12.5, ry: -3.5 },
+      dizzyHalo: { x: 10.0, y: -110.0 }
     },
     'golden-shrimp': {
       no: '05', zh: '窝心暖暖·金多虾', en: 'Golden Shrimp', stubbornBrows: false,
@@ -123,7 +127,8 @@
       scruff: { topY: -44.0, botY: 50.0, w: 56.0, shW: 28.0 },
       shoulders: { lFracX: -0.48, lFracY: 0.82, rFracX: 0.48, rFracY: 0.82, idleBotX: 26.5, w0: 10.2, w1: 8.2, flare: 11.0 },
       face: { faceX: -26.0, faceY: -1.5, faceScale: 0.83, eyeSep: 12.2, whiteRX: 9.6, whiteRY: 12.8, irisRX: 6.8, irisRY: 9.8 },
-      coverEye: { lx: -35.0, ly: -4.0, rx: -17.0, ry: -4.0 }
+      coverEye: { lx: -35.0, ly: -4.0, rx: -17.0, ry: -4.0 },
+      dizzyHalo: { x: -26.0, y: -58.0 }
     },
     'green-apple': {
       no: '06', zh: '野蛮甜·青苹果', en: 'Sweet Green Apple', stubbornBrows: false,
@@ -136,7 +141,8 @@
       scruff: { topY: -44.0, botY: 52.0, w: 54.5, shW: 31.5 },
       shoulders: { lFracX: -0.6, lFracY: 0.69, rFracX: 0.6, rFracY: 0.69, idleBotX: 28.5, w0: 17.5, w1: 14.2, flare: 6.0 },
       face: { faceX: 0.0, faceY: -1.5, faceScale: 0.98, eyeSep: 11.2, whiteRX: 10.5, whiteRY: 14.5, irisRX: 7.2, irisRY: 10.5 },
-      coverEye: { lx: -11.5, ly: -4.5, rx: 11.5, ry: -4.5 }
+      coverEye: { lx: -11.5, ly: -4.5, rx: 11.5, ry: -4.5 },
+      dizzyHalo: { x: -2.0, y: -76.0 }
     },
     'banana-bro': {
       no: '07', zh: '四处流香·香蕉哥', en: 'Banana Bro', stubbornBrows: false,
@@ -149,7 +155,8 @@
       scruff: { topY: -54.0, botY: 62.0, w: 66.5, shW: 31.5 },
       shoulders: { lFracX: -0.44, lFracY: 0.74, rFracX: 0.42, rFracY: 0.72, idleBotX: 31.0, w0: 17.5, w1: 14.2, flare: 6.0 },
       face: { faceX: 21.0, faceY: 8.0, faceScale: 0.86, eyeSep: 11.2, whiteRX: 9.0, whiteRY: 10.2, irisRX: 5.6, irisRY: 6.4 },
-      coverEye: { lx: 11.5, ly: 6.5, rx: 30.5, ry: 6.5 }
+      coverEye: { lx: 11.5, ly: 6.5, rx: 30.5, ry: 6.5 },
+      dizzyHalo: { x: 37.0, y: -82.0 }
     },
     'watermelon-bro': {
       no: '08', zh: '紧张西西·西瓜哥', en: 'Watermelon Bro', stubbornBrows: false,
@@ -162,7 +169,8 @@
       scruff: { topY: -41.0, botY: 53.0, w: 64.5, shW: 40.0 },
       shoulders: { lFracX: -0.6, lFracY: 0.68, rFracX: 0.6, rFracY: 0.68, idleBotX: 36.0, w0: 17.5, w1: 14.2, flare: 6.0 },
       face: { faceX: 0.0, faceY: -7.5, faceScale: 1.02, eyeSep: 13.0, whiteRX: 10.6, whiteRY: 13.4, irisRX: 6.0, irisRY: 7.6 },
-      coverEye: { lx: -12.5, ly: -11.5, rx: 12.5, ry: -11.5 }
+      coverEye: { lx: -12.5, ly: -11.5, rx: 12.5, ry: -11.5 },
+      dizzyHalo: { x: 0.0, y: -54.0 }
     }
   });
   var DOLL_PALETTES = DOLL_SPECS;
@@ -2394,23 +2402,22 @@
     }
   }
 
-  // ---- Orbiting Dizzy Halo Stars (matches desktop CatRenderer.swift 1:1!) ----
-  function drawDizzyStars(ctx, worldHeadX, worldHeadY, state, dizzy, dizzyFall) {
+  // ---- Orbiting Dizzy Halo Stars (drawn in character-local crown space so they follow wobble & fall 1:1!) ----
+  function drawDizzyStars(ctx, hx, hy, state, dizzy) {
     if (dizzy < 0.12) return;
     var dAlpha = Math.min(1, (dizzy - 0.10) / 0.22);
-    var starLift = 42 + dizzyFall * 10;
     var ph = state.dizzyPhase || 0;
     ctx.save();
-    ctx.translate(worldHeadX, worldHeadY - starLift);
+    ctx.translate(hx, hy);
     // Subtle tilted halo ring
-    ctx.strokeStyle = 'rgba(255,214,46,' + (0.42 * dAlpha).toFixed(2) + ')';
+    ctx.strokeStyle = 'rgba(245,158,11,' + (0.56 * dAlpha).toFixed(2) + ')';
     ctx.lineWidth = 1.6;
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
     ctx.ellipse(0, 0, 27, 8, -0.08, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
-    // 3 orbiting bright golden stars with crisp dark/white outline
+    // 3 orbiting bright golden stars with crisp white outline
     for (var i = 0; i < 3; i++) {
       var a = ph * 0.85 + i * ((Math.PI * 2) / 3);
       var sx = Math.cos(a) * 27;
@@ -2420,7 +2427,7 @@
       ctx.save();
       ctx.globalAlpha = dAlpha * (0.7 + 0.3 * depth);
       drawStar4(ctx, sx, sy, sz + 1.8, '#FFFFFF', a * 1.2);
-      drawStar4(ctx, sx, sy, sz, '#FFD426', a * 1.2);
+      drawStar4(ctx, sx, sy, sz, '#FFC815', a * 1.2);
       ctx.restore();
     }
     ctx.restore();
@@ -2621,14 +2628,13 @@
 
     drawDollBodyUnit(ctx, seatX, seatY, head, state, pal, yawRad, pitchRad, holdingGamepad, 0);
 
-    ctx.restore();
-    // Draw orbiting dizzy stars in world space right above the collapsed head!
+    // Draw orbiting dizzy stars in character-local crown space so they rotate & move with the character!
     if (dizzy > 0.12) {
-      var relX = head.x - seatX, relY = head.y - seatY;
-      var wHeadX = seatX + fallShiftX + relX * Math.cos(fallAngle) - relY * Math.sin(fallAngle);
-      var wHeadY = seatY + fallShiftY + relX * Math.sin(fallAngle) + relY * Math.cos(fallAngle);
-      drawDizzyStars(ctx, wHeadX, wHeadY, state, dizzy, dizzyFall);
+      var dh = pal.dizzyHalo || { x: 0, y: -98 };
+      drawDizzyStars(ctx, head.x + dh.x, head.y + dh.y, state, dizzy);
     }
+
+    ctx.restore();
     drawSparklesAndBadges(ctx, state);
     ctx.restore();
   }

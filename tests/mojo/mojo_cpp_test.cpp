@@ -134,11 +134,22 @@ int main() {
             const auto sm = mojo_geo::scruffMetricsFor(id);
             const auto sh = mojo_geo::shoulderSpecFor(id);
             const auto fa = mojo_geo::faceAnchorFor(id);
+            const auto dh = mojo_geo::dizzyHaloFor(id);
             CHECK(std::strcmp(pal.id, id.c_str()) == 0, "MojoGeometry palette id matches");
             CHECK(m.baseW > 40.0 && m.baseH > 80.0, "MojoGeometry bodyMetrics valid");
             CHECK(sm.w > 40.0 && sm.botY > sm.topY && sm.shW > 20.0, "MojoGeometry scruffMetrics valid");
             CHECK(sh.lFracX < 0.0 && sh.rFracX > 0.0 && sh.w0 > 8.0, "MojoGeometry shoulderSpec valid");
             CHECK(fa.faceScale > 0.7 && fa.eyeSep >= 11.0, "MojoGeometry faceAnchor valid");
+            CHECK(dh.y <= -m.topDrop, "MojoGeometry dizzyHalo sits above body crown");
+            // Verify rotated dizzy halo stays cleanly inside 360x320 canvas when fainted sideways (-1.46 rad).
+            {
+                const double seatX = 184.0, seatY = 226.0, headX = 184.0, headY = 178.0;
+                const double rx = (headX + dh.x) - seatX, ry = (headY + dh.y) - seatY;
+                const double ang = -1.44;
+                const double fx = seatX + 46.0 + rx * std::cos(ang) - ry * std::sin(ang);
+                const double fy = seatY + 16.0 + rx * std::sin(ang) + ry * std::cos(ang);
+                CHECK(fx > 45.0 && fx < 315.0 && fy > 40.0 && fy < 290.0, "MojoGeometry fallen dizzyHalo inside canvas");
+            }
 
             BBoxSink body;
             mojo_geo::traceBodyById(body, id, -48.0, 48.0, m.baseW, 0.0);

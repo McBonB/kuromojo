@@ -1202,22 +1202,22 @@ inline void drawPetSparkles(cairo_t* cr, const CatPhysics& physics) {
     }
 }
 
-inline void drawDizzyHaloStars(cairo_t* cr, double wx, double wy, const CatPhysics& physics, double dizzy, double dizzyFall) {
+inline void drawDizzyHaloStars(cairo_t* cr, double hx, double hy, const CatPhysics& physics, double dizzy) {
     if (dizzy < 0.12) return;
-    double da = std::min(1.0, (dizzy - 0.10) / 0.22), lift = 42.0 + dizzyFall * 10.0;
+    double da = std::min(1.0, (dizzy - 0.10) / 0.22);
     cairo_save(cr);
-    cairo_translate(cr, wx, wy - lift);
+    cairo_translate(cr, hx, hy);
     const double dashes[2] = { 4.0, 4.0 };
     cairo_set_dash(cr, dashes, 2, 0.0);
-    setHex(cr, 0xFFD62E, 0.42 * da); cairo_set_line_width(cr, 1.6);
-    cairo_save(cr); cairo_scale(cr, 27.0, 8.0); cairo_arc(cr, 0, 0, 1.0, 0, 6.2831853); cairo_restore(cr); cairo_stroke(cr);
+    setHex(cr, 0xF59E0B, 0.56 * da); cairo_set_line_width(cr, 1.6);
+    cairo_save(cr); cairo_rotate(cr, -0.08); cairo_scale(cr, 27.0, 8.0); cairo_arc(cr, 0, 0, 1.0, 0, 6.2831853); cairo_restore(cr); cairo_stroke(cr);
     cairo_set_dash(cr, nullptr, 0, 0.0);
     for (int i = 0; i < 3; ++i) {
         double a = physics.dizzyPhase * 0.85 + i * 2.0943951;
         double sx = std::cos(a) * 27.0, sy = std::sin(a) * 8.0;
         double depth = 0.78 + 0.28 * ((std::sin(a) + 1.0) * 0.5), sz = 6.2 * depth, al = da * (0.7 + 0.3 * depth);
         drawStar4(cr, sx, sy, sz + 1.8, 0xFFFFFF, al, a * 1.2);
-        drawStar4(cr, sx, sy, sz,       0xFFD426, al, a * 1.2);
+        drawStar4(cr, sx, sy, sz,       0xFFC815, al, a * 1.2);
     }
     cairo_restore(cr);
 }
@@ -1475,14 +1475,12 @@ public:
         }
         drawLiveLightstick(head);
         drawSleepZzz(cr, head, physics);
+        if (dizzy > 0.12) {
+            const mojo_geo::DizzyHaloAnchor dh = mojo_geo::dizzyHaloFor(id);
+            drawDizzyHaloStars(cr, head.x + dh.x, head.y + dh.y, physics, dizzy);
+        }
         cairo_restore(cr);
 
-        if (dizzy > 0.12) {
-            double relX = head.x - seatX, relY = head.y - seatY;
-            double wHeadX = seatX + fallShiftX + relX * std::cos(fallAngle) - relY * std::sin(fallAngle);
-            double wHeadY = seatY + fallShiftY + relX * std::sin(fallAngle) + relY * std::cos(fallAngle);
-            drawDizzyHaloStars(cr, wHeadX, wHeadY, physics, dizzy, dizzyFall);
-        }
         drawPetSparkles(cr, physics);
     }
 

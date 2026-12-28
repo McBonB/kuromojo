@@ -1547,16 +1547,20 @@ inline void paintPetSparkles(Gdiplus::Graphics& g, const CatPhysics& physics) {
     }
 }
 
-inline void paintDizzyHaloStars(Gdiplus::Graphics& g, float wx, float wy, const CatPhysics& physics, float dizzy, float dizzyFall) {
+inline void paintDizzyHaloStars(Gdiplus::Graphics& g, float hx, float hy, const CatPhysics& physics, float dizzy) {
     using namespace Gdiplus;
     if (dizzy < 0.12f) return;
     float da = minF(1.0f, (dizzy - 0.10f) / 0.22f);
-    float lift = 42.0f + dizzyFall * 10.0f;
     GraphicsState st = g.Save();
-    g.TranslateTransform(wx, wy - lift);
-    Pen ring(Color((BYTE)(108 * da), 255, 214, 46), 1.6f);
-    ring.SetDashStyle(DashStyleDash);
-    g.DrawEllipse(&ring, -27.0f, -8.0f, 54.0f, 16.0f);
+    g.TranslateTransform(hx, hy);
+    {
+        GraphicsState rst = g.Save();
+        g.RotateTransform(-0.08f * RadToDeg);
+        Pen ring(Color((BYTE)(143 * da), 245, 158, 11), 1.6f);
+        ring.SetDashStyle(DashStyleDash);
+        g.DrawEllipse(&ring, -27.0f, -8.0f, 54.0f, 16.0f);
+        g.Restore(rst);
+    }
     for (int i = 0; i < 3; ++i) {
         float a = physics.dizzyPhase * 0.85f + i * 2.0943951f;
         float sx = std::cos(a) * 27.0f, sy = std::sin(a) * 8.0f;
@@ -1564,7 +1568,7 @@ inline void paintDizzyHaloStars(Gdiplus::Graphics& g, float wx, float wy, const 
         float sz = 6.2f * depth;
         float al = da * (0.7f + 0.3f * depth);
         paintStar4(g, sx, sy, sz + 1.8f, Color((BYTE)(255 * al), 255, 255, 255), a * 1.2f);
-        paintStar4(g, sx, sy, sz,        Color((BYTE)(255 * al), 255, 212, 38),  a * 1.2f);
+        paintStar4(g, sx, sy, sz,        Color((BYTE)(255 * al), 255, 200, 21),  a * 1.2f);
     }
     g.Restore(st);
 }
@@ -1917,14 +1921,11 @@ inline void CatRenderer::drawMojoScene(Gdiplus::Graphics& g, const CatPhysics& p
     }
     drawLiveLightstick(head);
     paintSleepZzz(g, head, physics);
+    if (dizzy > 0.12f) {
+        const mojo_geo::DizzyHaloAnchor dh = mojo_geo::dizzyHaloFor(id);
+        paintDizzyHaloStars(g, head.x + (float)dh.x, head.y + (float)dh.y, physics, dizzy);
+    }
     g.Restore(bodySt);
 
-    // World-space orbiting dizzy halo stars + bright golden pet sparkles
-    if (dizzy > 0.12f) {
-        float relX = head.x - seatX, relY = head.y - seatY;
-        float wHeadX = seatX + fallShiftX + relX * std::cos(fallAngleRad) - relY * std::sin(fallAngleRad);
-        float wHeadY = seatY + fallShiftY + relX * std::sin(fallAngleRad) + relY * std::cos(fallAngleRad);
-        paintDizzyHaloStars(g, wHeadX, wHeadY, physics, dizzy, dizzyFall);
-    }
     paintPetSparkles(g, physics);
 }

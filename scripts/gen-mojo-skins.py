@@ -83,13 +83,14 @@ def cpp_block(spec):
         "    ShoulderSpec shoulders;",
         "    FaceAnchor face;",
         "    CoverEyeGoals coverEye;",
+        "    DizzyHaloAnchor dizzyHalo;",
         "};",
         f"constexpr size_t kDollCount = {len(dolls)};",
         "inline const DollSpec kDollSpecs[kDollCount] = {",
     ]
     for d in dolls:
-        p, b, sc, sh, fa, ce = (
-            d["palette"], d["body"], d["scruff"], d["shoulders"], d["face"], d["coverEye"]
+        p, b, sc, sh, fa, ce, dh = (
+            d["palette"], d["body"], d["scruff"], d["shoulders"], d["face"], d["coverEye"], d["dizzyHalo"]
         )
         sb = "true" if d["stubbornBrows"] else "false"
         ab = "true" if d["attachBeforeFill"] else "false"
@@ -107,7 +108,8 @@ def cpp_block(spec):
             f"{fnum(sh['idleBotX'])}, {fnum(sh['w0'])}, {fnum(sh['w1'])}, {fnum(sh['flare'])} }},\n"
             f"      {{ {fnum(fa['faceX'])}, {fnum(fa['faceY'])}, {fnum(fa['faceScale'])}, {fnum(fa['eyeSep'])}, "
             f"{fnum(fa['whiteRX'])}, {fnum(fa['whiteRY'])}, {fnum(fa['irisRX'])}, {fnum(fa['irisRY'])} }},\n"
-            f"      {{ {fnum(ce['lx'])}, {fnum(ce['ly'])}, {fnum(ce['rx'])}, {fnum(ce['ry'])} }} }},"
+            f"      {{ {fnum(ce['lx'])}, {fnum(ce['ly'])}, {fnum(ce['rx'])}, {fnum(ce['ry'])} }},\n"
+            f"      {{ {fnum(dh['x'])}, {fnum(dh['y'])} }} }},"
         )
     lines += [
         "};",
@@ -124,6 +126,7 @@ def cpp_block(spec):
         "inline ShoulderSpec shoulderSpecFor(const std::string& id) { return dollSpecFor(id).shoulders; }",
         "inline FaceAnchor faceAnchorFor(const std::string& id) { return dollSpecFor(id).face; }",
         "inline CoverEyeGoals coverEyeGoalsFor(const std::string& id) { return dollSpecFor(id).coverEye; }",
+        "inline DizzyHaloAnchor dizzyHaloFor(const std::string& id) { return dollSpecFor(id).dizzyHalo; }",
         "inline bool attachesBeforeFill(const std::string& id) { return dollSpecFor(id).attachBeforeFill; }",
         "inline bool attachesAfterFill(const std::string& id) { return dollSpecFor(id).attachAfterFill; }",
         f"// {END}",
@@ -177,12 +180,13 @@ def swift_block(spec):
         "        let lFracX, lFracY, rFracX, rFracY, idleBotX, w0, w1, flare: CGFloat",
         "        let faceX, faceY, faceScale, eyeSep, whiteRX, whiteRY, irisRX, irisRY: CGFloat",
         "        let coverLX, coverLY, coverRX, coverRY: CGFloat",
+        "        let dizzyHaloX, dizzyHaloY: CGFloat",
         "    }",
         "    static let sharedDollSpecs: [String: SharedDollSpec] = [",
     ]
     for d in dolls:
-        p, b, sc, sh, fa, ce = (
-            d["palette"], d["body"], d["scruff"], d["shoulders"], d["face"], d["coverEye"]
+        p, b, sc, sh, fa, ce, dh = (
+            d["palette"], d["body"], d["scruff"], d["shoulders"], d["face"], d["coverEye"], d["dizzyHalo"]
         )
         sb = "true" if d["stubbornBrows"] else "false"
         lines.append(
@@ -197,7 +201,8 @@ def swift_block(spec):
             f"            idleBotX: {fnum(sh['idleBotX'])}, w0: {fnum(sh['w0'])}, w1: {fnum(sh['w1'])}, flare: {fnum(sh['flare'])},\n"
             f"            faceX: {fnum(fa['faceX'])}, faceY: {fnum(fa['faceY'])}, faceScale: {fnum(fa['faceScale'])}, eyeSep: {fnum(fa['eyeSep'])},\n"
             f"            whiteRX: {fnum(fa['whiteRX'])}, whiteRY: {fnum(fa['whiteRY'])}, irisRX: {fnum(fa['irisRX'])}, irisRY: {fnum(fa['irisRY'])},\n"
-            f"            coverLX: {fnum(ce['lx'])}, coverLY: {fnum(ce['ly'])}, coverRX: {fnum(ce['rx'])}, coverRY: {fnum(ce['ry'])}\n"
+            f"            coverLX: {fnum(ce['lx'])}, coverLY: {fnum(ce['ly'])}, coverRX: {fnum(ce['rx'])}, coverRY: {fnum(ce['ry'])},\n"
+            f"            dizzyHaloX: {fnum(dh['x'])}, dizzyHaloY: {fnum(dh['y'])}\n"
             f"        ),"
         )
     lines += [
@@ -235,8 +240,8 @@ def js_block(spec):
         "  var DOLL_SPECS = Object.freeze({",
     ]
     for idx, d in enumerate(dolls):
-        p, b, sc, sh, fa, ce = (
-            d["palette"], d["body"], d["scruff"], d["shoulders"], d["face"], d["coverEye"]
+        p, b, sc, sh, fa, ce, dh = (
+            d["palette"], d["body"], d["scruff"], d["shoulders"], d["face"], d["coverEye"], d["dizzyHalo"]
         )
         sb = "true" if d["stubbornBrows"] else "false"
         comma = "," if idx < len(dolls) - 1 else ""
@@ -254,7 +259,8 @@ def js_block(spec):
             f"idleBotX: {fnum(sh['idleBotX'])}, w0: {fnum(sh['w0'])}, w1: {fnum(sh['w1'])}, flare: {fnum(sh['flare'])} }},\n"
             f"      face: {{ faceX: {fnum(fa['faceX'])}, faceY: {fnum(fa['faceY'])}, faceScale: {fnum(fa['faceScale'])}, eyeSep: {fnum(fa['eyeSep'])}, "
             f"whiteRX: {fnum(fa['whiteRX'])}, whiteRY: {fnum(fa['whiteRY'])}, irisRX: {fnum(fa['irisRX'])}, irisRY: {fnum(fa['irisRY'])} }},\n"
-            f"      coverEye: {{ lx: {fnum(ce['lx'])}, ly: {fnum(ce['ly'])}, rx: {fnum(ce['rx'])}, ry: {fnum(ce['ry'])} }}\n"
+            f"      coverEye: {{ lx: {fnum(ce['lx'])}, ly: {fnum(ce['ly'])}, rx: {fnum(ce['rx'])}, ry: {fnum(ce['ry'])} }},\n"
+            f"      dizzyHalo: {{ x: {fnum(dh['x'])}, y: {fnum(dh['y'])} }}\n"
             f"    }}{comma}"
         )
     lines += [

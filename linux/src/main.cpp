@@ -54,7 +54,7 @@
 #include <fcntl.h>
 #include <glib-unix.h>
 
-#define KUROCAT_VERSION_STR "1.10.1"
+#define KUROCAT_VERSION_STR "1.10.2"
 static constexpr const char* APP_VERSION = KUROCAT_VERSION_STR;
 // Other KuroMojo builds scan installed binaries for this marker (see readBinaryVersion) to find the
 // newest copy WITHOUT executing it. Always derived from KUROCAT_VERSION_STR.
@@ -4141,15 +4141,12 @@ static void showChangelogDialog() {
     auto tr = [&](const char* zh, const char* eng, const char* ru) -> const char* { return kuro_i18n::pick(lang, zh, eng, ru); };
     std::string heading = std::string(tr("✨ KuroMojo v", "✨ What's New in KuroMojo v", "✨ Что нового в KuroMojo v")) + APP_VERSION + (lang == kuro_i18n::LANG_ZH ? " 更新日志" : "");
     std::string body = tr(
-        "• 启用 KuroMojo 官方应用内在线自动更新：启动自动检测与一键更新已接入 McBonB/kuromojo 发布源，内置 GitHub SHA-256 完整性校验、免密热替换与自动重启，后续发版无需再手动重装。\n\n"
-        "• 全四端单一几何真源：macOS / Windows / Linux / 官网全部由同一份 MOJO 规范生成，8 位毛绒玩偶零漂移对齐。\n\n"
-        "• Linux 原生兼容加固：基于 glibc 2.28 构建，同时提供 amd64 / arm64 .deb 与便携 .tar.gz。",
-        "• Official KuroMojo In-App Auto-Updater: Automatic version checks and one-click in-app updates now point to McBonB/kuromojo with SHA-256 verification, password-free swap, and automatic restart.\n\n"
-        "• Unified 4-Platform Geometry Source of Truth: macOS, Windows, Linux, and Web now share one canonical MOJO FAMILY spec for all 8 plush dolls.\n\n"
-        "• Linux Compatibility: Built on glibc 2.28 with both amd64/arm64 .deb packages and portable .tar.gz archives.",
-        "• Встроенное автообновление KuroMojo: автоматическая проверка и установка обновлений в один клик из McBonB/kuromojo с проверкой SHA-256 и перезапуском.\n\n"
-        "• Единый источник геометрии для macOS, Windows, Linux и веб-версии для всех 8 плюшевых персонажей MOJO.\n\n"
-        "• Совместимость с Linux (glibc 2.28): доступны пакеты .deb и архивы .tar.gz для amd64 и arm64."
+        "• 修复晕倒时星星停留在原地不跟随角色的 Bug：全部 8 位 MOJO 玩偶的晕眩星星光环现已绑定到各自真实头顶位置（卜卜叶子、吉他/贝斯琴头、金多虾头部、香蕉顶蒂等），并随角色摇晃与侧躺倒地同步旋转移动。\n\n"
+        "• 四端单一真源同步优化：macOS / Windows / Linux / 官网共用同一份头顶光环锚点与暖金虚线光环，在浅色与深色壁纸下都清晰可见。",
+        "• Fixed dizzy halo stars staying stuck in place when fainting: all 8 MOJO dolls now anchor their orbiting stars to each character's true crown and rotate/move seamlessly with wobble and sideways collapse.\n\n"
+        "• Unified 4-platform dizzy halo polish: shared per-doll crown anchors with warm-gold dashed orbit rings for clear visibility on any wallpaper.",
+        "• Исправлен баг, при котором звёздочки при головокружении оставались на месте: теперь ореол привязан к макушке каждого из 8 персонажей MOJO и вращается вместе с персонажем при падении.\n\n"
+        "• Единый стиль ореола на всех 4 платформах с чётким контрастом на любых обоях."
     );
     GtkWidget* dlg = gtk_message_dialog_new(
         nullptr, GTK_DIALOG_DESTROY_WITH_PARENT, GTK_MESSAGE_INFO, GTK_BUTTONS_NONE,

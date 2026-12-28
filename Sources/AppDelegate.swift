@@ -89,7 +89,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var updatePromptController: UpdatePromptWindowController?
 
     static var currentVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.10.1"
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.10.2"
     }
 
     private var currentAppVersion: String { Self.currentVersion }
@@ -1910,9 +1910,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         CatSettings.shared.lastSeenChangelogVersion = currentAppVersion
         let title = L("KuroMojo v\(currentAppVersion) 更新日志", "What's New in KuroMojo v\(currentAppVersion)", "Что нового в KuroMojo v\(currentAppVersion)")
         let message = L(
-            "• 启用 KuroMojo 官方应用内在线自动更新：启动自动检测与一键更新已接入 McBonB/kuromojo 发布源，内置 GitHub SHA-256 完整性校验、原子替换与自动重启，后续发版无需再手动重装。\n\n• 全四端单一几何真源：macOS / Windows / Linux / 官网全部由同一份 MOJO 规范生成，8 位毛绒玩偶零漂移对齐。\n\n• macOS 通用版现同时提供 .dmg 安装镜像与 .zip 压缩包。",
-            "• Official KuroMojo In-App Auto-Updater: Automatic version checks and one-click in-app updates now point to McBonB/kuromojo with SHA-256 verification, atomic app swap, and automatic restart.\n\n• Unified 4-Platform Geometry Source of Truth: macOS, Windows, Linux, and Web now share one canonical MOJO FAMILY spec for all 8 plush dolls.\n\n• macOS Universal builds now ship both .dmg disk image and .zip archive.",
-            "• Встроенное автообновление KuroMojo: автоматическая проверка и установка обновлений в один клик напрямую из McBonB/kuromojo с проверкой SHA-256.\n\n• Единый источник геометрии для macOS, Windows, Linux и веб-версии для всех 8 плюшевых персонажей MOJO."
+            "• 修复晕倒时星星停留在原地不跟随角色的 Bug：全部 8 位 MOJO 玩偶的晕眩星星光环现已绑定到各自真实头顶位置（卜卜叶子、吉他/贝斯琴头、金多虾头部、香蕉顶蒂等），并随角色摇晃与侧躺倒地同步旋转移动。\n\n• 统一四端晕眩星星视觉风格：macOS 同步升级为白边金星 + 暖金虚线光环，在浅色与深色壁纸下都清晰可见。",
+            "• Fixed dizzy halo stars staying stuck in place when fainting: all 8 MOJO dolls now anchor their orbiting stars to each character's true crown and rotate/move seamlessly with wobble and sideways collapse.\n\n• Unified dizzy star visual polish across all 4 platforms: crisp white-rimmed golden stars with a warm-gold dashed halo ring, clear on both light and dark wallpapers.",
+            "• Исправлен баг, при котором звёздочки при головокружении оставались на месте: теперь ореол из звёзд привязан к макушке каждого из 8 персонажей MOJO и вращается вместе с персонажем при падении.\n\n• Единый стиль звёзд на всех 4 платформах: золотые звёзды с белой обводкой хорошо видны на любых обоях."
         )
         presentNonModalUpdatePrompt(
             title: title,

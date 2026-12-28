@@ -1096,41 +1096,42 @@ enum CatRenderer {
             }
         }
 
-        ctx.restoreGState()
-
-        // Upright orbiting golden dizzy stars floating right above the head (appear FIRST before falling!)
+        // Orbiting golden dizzy stars drawn INSIDE the character's wobble/fall transform so the halo
+        // follows each character's actual head/crown position and rotation as it wobbles and collapses!
         if dizzy > 0.10 {
-            let relX = localHeadCenter.x - seatX
-            let relY = localHeadCenter.y - seatY
-            let worldHeadX = seatX + fallShiftX + relX * cos(fallAngle) - relY * sin(fallAngle)
-            let worldHeadY = seatY + fallShiftY + relX * sin(fallAngle) + relY * cos(fallAngle)
-            let dAlpha = min(1.0, (dizzy - 0.10) / 0.22)
-            let starLift: CGFloat = 42.0 + dizzyFall * 10.0
-            ctx.saveGState()
-            ctx.translateBy(x: worldHeadX, y: worldHeadY - starLift)
-            for i in 0..<3 {
-                let ang = physics.dizzyPhase * 0.85 + CGFloat(i) * (.pi * 2.0 / 3.0)
-                let sx = cos(ang) * 26.0
-                let sy = sin(ang) * 6.5
-                let r: CGFloat = 4.4 * (0.75 + 0.25 * sin(ang))
+            if skin.isLiveMojo {
+                drawLiveMojoDizzyHalo(in: ctx, head: localHeadCenter, physics: physics, skin: skin, dizzy: dizzy)
+            } else {
+                let dAlpha = min(1.0, (dizzy - 0.10) / 0.22)
+                let starLift: CGFloat = 46.0
                 ctx.saveGState()
-                ctx.translateBy(x: sx, y: sy)
-                ctx.rotate(by: physics.dizzyPhase + CGFloat(i))
-                ctx.setFillColor(NSColor(calibratedRed: 1.0, green: 0.86, blue: 0.22, alpha: 0.96 * dAlpha).cgColor)
-                let star = CGMutablePath()
-                for k in 0..<8 {
-                    let rad = (k % 2 == 0) ? r : r * 0.42
-                    let a = CGFloat(k) * .pi * 0.25
-                    let pt = CGPoint(x: cos(a) * rad, y: sin(a) * rad)
-                    if k == 0 { star.move(to: pt) } else { star.addLine(to: pt) }
+                ctx.translateBy(x: localHeadCenter.x, y: localHeadCenter.y - starLift)
+                for i in 0..<3 {
+                    let ang = physics.dizzyPhase * 0.85 + CGFloat(i) * (.pi * 2.0 / 3.0)
+                    let sx = cos(ang) * 26.0
+                    let sy = sin(ang) * 6.5
+                    let r: CGFloat = 4.4 * (0.75 + 0.25 * sin(ang))
+                    ctx.saveGState()
+                    ctx.translateBy(x: sx, y: sy)
+                    ctx.rotate(by: physics.dizzyPhase + CGFloat(i))
+                    ctx.setFillColor(NSColor(calibratedRed: 1.0, green: 0.86, blue: 0.22, alpha: 0.96 * dAlpha).cgColor)
+                    let star = CGMutablePath()
+                    for k in 0..<8 {
+                        let rad = (k % 2 == 0) ? r : r * 0.42
+                        let a = CGFloat(k) * .pi * 0.25
+                        let pt = CGPoint(x: cos(a) * rad, y: sin(a) * rad)
+                        if k == 0 { star.move(to: pt) } else { star.addLine(to: pt) }
+                    }
+                    star.closeSubpath()
+                    ctx.addPath(star)
+                    ctx.fillPath()
+                    ctx.restoreGState()
                 }
-                star.closeSubpath()
-                ctx.addPath(star)
-                ctx.fillPath()
                 ctx.restoreGState()
             }
-            ctx.restoreGState()
         }
+
+        ctx.restoreGState()
 
         // 8. Floating Mechanical Keycap Badges (keyboard + mouse clicks)
         if holdingGamepad { drawGamepadBadges(in: ctx, seatX: seatX, physics: physics, flipped: flipped, badgeScale: badgeScale) }

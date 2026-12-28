@@ -5,7 +5,7 @@
 ### Mayday × STAYREAL MOJO FAMILY 2.5D Plush Desktop Pet
 **Forked from [KuroCat](https://github.com/chanke17/KuroCat) · Unofficial · Non-commercial · Fan project**
 
-<b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://mcbonb.github.io/kuromojo/">Homepage & Live Demo</a> · <a href="https://github.com/McBonB/kuromojo/releases/latest">Latest Release (v1.10.1)</a>
+<b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://mcbonb.github.io/kuromojo/">Homepage & Live Demo</a> · <a href="https://github.com/McBonB/kuromojo/releases/latest">Latest Release (v1.10.2)</a>
 
 </p>
 
@@ -83,7 +83,7 @@ build.bat
 sudo apt install g++ pkg-config libgtk-3-dev libcairo2-dev libx11-dev libxi-dev
 cd linux && chmod +x build.sh build_deb.sh
 ./build.sh
-./build_deb.sh 1.10.1
+./build_deb.sh 1.10.2
 ```
 
 <details>

@@ -629,6 +629,7 @@ extension CatRenderer {
         let lFracX, lFracY, rFracX, rFracY, idleBotX, w0, w1, flare: CGFloat
         let faceX, faceY, faceScale, eyeSep, whiteRX, whiteRY, irisRX, irisRY: CGFloat
         let coverLX, coverLY, coverRX, coverRY: CGFloat
+        let dizzyHaloX, dizzyHaloY: CGFloat
     }
     static let sharedDollSpecs: [String: SharedDollSpec] = [
         "bubu-orange": SharedDollSpec(
@@ -642,7 +643,8 @@ extension CatRenderer {
             idleBotX: 28.0, w0: 17.5, w1: 14.2, flare: 6.0,
             faceX: 0.0, faceY: -5.5, faceScale: 1.0, eyeSep: 11.2,
             whiteRX: 8.8, whiteRY: 13.8, irisRX: 5.2, irisRY: 8.8,
-            coverLX: -13.5, coverLY: -13.5, coverRX: 13.5, coverRY: -13.5
+            coverLX: -13.5, coverLY: -13.5, coverRX: 13.5, coverRY: -13.5,
+            dizzyHaloX: 0.0, dizzyHaloY: -104.0
         ),
         "bubu-blue": SharedDollSpec(
             id: "bubu-blue", stubbornBrows: true,
@@ -655,7 +657,8 @@ extension CatRenderer {
             idleBotX: 28.0, w0: 17.5, w1: 14.2, flare: 6.0,
             faceX: 0.0, faceY: -5.5, faceScale: 1.0, eyeSep: 11.2,
             whiteRX: 8.8, whiteRY: 13.8, irisRX: 5.2, irisRY: 8.8,
-            coverLX: -13.5, coverLY: -13.5, coverRX: 13.5, coverRY: -13.5
+            coverLX: -13.5, coverLY: -13.5, coverRX: 13.5, coverRY: -13.5,
+            dizzyHaloX: 0.0, dizzyHaloY: -104.0
         ),
         "acoustic-guitar": SharedDollSpec(
             id: "acoustic-guitar", stubbornBrows: false,
@@ -668,7 +671,8 @@ extension CatRenderer {
             idleBotX: 29.0, w0: 17.5, w1: 14.2, flare: 6.0,
             faceX: 0.0, faceY: 10.2, faceScale: 0.87, eyeSep: 11.2,
             whiteRX: 9.8, whiteRY: 13.0, irisRX: 7.4, irisRY: 10.4,
-            coverLX: -10.5, coverLY: 7.5, coverRX: 10.5, coverRY: 7.5
+            coverLX: -10.5, coverLY: 7.5, coverRX: 10.5, coverRY: 7.5,
+            dizzyHaloX: 0.0, dizzyHaloY: -114.0
         ),
         "bass-bro": SharedDollSpec(
             id: "bass-bro", stubbornBrows: false,
@@ -681,7 +685,8 @@ extension CatRenderer {
             idleBotX: 36.5, w0: 17.5, w1: 14.2, flare: 6.0,
             faceX: 1.5, faceY: -1.2, faceScale: 0.9, eyeSep: 12.4,
             whiteRX: 10.2, whiteRY: 14.4, irisRX: 7.2, irisRY: 11.2,
-            coverLX: -9.5, coverLY: -3.5, coverRX: 12.5, coverRY: -3.5
+            coverLX: -9.5, coverLY: -3.5, coverRX: 12.5, coverRY: -3.5,
+            dizzyHaloX: 10.0, dizzyHaloY: -110.0
         ),
         "golden-shrimp": SharedDollSpec(
             id: "golden-shrimp", stubbornBrows: false,
@@ -694,7 +699,8 @@ extension CatRenderer {
             idleBotX: 26.5, w0: 10.2, w1: 8.2, flare: 11.0,
             faceX: -26.0, faceY: -1.5, faceScale: 0.83, eyeSep: 12.2,
             whiteRX: 9.6, whiteRY: 12.8, irisRX: 6.8, irisRY: 9.8,
-            coverLX: -35.0, coverLY: -4.0, coverRX: -17.0, coverRY: -4.0
+            coverLX: -35.0, coverLY: -4.0, coverRX: -17.0, coverRY: -4.0,
+            dizzyHaloX: -26.0, dizzyHaloY: -58.0
         ),
         "green-apple": SharedDollSpec(
             id: "green-apple", stubbornBrows: false,
@@ -707,7 +713,8 @@ extension CatRenderer {
             idleBotX: 28.5, w0: 17.5, w1: 14.2, flare: 6.0,
             faceX: 0.0, faceY: -1.5, faceScale: 0.98, eyeSep: 11.2,
             whiteRX: 10.5, whiteRY: 14.5, irisRX: 7.2, irisRY: 10.5,
-            coverLX: -11.5, coverLY: -4.5, coverRX: 11.5, coverRY: -4.5
+            coverLX: -11.5, coverLY: -4.5, coverRX: 11.5, coverRY: -4.5,
+            dizzyHaloX: -2.0, dizzyHaloY: -76.0
         ),
         "banana-bro": SharedDollSpec(
             id: "banana-bro", stubbornBrows: false,
@@ -720,7 +727,8 @@ extension CatRenderer {
             idleBotX: 31.0, w0: 17.5, w1: 14.2, flare: 6.0,
             faceX: 21.0, faceY: 8.0, faceScale: 0.86, eyeSep: 11.2,
             whiteRX: 9.0, whiteRY: 10.2, irisRX: 5.6, irisRY: 6.4,
-            coverLX: 11.5, coverLY: 6.5, coverRX: 30.5, coverRY: 6.5
+            coverLX: 11.5, coverLY: 6.5, coverRX: 30.5, coverRY: 6.5,
+            dizzyHaloX: 37.0, dizzyHaloY: -82.0
         ),
         "watermelon-bro": SharedDollSpec(
             id: "watermelon-bro", stubbornBrows: false,
@@ -733,7 +741,8 @@ extension CatRenderer {
             idleBotX: 36.0, w0: 17.5, w1: 14.2, flare: 6.0,
             faceX: 0.0, faceY: -7.5, faceScale: 1.02, eyeSep: 13.0,
             whiteRX: 10.6, whiteRY: 13.4, irisRX: 6.0, irisRY: 7.6,
-            coverLX: -12.5, coverLY: -11.5, coverRX: 12.5, coverRY: -11.5
+            coverLX: -12.5, coverLY: -11.5, coverRX: 12.5, coverRY: -11.5,
+            dizzyHaloX: 0.0, dizzyHaloY: -54.0
         ),
     ]
     // </mojo-skins:generated>
@@ -4811,6 +4820,42 @@ extension CatRenderer {
             } else {
                 drawMojoStar(in: ctx, center: CGPoint(x: nx, y: ny), size: 4.2, color: col.cgColor, rot: a)
             }
+        }
+        ctx.restoreGState()
+    }
+
+    /// Orbiting golden dizzy halo stars drawn in character-local space (inside the fall/wobble transform!)
+    /// anchored to each doll's true crown (`dizzyHaloX`, `dizzyHaloY`) from `shared/mojo-skins.json`.
+    static func drawLiveMojoDizzyHalo(in ctx: CGContext, head: CGPoint, physics: CatPhysics, skin: SkinSpec, dizzy: CGFloat) {
+        guard dizzy > 0.10 else { return }
+        let spec = sharedDollSpecs[skin.mojoId] ?? sharedDollSpecs["bubu-orange"]!
+        let hx = head.x + spec.dizzyHaloX
+        let hy = head.y + spec.dizzyHaloY
+        let da = min(1.0, (dizzy - 0.10) / 0.22)
+        let ph = physics.dizzyPhase
+
+        ctx.saveGState()
+        ctx.translateBy(x: hx, y: hy)
+        ctx.rotate(by: -0.08)
+        ctx.setStrokeColor(NSColor(calibratedRed: 0.96, green: 0.62, blue: 0.04, alpha: 0.56 * da).cgColor)
+        ctx.setLineWidth(1.6)
+        ctx.setLineDash(phase: 0, lengths: [4.0, 4.0])
+        ctx.strokeEllipse(in: CGRect(x: -27.0, y: -8.0, width: 54.0, height: 16.0))
+        ctx.setLineDash(phase: 0, lengths: [])
+        ctx.rotate(by: 0.08)
+
+        for i in 0..<3 {
+            let a = ph * 0.85 + CGFloat(i) * (.pi * 2.0 / 3.0)
+            let sx = cos(a) * 27.0
+            let sy = sin(a) * 8.0
+            let depth = 0.78 + 0.28 * ((sin(a) + 1.0) * 0.5)
+            let sz = 6.2 * depth
+            let al = da * (0.70 + 0.30 * depth)
+            ctx.saveGState()
+            ctx.setAlpha(al)
+            drawMojoStar(in: ctx, center: CGPoint(x: sx, y: sy), size: sz + 1.8, color: NSColor.white.cgColor, rot: a * 1.2)
+            drawMojoStar(in: ctx, center: CGPoint(x: sx, y: sy), size: sz, color: liveColor(0xFFC815), rot: a * 1.2)
+            ctx.restoreGState()
         }
         ctx.restoreGState()
     }

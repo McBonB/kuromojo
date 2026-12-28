@@ -102,7 +102,7 @@ __CRT_UUID_DECL(IAudioMeterInformation, 0xc02216f6, 0x8c67, 0x4b5b,
 
 namespace {
 
-constexpr const wchar_t* APP_VERSION = L"1.10.1";
+constexpr const wchar_t* APP_VERSION = L"1.10.2";
 constexpr const wchar_t* VERSION_PROP = L"KuroCatVersion"; // set on the tray owner window so newer builds can take over older ones
 constexpr const wchar_t* TRAY_OWNER_CLASS = L"KuroCatTrayOwnerClass";
 constexpr const wchar_t* OVERLAY_CLASS = L"KuroCatOverlayWindowClass";
@@ -6678,15 +6678,12 @@ void showChangelogWindow(AppState& app) {
         ? (L"Добро пожаловать в KuroMojo v" + std::wstring(APP_VERSION))
         : (L"\u6B22\u8FCE\u4F7F\u7528 KuroMojo v" + std::wstring(APP_VERSION) + L"\uFF01\u672C\u6B21\u6838\u5FC3\u5347\u7EA7\uFF1A");
     std::wstring body = pickLang(lang,
-        L"• 启用 KuroMojo 官方应用内在线自动更新：启动自动检测与一键更新已接入 McBonB/kuromojo 发布源，内置 GitHub SHA-256 完整性校验、原子替换与自动重启，后续发版无需再手动重装。\n\n"
-        L"• 全四端单一几何真源：macOS / Windows / Linux / 官网全部由同一份 MOJO 规范生成，8 位毛绒玩偶零漂移对齐。\n\n"
-        L"• Windows 珊瑚绒柔光质感升级：逐像素 W3C Soft-Light 绒毛纹理，深蓝卜卜与酒红贝斯弟表面顺滑无雪花噪点。",
-        L"• Official KuroMojo In-App Auto-Updater: Automatic version checks and one-click in-app updates now point to McBonB/kuromojo with SHA-256 verification, atomic replace, and automatic restart.\n\n"
-        L"• Unified 4-Platform Geometry Source of Truth: macOS, Windows, Linux, and Web now share one canonical MOJO FAMILY spec for all 8 plush dolls.\n\n"
-        L"• Windows Soft-Light Coral-Fleece Plush: Per-color mathematical W3C Soft-Light wool nap eliminates white speckles on dark dolls.",
-        L"• Встроенное автообновление KuroMojo: автоматическая проверка и установка обновлений в один клик из McBonB/kuromojo с проверкой SHA-256 и автоматическим перезапуском.\n\n"
-        L"• Единый источник геометрии для macOS, Windows, Linux и веб-версии для всех 8 плюшевых персонажей MOJO.\n\n"
-        L"• Улучшенная плюшевая текстура Soft-Light для Windows без светлых точек на тёмных персонажах."
+        L"• 修复晕倒时星星停留在原地不跟随角色的 Bug：全部 8 位 MOJO 玩偶的晕眩星星光环现已绑定到各自真实头顶位置（卜卜叶子、吉他/贝斯琴头、金多虾头部、香蕉顶蒂等），并随角色摇晃与侧躺倒地同步旋转移动。\n\n"
+        L"• 四端单一真源同步优化：macOS / Windows / Linux / 官网共用同一份头顶光环锚点与暖金虚线光环，在浅色与深色壁纸下都清晰可见。",
+        L"• Fixed dizzy halo stars staying stuck in place when fainting: all 8 MOJO dolls now anchor their orbiting stars to each character's true crown and rotate/move seamlessly with wobble and sideways collapse.\n\n"
+        L"• Unified 4-platform dizzy halo polish: shared per-doll crown anchors with warm-gold dashed orbit rings for clear visibility on any wallpaper.",
+        L"• Исправлен баг, при котором звёздочки при головокружении оставались на месте: теперь ореол привязан к макушке каждого из 8 персонажей MOJO и вращается вместе с персонажем при падении.\n\n"
+        L"• Единый стиль ореола на всех 4 платформах с чётким контрастом на любых обоях."
     );
     showUpdateResultWindow(
         app, UpdateDialogKind::UpToDate, title, heading, body, false, false,
@@ -8521,7 +8518,7 @@ static LONG WINAPI kuroCrashFilter(EXCEPTION_POINTERS* ep) {
             char line[384] = {};
             int len = std::snprintf(
                 line, sizeof(line),
-                "%04u-%02u-%02u %02u:%02u:%02u.%03u v1.10.1 code=0x%08lX addr=0x%016llX mod=%s rva=0x%llX\r\n",
+                "%04u-%02u-%02u %02u:%02u:%02u.%03u v1.10.2 code=0x%08lX addr=0x%016llX mod=%s rva=0x%llX\r\n",
                 st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond, st.wMilliseconds,
                 static_cast<unsigned long>(code), static_cast<unsigned long long>(addrVal),
                 modUtf8, static_cast<unsigned long long>(rva));

@@ -5,7 +5,7 @@
 ### 五月天 STAYREAL MOJO FAMILY 2.5D 毛绒桌面宠物
 **基于 [KuroCat](https://github.com/chanke17/KuroCat) 二次开发 · 非官方 · 非商业 · 歌迷项目**
 
-<a href="README.md">English</a> · <b>简体中文</b> · <a href="https://mcbonb.github.io/kuromojo/">官网与在线试玩</a> · <a href="https://github.com/McBonB/kuromojo/releases/latest">最新版本 (v1.10.1)</a>
+<a href="README.md">English</a> · <b>简体中文</b> · <a href="https://mcbonb.github.io/kuromojo/">官网与在线试玩</a> · <a href="https://github.com/McBonB/kuromojo/releases/latest">最新版本 (v1.10.2)</a>
 
 </p>
 
@@ -83,7 +83,7 @@ build.bat
 sudo apt install g++ pkg-config libgtk-3-dev libcairo2-dev libx11-dev libxi-dev
 cd linux && chmod +x build.sh build_deb.sh
 ./build.sh
-./build_deb.sh 1.10.1
+./build_deb.sh 1.10.2
 ```
 
 <details>
