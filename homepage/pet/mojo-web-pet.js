@@ -1,7 +1,7 @@
 /* KuroMojo Interactive 60fps Live Web Pet Controller (kurocat.cc parity)
  * Supports global 2.5D head/eye tracking, real physical keyboard typing on the 3D mechanical keyboard,
  * head/belly petting (^ ^), fast-typing fierce bursts, rapid-shake dizzy (@ @), drag scruff-lift (o),
- * Mayday blue-sea concert lightstick cheering, gamepad demo, instant 12-doll switching, and Floating Corner Dock!
+ * Mayday blue-sea concert lightstick cheering, gamepad demo, instant 8-doll switching, and Floating Corner Dock!
  */
 (function () {
   'use strict';

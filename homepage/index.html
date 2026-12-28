@@ -449,7 +449,7 @@
       border-color: var(--ink);
     }
 
-    /* Quick 12-doll mini dock right under the hero stage */
+    /* Quick 8-doll mini dock right under the hero stage */
     .mini-dock {
       margin-top: 12px;
       padding-top: 12px;
@@ -910,8 +910,8 @@
         </div>
         <div class="hero-meta">
           <span><i class="meta-dot" style="background:#ff6b1a"></i><em style="font-style:normal" data-i18n="meta1">macOS / Windows / Linux</em></span>
-          <span><i class="meta-dot" style="background:#4fb81c"></i><em style="font-style:normal" data-i18n="meta2">MIT 开源 · 零广告零联网</em></span>
-          <span><i class="meta-dot" style="background:#0ea5e9"></i><em style="font-style:normal" data-i18n="meta3">听歌蓝海荧光棒 · 12+ 活体表情</em></span>
+          <span><i class="meta-dot" style="background:#4fb81c"></i><em style="font-style:normal" data-i18n="meta2">MIT 开源 · 零广告 · 输入纯本地</em></span>
+          <span><i class="meta-dot" style="background:#0ea5e9"></i><em style="font-style:normal" data-i18n="meta3">听歌蓝海荧光棒 · 应用内自动更新</em></span>
         </div>
       </div>
 
@@ -1027,10 +1027,10 @@
     <section class="container" id="download">
       <div class="sec-head">
         <div>
-          <div class="sec-kicker">GET KUROMOJO</div>
+          <div class="sec-kicker">GET KUROMOJO · <span id="releaseVerTag" data-manifest-tag="v1.10.1">v1.10.1</span></div>
           <h2 data-i18n="dlTitle">官网直接下载</h2>
         </div>
-        <p data-i18n="dlSub">点击即下，无需跳转外部页面——macOS / Windows / Linux 原生安装包已直链托管于本站。</p>
+        <p data-i18n="dlSub">点击即下，无需跳转外部页面——macOS / Windows / Linux 原生安装包已直链托管于本站，安装 v1.10.1+ 后支持应用内一键自动更新。</p>
       </div>
 
       <div class="dl-grid">
@@ -1072,9 +1072,9 @@
       </div>
 
       <div class="note-strip">
-        <div data-i18n-html="tip1"><b>macOS 首次启动放行：</b>个人免费开源未购买 Apple 年费公证，如遇拦截请右键 App 点「打开」或运行 <code>xattr -cr /Applications/KuroMojo.app</code>。</div>
+        <div data-i18n-html="tip1"><b>macOS 首次安装与放行：</b>打开 <code>.dmg</code> 将 <code>KuroMojo.app</code> 拖入 <code>Applications</code>；个人免费开源未购买 Apple 年费公证，如遇拦截请右键 App 点「打开」或运行 <code>xattr -cr /Applications/KuroMojo.app</code>。</div>
         <div data-i18n-html="tip2"><b>全局按键跟随：</b>首次打开点击桌宠下方提示胶囊，在「系统设置 → 隐私与安全性 → 输入监控」勾选本应用即可。</div>
-        <div data-i18n-html="tip3"><b>文件校验：</b>所有安装包由 GitHub Actions 从公开源码自动编译，可随时核对 <a href="./downloads/SHA256SUMS.txt" download="SHA256SUMS.txt" style="text-decoration:underline;font-weight:700;">SHA256SUMS.txt</a>。</div>
+        <div data-i18n-html="tip3"><b>应用内自动更新与校验：</b>从 <code>v1.10.1</code> 起三端支持应用内 SHA-256 校验一键热更新（此前装过 <code>v1.10.0</code> 的老用户需手动覆盖安装一次）；随时可核对 <a href="./downloads/SHA256SUMS.txt" download="SHA256SUMS.txt" style="text-decoration:underline;font-weight:700;">SHA256SUMS.txt</a>。</div>
       </div>
     </section>
 
@@ -1091,7 +1091,7 @@
           <h3 data-i18n="cr1T">🙏 开源上游</h3>
           <ul>
             <li data-i18n-html="cr1A">跨平台桌面宠物底层引擎完全 Fork 自 <a href="https://github.com/chanke17/KuroCat" target="_blank" rel="noopener">chanke17/KuroCat</a>，原样保留 MIT License 与作者版权声明。</li>
-            <li data-i18n="cr1C">本分支已隔离上游自动更新，不会用原版安装包覆写你的 MOJO 家族。</li>
+            <li data-i18n="cr1C">本分支使用独立的 McBonB/kuromojo 发布源与 SHA-256 校验自动更新，绝不会拉取上游安装包覆写你的 MOJO 家族。</li>
           </ul>
         </div>
         <div class="credit-card">
@@ -1184,7 +1184,7 @@
         heroCopy: "Fork 自开源 KuroCat 原生 2.5D 物理引擎——首批 8 位 1:1 复刻珊瑚绒毛绒玩偶，实时敲击 3D 机械键盘、2.5D 扭头追光标、12+ 活体动态表情，放歌时亮起五月天蓝海荧光棒陪你敲代码。",
         ctaDl: "⬇ 直接下载桌面端", ctaAllPlatforms: "💻 全部系统安装包",
         ctaDlMac: "⬇ 直接下载 macOS 版 (.dmg)", ctaDlWin: "⬇ 直接下载 Windows 版 (.exe)", ctaDlLinux: "⬇ 直接下载 Linux 版 (.deb)",
-        meta1: "macOS / Windows / Linux", meta2: "MIT 开源 · 零广告零联网", meta3: "听歌蓝海荧光棒 · 12+ 活体表情",
+        meta1: "macOS / Windows / Linux", meta2: "MIT 开源 · 零广告 · 输入纯本地", meta3: "听歌蓝海荧光棒 · 应用内自动更新",
         stageHint: "直接敲键盘 · 移鼠标追视线 · 狂甩鼠标晕倒 @ @ · 摸头 ^ ^ · 按住拎起",
         floatBtn: "放到网页角落", floatBtnDock: "收回主舞台",
         undockedMsg: "玩偶正在网页右下角陪你逛页面 ✦",
@@ -1204,20 +1204,20 @@
         lblCat: "分组", catAll: "全部 8 位", catBubu: "卜卜双子", catFruit: "水果家族", catSculpted: "乐队与虾虾",
         lblPose: "全员姿态", pIdle: "日常呆萌", pStarry: "星星眼+荧光棒", pFierce: "狂打咬牙", pScruff: "拎起惊吓",
         rosComingSoon: "后续家族成员正在开发中，敬请期待 ✨",
-        dlTitle: "官网直接下载", dlSub: "点击即下，无需跳转外部页面——macOS / Windows / Linux 原生安装包已直链托管于本站。",
+        dlTitle: "官网直接下载", dlSub: "点击即下，无需跳转外部页面——macOS / Windows / Linux 原生安装包已直链托管于本站，安装 v1.10.1+ 后支持应用内一键自动更新。",
         dlMac: "纯 Swift + CoreGraphics 原生超轻量，支持 macOS 11+，首批 8 位已 1:1 复刻活体 2.5D 珊瑚绒引擎。",
         dlWin: "原生 Win32 + GDI+ 单文件免安装，默认启动即橙色卜卜，内置 MOJO 家族玩偶与五月天蓝海荧光棒应援。",
         dlLinux: "兼容 X11 与 Wayland 及国产统信 UOS 20 / 银河麒麟 V10（glibc 2.28+），原生透明叠层窗口。",
         dlBtnMac: "⬇ 直接下载 macOS (.dmg)", dlMacZip: "备用压缩包 (.zip)",
         dlBtnWin: "⬇ 直接下载 Windows (.exe)", dlWinZip: "备用压缩包 (.zip)",
         dlBtnLinux: "⬇ 直接下载 Linux x64 (.deb)",
-        tip1: '<b>macOS 首次启动放行：</b>个人免费开源未购买 Apple 年费公证，如遇拦截请右键 App 点「打开」或运行 <code>xattr -cr /Applications/KuroMojo.app</code>。',
+        tip1: '<b>macOS 首次安装与放行：</b>打开 <code>.dmg</code> 将 <code>KuroMojo.app</code> 拖入 <code>Applications</code>；个人免费开源未购买 Apple 年费公证，如遇拦截请右键 App 点「打开」或运行 <code>xattr -cr /Applications/KuroMojo.app</code>。',
         tip2: '<b>全局按键跟随：</b>首次打开点击桌宠下方提示胶囊，在「系统设置 → 隐私与安全性 → 输入监控」勾选本应用即可。',
-        tip3: '<b>文件校验：</b>所有安装包由 GitHub Actions 从公开源码自动编译，可随时核对 <a href="./downloads/SHA256SUMS.txt" download="SHA256SUMS.txt" style="text-decoration:underline;font-weight:700;">SHA256SUMS.txt</a>。',
+        tip3: '<b>应用内自动更新与校验：</b>从 <code>v1.10.1</code> 起三端支持应用内 SHA-256 校验一键热更新（此前装过 <code>v1.10.0</code> 的老用户需手动覆盖安装一次）；随时可核对 <a href="./downloads/SHA256SUMS.txt" download="SHA256SUMS.txt" style="text-decoration:underline;font-weight:700;">SHA256SUMS.txt</a>。',
         notTitle: "上游致谢 · 严禁商业 · 侵权删除通道",
         cr1T: "🙏 开源上游",
         cr1A: '跨平台桌面宠物底层引擎完全 Fork 自 <a href="https://github.com/chanke17/KuroCat" target="_blank" rel="noopener">chanke17/KuroCat</a>，原样保留 MIT License 与作者版权声明。',
-        cr1C: "本分支已隔离上游自动更新，不会用原版安装包覆写你的 MOJO 家族。",
+        cr1C: "本分支使用独立的 McBonB/kuromojo 发布源与 SHA-256 校验自动更新，绝不会拉取上游安装包覆写你的 MOJO 家族。",
         cr2T: "⚖️ 非官方声明与权利方联系",
         cr2A: "本项目为纯免费开源粉丝交流作品，与 STAYREAL、相信音乐（B'in Music）及五月天无任何官方关联或授权。",
         cr2B: "严禁将本软件、皮肤包或渲染素材用于任何商业售卖、付费打包或盈利引流。",
@@ -1232,7 +1232,7 @@
         heroCopy: "An unofficial non-commercial fork of KuroCat's native 2.5D physics engine — 8 hand-crafted 1:1 STAYREAL MOJO FAMILY coral-fleece plush dolls typing on a 3D mechanical keyboard with Mayday concert lightsticks.",
         ctaDl: "⬇ Direct Download", ctaAllPlatforms: "💻 All Platforms",
         ctaDlMac: "⬇ Download for macOS (.dmg)", ctaDlWin: "⬇ Download for Windows (.exe)", ctaDlLinux: "⬇ Download for Linux (.deb)",
-        meta1: "macOS / Windows / Linux", meta2: "MIT Open Source · 100% Local", meta3: "Mayday Lightstick · 12+ Live Moods",
+        meta1: "macOS / Windows / Linux", meta2: "MIT Open Source · Local Input Only", meta3: "Mayday Lightstick · In-App Auto-Updater",
         stageHint: "Type real keys · Move mouse · Shake fast to faint @ @ · Pet ^ ^ · Drag to lift",
         floatBtn: "Float on Page", floatBtnDock: "Dock Back",
         undockedMsg: "Your MOJO plush is floating in the corner ✦",
@@ -1252,20 +1252,20 @@
         lblCat: "Group", catAll: "All 8", catBubu: "Bubu Pair", catFruit: "Fruits", catSculpted: "Band & Shrimp",
         lblPose: "All Poses", pIdle: "Calm Idle", pStarry: "Starry + Stick", pFierce: "Fierce Grin", pScruff: "Scruff Lift",
         rosComingSoon: "More MOJO FAMILY members are in development — stay tuned ✨",
-        dlTitle: "Direct Download", dlSub: "One-click direct downloads hosted right here — no redirects needed.",
+        dlTitle: "Direct Download", dlSub: "One-click direct downloads hosted right here — install v1.10.1+ once to receive automatic in-app updates.",
         dlMac: "Pure Swift + CoreGraphics Universal Binary (macOS 11+). All 8 approved MOJO dolls run on the live 2.5D plush engine.",
         dlWin: "Ultra-lightweight Win32 + GDI+ portable build with Orange Bubu on first launch and Mayday lightstick cheering.",
         dlLinux: "Native GTK3 + Cairo transparent overlay for X11, Wayland, UOS 20 & Kylin V10 (glibc 2.28+).",
         dlBtnMac: "⬇ Download macOS (.dmg)", dlMacZip: "Portable archive (.zip)",
         dlBtnWin: "⬇ Download Windows (.exe)", dlWinZip: "Portable archive (.zip)",
         dlBtnLinux: "⬇ Download Linux x64 (.deb)",
-        tip1: '<b>macOS Gatekeeper:</b> Unsigned fan build — right-click the app and click Open, or run <code>xattr -cr /Applications/KuroMojo.app</code> once.',
+        tip1: '<b>macOS First Launch:</b> Open the <code>.dmg</code> and drag <code>KuroMojo.app</code> into <code>Applications</code>. For an unsigned fan build, right-click → Open or run <code>xattr -cr /Applications/KuroMojo.app</code> once.',
         tip2: '<b>Global Keys:</b> Click the pill beneath the pet on first launch to enable Input Monitoring in System Settings.',
-        tip3: '<b>Checksums:</b> All builds are compiled transparently from source via GitHub Actions — verify with <a href="./downloads/SHA256SUMS.txt" download="SHA256SUMS.txt" style="text-decoration:underline;font-weight:700;">SHA256SUMS.txt</a>.',
+        tip3: '<b>In-App Auto-Updater & Checksums:</b> Starting from <code>v1.10.1</code>, all three desktop platforms support SHA-256 verified one-click in-app updates (reinstall once if you are on <code>v1.10.0</code>). Verify anytime via <a href="./downloads/SHA256SUMS.txt" download="SHA256SUMS.txt" style="text-decoration:underline;font-weight:700;">SHA256SUMS.txt</a>.',
         notTitle: "Credits · Non-Commercial · Takedown Channel",
         cr1T: "🙏 Open-Source Upstream",
         cr1A: 'Engine forked from <a href="https://github.com/chanke17/KuroCat" target="_blank" rel="noopener">chanke17/KuroCat</a> with original MIT License and author notice preserved.',
-        cr1C: "Upstream auto-update installation is isolated so your KuroMojo setup is never overwritten.",
+        cr1C: "Uses its own independent McBonB/kuromojo release feed with SHA-256 verification so upstream packages never overwrite your MOJO setup.",
         cr2T: "⚖️ Unofficial · Strictly Non-Commercial",
         cr2A: "Purely a free open-source fan project with zero affiliation or endorsement from STAYREAL, B'in Music, or Mayday.",
         cr2B: "Commercial sale, paid repackaging, or monetized skins are strictly prohibited.",
@@ -1498,7 +1498,7 @@
     document.getElementById("mClose").addEventListener("click", () => modal.classList.remove("open"));
     modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
 
-    // Optional URL deep-link params: ?theme=concert&doll=pure-bunny&pose=music
+    // Optional URL deep-link params: ?theme=concert&doll=acoustic-guitar&pose=music
     (function applyUrlParams() {
       const sp = new URLSearchParams(window.location.search);
       const t = sp.get("theme");
@@ -1518,6 +1518,22 @@
         heroPose = p;
         window.MojoWebPet.setPose(p);
       }
+    })();
+
+    // Keep displayed release version tag in sync with ./downloads/download-manifest.json
+    (function syncManifestVersionTag() {
+      const el = document.getElementById("releaseVerTag");
+      if (!el || typeof fetch !== "function") return;
+      fetch("./downloads/download-manifest.json", { cache: "no-store" })
+        .then(r => r.ok ? r.json() : null)
+        .then(m => {
+          const tag = m && typeof m.tag === "string" && /^v?[0-9]+(\.[0-9]+){1,3}$/.test(m.tag) ? (m.tag.startsWith("v") ? m.tag : "v" + m.tag) : "";
+          if (tag) {
+            el.textContent = tag;
+            el.setAttribute("data-manifest-tag", tag);
+          }
+        })
+        .catch(() => {});
     })();
 
     applyLang();
