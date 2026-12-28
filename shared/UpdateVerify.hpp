@@ -2,14 +2,14 @@
 //
 // Trust model
 // -----------
-// * The ONLY source of truth for "which bytes are a real KuroCat release" is the GitHub Release
-//   of chanke17/KuroCat. Primary path reads the per-asset SHA-256 digest ("digest": "sha256:<hex>")
-//   from /repos/chanke17/KuroCat/releases/latest; when api.github.com is rate-limited (HTTP 403/429)
+// * The ONLY source of truth for "which bytes are a real KuroMojo release" is the GitHub Release
+//   of McBonB/kuromojo. Primary path reads the per-asset SHA-256 digest ("digest": "sha256:<hex>")
+//   from /repos/McBonB/kuromojo/releases/latest; when api.github.com is rate-limited (HTTP 403/429)
 //   or unavailable, the fallback resolves the latest tag from the 301/302 Location header of
-//   https://github.com/chanke17/KuroCat/releases/latest and reads the official SHA256SUMS.txt
+//   https://github.com/McBonB/kuromojo/releases/latest and reads the official SHA256SUMS.txt
 //   uploaded to that GitHub Release.
-// * The binary itself may be fetched from the kurocat.cc mirror (faster in mainland China) or
-//   GitHub, but it is only installed when its SHA-256 matches the digest GitHub reported.
+// * The binary itself may be fetched from the mcbonb.github.io/kuromojo mirror or GitHub,
+//   but it is only installed when its SHA-256 matches the digest GitHub reported.
 // * If the digest cannot be obtained (GitHub unreachable, old release without digests/SHA256SUMS.txt),
 //   the app may still TELL the user a new version exists, but it never installs anything by itself —
 //   it only opens the download page.
@@ -28,16 +28,16 @@
 
 namespace kuro_update {
 
-constexpr const char* GITHUB_OWNER_REPO = "chanke17/KuroCat";
+constexpr const char* GITHUB_OWNER_REPO = "McBonB/kuromojo";
 constexpr const char* GITHUB_API_HOST = "api.github.com";
-constexpr const char* GITHUB_API_LATEST_PATH = "/repos/chanke17/KuroCat/releases/latest";
+constexpr const char* GITHUB_API_LATEST_PATH = "/repos/McBonB/kuromojo/releases/latest";
 constexpr const char* GITHUB_HOST = "github.com";
-constexpr const char* GITHUB_RELEASES_LATEST_PATH = "/chanke17/KuroCat/releases/latest";
-constexpr const char* GITHUB_RELEASES_PAGE = "https://github.com/chanke17/KuroCat/releases/latest";
+constexpr const char* GITHUB_RELEASES_LATEST_PATH = "/McBonB/kuromojo/releases/latest";
+constexpr const char* GITHUB_RELEASES_PAGE = "https://github.com/McBonB/kuromojo/releases/latest";
 constexpr const char* SHA256SUMS_FILENAME = "SHA256SUMS.txt";
-constexpr const char* MIRROR_HOST = "kurocat.cc";
-constexpr const char* MIRROR_MANIFEST_PATH = "/download/download-manifest.json";
-constexpr const char* MIRROR_PAGE_URL = "https://kurocat.cc/download/";
+constexpr const char* MIRROR_HOST = "mcbonb.github.io";
+constexpr const char* MIRROR_MANIFEST_PATH = "/kuromojo/downloads/download-manifest.json";
+constexpr const char* MIRROR_PAGE_URL = "https://mcbonb.github.io/kuromojo/#download";
 
 // MARK: - SHA-256 (FIPS 180-4)
 
@@ -371,8 +371,8 @@ struct ReleaseAsset {
     std::string tag;          // e.g. "v1.5.4"
     std::string pageUrl;      // release page shown to the user
     std::string sha256;       // lowercase hex, 64 chars, only when verifiable
-    std::string githubPath;   // "/chanke17/KuroCat/releases/download/<tag>/<asset>" on github.com
-    std::string mirrorPath;   // "/downloads/<tag>/<asset>" on the kurocat.cc mirror
+    std::string githubPath;   // "/McBonB/kuromojo/releases/download/<tag>/<asset>" on github.com
+    std::string mirrorPath;   // "/kuromojo/downloads/<asset>" on the mcbonb.github.io mirror
 };
 
 /// Extracts the latest version tag from the mirror's download-manifest.json (or legacy version JSON).
@@ -420,7 +420,7 @@ inline ReleaseAsset parseGitHubRelease(const std::string& body, const std::strin
         if (!isLowerHex64(hex)) break;
         r.sha256 = hex;
         r.githubPath = std::string("/") + GITHUB_OWNER_REPO + "/releases/download/" + tag + "/" + assetName;
-        r.mirrorPath = std::string("/downloads/") + tag + "/" + assetName;
+        r.mirrorPath = std::string("/kuromojo/downloads/") + assetName;
         r.verifiable = true;
         break;
     }
@@ -541,7 +541,7 @@ inline ReleaseAsset buildReleaseAssetFromSha256Sums(const std::string& tag,
     r.sha256 = sha;
     r.pageUrl = std::string("https://github.com/") + GITHUB_OWNER_REPO + "/releases/tag/" + tag;
     r.githubPath = std::string("/") + GITHUB_OWNER_REPO + "/releases/download/" + tag + "/" + assetName;
-    r.mirrorPath = std::string("/downloads/") + tag + "/" + assetName;
+    r.mirrorPath = std::string("/kuromojo/downloads/") + assetName;
     return r;
 }
 

@@ -102,17 +102,17 @@ __CRT_UUID_DECL(IAudioMeterInformation, 0xc02216f6, 0x8c67, 0x4b5b,
 
 namespace {
 
-constexpr const wchar_t* APP_VERSION = L"1.10.0";
+constexpr const wchar_t* APP_VERSION = L"1.10.1";
 constexpr const wchar_t* VERSION_PROP = L"KuroCatVersion"; // set on the tray owner window so newer builds can take over older ones
 constexpr const wchar_t* TRAY_OWNER_CLASS = L"KuroCatTrayOwnerClass";
 constexpr const wchar_t* OVERLAY_CLASS = L"KuroCatOverlayWindowClass";
 constexpr double FRAME_INTERVAL = 1.0 / 60.0;
 // Release page shown when an update cannot be installed automatically. The in-app updater only
-// installs an exe whose SHA-256 matches the digest GitHub publishes for the release asset
-// (see shared/UpdateVerify.hpp); the kurocat.cc mirror is just a faster place to fetch the same bytes.
-constexpr const wchar_t* UPDATE_PAGE_URL = L"https://github.com/chanke17/KuroCat/releases/latest";
-constexpr const wchar_t* UPDATE_MIRROR_PAGE_URL = L"https://kurocat.cc/download/";
-constexpr const char* UPDATE_ASSET_NAME = "KuroCat-Windows-x64.exe";
+// installs an exe whose SHA-256 matches the digest GitHub publishes for the McBonB/kuromojo asset
+// (see shared/UpdateVerify.hpp); mcbonb.github.io/kuromojo/downloads is a fast mirror for the same bytes.
+constexpr const wchar_t* UPDATE_PAGE_URL = L"https://github.com/McBonB/kuromojo/releases/latest";
+constexpr const wchar_t* UPDATE_MIRROR_PAGE_URL = L"https://mcbonb.github.io/kuromojo/#download";
+constexpr const char* UPDATE_ASSET_NAME = "KuroMojo-Windows-x64.exe";
 constexpr size_t UPDATE_MAX_SHA256SUMS_BYTES = 64u * 1024u;
 constexpr size_t UPDATE_MAX_DOWNLOAD_BYTES = 256u * 1024u * 1024u;
 constexpr UINT WM_TRAYICON = WM_APP + 1;
@@ -1068,7 +1068,7 @@ DWORD WINAPI updateCheckThreadProc(LPVOID param) {
         if (!res->ok && hMirror) {
             std::string tag = kuro_update::extractMirrorTag(mirrorBody);
             if (tag.empty()) {
-                tag = extractVersionFromHtml(fetchHttpsPath(hMirror, L"/download/"));
+                tag = extractVersionFromHtml(fetchHttpsPath(hMirror, L"/kuromojo/"));
                 res->notesZh.clear();
                 res->notesEn.clear();
                 res->notes.clear();
@@ -1100,35 +1100,7 @@ DWORD WINAPI updateCheckThreadProc(LPVOID param) {
     return 0;
 }
 
-// KuroMojo is an unofficial fork of chanke17/KuroCat. Never let the in-app updater silently overwrite this
-// MOJO build with the upstream KuroCat binary: background checks are skipped entirely, and a manual check only
-// tells the user what this build is (offering to open the upstream release page) — nothing is downloaded or installed.
-void showKuroMojoForkNotice(HWND owner) {
-    const int lang = g_app ? g_app->settings.language : UI_LANG_ZH;
-    std::wstring title = pickLang(lang, L"KuroMojo \u975E\u5B98\u65B9\u4E8C\u5F00\u7248\u672C", L"KuroMojo \u2014 Unofficial Fork",
-                                  L"KuroMojo \u2014 \u043D\u0435\u043E\u0444\u0438\u0446\u0438\u0430\u043B\u044C\u043D\u044B\u0439 \u0444\u043E\u0440\u043A");
-    std::wstring text = pickLang(lang,
-        L"\u5F53\u524D\u8FD0\u884C\u7684\u662F\u57FA\u4E8E KuroCat \u7684 KuroMojo \u975E\u5B98\u65B9\u4E8C\u5F00\u7248\u672C\uFF08\u5185\u7F6E MOJO \u73A9\u5076\u5BB6\u65CF\uFF09\u3002\n\n"
-        L"\u4E3A\u907F\u514D\u88AB\u4E0A\u6E38 chanke17/KuroCat \u7684\u5B89\u88C5\u5305\u9759\u9ED8\u8986\u76D6\u800C\u4E22\u5931 MOJO \u529F\u80FD\uFF0C\u672C\u7248\u672C\u4E0D\u63D0\u4F9B\u81EA\u52A8\u8986\u76D6\u5B89\u88C5\u66F4\u65B0\uFF1B"
-        L"\u53EF\u524D\u5F80\u4E0A\u6E38\u53D1\u5E03\u9875\u67E5\u770B KuroCat \u6700\u65B0\u7248\u672C\uFF0C\u6216\u5173\u6CE8 KuroMojo \u9879\u76EE\u83B7\u53D6\u8DDF\u8FDB\u66F4\u65B0\u3002\n\n"
-        L"\u73B0\u5728\u6253\u5F00\u4E0A\u6E38\u53D1\u5E03\u9875\uFF1F",
-        L"You are running KuroMojo, an unofficial fork of KuroCat with the built-in MOJO plush family.\n\n"
-        L"To avoid silently overwriting this build (and losing MOJO) with the upstream chanke17/KuroCat package, in-app self-install "
-        L"updates are disabled. You can open the upstream release page to see the latest KuroCat, or follow the KuroMojo project for updates.\n\n"
-        L"Open the upstream release page now?",
-        L"\u0412\u044B \u0437\u0430\u043F\u0443\u0441\u043A\u0430\u0435\u0442\u0435 KuroMojo \u2014 \u043D\u0435\u043E\u0444\u0438\u0446\u0438\u0430\u043B\u044C\u043D\u044B\u0439 \u0444\u043E\u0440\u043A KuroCat \u0441\u043E \u0432\u0441\u0442\u0440\u043E\u0435\u043D\u043D\u043E\u0439 \u0441\u0435\u0440\u0438\u0435\u0439 MOJO.\n\n"
-        L"\u0427\u0442\u043E\u0431\u044B \u043D\u0435 \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u044D\u0442\u0443 \u0441\u0431\u043E\u0440\u043A\u0443 \u043F\u0430\u043A\u0435\u0442\u043E\u043C upstream chanke17/KuroCat, \u0430\u0432\u0442\u043E\u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0439 \u043E\u0442\u043A\u043B\u044E\u0447\u0435\u043D\u0430. "
-        L"\u041C\u043E\u0436\u043D\u043E \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0440\u0435\u043B\u0438\u0437\u043E\u0432 upstream \u0438\u043B\u0438 \u0441\u043B\u0435\u0434\u0438\u0442\u044C \u0437\u0430 \u043F\u0440\u043E\u0435\u043A\u0442\u043E\u043C KuroMojo.\n\n"
-        L"\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0440\u0435\u043B\u0438\u0437\u043E\u0432?");
-    if (MessageBoxW(owner, text.c_str(), title.c_str(), MB_YESNO | MB_ICONINFORMATION | MB_TOPMOST | MB_DEFBUTTON2) == IDYES) {
-        ShellExecuteW(nullptr, L"open", UPDATE_PAGE_URL, nullptr, nullptr, SW_SHOWNORMAL);
-    }
-}
-
 bool startAsyncUpdateCheck(HWND notifyHwnd, bool manual, int delayMs = 0) {
-    if (!manual) return false;  // KuroMojo fork: never auto-download / install the upstream binary (see showKuroMojoForkNotice)
-    showKuroMojoForkNotice(notifyHwnd);
-    return false;
     auto* params = new UpdateCheckThreadParams{ notifyHwnd, manual, delayMs };
     HANDLE hThread = CreateThread(nullptr, 0, updateCheckThreadProc, params, 0, nullptr);
     if (hThread) {
@@ -6744,12 +6716,12 @@ void handleUpdateCheckResult(AppState& app, const UpdateCheckResult& res) {
             notesBlock = (pickLang(lang, L"\n\n\u66F4\u65B0\u5185\u5BB9\uFF1A\n", L"\n\nWhat's New:\n", L"\n\nЧто нового:\n")) + releaseNotes;
         }
 
-        std::wstring title = pickLang(lang, L"KuroCat \u66F4\u65B0\u63D0\u9192", L"KuroCat Update Available", L"Доступно обновление KuroCat");
+        std::wstring title = pickLang(lang, L"KuroMojo \u66F4\u65B0\u63D0\u9192", L"KuroMojo Update Available", L"Доступно обновление KuroMojo");
         std::wstring heading = (lang == UI_LANG_EN)
-            ? (L"New KuroCat version " + res.latestTag + L" is available")
+            ? (L"New KuroMojo version " + res.latestTag + L" is available")
             : (lang == UI_LANG_RU)
-            ? (L"Доступна новая версия KuroCat " + res.latestTag)
-            : (L"\u53D1\u73B0 KuroCat \u65B0\u7248\u672C " + res.latestTag);
+            ? (L"Доступна новая версия KuroMojo " + res.latestTag)
+            : (L"\u53D1\u73B0 KuroMojo \u65B0\u7248\u672C " + res.latestTag);
         std::wstring body = (lang == UI_LANG_EN)
             ? (L"Current version: v" + std::wstring(APP_VERSION)
                 + L"\nRunning executable: " + currentExePath()
@@ -8552,7 +8524,7 @@ static LONG WINAPI kuroCrashFilter(EXCEPTION_POINTERS* ep) {
             char line[384] = {};
             int len = std::snprintf(
                 line, sizeof(line),
-                "%04u-%02u-%02u %02u:%02u:%02u.%03u v1.10.0 code=0x%08lX addr=0x%016llX mod=%s rva=0x%llX\r\n",
+                "%04u-%02u-%02u %02u:%02u:%02u.%03u v1.10.1 code=0x%08lX addr=0x%016llX mod=%s rva=0x%llX\r\n",
                 st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond, st.wMilliseconds,
                 static_cast<unsigned long>(code), static_cast<unsigned long long>(addrVal),
                 modUtf8, static_cast<unsigned long long>(rva));

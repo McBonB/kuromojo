@@ -54,20 +54,20 @@
 #include <fcntl.h>
 #include <glib-unix.h>
 
-#define KUROCAT_VERSION_STR "1.10.0"
+#define KUROCAT_VERSION_STR "1.10.1"
 static constexpr const char* APP_VERSION = KUROCAT_VERSION_STR;
-// Other KuroCat builds scan installed binaries for this marker (see readBinaryVersion) to find the
+// Other KuroMojo builds scan installed binaries for this marker (see readBinaryVersion) to find the
 // newest copy WITHOUT executing it. Always derived from KUROCAT_VERSION_STR.
 __attribute__((used)) static const char kVersionMarker[] = "KUROCAT_VERSION=" KUROCAT_VERSION_STR;
 // Release page shown when an update cannot be installed automatically. The in-app updater only
-// installs a tarball whose SHA-256 matches the digest GitHub publishes for the release asset
-// (see shared/UpdateVerify.hpp); the kurocat.cc mirror is just a faster place to fetch the same bytes.
-static constexpr const char* UPDATE_PAGE_URL = "https://github.com/chanke17/KuroCat/releases/latest";
+// installs a tarball whose SHA-256 matches the digest GitHub publishes for the McBonB/kuromojo asset
+// (see shared/UpdateVerify.hpp); mcbonb.github.io/kuromojo/downloads is a fast mirror for the same bytes.
+static constexpr const char* UPDATE_PAGE_URL = "https://github.com/McBonB/kuromojo/releases/latest";
 static constexpr const char* UPDATE_MIRROR_PAGE_URL = kuro_update::MIRROR_PAGE_URL;
 #if defined(__aarch64__) || defined(_M_ARM64)
-static constexpr const char* UPDATE_ASSET_NAME = "KuroCat-Linux-arm64.tar.gz";
+static constexpr const char* UPDATE_ASSET_NAME = "KuroMojo-Linux-arm64.tar.gz";
 #else
-static constexpr const char* UPDATE_ASSET_NAME = "KuroCat-Linux-x86_64.tar.gz";
+static constexpr const char* UPDATE_ASSET_NAME = "KuroMojo-Linux-x86_64.tar.gz";
 #endif
 
 // UI strings for the current language (settings.language, mirrored into kuro_i18n::currentLanguage()).
@@ -1148,20 +1148,7 @@ static void startInAppUpdate();
 
 static void showMessage(GtkMessageType type, const char* title, const std::string& detail);
 
-/// KuroMojo is an unofficial fork: never let the upstream chanke17/KuroCat package silently self-install over it.
-/// Background checks are skipped; a manual "Check for updates" explains why and offers the upstream release page.
-/// Always returns true (the upstream check path below is intentionally left in place for the stock build).
-static bool handleForkUpdateCheck(bool manual) {
-    if (!manual) return true;
-    showMessage(GTK_MESSAGE_INFO, T("KuroMojo 非官方二开版本", "KuroMojo — Unofficial Fork", "KuroMojo — неофициальный форк"),
-        T("当前运行的是基于 KuroCat 的 KuroMojo 非官方二开版本（内置 MOJO 玩偶家族）。\n\n为避免被上游 chanke17/KuroCat 的安装包静默覆盖而丢失 MOJO 功能，本版本已禁用自动覆盖安装更新；请通过 KuroMojo 仓库获取后续版本更新。",
-          "You are running KuroMojo, an unofficial fork of KuroCat with the built-in MOJO plush family.\n\nTo avoid silently overwriting this build (and losing MOJO) with the upstream chanke17/KuroCat package, in-app self-install is disabled. Please follow the KuroMojo repository for updates.",
-          "Вы запускаете KuroMojo — неофициальный форк KuroCat со встроенной серией MOJO.\n\nЧтобы случайно не перезаписать эту сборку пакетом upstream chanke17/KuroCat, автоустановка обновлений отключена. Следите за обновлениями в репозитории KuroMojo."));
-    return true;
-}
-
 static void startAsyncUpdateCheck(bool manual, int delayMs = 0) {
-    if (handleForkUpdateCheck(manual)) return;
     if (g_app) {
         if (g_app->isCheckingUpdates) {
             if (manual) g_app->pendingManualUpdateCheck = true;
@@ -1288,7 +1275,7 @@ static void startAsyncUpdateCheck(bool manual, int delayMs = 0) {
                 }
                 GtkWidget* dlg = gtk_message_dialog_new(
                     nullptr, GTK_DIALOG_MODAL, GTK_MESSAGE_INFO, GTK_BUTTONS_NONE,
-                    T("发现 KuroCat 新版本 %s", "New KuroCat %s Available", "Доступна новая версия KuroCat %s"), r->latestTag.c_str());
+                    T("发现 KuroMojo 新版本 %s", "New KuroMojo %s Available", "Доступна новая версия KuroMojo %s"), r->latestTag.c_str());
                 gtk_message_dialog_format_secondary_text(
                     GTK_MESSAGE_DIALOG(dlg), "%s", secondary.c_str());
                 gtk_dialog_add_button(GTK_DIALOG(dlg), T("立即更新", "Update Now", "Обновить сейчас"), GTK_RESPONSE_YES);
@@ -1334,10 +1321,10 @@ static void writeUserDesktopEntry(const std::string& exePath) {
     std::ofstream f(dir + "/kurocat.desktop");
     if (!f.is_open()) return;
     f << "[Desktop Entry]\n"
-      << "Name=KuroCat\n"
-      << "Name[zh_CN]=KuroCat 黑猫键盘桌宠\n"
-      << "Comment=Full-state keyboard & mouse desktop cat pet\n"
-      << "Comment[zh_CN]=打字/游戏全状态监听键盘小黑猫桌宠\n"
+      << "Name=KuroMojo\n"
+      << "Name[zh_CN]=KuroMojo 家族毛绒桌宠\n"
+      << "Comment=STAYREAL MOJO FAMILY plush desktop keyboard pet\n"
+      << "Comment[zh_CN]=MOJO 家族毛绒桌宠（3D 键盘 + 蓝海荧光棒）\n"
       << "Name[ru]=KuroCat — питомец-котик\n"
       << "Comment[ru]=Котик на рабочем столе, который реагирует на клавиатуру и мышь в работе и играх\n"
       << "Exec=\"" << exePath << "\"\n"

@@ -39,7 +39,7 @@ Architecture: ${ARCH}
 Installed-Size: ${INSTALLED_KB}
 Depends: libc6 (>= 2.28), libgtk-3-0 (>= 3.22) | libgtk-3-0t64, libcairo2, libx11-6, libxi6, udev | systemd
 Maintainer: chanke17 <chanke17@users.noreply.github.com>
-Homepage: https://github.com/chanke17/KuroCat
+Homepage: https://mcbonb.github.io/kuromojo/
 Description: KuroCat native desktop keyboard & mouse cat pet
  Lightweight 60fps transparent desktop pet supporting full-state keyboard and
  mouse capture for typing and gaming (XInput2 + evdev), 2.5D head tracking,

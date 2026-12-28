@@ -94,9 +94,9 @@ int main() {
     CHECK(!isSafeVersionTag("v1.2.3.4.5"));
 
     // Mirror constants
-    CHECK(std::string(MIRROR_HOST) == "kurocat.cc");
-    CHECK(std::string(MIRROR_MANIFEST_PATH) == "/download/download-manifest.json");
-    CHECK(std::string(MIRROR_PAGE_URL) == "https://kurocat.cc/download/");
+    CHECK(std::string(MIRROR_HOST) == "mcbonb.github.io");
+    CHECK(std::string(MIRROR_MANIFEST_PATH) == "/kuromojo/downloads/download-manifest.json");
+    CHECK(std::string(MIRROR_PAGE_URL) == "https://mcbonb.github.io/kuromojo/#download");
 
     // Release parsing
     {
@@ -105,9 +105,9 @@ int main() {
         CHECK(r.tag == "v1.5.3");
         CHECK(r.sha256 == "95bdc9b6847fb8eac99e7277941bc5687f0d84001e0de01a76ee1991fa261543");
         // URLs from the JSON are ignored; locations are rebuilt from constants.
-        CHECK(r.pageUrl == "https://github.com/chanke17/KuroCat/releases/tag/v1.5.3");
-        CHECK(r.githubPath == "/chanke17/KuroCat/releases/download/v1.5.3/KuroCat-Linux-x86_64.tar.gz");
-        CHECK(r.mirrorPath == "/downloads/v1.5.3/KuroCat-Linux-x86_64.tar.gz");
+        CHECK(r.pageUrl == "https://github.com/McBonB/kuromojo/releases/tag/v1.5.3");
+        CHECK(r.githubPath == "/McBonB/kuromojo/releases/download/v1.5.3/KuroCat-Linux-x86_64.tar.gz");
+        CHECK(r.mirrorPath == "/kuromojo/downloads/KuroCat-Linux-x86_64.tar.gz");
     }
     {
         ReleaseAsset r = parseGitHubRelease(kRelease, "KuroCat-macOS-universal.zip");
@@ -196,36 +196,36 @@ int main() {
     CHECK(!digestsMatch("", ""));
 
     // Rate-limit-proof fallback constants
-    CHECK(std::string(GITHUB_RELEASES_LATEST_PATH) == "/chanke17/KuroCat/releases/latest");
+    CHECK(std::string(GITHUB_RELEASES_LATEST_PATH) == "/McBonB/kuromojo/releases/latest");
     CHECK(std::string(SHA256SUMS_FILENAME) == "SHA256SUMS.txt");
 
     // parseReleaseTagFromLocation
-    CHECK(parseReleaseTagFromLocation("https://github.com/chanke17/KuroCat/releases/tag/v1.8.2") == "v1.8.2");
-    CHECK(parseReleaseTagFromLocation("HTTPS://GITHUB.COM/chanke17/KuroCat/releases/tag/v1.8.2") == "v1.8.2");
-    CHECK(parseReleaseTagFromLocation("HtTpS://GiThUb.CoM/chanke17/KuroCat/releases/tag/1.8.2") == "1.8.2");
-    CHECK(parseReleaseTagFromLocation("/chanke17/KuroCat/releases/tag/v1.8.2") == "v1.8.2");
-    CHECK(parseReleaseTagFromLocation("  https://github.com/chanke17/KuroCat/releases/tag/v1.8.2\r\n") == "v1.8.2");
-    CHECK(parseReleaseTagFromLocation("https://github.com/chanke17/KuroCat/releases/tag/v1.8.2/") == "v1.8.2");
-    CHECK(parseReleaseTagFromLocation("https://github.com/chanke17/KuroCat/releases/tag/v1.8.2?ref=latest") == "v1.8.2");
-    CHECK(parseReleaseTagFromLocation("https://github.com/chanke17/KuroCat/releases/tag/v1.8.2#assets") == "v1.8.2");
-    CHECK(parseReleaseTagFromLocation("https://github.com/chanke17/KuroCat/releases/tag/v1.8.2/?a=1#b") == "v1.8.2");
-    CHECK(parseReleaseTagFromLocation("/chanke17/KuroCat/releases/tag/v1.8.2/?x=1#top") == "v1.8.2");
+    CHECK(parseReleaseTagFromLocation("https://github.com/McBonB/kuromojo/releases/tag/v1.8.2") == "v1.8.2");
+    CHECK(parseReleaseTagFromLocation("HTTPS://GITHUB.COM/McBonB/kuromojo/releases/tag/v1.8.2") == "v1.8.2");
+    CHECK(parseReleaseTagFromLocation("HtTpS://GiThUb.CoM/McBonB/kuromojo/releases/tag/1.8.2") == "1.8.2");
+    CHECK(parseReleaseTagFromLocation("/McBonB/kuromojo/releases/tag/v1.8.2") == "v1.8.2");
+    CHECK(parseReleaseTagFromLocation("  https://github.com/McBonB/kuromojo/releases/tag/v1.8.2\r\n") == "v1.8.2");
+    CHECK(parseReleaseTagFromLocation("https://github.com/McBonB/kuromojo/releases/tag/v1.8.2/") == "v1.8.2");
+    CHECK(parseReleaseTagFromLocation("https://github.com/McBonB/kuromojo/releases/tag/v1.8.2?ref=latest") == "v1.8.2");
+    CHECK(parseReleaseTagFromLocation("https://github.com/McBonB/kuromojo/releases/tag/v1.8.2#assets") == "v1.8.2");
+    CHECK(parseReleaseTagFromLocation("https://github.com/McBonB/kuromojo/releases/tag/v1.8.2/?a=1#b") == "v1.8.2");
+    CHECK(parseReleaseTagFromLocation("/McBonB/kuromojo/releases/tag/v1.8.2/?x=1#top") == "v1.8.2");
     // Reject http://, foreign/spoofed hosts, protocol-relative URLs, other repos, non-tag paths, unsafe tags
-    CHECK(parseReleaseTagFromLocation("http://github.com/chanke17/KuroCat/releases/tag/v1.8.2").empty());
-    CHECK(parseReleaseTagFromLocation("https://evil.example/chanke17/KuroCat/releases/tag/v1.8.2").empty());
-    CHECK(parseReleaseTagFromLocation("https://github.com.evil.example/chanke17/KuroCat/releases/tag/v1.8.2").empty());
-    CHECK(parseReleaseTagFromLocation("https://github.com@evil.example/chanke17/KuroCat/releases/tag/v1.8.2").empty());
-    CHECK(parseReleaseTagFromLocation("//github.com/chanke17/KuroCat/releases/tag/v1.8.2").empty());
-    CHECK(parseReleaseTagFromLocation("//evil.example/chanke17/KuroCat/releases/tag/v1.8.2").empty());
+    CHECK(parseReleaseTagFromLocation("http://github.com/McBonB/kuromojo/releases/tag/v1.8.2").empty());
+    CHECK(parseReleaseTagFromLocation("https://evil.example/McBonB/kuromojo/releases/tag/v1.8.2").empty());
+    CHECK(parseReleaseTagFromLocation("https://github.com.evil.example/McBonB/kuromojo/releases/tag/v1.8.2").empty());
+    CHECK(parseReleaseTagFromLocation("https://github.com@evil.example/McBonB/kuromojo/releases/tag/v1.8.2").empty());
+    CHECK(parseReleaseTagFromLocation("//github.com/McBonB/kuromojo/releases/tag/v1.8.2").empty());
+    CHECK(parseReleaseTagFromLocation("//evil.example/McBonB/kuromojo/releases/tag/v1.8.2").empty());
     CHECK(parseReleaseTagFromLocation("https://github.com/other/KuroCat/releases/tag/v1.8.2").empty());
     CHECK(parseReleaseTagFromLocation("/other/KuroCat/releases/tag/v1.8.2").empty());
-    CHECK(parseReleaseTagFromLocation("https://github.com/chanke17/KuroCat/releases").empty());
-    CHECK(parseReleaseTagFromLocation("https://github.com/chanke17/KuroCat/releases/latest").empty());
-    CHECK(parseReleaseTagFromLocation("https://github.com/chanke17/KuroCat/releases/tag/").empty());
-    CHECK(parseReleaseTagFromLocation("https://github.com/chanke17/KuroCat/releases/tag/v1.8.2//").empty());
-    CHECK(parseReleaseTagFromLocation("https://github.com/chanke17/KuroCat/releases/tag/v1.8.2/extra").empty());
-    CHECK(parseReleaseTagFromLocation("https://github.com/chanke17/KuroCat/releases/tag/v1.8.2/../../evil").empty());
-    CHECK(parseReleaseTagFromLocation("https://github.com/chanke17/KuroCat/releases/tag/v1.8.2-beta").empty());
+    CHECK(parseReleaseTagFromLocation("https://github.com/McBonB/kuromojo/releases").empty());
+    CHECK(parseReleaseTagFromLocation("https://github.com/McBonB/kuromojo/releases/latest").empty());
+    CHECK(parseReleaseTagFromLocation("https://github.com/McBonB/kuromojo/releases/tag/").empty());
+    CHECK(parseReleaseTagFromLocation("https://github.com/McBonB/kuromojo/releases/tag/v1.8.2//").empty());
+    CHECK(parseReleaseTagFromLocation("https://github.com/McBonB/kuromojo/releases/tag/v1.8.2/extra").empty());
+    CHECK(parseReleaseTagFromLocation("https://github.com/McBonB/kuromojo/releases/tag/v1.8.2/../../evil").empty());
+    CHECK(parseReleaseTagFromLocation("https://github.com/McBonB/kuromojo/releases/tag/v1.8.2-beta").empty());
     CHECK(parseReleaseTagFromLocation("").empty());
 
     // parseSha256Sums
@@ -291,9 +291,9 @@ int main() {
         CHECK(r.ok && r.verifiable);
         CHECK(r.tag == "v1.8.2");
         CHECK(r.sha256 == "0dce29d2b7b8145e3cef456d70a8539f500b4a50dfd7a7389e2b6a4532e0e8be");
-        CHECK(r.pageUrl == "https://github.com/chanke17/KuroCat/releases/tag/v1.8.2");
-        CHECK(r.githubPath == "/chanke17/KuroCat/releases/download/v1.8.2/KuroCat-Windows-x64.exe");
-        CHECK(r.mirrorPath == "/downloads/v1.8.2/KuroCat-Windows-x64.exe");
+        CHECK(r.pageUrl == "https://github.com/McBonB/kuromojo/releases/tag/v1.8.2");
+        CHECK(r.githubPath == "/McBonB/kuromojo/releases/download/v1.8.2/KuroCat-Windows-x64.exe");
+        CHECK(r.mirrorPath == "/kuromojo/downloads/KuroCat-Windows-x64.exe");
 
         // Invalid tag or missing/conflicting asset yields empty non-verifiable asset
         ReleaseAsset badTag = buildReleaseAssetFromSha256Sums("v1.8.2/../evil", sums, "KuroCat-Windows-x64.exe");

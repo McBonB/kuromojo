@@ -89,7 +89,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var updatePromptController: UpdatePromptWindowController?
 
     static var currentVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.10.0"
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.10.1"
     }
 
     private var currentAppVersion: String { Self.currentVersion }
@@ -1882,22 +1882,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // MARK: - Auto Update Checker & In-App Self-Updater
     //
     // Trust model (same as shared/UpdateVerify.hpp on Windows/Linux):
-    // * The GitHub Release of chanke17/KuroCat is the only source of truth. The REST API reports a
+    // * The GitHub Release of McBonB/kuromojo is the only source of truth. The REST API reports a
     //   SHA-256 digest ("digest": "sha256:<hex>") for every release asset.
-    // * The zip may be fetched from the kurocat.cc mirror (faster in mainland China) or GitHub,
+    // * The zip may be fetched from the mcbonb.github.io/kuromojo mirror or GitHub,
     //   but it is only installed when its SHA-256 matches GitHub's digest AND the extracted app passes
     //   code-signature validation (and, for a signed build, matches this app's designated requirement).
     // * Download locations are rebuilt from constants + the validated tag; URLs inside JSON are ignored.
     // * If GitHub is unreachable, the mirror may still announce a new version, but then the app only
     //   opens the download page. It never asks for an administrator password.
 
-    private static let updatePageURLString = "https://github.com/McBonB/kuromojo/releases"
-    private static let updateMirrorPageURLString = "https://kurocat.cc/download/"
-    private static let updateMirrorVersionJSONURLString = "https://kurocat.cc/download/download-manifest.json"
-    private static let githubLatestReleaseAPIURLString = "https://api.github.com/repos/chanke17/KuroCat/releases/latest"
-    private static let githubLatestReleaseWebURLString = "https://github.com/chanke17/KuroCat/releases/latest"
+    private static let updatePageURLString = "https://github.com/McBonB/kuromojo/releases/latest"
+    private static let updateMirrorPageURLString = "https://mcbonb.github.io/kuromojo/#download"
+    private static let updateMirrorVersionJSONURLString = "https://mcbonb.github.io/kuromojo/downloads/download-manifest.json"
+    private static let githubLatestReleaseAPIURLString = "https://api.github.com/repos/McBonB/kuromojo/releases/latest"
+    private static let githubLatestReleaseWebURLString = "https://github.com/McBonB/kuromojo/releases/latest"
     private static let sha256SumsFilename = "SHA256SUMS.txt"
-    private static let macAssetName = "KuroCat-macOS-universal.zip"
+    private static let macAssetName = "KuroMojo-macOS-universal.zip"
     private static let maxSha256SumsBytes = 64 * 1024
     private static let maxUpdateDownloadBytes = 256 * 1024 * 1024
 
@@ -1908,11 +1908,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func showChangelog() {
         CatSettings.shared.lastSeenChangelogVersion = currentAppVersion
-        let title = L("KuroCat v\(currentAppVersion) 更新日志", "What's New in KuroCat v\(currentAppVersion)", "Что нового в KuroCat v\(currentAppVersion)")
+        let title = L("KuroMojo v\(currentAppVersion) 更新日志", "What's New in KuroMojo v\(currentAppVersion)", "Что нового в KuroMojo v\(currentAppVersion)")
         let message = L(
-            "• 听歌/打游戏自动静音呼噜声：检测到音乐播放或全屏游戏时平滑暂停呼噜白噪音，结束后自动恢复，绝不改动原有呼噜设置（默认开启）。\n\n• 游戏模式联动与行为微调（#93 / #98 / #129）：新增一键「游戏模式」（临时联动静音呼噜 + 始终握鼠标 + 锁定视线居中，退出自动恢复原设置），并开放三态「握鼠标」、四档「自动瞌睡延迟」与「锁定视线居中」。\n\n• 可视化插件设置窗口（#191）：无需手改 JSON，在设置页与插件菜单一键可视化调整所有已装插件参数并实时生效。\n\n• 键盘气泡字号缩放（#191 / #122）：支持 75%–200% 缩放键盘/鼠标/手柄悬浮气泡与字号，小尺寸桌宠下依然清晰易读。",
-            "• Auto-Mute Purr During Music & Games: Smoothly pauses cat purring while music is playing or a fullscreen app/game is active and resumes afterward without altering your saved purr settings (enabled by default).\n\n• Game Mode & Behavior Tweaks (#93 / #98 / #129): Added one-click Game Mode (temporarily mutes purr + always holds mouse + locks gaze center, restoring your saved preferences on exit), plus 3-state Mouse Hold, 4-tier Sleep Delay, and Lock Eyes Center.\n\n• Visual Plugin Settings UI (#191): Configure every installed .kuroplugin visually with live hot-reload — no more editing JSON by hand.\n\n• Key Badge Scale (#191 / #122): Scale floating key/mouse/gamepad badges and font size from 75% to 200% for crisp legibility even at smaller pet sizes.",
-            "• Автоотключение мурлыканья в играх и при музыке: плавно приглушает мурлыканье при воспроизведении музыки или в полноэкранных играх и восстанавливает его после выхода, не изменяя сохранённые настройки.\n\n• Игровой режим и тонкая настройка (#93 / #98 / #129): единый переключатель игрового режима (тише мурлыканье + всегда держать мышь + взгляд в центр с возвратом настроек при выходе), 3 режима мыши, 4 уровня задержки сна и фиксация взгляда.\n\n• Визуальные настройки плагинов (#191): настраивайте параметры всех установленных .kuroplugin в удобном окне с мгновенным применением без ручного редактирования JSON.\n\n• Масштаб пузырьков клавиш (#191 / #122): масштабирование значков и шрифта от 75% до 200% для чёткой читаемости даже при маленьком размере питомца."
+            "• 启用 KuroMojo 官方应用内在线自动更新：启动自动检测与一键更新已接入 McBonB/kuromojo 发布源，内置 GitHub SHA-256 完整性校验、原子替换与自动重启，后续发版无需再手动重装。\n\n• 全四端单一几何真源：macOS / Windows / Linux / 官网全部由同一份 MOJO 规范生成，8 位毛绒玩偶零漂移对齐。\n\n• macOS 通用版现同时提供 .dmg 安装镜像与 .zip 压缩包。",
+            "• Official KuroMojo In-App Auto-Updater: Automatic version checks and one-click in-app updates now point to McBonB/kuromojo with SHA-256 verification, atomic app swap, and automatic restart.\n\n• Unified 4-Platform Geometry Source of Truth: macOS, Windows, Linux, and Web now share one canonical MOJO FAMILY spec for all 8 plush dolls.\n\n• macOS Universal builds now ship both .dmg disk image and .zip archive.",
+            "• Встроенное автообновление KuroMojo: автоматическая проверка и установка обновлений в один клик напрямую из McBonB/kuromojo с проверкой SHA-256.\n\n• Единый источник геометрии для macOS, Windows, Linux и веб-версии для всех 8 плюшевых персонажей MOJO."
         )
         presentNonModalUpdatePrompt(
             title: title,
@@ -2039,7 +2039,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             path = String(trimmed[splitIdx...])
         }
 
-        let tagPrefix = "/chanke17/KuroCat/releases/tag/"
+        let tagPrefix = "/McBonB/kuromojo/releases/tag/"
         guard path.hasPrefix(tagPrefix) else { return nil }
         var rest = String(path.dropFirst(tagPrefix.count))
         if let cutIdx = rest.firstIndex(where: { $0 == "?" || $0 == "#" }) {
@@ -2096,10 +2096,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard isSafeVersionTag(tag), let sha = parseSha256Sums(sha256SumsBody, assetName: assetName) else { return nil }
         return UpdateInfo(
             tag: tag,
-            pageURL: URL(string: "https://github.com/chanke17/KuroCat/releases/tag/\(tag)"),
+            pageURL: URL(string: "https://github.com/McBonB/kuromojo/releases/tag/\(tag)"),
             sha256: sha,
-            githubAssetURL: URL(string: "https://github.com/chanke17/KuroCat/releases/download/\(tag)/\(assetName)"),
-            mirrorAssetURL: URL(string: "https://kurocat.cc/downloads/\(tag)/\(assetName)")
+            githubAssetURL: URL(string: "https://github.com/McBonB/kuromojo/releases/download/\(tag)/\(assetName)"),
+            mirrorAssetURL: URL(string: "https://mcbonb.github.io/kuromojo/downloads/\(assetName)")
         )
     }
 
@@ -2118,7 +2118,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func parseGitHubRelease(from data: Data) -> UpdateInfo? {
         guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let tag = json["tag_name"] as? String, Self.isSafeVersionTag(tag) else { return nil }
-        let pageURL = URL(string: "https://github.com/chanke17/KuroCat/releases/tag/\(tag)")
+        let pageURL = URL(string: "https://github.com/McBonB/kuromojo/releases/tag/\(tag)")
         var sha: String?
         if let assets = json["assets"] as? [[String: Any]],
            let asset = assets.first(where: { ($0["name"] as? String) == Self.macAssetName }),
@@ -2131,8 +2131,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             tag: tag,
             pageURL: pageURL,
             sha256: sha,
-            githubAssetURL: URL(string: "https://github.com/chanke17/KuroCat/releases/download/\(tag)/\(Self.macAssetName)"),
-            mirrorAssetURL: URL(string: "https://kurocat.cc/downloads/\(tag)/\(Self.macAssetName)")
+            githubAssetURL: URL(string: "https://github.com/McBonB/kuromojo/releases/download/\(tag)/\(Self.macAssetName)"),
+            mirrorAssetURL: URL(string: "https://mcbonb.github.io/kuromojo/downloads/\(Self.macAssetName)")
         )
     }
 
@@ -2224,7 +2224,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func fetchGitHubSha256Sums(tag: String, completion: @escaping (UpdateInfo?) -> Void) {
         guard Self.isSafeVersionTag(tag),
-              let url = URL(string: "https://github.com/chanke17/KuroCat/releases/download/\(tag)/\(Self.sha256SumsFilename)") else {
+              let url = URL(string: "https://github.com/McBonB/kuromojo/releases/download/\(tag)/\(Self.sha256SumsFilename)") else {
             completion(nil)
             return
         }
@@ -2275,28 +2275,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    /// KuroMojo is an unofficial fork of chanke17/KuroCat. Never let the in-app updater silently overwrite this
-    /// MOJO build with the upstream KuroCat binary: background checks are skipped entirely, and a manual check
-    /// only tells the user what this is and offers to open the upstream release page in the browser. Always returns `true`.
-    private func handleForkUpdateCheck(manual: Bool) -> Bool {
-        guard manual else { return true }
-        let alert = NSAlert()
-        alert.alertStyle = .informational
-        alert.messageText = L("KuroMojo 非官方二开版本", "KuroMojo — Unofficial Fork", "KuroMojo — неофициальный форк")
-        alert.informativeText = L(
-            "当前运行的是基于 KuroCat 的 KuroMojo 非官方二开版本（内置 MOJO 玩偶家族）。\n\n为避免被上游 chanke17/KuroCat 的安装包静默覆盖而丢失 MOJO 功能，本版本不提供自动覆盖安装更新；可前往上游发布页查看 KuroCat 最新版本，或关注 KuroMojo 项目获取跟进更新。",
-            "You are running KuroMojo, an unofficial fork of KuroCat with the built-in MOJO plush family.\n\nTo avoid silently overwriting this build (and losing MOJO) with the upstream chanke17/KuroCat package, in-app self-install is disabled. You can open the upstream release page to see the latest KuroCat, or follow the KuroMojo project for updates.",
-            "Вы запускаете KuroMojo — неофициальный форк KuroCat со встроенной серией MOJO.\n\nЧтобы случайно не перезаписать эту сборку пакетом upstream chanke17/KuroCat, автоустановка обновлений отключена. Можно открыть страницу релизов upstream или следить за проектом KuroMojo.")
-        alert.addButton(withTitle: L("好", "OK", "ОК"))
-        alert.addButton(withTitle: L("打开 KuroMojo 发布页", "Open KuroMojo Releases", "Открыть релизы KuroMojo"))
-        if runModalAlert(alert) == .alertSecondButtonReturn, let url = URL(string: AppDelegate.updatePageURLString) {
-            NSWorkspace.shared.open(url)
-        }
-        return true
-    }
-
     private func checkForUpdates(manual: Bool) {
-        if handleForkUpdateCheck(manual: manual) { return }
         if isCheckingUpdates {
             if manual { pendingManualUpdateCheck = true }
             return
@@ -2362,7 +2341,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 } else if let webTag = fallbackWebTag {
                     finish(UpdateInfo(
                         tag: webTag,
-                        pageURL: URL(string: "https://github.com/chanke17/KuroCat/releases/tag/\(webTag)")
+                        pageURL: URL(string: "https://github.com/McBonB/kuromojo/releases/tag/\(webTag)")
                     ))
                 } else {
                     finish(nil)
@@ -2481,7 +2460,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 "\n\nСейчас не удаётся проверить обновление через GitHub, поэтому автоматическая установка недоступна. «Обновить сейчас» откроет страницу загрузки.")
         }
         presentNonModalUpdatePrompt(
-            title: L("发现 KuroCat 新版本 \(latestTag)", "New KuroCat \(latestTag) Available", "Доступна новая версия KuroCat \(latestTag)"),
+            title: L("发现 KuroMojo 新版本 \(latestTag)", "New KuroMojo \(latestTag) Available", "Доступна новая версия KuroMojo \(latestTag)"),
             message: message,
             primaryTitle: L("立即更新", "Update Now", "Обновить сейчас"),
             secondaryTitle: L("打开下载页", "Download Page", "Страница загрузки"),
@@ -2577,21 +2556,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                         throw NSError(domain: "KuroCatUpdate", code: 2)
                     }
 
-                    let newAppURL = extractDir.appendingPathComponent("KuroCat.app")
-                    guard fm.fileExists(atPath: newAppURL.appendingPathComponent("Contents/MacOS/KuroCat").path) else {
-                        throw NSError(domain: "KuroCatUpdate", code: 3)
+                    let newAppURL = extractDir.appendingPathComponent("KuroMojo.app")
+                    guard fm.fileExists(atPath: newAppURL.appendingPathComponent("Contents/MacOS/KuroMojo").path) else {
+                        throw NSError(domain: "KuroMojoUpdate", code: 3)
                     }
                     guard Self.verifyCodeSignature(of: newAppURL) else {
-                        NSLog("[KuroCat] Update rejected: code signature check failed")
-                        throw NSError(domain: "KuroCatUpdate", code: 4)
+                        NSLog("[KuroMojo] Update rejected: code signature check failed")
+                        throw NSError(domain: "KuroMojoUpdate", code: 4)
                     }
 
                     // Stage into a unique sibling path in the same parent directory so the final
                     // swap is an atomic same-filesystem rename and copy failures never touch the
                     // installed app.
                     let updateToken = UUID().uuidString
-                    let stagedAppURL = parentDir.appendingPathComponent(".KuroCat.staging-\(updateToken).app")
-                    let backupAppURL = parentDir.appendingPathComponent(".KuroCat.backup-\(updateToken).app")
+                    let stagedAppURL = parentDir.appendingPathComponent(".KuroMojo.staging-\(updateToken).app")
+                    let backupAppURL = parentDir.appendingPathComponent(".KuroMojo.backup-\(updateToken).app")
                     stagedAppToClean = stagedAppURL
                     try? fm.removeItem(at: stagedAppURL)
                     try? fm.removeItem(at: backupAppURL)
@@ -2602,7 +2581,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     try stageCopy.run()
                     stageCopy.waitUntilExit()
                     guard stageCopy.terminationStatus == 0 else {
-                        throw NSError(domain: "KuroCatUpdate", code: 5)
+                        throw NSError(domain: "KuroMojoUpdate", code: 5)
                     }
 
                     // Ensure no inherited quarantine attribute triggers re-approval after self-update.
@@ -2615,11 +2594,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                         stripQuarantine.waitUntilExit()
                     }
 
-                    let stagedBinaryPath = stagedAppURL.appendingPathComponent("Contents/MacOS/KuroCat").path
+                    let stagedBinaryPath = stagedAppURL.appendingPathComponent("Contents/MacOS/KuroMojo").path
                     guard fm.isExecutableFile(atPath: stagedBinaryPath),
                           Self.verifyCodeSignature(of: stagedAppURL) else {
-                        NSLog("[KuroCat] Update rejected: staged bundle verification failed")
-                        throw NSError(domain: "KuroCatUpdate", code: 6)
+                        NSLog("[KuroMojo] Update rejected: staged bundle verification failed")
+                        throw NSError(domain: "KuroMojoUpdate", code: 6)
                     }
 
                     DispatchQueue.main.async {
@@ -2713,7 +2692,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             fi
         done
 
-        if [ ! -d "$staged" ] || [ ! -x "$staged/Contents/MacOS/KuroCat" ]; then
+        if [ ! -d "$staged" ] || [ ! -x "$staged/Contents/MacOS/KuroMojo" ]; then
             rm -rf "$staged" "$tmp" 2>/dev/null || true
             open -n "$dst" 2>/dev/null || open "$dst" 2>/dev/null || true
             exit 1

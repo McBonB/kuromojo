@@ -29,8 +29,12 @@ jobs:
         run: |
           mkdir -p homepage/downloads
           gh release download --repo "${{ github.repository }}" --pattern '*' --dir homepage/downloads --clobber
+          gh release view --repo "${{ github.repository }}" --json tagName,body,publishedAt \
+            | jq '{schemaVersion:1, tag:.tagName, version:(.tagName|ltrimstr("v")), date:(.publishedAt[0:10]), notes:.body}' \
+            > homepage/downloads/download-manifest.json
           echo "Bundled direct-download packages into homepage/downloads:"
           ls -lh homepage/downloads
+          cat homepage/downloads/download-manifest.json
           test -f homepage/downloads/KuroMojo-macOS-universal.dmg
           test -f homepage/downloads/KuroMojo-macOS-universal.zip
           test -f homepage/downloads/KuroMojo-Windows-x64.exe
