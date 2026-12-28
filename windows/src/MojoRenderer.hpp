@@ -1555,7 +1555,7 @@ inline void paintDizzyHaloStars(Gdiplus::Graphics& g, float hx, float hy, const 
     g.TranslateTransform(hx, hy);
     {
         GraphicsState rst = g.Save();
-        g.RotateTransform(-0.08f * RadToDeg);
+        g.RotateTransform(-0.08f * 57.2957795f);
         Pen ring(Color((BYTE)(143 * da), 245, 158, 11), 1.6f);
         ring.SetDashStyle(DashStyleDash);
         g.DrawEllipse(&ring, -27.0f, -8.0f, 54.0f, 16.0f);
