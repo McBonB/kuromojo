@@ -189,18 +189,21 @@ jobs:
           rm -f "$RUNNER_TEMP/kurocat-signing.p12"
           echo "KUROCAT_SIGN_IDENTITY=KuroCat Code Signing" >> "$GITHUB_ENV"
 
-      - name: Build Universal KuroMojo.app (Apple Silicon + Intel)
+      - name: Build Universal KuroMojo.app, DMG & ZIP (Apple Silicon + Intel)
         run: |
-          chmod +x build.sh
+          chmod +x build.sh scripts/build-macos-dmg.sh
           ./build.sh
+          ./scripts/build-macos-dmg.sh KuroMojo.app KuroMojo-macOS-universal.dmg
           ditto -c -k --sequesterRsrc --keepParent KuroMojo.app KuroMojo-macOS-universal.zip
-          ls -lh KuroMojo-macOS-universal.zip
+          ls -lh KuroMojo-macOS-universal.dmg KuroMojo-macOS-universal.zip
 
-      - name: Upload macOS universal app artifact
+      - name: Upload macOS universal app artifacts
         uses: actions/upload-artifact@v4
         with:
           name: KuroMojo-macOS-universal
-          path: KuroMojo-macOS-universal.zip
+          path: |
+            KuroMojo-macOS-universal.dmg
+            KuroMojo-macOS-universal.zip
 
   build-linux:
     strategy:
@@ -292,6 +295,7 @@ jobs:
             cd dist
             rm -f SHA256SUMS.txt
             LC_ALL=C sha256sum \
+              KuroMojo-macOS-universal.dmg \
               KuroMojo-macOS-universal.zip \
               KuroMojo-Windows-x64.exe \
               KuroMojo-Windows-x64.zip \
@@ -313,6 +317,7 @@ jobs:
         with:
           generate_release_notes: true
           files: |
+            dist/KuroMojo-macOS-universal.dmg
             dist/KuroMojo-macOS-universal.zip
             dist/KuroMojo-Windows-x64.exe
             dist/KuroMojo-Windows-x64.zip

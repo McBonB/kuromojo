@@ -31,6 +31,7 @@ jobs:
           gh release download --repo "${{ github.repository }}" --pattern '*' --dir homepage/downloads --clobber
           echo "Bundled direct-download packages into homepage/downloads:"
           ls -lh homepage/downloads
+          test -f homepage/downloads/KuroMojo-macOS-universal.dmg
           test -f homepage/downloads/KuroMojo-macOS-universal.zip
           test -f homepage/downloads/KuroMojo-Windows-x64.exe
           test -f homepage/downloads/KuroMojo-Linux-amd64.deb
