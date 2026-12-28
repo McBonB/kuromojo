@@ -1325,8 +1325,8 @@ static void writeUserDesktopEntry(const std::string& exePath) {
       << "Name[zh_CN]=KuroMojo 家族毛绒桌宠\n"
       << "Comment=STAYREAL MOJO FAMILY plush desktop keyboard pet\n"
       << "Comment[zh_CN]=MOJO 家族毛绒桌宠（3D 键盘 + 蓝海荧光棒）\n"
-      << "Name[ru]=KuroCat — питомец-котик\n"
-      << "Comment[ru]=Котик на рабочем столе, который реагирует на клавиатуру и мышь в работе и играх\n"
+      << "Name[ru]=KuroMojo — плюшевый питомец\n"
+      << "Comment[ru]=Плюшевый питомец MOJO FAMILY на рабочем столе (клавиатура и мышь)\n"
       << "Exec=\"" << exePath << "\"\n"
       << "Icon=kurocat\n"
       << "Terminal=false\n"
@@ -1366,7 +1366,7 @@ static void startInAppUpdate() {
         std::string newBin = workDir + "/kurocat";
 
         if (!exePath.empty()) {
-            // Try the kurocat.cc mirror first, then fall back to GitHub; accept whichever download matches GitHub's SHA-256.
+            // Try the mcbonb.github.io/kuromojo mirror first, then fall back to GitHub; accept whichever download matches GitHub's SHA-256.
             bool verified = false;
             std::string mk = "rm -rf " + shQuote(workDir) + " && mkdir -p " + shQuote(workDir);
             if (std::system(mk.c_str()) == 0) {
@@ -1438,7 +1438,7 @@ static void startInAppUpdate() {
                         "%s", T("重启失败", "Restart failed", "Не удалось перезапустить"));
                     gtk_message_dialog_format_secondary_text(
                         GTK_MESSAGE_DIALOG(dlg),
-                        T("新版本已安装到 %s，请手动重启 KuroCat。", "The new version was installed to %s. Please restart KuroCat manually.", "Новая версия установлена в %s. Перезапустите KuroCat вручную."), p->second.c_str());
+                        T("新版本已安装到 %s，请手动重启 KuroMojo。", "The new version was installed to %s. Please restart KuroMojo manually.", "Новая версия установлена в %s. Перезапустите KuroMojo вручную."), p->second.c_str());
                     gtk_dialog_run(GTK_DIALOG(dlg));
                     gtk_widget_destroy(dlg);
                 }
@@ -4139,20 +4139,17 @@ static void showChangelogDialog() {
     g_app->settings.save();
     const int lang = kuro_i18n::clampLanguage(g_app->settings.language);
     auto tr = [&](const char* zh, const char* eng, const char* ru) -> const char* { return kuro_i18n::pick(lang, zh, eng, ru); };
-    std::string heading = std::string(tr("✨ KuroCat v", "✨ What's New in KuroCat v", "✨ Что нового в KuroCat v")) + APP_VERSION + (lang == kuro_i18n::LANG_ZH ? " 更新日志" : "");
+    std::string heading = std::string(tr("✨ KuroMojo v", "✨ What's New in KuroMojo v", "✨ Что нового в KuroMojo v")) + APP_VERSION + (lang == kuro_i18n::LANG_ZH ? " 更新日志" : "");
     std::string body = tr(
-        "• 听歌 / 游戏时自动静音呼噜声：检测到音乐播放或全屏游戏时自动平滑静音呼噜白噪音，结束后自动恢复原设置（默认开启，不改写原音量与模式）。\n\n"
-        "• 游戏模式与细节控制（#93 / #98 / #129）：新增一键「游戏模式」（联动始终握鼠标 + 锁定视线居中 + 静音呼噜），并在高级微调中提供三态握鼠标（自动 / 始终 / 不握）、自动瞌睡延迟（45秒 / 3分钟 / 5分钟 / 从不）与锁定视线居中。\n\n"
-        "• 插件设置可视化窗口（#191）：无需手改 JSON，在设置页或右键「插件 🧩」菜单即可一键打开插件设置与管理窗口，实时开关与可视化编辑插件参数并热重载生效。\n\n"
-        "• 键盘悬浮气泡字号缩放（#191 / #122）：新增 75%–200% 气泡字号缩放滑块，缩小桌宠时按键字符依然清晰锐利。",
-        "• Auto-Mute Purr During Music & Games: Automatically fades out purring white noise when music is playing or a fullscreen app/game is active, and restores smoothly afterward without altering your saved purr preferences (on by default).\n\n"
-        "• Game Mode & Behavior Controls (#93 / #98 / #129): Added one-click Game Mode (links Always Hold Mouse + Lock Eyes Center + Mute Purr), plus 3-state Mouse Hold (Auto / Always / Never), Sleep Delay (45s / 3m / 5m / Never), and Lock Eyes to Center.\n\n"
-        "• Visual Plugin Settings Window (#191): Open Plugin Settings from Settings or the Plugins menu to toggle plugins and visually edit all plugin options with live hot-reload—no manual JSON editing needed.\n\n"
-        "• Floating Key Badge Size Scale (#191 / #122): Added a 75%–200% badge scale slider so keycap and mouse badges stay crisp and readable even when KuroCat is scaled down.",
-        "• Автоматическое приглушение мурлыканья: плавно выключает мурлыканье при воспроизведении музыки или в полноэкранных играх и восстанавливает его после, не меняя сохранённые настройки.\n\n"
-        "• Игровой режим и точная настройка (#93 / #98 / #129): переключатель «Игровой режим» (всегда держать мышь + взгляд по центру + тихое мурлыканье), а также режим хвата мыши (Авто / Всегда / Никогда), задержка сна (45 с / 3 мин / 5 мин / Никогда) и фиксация взгляда.\n\n"
-        "• Визуальные настройки плагинов (#191): управляйте плагинами и редактируйте их параметры в реальном времени через окно настроек плагинов без ручной правки JSON.\n\n"
-        "• Масштаб пузырьков клавиш (#191 / #122): ползунок 75%–200% для чётких подсказок клавиш при маленьком размере кота."
+        "• 启用 KuroMojo 官方应用内在线自动更新：启动自动检测与一键更新已接入 McBonB/kuromojo 发布源，内置 GitHub SHA-256 完整性校验、免密热替换与自动重启，后续发版无需再手动重装。\n\n"
+        "• 全四端单一几何真源：macOS / Windows / Linux / 官网全部由同一份 MOJO 规范生成，8 位毛绒玩偶零漂移对齐。\n\n"
+        "• Linux 原生兼容加固：基于 glibc 2.28 构建，同时提供 amd64 / arm64 .deb 与便携 .tar.gz。",
+        "• Official KuroMojo In-App Auto-Updater: Automatic version checks and one-click in-app updates now point to McBonB/kuromojo with SHA-256 verification, password-free swap, and automatic restart.\n\n"
+        "• Unified 4-Platform Geometry Source of Truth: macOS, Windows, Linux, and Web now share one canonical MOJO FAMILY spec for all 8 plush dolls.\n\n"
+        "• Linux Compatibility: Built on glibc 2.28 with both amd64/arm64 .deb packages and portable .tar.gz archives.",
+        "• Встроенное автообновление KuroMojo: автоматическая проверка и установка обновлений в один клик из McBonB/kuromojo с проверкой SHA-256 и перезапуском.\n\n"
+        "• Единый источник геометрии для macOS, Windows, Linux и веб-версии для всех 8 плюшевых персонажей MOJO.\n\n"
+        "• Совместимость с Linux (glibc 2.28): доступны пакеты .deb и архивы .tar.gz для amd64 и arm64."
     );
     GtkWidget* dlg = gtk_message_dialog_new(
         nullptr, GTK_DIALOG_DESTROY_WITH_PARENT, GTK_MESSAGE_INFO, GTK_BUTTONS_NONE,

@@ -166,7 +166,7 @@ struct UpdateCheckResult {
     std::wstring notes;
     std::string sha256;     // GitHub-published SHA-256 of UPDATE_ASSET_NAME; empty = notify only
     std::string githubPath; // path on github.com
-    std::string mirrorPath; // path on the kurocat.cc mirror
+    std::string mirrorPath; // path on the mcbonb.github.io/kuromojo mirror
 };
 
 struct UpdateDownloadResult {
@@ -1160,7 +1160,7 @@ DWORD WINAPI updateDownloadThreadProc(LPVOID param) {
     HINTERNET hSession = openWinHttpSession(ua);
     if (hSession) {
         WinHttpSetTimeouts(hSession, 10000, 10000, 30000, 60000);
-        // Try the kurocat.cc mirror first, then fall back to GitHub; accept whichever download matches GitHub's SHA-256.
+        // Try the mcbonb.github.io/kuromojo mirror first, then fall back to GitHub; accept whichever download matches GitHub's SHA-256.
         for (const auto& src : sources) {
             if (src.second.empty()) continue;
             HINTERNET hConnect = WinHttpConnect(hSession, utf8ToWide(src.first).c_str(), INTERNET_DEFAULT_HTTPS_PORT, 0);
@@ -6668,28 +6668,25 @@ void showChangelogWindow(AppState& app) {
     app.settings.saveToRegistry();
 
     std::wstring title = (lang == UI_LANG_EN)
-        ? (L"KuroCat v" + std::wstring(APP_VERSION) + L" What's New")
+        ? (L"KuroMojo v" + std::wstring(APP_VERSION) + L" What's New")
         : (lang == UI_LANG_RU)
-        ? (L"KuroCat v" + std::wstring(APP_VERSION) + L": что нового")
-        : (L"KuroCat v" + std::wstring(APP_VERSION) + L" \u66F4\u65B0\u65E5\u5FD7");
+        ? (L"KuroMojo v" + std::wstring(APP_VERSION) + L": что нового")
+        : (L"KuroMojo v" + std::wstring(APP_VERSION) + L" \u66F4\u65B0\u65E5\u5FD7");
     std::wstring heading = (lang == UI_LANG_EN)
-        ? (L"Welcome to KuroCat v" + std::wstring(APP_VERSION))
+        ? (L"Welcome to KuroMojo v" + std::wstring(APP_VERSION))
         : (lang == UI_LANG_RU)
-        ? (L"Добро пожаловать в KuroCat v" + std::wstring(APP_VERSION))
-        : (L"\u6B22\u8FCE\u4F7F\u7528 KuroCat v" + std::wstring(APP_VERSION) + L"\uFF01\u672C\u6B21\u6838\u5FC3\u5347\u7EA7\uFF1A");
+        ? (L"Добро пожаловать в KuroMojo v" + std::wstring(APP_VERSION))
+        : (L"\u6B22\u8FCE\u4F7F\u7528 KuroMojo v" + std::wstring(APP_VERSION) + L"\uFF01\u672C\u6B21\u6838\u5FC3\u5347\u7EA7\uFF1A");
     std::wstring body = pickLang(lang,
-        L"• 听歌/打游戏自动静音呼噜声：检测到音乐播放或全屏游戏时平滑暂停呼噜白噪音，结束后自动恢复，绝不改动原有呼噜设置（默认开启）。\n\n"
-        L"• 游戏模式联动与行为微调（#93 / #98 / #129）：新增一键「游戏模式」（临时联动静音呼噜 + 始终握鼠标 + 锁定视线居中，退出自动恢复原设置），并开放三态「握鼠标」、四档「自动瞌睡延迟」与「锁定视线居中」。\n\n"
-        L"• 可视化插件设置窗口（#191）：无需手改 JSON，在设置页与插件菜单一键可视化调整所有已装插件参数并实时生效。\n\n"
-        L"• 键盘气泡字号缩放（#191 / #122）：支持 75%–200% 缩放键盘/鼠标/手柄悬浮气泡与字号，小尺寸桌宠下依然清晰易读。",
-        L"• Auto-Mute Purr During Music & Games: Smoothly pauses cat purring while music is playing or a fullscreen app/game is active and resumes afterward without altering your saved purr settings (enabled by default).\n\n"
-        L"• Game Mode & Behavior Tweaks (#93 / #98 / #129): Added one-click Game Mode (temporarily mutes purr + always holds mouse + locks gaze center, restoring your saved preferences on exit), plus 3-state Mouse Hold, 4-tier Sleep Delay, and Lock Eyes Center.\n\n"
-        L"• Visual Plugin Settings UI (#191): Configure every installed .kuroplugin visually with live hot-reload — no more editing JSON by hand.\n\n"
-        L"• Key Badge Scale (#191 / #122): Scale floating key/mouse/gamepad badges and font size from 75% to 200% for crisp legibility even at smaller pet sizes.",
-        L"• Автоотключение мурлыканья в играх и при музыке: плавно приглушает мурлыканье при воспроизведении музыки или в полноэкранных играх и восстанавливает его после выхода, не изменяя сохранённые настройки.\n\n"
-        L"• Игровой режим и тонкая настройка (#93 / #98 / #129): единый переключатель игрового режима (тише мурлыканье + всегда держать мышь + взгляд в центр с возвратом настроек при выходе), 3 режима мыши, 4 уровня задержки сна и фиксация взгляда.\n\n"
-        L"• Визуальные настройки плагинов (#191): настраивайте параметры всех установленных .kuroplugin в удобном окне с мгновенным применением без ручного редактирования JSON.\n\n"
-        L"• Масштаб пузырьков клавиш (#191 / #122): масштабирование значков и шрифта от 75% до 200% для чёткой читаемости даже при маленьком размере питомца."
+        L"• 启用 KuroMojo 官方应用内在线自动更新：启动自动检测与一键更新已接入 McBonB/kuromojo 发布源，内置 GitHub SHA-256 完整性校验、原子替换与自动重启，后续发版无需再手动重装。\n\n"
+        L"• 全四端单一几何真源：macOS / Windows / Linux / 官网全部由同一份 MOJO 规范生成，8 位毛绒玩偶零漂移对齐。\n\n"
+        L"• Windows 珊瑚绒柔光质感升级：逐像素 W3C Soft-Light 绒毛纹理，深蓝卜卜与酒红贝斯弟表面顺滑无雪花噪点。",
+        L"• Official KuroMojo In-App Auto-Updater: Automatic version checks and one-click in-app updates now point to McBonB/kuromojo with SHA-256 verification, atomic replace, and automatic restart.\n\n"
+        L"• Unified 4-Platform Geometry Source of Truth: macOS, Windows, Linux, and Web now share one canonical MOJO FAMILY spec for all 8 plush dolls.\n\n"
+        L"• Windows Soft-Light Coral-Fleece Plush: Per-color mathematical W3C Soft-Light wool nap eliminates white speckles on dark dolls.",
+        L"• Встроенное автообновление KuroMojo: автоматическая проверка и установка обновлений в один клик из McBonB/kuromojo с проверкой SHA-256 и автоматическим перезапуском.\n\n"
+        L"• Единый источник геометрии для macOS, Windows, Linux и веб-версии для всех 8 плюшевых персонажей MOJO.\n\n"
+        L"• Улучшенная плюшевая текстура Soft-Light для Windows без светлых точек на тёмных персонажах."
     );
     showUpdateResultWindow(
         app, UpdateDialogKind::UpToDate, title, heading, body, false, false,
@@ -6753,7 +6750,7 @@ void handleUpdateCheckResult(AppState& app, const UpdateCheckResult& res) {
             pickLang(lang, L"\u6682\u4E0D\u66F4\u65B0", L"Later", L"Не сейчас"));
     } else if (res.manual) {
         if (res.ok) {
-            std::wstring title = pickLang(lang, L"KuroCat \u68C0\u67E5\u66F4\u65B0", L"KuroCat Check for Updates", L"KuroCat: проверка обновлений");
+            std::wstring title = pickLang(lang, L"KuroMojo \u68C0\u67E5\u66F4\u65B0", L"KuroMojo Check for Updates", L"KuroMojo: проверка обновлений");
             std::wstring heading = pickLang(lang, L"\u5DF2\u662F\u6700\u65B0\u7248\u672C", L"You are up to date", L"У вас последняя версия");
             std::wstring body = (lang == UI_LANG_EN)
                 ? (L"Current version v" + std::wstring(APP_VERSION) + L" is already the latest version.")
@@ -6765,7 +6762,7 @@ void handleUpdateCheckResult(AppState& app, const UpdateCheckResult& res) {
                 UPDATE_PAGE_URL,
                 pickLang(lang, L"\u597D", L"OK", L"ОК"), L"", L"");
         } else {
-            std::wstring title = pickLang(lang, L"KuroCat \u68C0\u67E5\u66F4\u65B0", L"KuroCat Check for Updates", L"KuroCat: проверка обновлений");
+            std::wstring title = pickLang(lang, L"KuroMojo \u68C0\u67E5\u66F4\u65B0", L"KuroMojo Check for Updates", L"KuroMojo: проверка обновлений");
             std::wstring heading = pickLang(lang, L"\u65E0\u6CD5\u8FDE\u63A5\u5230\u66F4\u65B0\u670D\u52A1\u5668", L"Unable to check for updates", L"Не удалось проверить обновления");
             std::wstring body = pickLang(lang, L"\u65E0\u6CD5\u8FDE\u63A5\u5230\u66F4\u65B0\u670D\u52A1\u5668\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u6216\u68C0\u67E5\u7F51\u7EDC\u3002",
                  L"Could not reach the update server. Please check your network connection and try again later.", L"Не удалось связаться с сервером обновлений. Проверьте подключение к сети и попробуйте позже.");
@@ -6792,7 +6789,7 @@ void handleUpdateDownloadResult(AppState& app, const UpdateDownloadResult& res) 
     }
     const int lang = app.settings.language;
     std::wstring url = !app.availableUpdateUrl.empty() ? app.availableUpdateUrl : UPDATE_PAGE_URL;
-    std::wstring title = pickLang(lang, L"KuroCat \u81EA\u52A8\u66F4\u65B0", L"KuroCat Auto Update", L"Автообновление KuroCat");
+    std::wstring title = pickLang(lang, L"KuroMojo \u81EA\u52A8\u66F4\u65B0", L"KuroMojo Auto Update", L"Автообновление KuroMojo");
     std::wstring heading = pickLang(lang, L"\u81EA\u52A8\u4E0B\u8F7D\u6216\u66FF\u6362\u5B89\u88C5\u5305\u5931\u8D25", L"Automatic update failed", L"Не удалось обновить автоматически");
     std::wstring body = pickLang(lang, L"\u81EA\u52A8\u4E0B\u8F7D\u6216\u66FF\u6362\u5B89\u88C5\u5305\u5931\u8D25\uFF0C\u662F\u5426\u6253\u5F00\u4E0B\u8F7D\u9875\u624B\u52A8\u4E0B\u8F7D\uFF1F",
          L"Failed to download or replace the executable. Would you like to open the download page to download manually?", L"Не удалось скачать, проверить или заменить программу. Открыть страницу загрузки, чтобы обновить вручную?");

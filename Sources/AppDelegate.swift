@@ -2020,7 +2020,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return true
     }
 
-    /// Parses the 301/302 Location header from https://github.com/chanke17/KuroCat/releases/latest.
+    /// Parses the 301/302 Location header from https://github.com/McBonB/kuromojo/releases/latest.
     /// Mirrors `kuro_update::parseReleaseTagFromLocation` in shared/UpdateVerify.hpp.
     private static func parseReleaseTagFromLocation(_ location: String) -> String? {
         let trimmed = location.trimmingCharacters(in: CharacterSet(charactersIn: " \t\r\n"))
@@ -2498,8 +2498,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let folder = parentDir.path
             handleUpdateDownloadFailure(message: L(
                 "没有权限写入应用所在的文件夹：\n\(folder)\n\n是否打开下载页手动下载并替换？",
-                "KuroCat can't write to the folder it's installed in:\n\(folder)\n\nOpen the download page to download and replace it manually?",
-                "У KuroCat нет прав на запись в папку, где он установлен:\n\(folder)\n\nОткрыть страницу загрузки, чтобы скачать и заменить приложение вручную?"))
+                "KuroMojo can't write to the folder it's installed in:\n\(folder)\n\nOpen the download page to download and replace it manually?",
+                "У KuroMojo нет прав на запись в папку, где он установлен:\n\(folder)\n\nОткрыть страницу загрузки, чтобы скачать и заменить приложение вручную?"))
             return
         }
         isUpdating = true
@@ -2518,7 +2518,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
         }
 
-        // Try the kurocat.cc mirror first, then fall back to GitHub; accept whichever download matches GitHub's SHA-256.
+        // Try the mcbonb.github.io/kuromojo mirror first, then fall back to GitHub; accept whichever download matches GitHub's SHA-256.
         func attempt(_ index: Int) {
             guard index < sources.count else { fail(); return }
             var req = URLRequest(url: sources[index], cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 60)

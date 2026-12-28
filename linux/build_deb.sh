@@ -38,12 +38,12 @@ Priority: optional
 Architecture: ${ARCH}
 Installed-Size: ${INSTALLED_KB}
 Depends: libc6 (>= 2.28), libgtk-3-0 (>= 3.22) | libgtk-3-0t64, libcairo2, libx11-6, libxi6, udev | systemd
-Maintainer: chanke17 <chanke17@users.noreply.github.com>
+Maintainer: McBonB <McBonB@users.noreply.github.com>
 Homepage: https://mcbonb.github.io/kuromojo/
-Description: KuroCat native desktop keyboard & mouse cat pet
- Lightweight 60fps transparent desktop pet supporting full-state keyboard and
- mouse capture for typing and gaming (XInput2 + evdev), 2.5D head tracking,
- hunting dilated eyes, petting interactions, and Black/Siamese skins.
+Description: KuroMojo STAYREAL MOJO FAMILY plush desktop keyboard pet
+ Lightweight 60fps transparent desktop plush pet featuring 8 STAYREAL MOJO FAMILY
+ dolls, 3D mechanical keyboard & mouse capture (XInput2 + evdev), 2.5D head tracking,
+ Mayday blue-sea lightstick mode, and in-app auto-updating.
  Compatible with Ubuntu, Debian, Deepin, UnionTech UOS, and Kylin OS.
 EOF
 

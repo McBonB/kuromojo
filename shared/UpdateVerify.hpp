@@ -395,7 +395,7 @@ inline std::string extractMirrorTag(const std::string& body) {
     return isSafeVersionTag(raw) ? raw : std::string();
 }
 
-/// Parses the body of GET https://api.github.com/repos/chanke17/KuroCat/releases/latest and picks
+/// Parses the body of GET https://api.github.com/repos/McBonB/kuromojo/releases/latest and picks
 /// the asset named exactly `assetName`. Download locations are built from constants + the
 /// validated tag; URLs inside the JSON are never followed.
 inline ReleaseAsset parseGitHubRelease(const std::string& body, const std::string& assetName) {
@@ -427,10 +427,10 @@ inline ReleaseAsset parseGitHubRelease(const std::string& body, const std::strin
     return r;
 }
 
-/// Parses the 301/302 Location header returned by https://github.com/chanke17/KuroCat/releases/latest.
-/// Accepts either "https://github.com/chanke17/KuroCat/releases/tag/<tag>" (case-insensitive scheme/host,
+/// Parses the 301/302 Location header returned by https://github.com/McBonB/kuromojo/releases/latest.
+/// Accepts either "https://github.com/McBonB/kuromojo/releases/tag/<tag>" (case-insensitive scheme/host,
 /// rejecting any non-github.com host and plain http://) or the relative path
-/// "/chanke17/KuroCat/releases/tag/<tag>", with optional trailing "/", "?query", or "#fragment".
+/// "/McBonB/kuromojo/releases/tag/<tag>", with optional trailing "/", "?query", or "#fragment".
 /// Returns "" if the Location is invalid, off-repo, or the extracted tag fails isSafeVersionTag().
 inline std::string parseReleaseTagFromLocation(const std::string& location) {
     size_t start = 0;
